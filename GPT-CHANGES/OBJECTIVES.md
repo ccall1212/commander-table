@@ -259,3 +259,5 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 104. Chris (2026-11-19): use the sharper helmeted-knights picture he supplied for Knight's Vigil (v0.90.4, test copy).
 
 105. Chris (2026-11-23): tab notifications for people playing slowly in the background: your turn, In response!, an arrow aimed at you (v0.91.0, test copy). v0.90.4 is published. Ideas not built: alerts for chat messages, a title countdown.
+
+106. Chris (2026-11-30): the game disconnects and reconnects for about half a second every few minutes. A 12-minute test on the real relay reproduced it (code 1006 cuts, back in 0.5-0.9 s); v0.91.1 hides blips under 3 s (test copy). Also asked: a "Commander Table" web address (custom domain); needs the relay's allowed origins updated first and a plan for saved decks, which are stored per web address.

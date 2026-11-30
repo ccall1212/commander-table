@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.91.0';
+const APP_VERSION = '0.91.1';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1325,7 +1325,7 @@ function onBroadcast(msg) {
       if (S.colorFlow) showColorPicker(reason);
     } break;
     case 'firstroll': showFirstRoll(msg); break;
-    case 'online': S.online = msg.online || {}; syncShare(); break;
+    case 'online': S.online = msg.online || {}; noteOnline(); syncShare(); break;
     case 'newgame':
       if (S.table && msg.openingDeal) {
         S.table.openingMode = CTMulligan.normalizeMode(msg.openingMode);
@@ -1341,7 +1341,7 @@ function clientRecv(msg) {
   if (handleClientModeration(msg)) return;
   if (msg.t === 'snap') {
     closeJoinWaiting();
-    S.table = msg.table; S.players = msg.players || {}; S.log = msg.log || []; S.online = msg.online || {}; S.boardBackups = msg.boardBackups || {}; S.chat = cleanChatHistory(msg.chat);
+    S.table = msg.table; S.players = msg.players || {}; S.log = msg.log || []; S.online = msg.online || {}; noteOnline(); S.boardBackups = msg.boardBackups || {}; S.chat = cleanChatHistory(msg.chat);
     reconcileOpeningDeal(S.table);
     seedTurnNotice(S.table);
     S.targetArrows = CTTargeting.cleanList(msg.arrows, S.players, (S.table && S.table.seats) || []);
@@ -4938,6 +4938,16 @@ function cardFace(c, defs, pid = S.pid) {
   return IMG_OK(d.img) ? `<img src="${esc(d.img)}" alt="" decoding="sync" draggable="false" data-pvid="${esc(d.id)}">` : `<div class="ph">${esc(dname(d))}</div>`;
 }
 
+// Short connection blips (a network that cuts a connection for about a second and recovers on its own) should not flash "Reconnecting…" or grey out a player.
+// A drop is only shown once it has lasted QUIET_BLIP_MS.
+const QUIET_BLIP_MS = 3000;
+const offlineSince = {};
+function netBlipIsQuiet() { return S.role !== 'solo' && S.net.state === 'reconnecting' && !!S.net.since && Date.now() - S.net.since < QUIET_BLIP_MS; }
+function noteOnline() { // keep when each player first showed as offline (this browser's own clock)
+  for (const pid of Object.keys(offlineSince)) if (S.online[pid] !== false) delete offlineSince[pid];
+  for (const pid of Object.keys(S.online || {})) if (S.online[pid] === false && !offlineSince[pid]) { offlineSince[pid] = Date.now(); setTimeout(render, QUIET_BLIP_MS + 100); }
+}
+const peerOffline = pid => S.online[pid] === false && Date.now() - (offlineSince[pid] || 0) >= QUIET_BLIP_MS;
 function renderTop() {
   const T = S.table;
   { const out = !!(T && T.started && T.out && T.out[S.pid] && S.role !== 'spectator'); if (!out && S.me && S.me.keepBoard) S.me.keepBoard = false; const gone = out && !(S.me && S.me.keepBoard); document.body.classList.toggle('me-out', gone); const bf = $('#myBf'); if (bf) bf.classList.toggle('defeated', gone); }
@@ -4947,10 +4957,11 @@ function renderTop() {
   $('#roomBtn').textContent = S.role === 'solo' ? 'SOLO' : (S.room || '');
   $('#roomBtn').disabled = S.role === 'solo';
   const pill = $('#netPill');
-  const st = S.role === 'solo' ? 'online' : S.net.state;
+  const quiet = netBlipIsQuiet();
+  const st = S.role === 'solo' || quiet ? 'online' : S.net.state;
   pill.className = 'pill ' + st;
   pill.textContent = S.role === 'spectator' ? 'Spectating' : S.role === 'solo' ? 'Practice' : ({ online: 'Connected', connecting: 'Connecting…', reconnecting: 'Reconnecting…', offline: 'Offline', error: 'Error' }[st] || st);
-  pill.title = S.net.text || '';
+  pill.title = quiet ? '' : (S.net.text || '');
   let html;
   const rule = T ? CTMulligan.normalizeMode(T.openingMode) : 'london';
   const ruleControl = T && !T.started ? (S.role === 'client' || S.role === 'spectator'
@@ -4982,7 +4993,8 @@ function renderTop() {
     turnActions.innerHTML = `<div class="turn-actions"><div class="ztool"><button data-a="untapall" title="Untap all (U)">Untap All</button>${autoUntap}${autoDraw}</div>${passBtn()}</div>`;
   }
   const banner = $('#banner');
-  if (S.role === 'client' && S.net.state !== 'online') {
+  if (quiet) banner.classList.add('hidden');
+  else if (S.role === 'client' && S.net.state !== 'online') {
     banner.textContent = `${S.net.text || 'Reconnecting to the host…'} Your cards are saved — keep playing, it will catch up.`;
     banner.classList.remove('hidden');
   } else if (S.role === 'host' && S.net.state !== 'online' && S.net.state !== 'connecting') {
@@ -5182,7 +5194,7 @@ function renderOpp(el, pid, idx) {
   const p = viewOf(pid), T = S.table || {}, defs = p.defs || {};
   const o = { mine: false, pid };
   el.classList.toggle('active', T.active === pid);
-  const off = S.role !== 'solo' && S.online[pid] === false;
+  const off = S.role !== 'solo' && peerOffline(pid);
   el.classList.toggle('offline', off);
   el.classList.toggle('out', !!(T.out && T.out[pid]));
   el.classList.toggle('focus', S.focus === pid);
@@ -6751,7 +6763,9 @@ function startNet() {
     },
     onStatus: (state, text, code, transport) => {
       const was = S.net.state;
-      S.net = { state, text: text || '', code: code || '', transport: transport || '' };
+      const since = state === 'online' ? 0 : (was === 'online' ? Date.now() : (S.net.since || Date.now())); // when this outage began
+      S.net = { state, text: text || '', code: code || '', transport: transport || '', since };
+      if (since && state === 'reconnecting') setTimeout(render, QUIET_BLIP_MS + 100); // still down after the quiet time: now show it
       if (state === 'online' && was !== 'online' && S.role === 'client') {
         roomBackupSent.delete(S.room + ':' + S.pid);
         publish(true);
@@ -6785,7 +6799,7 @@ function startNet() {
       if (gate === 'locked' || gate === 'blocked') { refuseJoin(pid, gate); return; }
       if (gate === 'ask') { Net.sendTo(pid, { t: 'join-wait' }); return; }
       S.admitted.add(pid);
-      S.online[pid] = true;
+      S.online[pid] = true; noteOnline();
       queueAdminPresence();
       Net.sendTo(pid, snapFor());
       broadcast({ t: 'online', online: S.online });
@@ -6796,7 +6810,7 @@ function startNet() {
         S.admitted.delete(pid); delete S.joinRequests[pid]; delete S.online[pid];
         return;
       }
-      S.online[pid] = false;
+      S.online[pid] = false; noteOnline();
       queueAdminPresence();
       broadcast({ t: 'online', online: S.online });
       // brief blips reconnect within a few seconds — only log real outages

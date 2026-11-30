@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.91.1] - 2026-11-30
+
+### Fixed
+- **Short connection blips are no longer visible.** Some networks cut a connection for about half a second every few minutes and it comes straight back. The game used to flash **Reconnecting…**, show the top banner and grey out the player on everyone's screen each time. It now only shows a drop that lasts longer than 3 seconds. Nothing about the recovery changed: the game still reconnects at once, and actions made during a drop are still delivered when it returns.
+
 ## [0.91.0] - 2026-11-23
 
 ### Added
@@ -570,7 +575,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.91.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.91.1...HEAD
+[0.91.1]: https://github.com/ccall1212/commander-table/compare/v0.91.0...v0.91.1
 [0.91.0]: https://github.com/ccall1212/commander-table/compare/v0.90.4...v0.91.0
 [0.90.4]: https://github.com/ccall1212/commander-table/compare/v0.90.3...v0.90.4
 [0.90.3]: https://github.com/ccall1212/commander-table/compare/v0.90.2...v0.90.3
