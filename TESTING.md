@@ -1,14 +1,13 @@
-# Quiet connection blips — v0.91.1 test copy
+# Big Start button — v0.91.2 test copy
 
-To check this copy, extract the ZIP and double-click **index.html**. Best tested with your group, over a few sessions.
+To check this copy, extract the ZIP and double-click **index.html**. You need at least two players (a second browser or private window is fine).
 
-1. Play as usual. When a blip happens (about half a second, every few minutes), the top banner, the **Reconnecting…** label and the greyed-out player tile should **not** appear for anyone.
-2. If a real outage lasts more than about 3 seconds (turn your wifi off for 10 seconds), it **is** shown, and clears when you are back.
-3. Actions during a blip still arrive: for example press **Pass turn** the moment the connection drops.
-4. If anything still looks like a blip, open **Menu → Display & layout → Connection log…**, press Copy and send it to me.
+1. Host a game and have another player join. While anyone has not kept their opening hand, you see only the small disabled **Start game** in the top bar.
+2. When **everyone** has kept their hand, a big **Start game** button appears in the **middle of the host's screen**. The other players see "Everyone is ready · Waiting for the host to start the game…" and no button.
+3. Click it: the game starts and the prompt disappears for everyone.
+4. Try both **Sidebar** and **Grid** layouts and a small window. Tell me if it covers something you need before starting, or if it should be smaller or placed differently.
 
 ## Assistant verification
-- A 12-minute test with four players on the real relay saw six drops (all code 1006, back in 0.5 to 0.9 seconds), the same pattern you describe.
-- New three-player Chromium test `test_reconnect_blip_browser`: a short socket cut shows nothing on any screen (guest and host cases); a cut that lasts longer shows the label and banner and greys the player, then clears; a life change by others and by the dropped player reaches all three screens; a Pass turn made while down is delivered. The host case fails on the previous version.
-- Unit tests, pass-turn, share-hand, temporary-effects and step-tracker browser tests pass.
-- **Not tested:** your real network's blips, or drops longer than 20 seconds (queued actions that old are dropped by design, with a message).
+- New two-player Chromium test `test_start_prompt_browser` at 1366x768 and 1920x1080: nothing before everyone is ready, then a large button centered on the host's screen (more than twice the size of the old one), a waiting note for the other player, clicking starts the game and removes it, no page errors.
+- Pass-turn, share-hand, step-tracker, tab-alert, reconnect-blip, counted-power, host-opening-prompt and opening-readiness browser tests (which all start games) pass.
+- **Not tested:** touch, Grid layout appearance by eye, very small windows.

@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.91.1';
+const APP_VERSION = '0.91.2';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -4973,7 +4973,7 @@ function renderTop() {
     const pending = openingPending(T);
     const total = T.seats.filter(pid => !T.out[pid]).length;
     html = `${ruleControl}<button data-a="openingstatus" aria-haspopup="dialog" title="View opening-hand readiness">Hands ready: ${total - pending.length}/${total}</button>` +
-      (S.role !== 'client' && S.role !== 'spectator' ? ` <button class="primary" data-a="start" title="${pending.length ? 'Everyone must keep an opening hand first' : 'Uses the rolled order, or randomizes if you have not rolled'}"${pending.length ? ' disabled' : ''}>Start game</button>` : '');
+      (S.role !== 'client' && S.role !== 'spectator' && pending.length ? ` <button class="primary" data-a="start" title="Everyone must keep an opening hand first" disabled>Start game</button>` : ''); // once everyone is ready, the big Start button in the middle of the screen takes over
   } else if (!T.active) {
     html = `${ruleControl}<span class="muted">No active player · everyone has conceded</span>`;
   } else {
@@ -4984,6 +4984,7 @@ function renderTop() {
     html = `${ruleControl}<span>Round <b>${T.turn}</b> · <b style="color:${colorOf(T.active)}">${esc(mine ? 'Your' : pname(T.active) + "'s")}</b> turn</span>${dnChip}`;
   }
   $('#turnBox').innerHTML = html;
+  renderStartPrompt();
   refreshOpeningRoster();
   updateChatButton();
   const turnActions = $('#turnActions');
@@ -5003,6 +5004,19 @@ function renderTop() {
   } else banner.classList.add('hidden');
 }
 
+// Once everyone has kept an opening hand, the host gets a large Start button in the middle of the screen (other players see that the host can start).
+function renderStartPrompt() {
+  const T = S.table, game = $('#game');
+  const ready = !!(T && !T.started && S.role !== 'spectator' && T.seats.length && S.me && T.seats.includes(S.pid) && !openingPending(T).length);
+  let box = $('#startPrompt');
+  if (!ready) { if (box) box.remove(); return; }
+  const host = S.role !== 'client';
+  if (!box) { box = document.createElement('div'); box.id = 'startPrompt'; box.className = 'start-prompt'; game.appendChild(box); }
+  const html = host
+    ? '<div class="start-prompt-card"><div class="start-prompt-note">Everyone is ready</div><button type="button" class="primary start-big" data-a="start" title="Uses the rolled order, or randomizes if you have not rolled">Start game</button></div>'
+    : '<div class="start-prompt-card"><div class="start-prompt-note">Everyone is ready</div><div class="start-prompt-wait">Waiting for the host to start the game…</div></div>';
+  if (box.dataset.kind !== (host ? 'host' : 'wait')) { box.innerHTML = html; box.dataset.kind = host ? 'host' : 'wait'; }
+}
 function oppPids() {
   const T = S.table;
   if (!T) return [];
