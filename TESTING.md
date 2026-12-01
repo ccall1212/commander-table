@@ -1,14 +1,13 @@
-# Devotion count, Humility, Urborg and Lord of Atlantis — v0.93.0 test copy
+# Color anthems and the Gods — v0.94.0 test copy
 
 To check this copy, extract the ZIP and double-click **index.html**. A second player (another browser or private window) shows what others see.
 
-1. **Count devotion…** (the table menu, under Tokens…): put a few coloured permanents on the battlefield, open it and check the five colour counts against the mana symbols in their costs (a hybrid symbol counts for both colours). Remove a permanent and press **Count again**.
-2. **Humility:** put Humility and some creatures (also an opponent's) on the table. Every creature becomes a 1/1 (counters and other bonuses still add), their Flying/Trample/etc. icons disappear for both players; remove Humility and everything comes back.
-3. **Urborg, Tomb of Yawgmoth:** every land on the table, yours and the opponent's, shows an extra **Swamp** type tag.
-4. **Lord of Atlantis:** other Merfolk (all players') get +1/+1; the Lord itself and non-Merfolk do not. There is no islandwalk icon.
-5. Tell me about any card that still looks wrong.
+1. **Iroas, God of Victory:** put it on the battlefield. It shows **no power/toughness and a "Not a creature" tag** while your devotion to red and white (the red and white mana symbols in the costs of your permanents, Iroas itself included) is below 7. Add red and white permanents until it reaches 7: Iroas becomes a creature with its 7/4. Remove some: it stops again. The other player's permanents never count. "Creatures you control have menace" still works.
+2. **Crusade / Bad Moon:** put the card out with white and black creatures of both players (and a colorless one, for example an Eldrazi with Devoid). Only the right color gets +1/+1; a white-and-black creature counts for both.
+3. A creature from a deck you imported long ago works too (it may take a moment to fetch its real color from Scryfall).
+4. Check the game says **color**, never "colour".
 
 ## Assistant verification
-- New unit test `test_humility_lords` (Humility, Urborg, Lord of Atlantis and "until end of turn" lines left alone, plus another player's published copy) and two-player Chromium test `test_humility_devotion_browser` (all four features on both screens, Humility lifting, the devotion dialog and Count again).
-- Unit tests and the granted-abilities, granted-power, card-types, Coat of Arms, "for each", Spacecraft and statuses browser tests pass.
-- **Not tested:** the real card pictures; Blood Moon ("nonbasic lands are Mountains") and Opalescence are not covered; devotion for a double-faced permanent that costs mana on its back face.
+- New unit test `test_colors_gods` (colors from real data, from the mana cost, tokens, face-down, double-faced; Crusade/Bad Moon/nonblack/colorless wordings; the Gods with devotion 2, 6, 7 and another player's published copy; a check that no file says "colour") and two-player Chromium test `test_colors_gods_browser` (Crusade by real color, Devoid colorless, an old card fetching its color from a pretend Scryfall, Iroas at devotion 6 and 7 on both screens). I also tried the real Scryfall Iroas, Crusade, Knight Exemplar and Grizzly Bears locally: Iroas shows "Not a creature", the white Knight Exemplar got +1/+1, the green Bears did not.
+- Unit tests and the granted-abilities, granted-power, card-types, Coat of Arms, Humility/devotion, Spacecraft, given-card, exile-and-give, "for each" and statuses browser tests pass.
+- **Not tested:** Gods from other sets in play (Theros Beyond Death gods use the same wording), cards that change color, Blood Moon.

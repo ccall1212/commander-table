@@ -68,7 +68,7 @@ assert.deepEqual(plain(C.parseEach('Aura and Equipment attached to it').terms[0]
 assert.deepEqual(plain(C.parseEach('Aura attached to it').terms[0].tribes), ['Aura']);
 assert.deepEqual(plain(C.parseEach('opponent you have').terms[0]), { zone: 'opponents', who: 'opp' }, 'Blazing Sunsteel');
 assert.equal(plain(C.parseEach('other creature you control with a +1/+1 counter on it').terms[0]).withCounter, '+1/+1', 'High Sentinels of Arashin');
-assert.equal(C.parseEach('color among permanents you control'), null, 'colours are not known');
+assert.equal(C.parseEach('color among permanents you control'), null, 'colors are not known');
 assert.equal(C.parse('Tuvasa gets +1/+1 for each enchantment you control.', 'Tuvasa the Sunlit').bonus.a, 1, 'a name that Oracle text shortens to its first word');
 assert.equal(C.parse('Bonehoard gets +1/+1 for each enchantment you control.', 'Bonehoard, Thing').bonus.a, 1);
 

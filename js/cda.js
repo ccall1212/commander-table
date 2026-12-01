@@ -3,7 +3,7 @@
  * "…equal to your life total", Tarmogoyf-style "number of card types among cards in all graveyards … toughness is equal to that number plus 1").
  * Pure helpers, no page needed. The number is the card's BASE power/toughness: an Aura that sets a base, or a base set by hand, replaces it, and
  * counters, Equipment and other bonuses add on top (the page does that). Only counts the game can see are read: the battlefield, graveyards, hand
- * size and life totals. Anything else (mana value, the party, a chosen player, colours, "noted" numbers) is left alone and stays manual. */
+ * size and life totals. Anything else (mana value, the party, a chosen player, colors, "noted" numbers) is left alone and stays manual. */
 (function () {
   'use strict';
   const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
@@ -53,7 +53,7 @@
       if (lw === 'permanents' || lw === 'permanent') { out.perm = true; continue; } // "permanent cards in your graveyard": a card that could be a permanent (no instants or sorceries)
       if (TYPE_WORDS[lw]) { types.push(TYPE_WORDS[lw]); continue; }
       if (/^[A-Z][a-z]+s?$/.test(w) && w.length <= 24) { tribes.push(w); continue; } // a creature type: "Elves", "Zombie", "Forests"
-      return null; // something we do not understand (a colour, "noncreature"…): leave it alone
+      return null; // something we do not understand (a color, "noncreature"…): leave it alone
     }
     if (types.length) out.types = types;
     if (tribes.length) out.tribes = tribes;

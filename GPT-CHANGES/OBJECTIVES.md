@@ -74,7 +74,7 @@ Chris (2026-11-19): look through the pre-cons for effects like Sphere Grid. Chos
 
 ### 93. Power/toughness counted from the card's own text — Built, awaiting Chris's test (v0.86.0)
 
-Chris (2026-11-19): Bronze Guardian-style cards ("power is equal to the number of artifacts you control") should work out their number automatically, as the BASE power/toughness (Equipment still adds), including graveyard, hand, opponents' and whole-board counts. Built in `js/cda.js`; the owner publishes the parsed spec as `cda` on the card definition. 53 of the 70 pre-con cards with such a line (mana value, colours, devotion, exile, the party and chosen-player counts stay manual). Order of precedence for the base: set by hand, then an Aura's base, then the count, then the printed number. Next: creature types (v0.87.0).
+Chris (2026-11-19): Bronze Guardian-style cards ("power is equal to the number of artifacts you control") should work out their number automatically, as the BASE power/toughness (Equipment still adds), including graveyard, hand, opponents' and whole-board counts. Built in `js/cda.js`; the owner publishes the parsed spec as `cda` on the card definition. 53 of the 70 pre-con cards with such a line (mana value, colors, devotion, exile, the party and chosen-player counts stay manual). Order of precedence for the base: set by hand, then an Aura's base, then the count, then the printed number. Next: creature types (v0.87.0).
 
 ### 94. "Gets +N/+N for each …" cards — Built, awaiting Chris's test (v0.86.1)
 
@@ -118,7 +118,7 @@ Chris (2026-11-19): Dion, Bahamut's Dominant did not give Knights flying. Cause:
 - #48 All ten play-area backgrounds redrawn — v0.78.2.
 - #84 Shroud ability and Lightning Greaves — v0.76.0.
 - #83 Reminders sorted by the turn — v0.75.0.
-- #82 Granted abilities: Equipment/Auras, everyone, opponents; owner names in colour — v0.74.0; temporary effects end with their turn — v0.74.1.
+- #82 Granted abilities: Equipment/Auras, everyone, opponents; owner names in color — v0.74.0; temporary effects end with their turn — v0.74.1.
 - #81 Granted abilities, phase 1 (Sphere Grid etc.) — v0.73.0.
 - #80 Step trackers for Sagas, Classes, Rooms, Battles; grouped menu — v0.72.0.
 - #79 Reminders: replacement effects and cost changes — v0.71.0; word-tag clipping fix — v0.71.1.
@@ -276,4 +276,6 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 
 113. Chris (2026-12-01): Coat of Arms was not automated; now each creature gets +1/+1 per other creature sharing a creature type (v0.92.5, test copy). He also reported Knight Exemplar "not working": it works in my live-site check with real cards (the other Knight got +1/+1 and indestructible), so I asked what he saw. v0.92.4 is published.
 
-114. Chris (2026-12-01): automate Humility, Urborg (each land is a Swamp) and the +1/+1 of lords with a walk ability (Lord of Atlantis); devotion as a manual count (v0.93.0, test copy). Still open from my list of confusing cards: choose-a-type cards (Door of Destinies, Vanquisher's Banner, Metallic Mimic, Cavern of Souls), colour anthems (Crusade), Opalescence, one-shot Craterhoof/Overrun numbers, domain/party counts. v0.92.5 is published.
+114. Chris (2026-12-01): automate Humility, Urborg (each land is a Swamp) and the +1/+1 of lords with a walk ability (Lord of Atlantis); devotion as a manual count (v0.93.0, test copy). Still open from my list of confusing cards: choose-a-type cards (Door of Destinies, Vanquisher's Banner, Metallic Mimic, Cavern of Souls), color anthems (Crusade), Opalescence, one-shot Craterhoof/Overrun numbers, domain/party counts. v0.92.5 is published.
+
+115. Chris (2026-12-02): the game should read card colors (color anthems) and automate the Gods' devotion (Iroas); always spell it "color" (v0.94.0, test copy). Next, agreed: "choose a color / creature type" prompts when such a card enters (dropdown of the deck's creature types plus typing, five color buttons), remembered on the card and shown as a tag, then Door of Destinies, Vanquisher's Banner, Metallic Mimic, Cavern of Souls and color-choosing lands. v0.93.0 is published.

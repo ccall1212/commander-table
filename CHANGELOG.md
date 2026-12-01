@@ -6,10 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.94.0] - 2026-12-02
+
+### Added
+- **The game knows each card's colors.** Cards imported from now on keep their real colors from Scryfall (so a Devoid card is colorless even though it costs colored mana). Cards from decks imported earlier work out their colors from the mana cost, and fetch the real ones from Scryfall once if a color anthem is on the table. Other players see the same colors.
+- **Color anthems are automated.** "White creatures get +1/+1" (Crusade), "Black creatures get +1/+1" (Bad Moon), "Nonblack creatures you control get +1/+1", "Other white creatures you control…", "Colorless creatures…" and the like apply to every matching creature, for both players, live.
+- **The Gods are creatures only at their devotion.** "As long as your devotion to red and white is less than seven, Iroas isn't a creature" (and the other Gods) now works: below the number the God shows a **Not a creature** tag, no power/toughness and no summoning-sickness icon; at the number it becomes a creature again. Devotion is counted from the mana costs of your own permanents (a symbol of any of the named colors counts once), also on the other players' screens. Its other lines ("Creatures you control have menace") keep working.
+
+### Changed
+- **"Color", not "colour", everywhere** in the game, the guide and the notes.
+
 ## [0.93.0] - 2026-12-01
 
 ### Added
-- **Count devotion…** (in the table menu, under Tokens…): shows your devotion to each colour: the mana symbols of that colour in the mana costs of the permanents you control right now. Hybrid symbols count for each of their colours, Phyrexian and {2/W}-style symbols count for their colour; tokens, face-down permanents and turned-over double-faced permanents have none. It is a count for you to use (Gray Merchant, Nykthos, Purphoros…): press **Count again** after things change. Nothing is changed by it.
+- **Count devotion…** (in the table menu, under Tokens…): shows your devotion to each color: the mana symbols of that color in the mana costs of the permanents you control right now. Hybrid symbols count for each of their colors, Phyrexian and {2/W}-style symbols count for their color; tokens, face-down permanents and turned-over double-faced permanents have none. It is a count for you to use (Gray Merchant, Nykthos, Purphoros…): press **Count again** after things change. Nothing is changed by it.
 - **Humility is automated.** "All creatures lose all abilities and have base power and toughness 1/1" makes every creature on the table a base 1/1 with its printed ability icons hidden (counters, Auras and other bonuses still add), for both players, and lifts when Humility leaves. Similar "lose all abilities" lines (without the base 1/1) work too.
 - **Urborg, Tomb of Yawgmoth ("Each land is a Swamp in addition to its other land types")** and similar cards: every land on the table, both players', gets the extra Swamp type (shown as a type tag) and counts as a Swamp for other cards.
 - **Lords that also give a walk ability** (Lord of Atlantis: "Other Merfolk get +1/+1 and have islandwalk") now give their +1/+1 (the walk ability has no icon, so it is skipped).
@@ -137,14 +147,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - **"Gets +1/+1 for each …" cards.** Moon-Vigil Adherents (a 0/0 that "gets +1/+1 for each creature you control and each creature card in your graveyard") did not change at all. Cards that pump themselves per counted thing now work out the bonus for you and keep it current, on top of whatever the base is: Moon-Vigil Adherents, Multani, Jarad, Wight of the Reliquary, Borderland Behemoth ("+4/+4 for each other Giant"), Akiri and Storm-Kiln Artist (artifacts), Aura Gnarlid, Yavimaya Enchantress, Rolling Hamsphere and "gets +X/+X, where X is the number of …". **Auras and Equipment** that do this count too: Crown of Skemfar (Elves), Ethereal Armor and Tempest Technique (enchantments), Cranial Plating and Adaptive Omnitool (artifacts), Lashwrithe (Swamps), Blackblade Reforged (lands), Empyrial Plate (cards in your hand), Kemba's Banner and Crown of Gondor (creatures), Nettlecyst and All That Glitters, Bonehoard (creature cards in all graveyards).
 - **More things it can count:** the counters on the card itself (Mace of the Valiant, Lion Sash, Gavel of the Righteous, Rose Tyler), the Auras and Equipment attached to it (Kor Spiritdancer, Gunner Conscript, Strong Back), the number of opponents you have (Blazing Sunsteel), and creatures with a counter on them (High Sentinels of Arashin). Names that the card text shortens to the first word ("Tuvasa the Sunlit" is "Tuvasa") now match.
-- This covers 36 of the 66 such pre-con cards; the rest need things the game cannot see (colours, experience or poison counters, mana value, "greatest power", exiled cards) and stay manual.
+- This covers 36 of the 66 such pre-con cards; the rest need things the game cannot see (colors, experience or poison counters, mana value, "greatest power", exiled cards) and stay manual.
 
 ## [0.86.0] - 2026-11-19
 
 ### Added
-- **Power/toughness counted from the card's own text.** A card whose power and/or toughness is "equal to the number of …" now works it out for you and keeps it up to date as the game changes, for every player. Examples: **Bronze Guardian** (artifacts you control), **Master of Etherium**, **Avalanche of Sector 7** (artifacts your opponents control), land and creature counters (Rubblehulk, Wayfaring Temple, Adeline), **graveyard counters** (Mortivore, Splinterfright, Lord of Extinction, Consuming Aberration, Spellheart Chimera), the **Goyfs** ("number of card types among cards in all graveyards", toughness one more), cards in your hand (Psychosis Crawler), your life total (Serra Avatar), "twice the number of creatures", Elves plus Elf cards in your graveyard, differently named lands and more: 53 of the 70 pre-con cards that define their own power or toughness this way. The rest (mana value, colours, devotion, the party, a chosen player, exile, "noted" numbers) stay manual.
+- **Power/toughness counted from the card's own text.** A card whose power and/or toughness is "equal to the number of …" now works it out for you and keeps it up to date as the game changes, for every player. Examples: **Bronze Guardian** (artifacts you control), **Master of Etherium**, **Avalanche of Sector 7** (artifacts your opponents control), land and creature counters (Rubblehulk, Wayfaring Temple, Adeline), **graveyard counters** (Mortivore, Splinterfright, Lord of Extinction, Consuming Aberration, Spellheart Chimera), the **Goyfs** ("number of card types among cards in all graveyards", toughness one more), cards in your hand (Psychosis Crawler), your life total (Serra Avatar), "twice the number of creatures", Elves plus Elf cards in your graveyard, differently named lands and more: 53 of the 70 pre-con cards that define their own power or toughness this way. The rest (mana value, colors, devotion, the party, a chosen player, exile, "noted" numbers) stay manual.
 - **The count is the base.** Counters, Equipment, Auras and manual changes still add on top, and a base power/toughness set by an Aura (a frog) or by hand replaces the count. Hover the badge: it says the number was counted from the card's own text.
-- Counts the game cannot see stay manual: mana value, colours ("green permanents"), the party, a chosen player, noted numbers.
+- Counts the game cannot see stay manual: mana value, colors ("green permanents"), the party, a chosen player, noted numbers.
 
 ## [0.85.0] - 2026-11-19
 
@@ -255,7 +265,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   - **Everyone's creatures:** "All creatures have haste", "Each creature has trample", "Other creatures have vigilance", "All Sliver creatures have flying".
   - **Opponents' creatures:** "Creatures your opponents control have defender" (and "you don't control"), applied only to the other players' creatures.
   When several cards grant different abilities they are listed in the same order on every screen.
-- **Who owns it, in their colour.** Hovering a granted icon shows the ability, the card that grants it and its **owner's name in their player colour**. In the **Reminders** panel the owner's name next to an opponent's card is now in their colour too.
+- **Who owns it, in their color.** Hovering a granted icon shows the ability, the card that grants it and its **owner's name in their player color**. In the **Reminders** panel the owner's name next to an opponent's card is now in their color too.
 
 ## [0.73.0] - 2026-11-06
 
@@ -338,7 +348,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - **Death screens.** A player who concedes has their own board turn dark and grey with a skull and crossbones over it (the rest of the screen stays normal so they can keep watching), and everyone else sees the skull over that player's board. Restoring the player removes it.
-- **Victory screen.** When every player but one has conceded, everyone at the table sees a celebration with a trophy, confetti and the winner's name in their colour. Close it with the button or Esc (it is per player); the host also gets **Start a new game**. Only concessions count, restoring a conceded player takes the screen away, and the log records the win.
+- **Victory screen.** When every player but one has conceded, everyone at the table sees a celebration with a trophy, confetti and the winner's name in their color. Close it with the button or Esc (it is per player); the host also gets **Start a new game**. Only concessions count, restoring a conceded player takes the screen away, and the log records the win.
 
 ## [0.64.0] - 2026-11-04
 
@@ -623,7 +633,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.93.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.94.0...HEAD
+[0.94.0]: https://github.com/ccall1212/commander-table/compare/v0.93.0...v0.94.0
 [0.93.0]: https://github.com/ccall1212/commander-table/compare/v0.92.5...v0.93.0
 [0.92.5]: https://github.com/ccall1212/commander-table/compare/v0.92.4...v0.92.5
 [0.92.4]: https://github.com/ccall1212/commander-table/compare/v0.92.2...v0.92.4
@@ -966,7 +977,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Hovering a tile greys it out and shows an eye; click anywhere on it to view that board big. The life +/- buttons still work without opening it.
 - The right-hand column is wider (about a quarter of the screen), and your own YOU tile is slim while you look at your own board.
 
-- Commander damage moved into the life menu (the ▾ under your life, like EDHPlay). It's grouped by player in that player's colour, with each commander's damage and − / + buttons (you can change yours and the damage your commander deals). The coloured chips beside the life total are gone; the ▾ shows ⚔ and the highest damage when there is any (red at 21). The menu floats above the board, so it is never cut off.
+- Commander damage moved into the life menu (the ▾ under your life, like EDHPlay). It's grouped by player in that player's color, with each commander's damage and − / + buttons (you can change yours and the damage your commander deals). The colored chips beside the life total are gone; the ▾ shows ⚔ and the highest damage when there is any (red at 21). The menu floats above the board, so it is never cut off.
 
 ### Fixed
 - Boards in the Top and Grid layouts shrank in 0.10.0 because space was reserved for the hand and piles strip. The reserved space now only applies to Sidebar and Focus, where it costs nothing, so Top and Grid boards are full size again.

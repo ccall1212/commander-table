@@ -922,7 +922,7 @@ body.lens-on #pv { display: none; }
 
 /* Hovering a tile greys the whole miniature and shows an eye */
 
-/* ---- Commander damage lives in the life menu (▾), grouped by player in that player's colour ---- */
+/* ---- Commander damage lives in the life menu (▾), grouped by player in that player's color ---- */
 .cdgroup { margin: 2px 0 6px; padding-left: 8px; border-left: 3px solid var(--tc, #888); }
 .cdghead { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--tc, #aaa); margin-bottom: 1px; }
 .cdrow { grid-template-columns: 1fr 34px auto auto; }
@@ -1636,7 +1636,7 @@ body.me-out #myBf .board { filter: grayscale(.9) brightness(.45); }
 
 .mark-row.granted .cmark { outline: 1.5px dotted #8fe3b0; outline-offset: 1px; border-radius: 4px; }
 
-/* Tooltip for granted icons: names the card and its owner (in their colour). */
+/* Tooltip for granted icons: names the card and its owner (in their color). */
 .mark-tip { position: fixed; z-index: 100000; max-width: 280px; padding: 6px 9px; border-radius: 8px; background: rgba(12, 15, 22, .97); border: 1px solid #3a4256; color: #e8ecf4; font-size: 12px; line-height: 1.35; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .55); }
 .mark-tip[hidden] { display: none; }
 .mark-tip b { font-weight: 700; }

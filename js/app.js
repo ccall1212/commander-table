@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.93.0';
+const APP_VERSION = '0.94.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -121,7 +121,8 @@ function markEntries(c) {
   // Abilities this card has lost to another permanent (Colossus Hammer's "loses flying"): their icons are hidden, whether printed, ticked by hand or granted.
   const lost = id => !!(c && c.ls && (c.ls.ids.includes(id) || (c.ls.all && !c.ls.keep.includes(id) && CARD_MARK_BY_ID[id] && CARD_MARK_BY_ID[id].kind === 'ability')));
   const hasty = perm.includes('haste') || temp.includes('haste') || (c && Array.isArray(c.gr) && c.gr.some(g => g && g.id === 'haste'));
-  const shownPerm = (c && c.t) || hasty ? perm.filter(id => id !== 'sick') : perm;
+  const notCreature = !!(c && Array.isArray(c.ty) && c.ty.some(t => t && t.label === 'Not a creature')); // a God below its devotion is not a creature, so it is not summoning sick
+  const shownPerm = (c && c.t) || hasty || notCreature ? perm.filter(id => id !== 'sick') : perm;
   const ty = (c && Array.isArray(c.ty) ? c.ty : []).map(t => ({ id: 't:' + t.label, temp: false, granted: true, from: t.from })); // type tags other cards give ("Frog", "All types")
   return shownPerm.filter(id => !lost(id)).map(id => ({ id, temp: false })).concat(temp.filter(id => !lost(id)).map(id => ({ id, temp: true })), gr.filter(g => !lost(g.id)), ty).slice(0, MAX_CARD_MARKS * 2);
 }
@@ -391,16 +392,16 @@ function regionKey(c, d) {
 // that adds no mana. Basic lands without rules text use their land type (Forest = G).
 function landManaKey(d) {
   if (!d) return '';
-  const text = d.oracle || '', colours = new Set();
+  const text = d.oracle || '', colors = new Set();
   for (const clause of text.match(/\bAdd\b[^.\n]*/g) || []) {
-    for (const m of clause.matchAll(/\{([WUBRGC])\}/g)) colours.add(m[1]);
-    if (/any (color|type)/i.test(clause)) colours.add('*');
+    for (const m of clause.matchAll(/\{([WUBRGC])\}/g)) colors.add(m[1]);
+    if (/any (color|type)/i.test(clause)) colors.add('*');
   }
-  if (!colours.size) {
+  if (!colors.size) {
     const basic = { Plains: 'W', Island: 'U', Swamp: 'B', Mountain: 'R', Forest: 'G', Wastes: 'C' };
-    for (const [word, letter] of Object.entries(basic)) if (new RegExp('\\b' + word + '\\b').test(d.type || '') && /Basic/.test(d.type || '')) colours.add(letter);
+    for (const [word, letter] of Object.entries(basic)) if (new RegExp('\\b' + word + '\\b').test(d.type || '') && /Basic/.test(d.type || '')) colors.add(letter);
   }
-  return [...colours].sort().join('');
+  return [...colors].sort().join('');
 }
 // Cards that pile up in one spot: identical tokens, and lands that tap for the same mana. '' = does not stack.
 function stackKey(c, d, key) {
@@ -1378,6 +1379,7 @@ function acceptGivenDef(raw) {
   const d = Object.assign({}, raw);
   ['oracle', 'mana'].forEach(k => { if (typeof d[k] !== 'string') delete d[k]; else d[k] = d[k].slice(0, k === 'oracle' ? 6000 : 120); });
   ['loyalty', 'defense'].forEach(k => { if (d[k] != null) d[k] = String(d[k]).slice(0, 12); });
+  ['colors', 'backColors'].forEach(k => { if (Array.isArray(d[k])) d[k] = d[k].filter(x => /^[WUBRG]$/.test(x)).slice(0, 5); else delete d[k]; });
   const have = S.me.defs[d.id];
   if (!have) S.me.defs[d.id] = d;
   else if (typeof have.oracle !== 'string' && typeof d.oracle === 'string') { ['oracle', 'mana', 'loyalty', 'defense'].forEach(k => { if (d[k] != null && have[k] == null) have[k] = d[k]; }); grantEpoch++; }
@@ -1387,9 +1389,10 @@ const textAsked = new Set(), textQueue = [];
 let textBusy = false;
 function healMissingText() {
   if (!S.me || typeof Deck === 'undefined' || typeof Deck.toDef !== 'function') return;
+  const needColors = !!(grantCache.map && grantCache.map.usesColors); // a color anthem is on the table: cards of older decks need their real colors
   for (const z of ['battlefield', 'hand', 'graveyard', 'exile', 'command']) for (const c of S.me.zones[z] || []) {
     const d = c && c.id ? S.me.defs[c.id] : null;
-    if (!d || typeof d.oracle === 'string' || d.isToken || textAsked.has(d.id) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(d.id)) continue;
+    if (!d || (typeof d.oracle === 'string' && !(needColors && d.colors === undefined)) || d.isToken || textAsked.has(d.id) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(d.id)) continue;
     textAsked.add(d.id); textQueue.push(d.id);
   }
   if (textQueue.length && !textBusy) { textBusy = true; setTimeout(nextMissingText, 150); }
@@ -1401,6 +1404,7 @@ function nextMissingText() {
     const d = S.me && S.me.defs[id], full = card && Deck.toDef(card);
     if (!d || !full || typeof full.oracle !== 'string') return;
     ['oracle', 'mana', 'loyalty', 'defense', 'backPt'].forEach(k => { if (full[k] != null && d[k] == null) d[k] = full[k]; });
+    ['colors', 'backColors'].forEach(k => { if (Array.isArray(full[k]) && d[k] === undefined) d[k] = full[k]; });
     grantEpoch++; render(); doPublish();
   }).catch(() => { textAsked.delete(id); }).then(() => setTimeout(nextMissingText, 150));
 }
@@ -3717,8 +3721,8 @@ function toggleShareCard(iid) {
     return [show ? `showed a card from their hand to ${pname(to)}` : `stopped showing a card to ${pname(to)}`]; // never names the card
   }, { noUndo: true });
 }
-// Devotion (Gray Merchant, Nykthos, Purphoros…): the mana symbols of one colour among the mana costs of the permanents I control. Counted when asked, never kept up to date.
-// A hybrid symbol counts for each of its colours, Phyrexian and {2/W} symbols count for their colour, generic and colourless symbols for none; face-down permanents,
+// Devotion (Gray Merchant, Nykthos, Purphoros…): the mana symbols of one color among the mana costs of the permanents I control. Counted when asked, never kept up to date.
+// A hybrid symbol counts for each of its colors, Phyrexian and {2/W} symbols count for their color, generic and colorless symbols for none; face-down permanents,
 // tokens and a double-faced permanent turned over have no mana cost.
 function devotionCounts() {
   const out = { W: 0, U: 0, B: 0, R: 0, G: 0 };
@@ -3726,8 +3730,8 @@ function devotionCounts() {
     const d = defOf(c);
     if (c.fd || !d || !d.mana || (c.fl && d.backName)) continue;
     for (const sym of String(d.mana).split(' // ')[0].match(/\{[^}]+\}/g) || []) {
-      const colours = new Set(sym.slice(1, -1).toUpperCase().split('/').filter(x => x.length === 1 && 'WUBRG'.includes(x)));
-      colours.forEach(k => { out[k]++; });
+      const colors = new Set(sym.slice(1, -1).toUpperCase().split('/').filter(x => x.length === 1 && 'WUBRG'.includes(x)));
+      colors.forEach(k => { out[k]++; });
     }
   }
   return out;
@@ -3736,7 +3740,7 @@ function showDevotion() {
   if (!S.me) return;
   const names = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
   const body = () => { const n = devotionCounts(); return `<table class="devotion-table">${Object.keys(names).map(k => `<tr><th scope="row">Devotion to ${names[k]}</th><td data-devotion="${k}"><b>${n[k]}</b></td></tr>`).join('')}</table>`; };
-  const dlg = UI.modal({ title: 'Devotion', className: 'w-devotion', html: `<div class="devotion-body">${body()}</div><p class="muted small">Counts the mana symbols in the mana costs of the permanents you control right now (hybrid symbols count for each of their colours; tokens, face-down permanents and turned-over double-faced permanents have none). It is a count for you to use, nothing is changed.</p><div class="modal-actions"><button type="button" data-a="devrefresh">Count again</button></div>` });
+  const dlg = UI.modal({ title: 'Devotion', className: 'w-devotion', html: `<div class="devotion-body">${body()}</div><p class="muted small">Counts the mana symbols in the mana costs of the permanents you control right now (hybrid symbols count for each of their colors; tokens, face-down permanents and turned-over double-faced permanents have none). It is a count for you to use, nothing is changed.</p><div class="modal-actions"><button type="button" data-a="devrefresh">Count again</button></div>` });
   dlg.el.querySelector('[data-a="devrefresh"]').onclick = () => { dlg.el.querySelector('.devotion-body').innerHTML = body(); };
 }
 function showShareDialog() {
@@ -4978,7 +4982,7 @@ function myZonesHTML() {
       <div class="zcard cmdcards">${cmd.map(c => cardHTML(c, defOf(c), { mine: true, pid: S.pid, zone: 'command' })).join('')}</div></div>`;
 }
 // Life box + expandable counters panel (EDHPlay style). Mine is editable; opponents' life +/- sends a request.
-// The ▾ menu: commander damage (grouped by player, in their colour) and the other player counters.
+// The ▾ menu: commander damage (grouped by player, in their color) and the other player counters.
 function ctrPanelHTML(pid) {
   const mine = pid === S.pid;
   const p = mine ? null : S.players[pid];
@@ -6035,7 +6039,7 @@ function bindGame() {
     if (head) { const pid = head.dataset.phead || head.parentElement.dataset.opp; if (pid) playerMenu(e.clientX, e.clientY, pid); return; }
     if (e.target.closest('#myBf, .opp.mytile .obf')) mainMenu(e.clientX, e.clientY);
   });
-  // Granted icons: a small tooltip that names the card giving it and its owner, in the owner's colour.
+  // Granted icons: a small tooltip that names the card giving it and its owner, in the owner's color.
   const markTipEl = () => { let t = $('#markTip'); if (!t) { t = document.createElement('div'); t.id = 'markTip'; t.className = 'mark-tip'; t.hidden = true; document.body.appendChild(t); } return t; };
   const hideMarkTip = () => { const t = $('#markTip'); if (t) t.hidden = true; };
   g.addEventListener('mouseover', e => {
