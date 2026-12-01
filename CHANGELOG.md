@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.95.1] - 2026-12-02
+
+### Fixed
+- **A God could stay "Not a creature" when its devotion was really high.** The game counts devotion from the mana costs of the God controller's permanents. A player who has not reloaded the page since v0.94.0 publishes their permanents **without** mana costs, so the other players counted devotion 0 for that player's God. Now, when a player's devotion cannot be known, the God is left a creature instead of being hidden as "Not a creature".
+- **You can say the devotion is enough.** Right-click your God → **Count as a creature (devotion met)** (it also shows what the game counted, for example "6 of seven"). Click it again to go back to counting. Other players see the result.
+
 ## [0.95.0] - 2026-12-02
 
 ### Added
@@ -640,7 +646,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.95.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.95.1...HEAD
+[0.95.1]: https://github.com/ccall1212/commander-table/compare/v0.95.0...v0.95.1
 [0.95.0]: https://github.com/ccall1212/commander-table/compare/v0.94.0...v0.95.0
 [0.94.0]: https://github.com/ccall1212/commander-table/compare/v0.93.0...v0.94.0
 [0.93.0]: https://github.com/ccall1212/commander-table/compare/v0.92.5...v0.93.0

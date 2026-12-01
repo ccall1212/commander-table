@@ -33,13 +33,16 @@
     return Array.isArray(list) ? list : (back ? [] : manaColors(def.mana));
   }
   // Devotion to some colors: the mana symbols of those colors among the mana costs of a player's permanents (a symbol of any of the colors counts once).
+  // null when it cannot be known: a player on an older version publishes their permanents without mana costs.
   function devotion(entries, colors) {
-    let n = 0;
+    let n = 0, unknown = false;
     (entries || []).forEach(e => {
-      if (!e || !e.c || e.c.fd || !e.def || !e.def.mana || (e.c.fl && e.def.backName)) return;
+      if (!e || !e.c || e.c.fd || !e.def) return;
+      if (e.def.mana === undefined && !e.def.isToken && !/\b(?:Land|Token)\b/.test(String(e.def.type || ''))) unknown = true;
+      if (!e.def.mana || (e.c.fl && e.def.backName)) return;
       (String(e.def.mana).split(' // ')[0].match(/\{[^}]+\}/g) || []).forEach(sym => { if (sym.slice(1, -1).toUpperCase().split('/').some(k => colors.includes(k))) n++; });
     });
-    return n;
+    return unknown ? null : n;
   }
   const MINUS = '[-\\u2212]';
   // Ability words and their dash may come first ("Lieutenant — …", "The Will of the Hive Mind — …", "Jump — …").
@@ -446,7 +449,11 @@
     if (w.untapped && s.e.c.t) return false;
     if (w.commander && !board.entries.some(x => x && x.c && x.c.cmd && !x.c.fd)) return false;
     if (w.selfLevel && Math.max(1, (s.e.c.tk | 0) || 1) < w.selfLevel) return false; // a Class that has not reached that level yet
-    if (w.devotionBelow && devotion(board.entries, w.devotionBelow.colors) >= w.devotionBelow.n) return false; // a God works only while its controller's devotion is below the number
+    if (w.devotionBelow) { // a God is not a creature only while its controller's devotion is below the number; "count as a creature" (set by hand) and a devotion that cannot be known leave it a creature
+      if (s.e.c.dv) return false;
+      const d = devotion(board.entries, w.devotionBelow.colors);
+      if (d === null || d >= w.devotionBelow.n) return false;
+    }
     if (w.selfCounters) {
       const ctr = s.e.c.c || {}, want = w.selfCounters.name.toLowerCase();
       const n = want === 'any' ? Object.values(ctr).reduce((a, v) => a + (v > 0 ? v : 0), 0) : Object.entries(ctr).reduce((a, [k, v]) => a + (k.toLowerCase() === want && v > 0 ? v : 0), 0);

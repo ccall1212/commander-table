@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const ctx = { window: {} }; vm.createContext(ctx);
 for (const f of ['station', 'grants']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/' + f + '.js'), 'utf8'), ctx);
 const G = ctx.window.CTGrants, plain = v => JSON.parse(JSON.stringify(v));
-const def = (id, type, extra) => Object.assign({ id, face: id, type, oracle: '' }, extra);
+const def = (id, type, extra) => Object.assign({ id, face: id, type, oracle: '', mana: '' }, extra); // a real definition always carries its mana cost (empty for a land)
 const e = (iid, d, c) => ({ c: Object.assign({ iid, c: {} }, c || {}), def: d });
 const bonus = (m, k) => { const v = m.pt.get(k); return v ? v.dp + '/' + v.dt : 'none'; };
 
@@ -65,6 +65,12 @@ assert.match(god().types.get('A|i').line, /Legendary Enchantment — God/, 'the 
 assert.equal((god().get('A|c') || []).map(x => x.id).join(), 'menace', 'its own "creatures you control have menace" still works');
 assert.equal((god().get('A|i') || []).length, 0, 'but it does not give itself menace while it is not a creature');
 assert.equal((seven.get('A|i') || []).map(x => x.id).join(), 'menace', 'and does once it is');
+// a devotion that cannot be known (another player's older version publishes no mana costs) leaves the God a creature; "count as a creature" (set by hand) does too
+assert.equal(isCreature(god(e('unk', def('Unknown cost', 'Creature', { mana: undefined }), {}))), false, "a permanent without a published mana cost: the devotion is unknown, so Iroas stays a creature");
+assert.equal(G.devotion([e('a', def('A', 'Creature', { mana: '{R}' })), e('b', def('B', 'Creature', { mana: undefined }))], ['R']), null, 'the count says it cannot know');
+assert.equal(G.devotion([e('a', def('A', 'Creature', { mana: '{R}' })), e('l', def('Forest', 'Basic Land — Forest')), e('t', def('Token', 'Token Creature', { isToken: true }))], ['R']), 1, 'lands and tokens have no cost and do not make it unknown');
+const forced = G.forBoards([{ pid: 'A', entries: [e('i', iroas, { dv: 1 }), e('c', def('Bear', 'Creature — Bear'))] }], {});
+assert.equal(isCreature(forced), false, 'counted as a creature by hand: devotion 2 is not enough, but the flag says it is');
 // face-down and tokens add no devotion; a published copy keeps the condition
 assert.equal(isCreature(god(e('f', def('Hidden', 'Creature', { mana: '{R}{R}{R}{R}{R}{R}' }), { fd: true }))), true, 'a face-down permanent has no mana cost');
 const pubI = { id: 'iroas', face: 'Iroas, God of Victory', type: 'Legendary Enchantment Creature — God', mana: '{2}{R}{W}', gr: plain(G.parseCard(iroas)) };

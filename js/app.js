@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.95.0';
+const APP_VERSION = '0.95.1';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -598,7 +598,7 @@ function pubCard(c) {
   const pos = { x: c.x, y: c.y, att: c.att || null };
   if (c.fd) return Object.assign({ iid: c.iid, fd: 1, t: c.t ? 1 : 0, c: c.c, st: c.st || [], ts: c.ts || [], tp: c.tp || 0, tt: c.tt || 0, tb: c.tb || undefined, own: c.own, tok: c.tok ? 1 : 0, xp: c.xp ? 1 : undefined }, pos);
   return Object.assign({ iid: c.iid, id: c.id, t: c.t ? 1 : 0, fl: c.fl ? 1 : 0, c: c.c, st: c.st || [], ts: c.ts || [], tp: c.tp || 0, tt: c.tt || 0, tb: c.tb || undefined, own: c.own, tok: c.tok ? 1 : 0, cmd: c.cmd ? 1 : 0, cp: c.cp ? 1 : 0,
-    pb: c.pb || undefined, dp: c.dp || 0, dt: c.dt || 0, xp: c.xp ? 1 : undefined, tk: c.tk || undefined, sx: c.sx && c.sx.length ? c.sx : undefined, tys: c.tys && c.tys.length ? c.tys : undefined, ch: c.ch || undefined }, pos);
+    pb: c.pb || undefined, dp: c.dp || 0, dt: c.dt || 0, xp: c.xp ? 1 : undefined, tk: c.tk || undefined, sx: c.sx && c.sx.length ? c.sx : undefined, tys: c.tys && c.tys.length ? c.tys : undefined, ch: c.ch || undefined, dv: c.dv ? 1 : undefined }, pos);
 }
 function topIsRevealed(m) {
   const top = m && m.zones && m.zones.library && m.zones.library[0];
@@ -1143,7 +1143,7 @@ function cleanCards(a, n = 400) {
     y: Number.isFinite(+x.y) && x.y !== null ? clamp(Math.round(+x.y), 0, BH_MAX - CH) : undefined,
     att: isObj(x.att) && typeof x.att.p === 'string' && typeof x.att.i === 'string' ? { p: x.att.p.slice(0, 40), i: x.att.i.slice(0, 40) } : null,
     pb: typeof x.pb === 'string' && /^-?\d{1,6}\/-?\d{1,6}$/.test(x.pb) ? x.pb : undefined, xp: x.xp ? 1 : undefined, tk: clamp(num(x.tk), 0, 99) || undefined, tn: typeof x.tn === 'string' ? x.tn.slice(0, 90) : undefined, sx: (a => (a.length ? a : undefined))(cleanMarks(x.sx).filter(id => CARD_MARK_BY_ID[id] && CARD_MARK_BY_ID[id].kind === 'ability')),
-    dp: clamp(num(x.dp), -999999, 999999), dt: clamp(num(x.dt), -999999, 999999), tys: cleanTypes(x.tys), ch: typeof CTChoice === 'undefined' ? undefined : CTChoice.clean(x.ch), st: cleanMarks(x.st), ts: cleanMarks(x.ts), tp: clamp(num(x.tp), -999999, 999999), tt: clamp(num(x.tt), -999999, 999999), tb: typeof x.tb === 'string' && /^-?\d{1,6}\/-?\d{1,6}$/.test(x.tb) ? x.tb : undefined
+    dp: clamp(num(x.dp), -999999, 999999), dt: clamp(num(x.dt), -999999, 999999), tys: cleanTypes(x.tys), ch: typeof CTChoice === 'undefined' ? undefined : CTChoice.clean(x.ch), dv: x.dv ? 1 : undefined, st: cleanMarks(x.st), ts: cleanMarks(x.ts), tp: clamp(num(x.tp), -999999, 999999), tt: clamp(num(x.tt), -999999, 999999), tb: typeof x.tb === 'string' && /^-?\d{1,6}\/-?\d{1,6}$/.test(x.tb) ? x.tb : undefined
   })) : [];
 }
 const numMap = o => (isObj(o) ? Object.fromEntries(Object.entries(o).slice(0, 40).map(([k, v]) => [String(k).slice(0, 90), num(v)])) : {});
@@ -3603,6 +3603,14 @@ function cardMenu(x, y, iid) {
     if (c.att) items.push({ label: 'Unattach', onClick: () => unattach(iid) });
     items.push({ label: attachable ? (/Equipment/.test(d.type || '') ? 'Equip to…' : 'Enchant / attach to…') : 'Attach to…', hint: CTHotkeys.key('attach'), onClick: () => startAttach(iid) });
     { const trk = typeof CTTracks === 'undefined' ? null : CTTracks.describe(d); if (trk && trk.kind === 'station' && !c.fd) items.push({ label: 'Station: tap a creature…', hint: 'charge counters = its power', onClick: () => stationFrom(iid, x, y) }); }
+    { // a God ("As long as your devotion to red and white is less than seven, … isn't a creature"): shows what the game counts and lets you say the devotion is enough
+      const fi = faceInfo(c), gm = !c.fd && fi && typeof CTGrants !== 'undefined' ? /\bdevotion to ((?:white|blue|black|red|green)(?: and (?:white|blue|black|red|green))?) is less than (\w+)/i.exec(fi.oracle) : null;
+      if (gm) {
+        const keys = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' }, colors = gm[1].toLowerCase().split(' and ').map(w => keys[w]);
+        const have = CTGrants.devotion(S.me.zones.battlefield.map(x => ({ c: x, def: defOf(x) })), colors);
+        items.push({ label: 'Count as a creature (devotion met)', hint: `${have === null ? '?' : have} of ${gm[2]}`, checked: !!c.dv, onClick: () => act(() => { if (c.dv) delete c.dv; else c.dv = 1; return [c.dv ? 'counted {0} as a creature (devotion met)' : 'went back to counting the devotion of {0}', [defOf(c)]]; }) });
+      }
+    }
     { const kinds = chosenKinds(c); if (kinds.length && !c.fd) items.push({ label: c.ch ? `Chosen: ${CTChoice.label(c.ch)} \u2014 change\u2026` : (kinds[0].k === 'color' ? 'Choose a color\u2026' : kinds[0].k === 'land' ? 'Choose a basic land type\u2026' : 'Choose a creature type\u2026'), onClick: () => askChoice(iid, kinds[0].k) }); }
     if (d.imgBack || d.backName) items.push({ label: 'Transform / flip', hint: CTHotkeys.key('flip'), onClick: () => flip(iid) });
     items.push({ sep: true });

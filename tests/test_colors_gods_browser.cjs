@@ -48,6 +48,15 @@ const IROAS = "Indestructible\nAs long as your devotion to red and white is less
     await mk(son, [['sr', 'Creature — Goblin', 'Son Red', '', '1/1', '{R}{R}{R}{R}', ['R']]]);
     await dad.waitForTimeout(600);
     assert.equal(await stat(dad, dadPid, 'iroas'), '', "devotion 6: still not a creature, and the other player's red does not count");
+    // "Count as a creature (devotion met)": the owner can say the devotion is enough (it shows what the game counts)
+    await dad.locator(`.card[data-iid="${dadPid}_giroas"]`).first().click({ button: 'right' });
+    const item = dad.getByRole('menuitem', { name: /Count as a creature \(devotion met\)/ });
+    assert.match(await item.textContent(), /6 of seven/, 'the menu shows the count the game made: ' + await item.textContent());
+    await item.click();
+    await wait(pg => stat(pg, dadPid, 'iroas'), '7/4', 'counted as a creature by hand, on both screens');
+    await dad.locator(`.card[data-iid="${dadPid}_giroas"]`).first().click({ button: 'right' });
+    await dad.getByRole('menuitem', { name: /Count as a creature \(devotion met\)/ }).click();
+    await wait(pg => stat(pg, dadPid, 'iroas'), '', 'back to counting the devotion');
     await mk(dad, [['x3', 'Creature — Human', 'Hybrid Human', '', '1/1', '{R/W}', ['R', 'W']]]);
     await wait(pg => stat(pg, dadPid, 'iroas'), '7/4', 'devotion 7 (a hybrid symbol counts once): Iroas is a creature');
     await dad.evaluate(() => CT.doMove(CT.S.pid + '_gx3', 'graveyard'));
@@ -65,6 +74,13 @@ const IROAS = "Indestructible\nAs long as your devotion to red and white is less
     for (const pg of [dad, son]) { const t0 = Date.now(); let got; while ((got = await stat(pg, dadPid, 'old')) !== '3/3') { if (Date.now() - t0 > 15000) throw new Error('the old card should fetch its colors and become a white 3/3: got ' + got); await pg.waitForTimeout(150); } }
     await dad.evaluate(() => CT.doMove(CT.S.pid + '_gcrusade', 'graveyard'));
     await wait(pg => stat(pg, dadPid, 'sold'), '1/1', 'Crusade left');
+    // a player on an older version publishes no mana costs: the other player cannot know that God's devotion, so it is not hidden as "not a creature" on their screen
+    await son.evaluate(() => { const orig = Deck.slimDef; Deck.slimDef = d => { const o = orig(d); delete o.mana; return o; }; });
+    await son.evaluate(() => { ['sr', 'angel'].forEach(id => CT.doMove(CT.S.pid + '_g' + id, 'graveyard')); }); // Son's earlier red and white permanents leave: his devotion is just the God itself
+    await mk(son, [['iroas2', 'Legendary Enchantment Creature — God', 'Iroas Two', IROAS.replace(/Iroas/g, 'Iroas Two'), '7/4', '{2}{R}{W}', ['R', 'W']]]);
+    await son.waitForTimeout(800);
+    assert.equal(await stat(son, sonPid, 'iroas2'), '', "on Son's own screen his devotion is known (2), so Iroas Two is not a creature");
+    const t0 = Date.now(); let seen; while ((seen = await stat(dad, sonPid, 'iroas2')) !== '7/4') { if (Date.now() - t0 > 12000) throw new Error("Dad cannot know Son's devotion (no mana costs published), so Iroas Two must stay a creature on Dad's screen: got '" + seen + "'"); await dad.waitForTimeout(150); }
     assert.deepEqual(errors, [], 'no page errors');
     console.log('PASS colors and gods (two real browsers): Crusade by real colors (Devoid is colorless, an old card fetches its colors), Iroas is a creature only at devotion 7 counting only its controller, on both screens');
   } finally { await browser.close(); }
