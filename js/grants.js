@@ -325,7 +325,18 @@
       : level > 1 ? Object.assign({}, g, { when: Object.assign({}, g.when || {}, { selfLevel: level }) }) : g); // a Class's lines under a higher level work only once it has reached it
     const lines = typeof window !== 'undefined' && window.CTStation ? window.CTStation.lineTiers(String(oracle || '').split(/\n—\n/)[0]) : String(oracle || '').split(/\n—\n/)[0].split('\n').map(text => ({ text, tier: 0 }));
     lines.forEach(({ text, tier, level }) => {
-      let found = parseAll(text, name);
+      // "Creatures you control of the chosen type get +1/+1" (Vanquisher's Banner), "…of the chosen color": the group is whatever was chosen for the card. The choice is
+      // read when the grant is applied (from the card that gives it), so the grant is kept with a `chosen` marker instead of a type or color.
+      let chosen = null, line = text;
+      if (/\bchosen (?:type|color)\b/i.test(line)) {
+        line = line.replace(/\b(other )?(creatures?) you control of the chosen type\b/i, (m, o, c) => { chosen = 'type'; return (o || '') + 'Chosen ' + c + ' you control'; })
+          .replace(/\b(other )?(creatures?) you control of the chosen color\b/i, (m, o, c) => { chosen = 'color'; return (o || '') + 'Colorless ' + c + ' you control'; })
+          .replace(/^(.+?) is the chosen type in addition to its other types\b.*$/i, (m, who) => { chosen = 'type'; return who + ' is a Chosen in addition to its other creature types.'; });
+      }
+      let found = new RegExp('^(?:' + selfPattern(name) + ') is the chosen type in addition to its other types\\b', 'i').test(text)
+        ? [{ scope: 'self', other: false, filters: {}, cond: null, when: null, abilities: [], pt: null, base: null, lose: [], loseAll: false, chosen: 'type', types: { mode: 'add', M: [], S: ['$chosen'] } }]  // "Adaptive Automaton is the chosen type in addition to its other types"
+        : parseAll(line, name);
+      if (chosen && !(found[0] && found[0].scope === 'self' && found[0].types)) found = found.map(g => { const h = Object.assign({}, g, { filters: Object.assign({}, g.filters) }); h.chosen = chosen; delete h.filters.tribe; delete h.filters.tribes; if (chosen === 'color') delete h.filters.colorless; if (h.types && h.types.S) h.types = Object.assign({}, h.types, { S: h.types.S.map(x => (x === 'Chosen' ? '$chosen' : x)) }); return h; });
       if (!found.length && tier) { // "8+ | Flying, vigilance": the card's own abilities, once it has enough counters
         const own = abilityList(text.replace(/\([^)]*\)/g, ' ').replace(/[.]+$/, '').trim());
         if (own) found = [{ scope: 'self', other: false, filters: {}, cond: null, when: null, abilities: own, pt: null, base: null, lose: [], loseAll: false }];
@@ -356,6 +367,7 @@
       if (f.colorless === true) out.filters.colorless = true;
       if (f.commander === true) out.filters.commander = true;
       if (f.modified === true) out.filters.modified = true;
+      if (g.chosen === 'type' || g.chosen === 'color') out.chosen = g.chosen;
       if (g.shares && typeof g.shares === 'object' && intOrNull(g.shares.dp) !== null && intOrNull(g.shares.dt) !== null) out.shares = { dp: g.shares.dp, dt: g.shares.dt };
       if (g.cond && typeof g.cond.counter === 'string' && /^(?:any|[A-Za-z+\-/0-9' ]{1,21})$/.test(g.cond.counter)) out.cond = { counter: g.cond.counter };
       if (g.when && typeof g.when === 'object') {
@@ -379,7 +391,7 @@
       if (g.types && typeof g.types === 'object') {
         if (g.types.all === true) out.types = { all: true };
         else if (g.types.mode === 'set' || g.types.mode === 'add' || g.types.mode === 'remove') {
-          const M = (Array.isArray(g.types.M) ? g.types.M : []).filter(x => Object.values(MAIN_WORDS).includes(x)).slice(0, 4), S = (Array.isArray(g.types.S) ? g.types.S : []).filter(x => typeof x === 'string' && /^[A-Za-z]{2,24}$/.test(x)).slice(0, 4);
+          const M = (Array.isArray(g.types.M) ? g.types.M : []).filter(x => Object.values(MAIN_WORDS).includes(x)).slice(0, 4), S = (Array.isArray(g.types.S) ? g.types.S : []).filter(x => typeof x === 'string' && (/^[A-Za-z]{2,24}$/.test(x) || (x === '$chosen' && g.chosen === 'type'))).slice(0, 4);
           if (M.length || S.length) out.types = { mode: g.types.mode, M, S };
         }
       }
@@ -388,7 +400,7 @@
     }).filter(Boolean);
   }
   // Does grant g (from the card `src`) apply to the card `c` whose definition is `def`? mods = { modified } facts about c that need the whole board.
-  function applies(g, c, def, isSource, mods) {
+  function applies(g, c, def, isSource, mods, ch) {
     if (!c || !def || c.fd) return false;
     if (g.other && isSource) return false;
     const type = (c.fl && def.backType) || def.type || '', f = g.filters;
@@ -403,6 +415,12 @@
       if (f.colors && !f.colors.some(k => cs.includes(k))) return false;
       if (f.notColors && f.notColors.some(k => cs.includes(k))) return false;
       if (f.colorless && cs.length) return false;
+    }
+    if (g.chosen) { // the type or color chosen for the card that gives the grant
+      if (!ch || (ch.k !== g.chosen && !(g.chosen === 'type' && ch.k === 'land'))) return false; // a chosen basic land type works like a chosen type
+      const addsIt = !!(g.types && g.types.S && g.types.S.includes('$chosen')); // "is the chosen type in addition…": gives the type, so the card need not have it
+      if (g.chosen === 'type' && !addsIt && !everyType && !singular(ch.v).some(t => have.includes(t))) return false;
+      if (g.chosen === 'color' && !cardColors(c, def).includes(ch.v)) return false;
     }
     if (f.notLand && /\bLand\b/.test(type)) return false;
     if (f.commander && !c.cmd) return false;
@@ -461,7 +479,7 @@
       if (g.scope === 'opp' && mine) return false;
       if (g.scope === 'self' && !(s.e === t)) return false;
       if (g.scope === 'attached' && !(s.e.c.att && s.e.c.att.p === b.pid && s.e.c.att.i === t.c.iid)) return false;
-      if (!applies(g, t.c, def, s.e === t, { modified: isModified(b, t) })) return false;
+      if (!applies(g, t.c, def, s.e === t, { modified: isModified(b, t) }, s.e.c.ch)) return false;
       return whenOk(g, s, s.board, ctx);
     };
     // Pass 1: card types and creature types (they come first: "Elves you control" must see a Frog's new type, a Changeling's every type).
@@ -493,7 +511,7 @@
       if (!t || !t.c || !t.def || t.c.fd) return;
       sources.forEach(s => s.gr.forEach(g => {
         if (!g.types || !reaches(g, s, b, t, t.def)) return;
-        applyTypes(ensureFx(b, t), g.types, String(s.e.def.face || s.e.def.name || '').slice(0, 60));
+        applyTypes(ensureFx(b, t), g.chosen === 'type' && g.types.S && g.types.S.includes('$chosen') ? Object.assign({}, g.types, { S: g.types.S.map(x => (x === '$chosen' ? s.e.c.ch.v : x)) }) : g.types, String(s.e.def.face || s.e.def.name || '').slice(0, 60));
       }));
       // Types the player added by hand (Statuses & abilities → Types): "All types" or creature types in addition to the card's own.
       const man = Array.isArray(t.c.tys) ? t.c.tys.filter(x => typeof x === 'string' && /^(?:All types|[A-Za-z' \-]{2,24})$/.test(x)).slice(0, 8) : [];

@@ -1691,3 +1691,10 @@ body.me-out #myBf .board { filter: grayscale(.9) brightness(.45); }
 .devotion-table { border-collapse: collapse; margin: 4px 0 10px; width: 100%; }
 .devotion-table th { text-align: left; font-weight: 500; padding: 5px 16px 5px 0; }
 .devotion-table td { text-align: right; font-size: 1.25rem; padding: 5px 0; min-width: 3ch; }
+
+/* The choice prompt for "choose a color / creature type / basic land type" */
+.w-choice .choice-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 12px; }
+.w-choice .choice-buttons button { padding: 12px 20px; font-size: 1.1rem; border-radius: 10px; cursor: pointer; }
+.w-choice .choice-color.choice-W { background: #f2eed7; color: #222; } .w-choice .choice-color.choice-U { background: #5b8fd6; color: #fff; } .w-choice .choice-color.choice-B { background: #3b3540; color: #fff; }
+.w-choice .choice-color.choice-R { background: #d4573f; color: #fff; } .w-choice .choice-color.choice-G { background: #4f9a5a; color: #fff; }
+.w-choice .choice-type { display: grid; gap: 6px; } .w-choice .choice-type input { padding: 8px 10px; font-size: 1.05rem; }
