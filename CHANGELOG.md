@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.92.4] - 2026-12-01
+
+### Fixed
+- **Keywords printed at the end of a card now get their icons.** Hideous Taskmaster prints "Devoid" first and "Trample, haste, annihilator 1" last, and the game only read keywords at the very start of the text, so Trample and Haste had no icons. A line made only of keywords at the **end** of a card is now read too, so Trample and Haste switch on when it enters (and Haste clears summoning sickness). Annihilator and Devoid still have no icon (annihilator already appears in Reminders). Cards with parts that switch abilities on later (Level up creatures, Station parts, Class levels) are left alone, because their last keyword line belongs to a part.
+
+## [0.92.3] - 2026-12-01
+
+### Added
+- **Click a creature to Station.** After you choose **Station: tap a creature…** on a Spacecraft, you can click one of your untapped creatures on the table (instead of picking it from the list). The cursor becomes a crosshair and your creatures are outlined when you point at them; clicking a card that is not a creature you can tap keeps waiting; **Esc** (or a right-click or a click on empty table) stops. The list in the menu still works.
+
 ## [0.92.2] - 2026-12-01
 
 ### Fixed
@@ -600,7 +610,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.92.2...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.92.4...HEAD
+[0.92.4]: https://github.com/ccall1212/commander-table/compare/v0.92.2...v0.92.4
+[0.92.3]: https://github.com/ccall1212/commander-table/compare/5853c0008e01dc7ad179d8182dd5f656319c32d5...8299fcba540d5445e366f432e1a37e640c2cbfbc
 [0.92.2]: https://github.com/ccall1212/commander-table/compare/v0.92.1...v0.92.2
 [0.92.1]: https://github.com/ccall1212/commander-table/compare/v0.92.0...v0.92.1
 [0.92.0]: https://github.com/ccall1212/commander-table/compare/v0.91.2...v0.92.0

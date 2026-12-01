@@ -34,6 +34,12 @@
       groups.push(got);
     }
     if (/\bSaga\b/.test(String(type || ''))) groups.reverse(); // back to the order printed
+    else {
+      // Some creatures print their keywords last ("Trample, haste, annihilator 1" under the card's text, as on Hideous Taskmaster). Read those too, unless the card has parts
+      // that switch abilities on later (Level up, Station "8+ |", a Class's "Level 2"), where the last keyword line belongs to a part.
+      const partial = /\bLevel up\b|^LEVEL \d|^\d+\+\s*\||:\s*Level \d+\s*$/im.test(front);
+      if (!partial) for (let i = lines.length - 1; i >= groups.length; i--) { const got = lineAbilities(lines[i]); if (!got) break; groups.push(got); }
+    }
     return groups.flat().filter((a, i, all) => all.indexOf(a) === i);
   }
   window.CTKeywords = { fromOracle, lineAbilities, ABILITIES };

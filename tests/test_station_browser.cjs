@@ -76,12 +76,33 @@ const INSPIRIT = "Station (Tap another creature you control: Put charge counters
     // 3. a second Station with a 5-power creature: 8 counters, the 8+ part works for both players
     await dad.locator(sel('ins')).first().click({ button: 'right' });
     await dad.getByRole('menuitem', { name: /Station: tap a creature/ }).click();
-    await dad.getByRole('menuitem', { name: /Ogre — power 5/ }).click();
+    // click mode: the menu lists the creatures, but you can also just click the creature on the table
+    await dad.evaluate(i => { const c = CT.S.me.zones.battlefield.find(x => x.iid === i); CT.act(() => { c.x = 20; c.y = 260; }); }, iid('ogre'));
+    await dad.waitForTimeout(400);
+    await dad.locator('body.stationing').waitFor({ state: 'attached' });
+    await dad.locator(sel('ogre')).first().click();
     for (const pg of [dad, son]) await waitTrack(pg, 'ins', '⚡8', '1+* 8+*');
     for (const pg of [dad, son]) { await waitMarks(pg, 'rock', 'Hexproof|Indestructible', 'the other artifact at 8 counters'); await waitMarks(pg, 'ins', 'Creature|Flying', 'Inspirit itself at 8 counters (Flying, and a Creature tag for what it has become) (it does not give itself the artifacts\' hexproof)'); }
     for (const pg of [dad, son]) await pg.waitForFunction(s => { const b = document.querySelector(s + ' .badges .pt'); return b && [...b.querySelectorAll('.pt-stat')].map(x => x.textContent.trim()).join('/') === '5/5'; }, sel('ins'), { timeout: 8000 }).catch(() => { throw new Error('Inspirit shows 5/5 once it is a creature'); });
     assert.equal(await marks(dad, 'bear'), '', 'creatures that are not artifacts are not affected');
     assert.equal(await dad.evaluate(i => (CT.S.me.zones.battlefield.find(c => c.iid === i).st || []).join(), iid('rock')), '', 'granted abilities are never saved on the card');
+
+    // 3b. click mode only accepts a creature you can tap; a wrong click keeps waiting, Esc cancels, nothing changes
+    await dad.locator(sel('ins')).first().click({ button: 'right' });
+    await dad.getByRole('menuitem', { name: /Station: tap a creature/ }).click();
+    await dad.locator('body.stationing').waitFor({ state: 'attached' });
+    await dad.keyboard.press('Escape'); await dad.keyboard.press('Escape'); // the first closes the list, the second stops waiting for a click
+    await dad.locator('body.stationing').waitFor({ state: 'detached' });
+    await dad.locator(sel('ins')).first().click({ button: 'right' });
+    await dad.getByRole('menuitem', { name: /Station: tap a creature/ }).click();
+    await dad.keyboard.press('Escape'); await dad.keyboard.press('Escape'); await dad.waitForTimeout(100);
+    await dad.locator(sel('ins')).first().click({ button: 'right' });
+    await dad.getByRole('menuitem', { name: /Station: tap a creature/ }).click();
+    await dad.mouse.move(600, 500); await dad.locator(sel('rock')).first().click({ force: true }); // not a creature
+    assert.equal(await dad.evaluate(() => document.body.classList.contains('stationing')), true, 'a click on something that is not a creature keeps waiting');
+    assert.equal(await dad.evaluate(i => JSON.stringify(CT.S.me.zones.battlefield.find(c => c.iid === i).c), iid('ins')), '{"Charge":8}', 'and changes nothing');
+    await dad.keyboard.press('Escape'); await dad.keyboard.press('Escape');
+    await dad.waitForFunction(() => !document.body.classList.contains('stationing'));
 
     // 4. the parts are only a display: clicking one changes nothing; removing Charge counters the ordinary way switches the 8+ effects off
     await dad.locator(sel('ins') + ' .tstep[data-step="1"]').first().click();

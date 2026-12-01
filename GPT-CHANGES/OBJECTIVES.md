@@ -269,3 +269,7 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 109. Chris (2026-12-01): the Station count should be the plain Charge counter chip (no lightning bolt number); Station reported "not working" (the effects do work when Charge counters are added by hand; the Station menu item worked in my live-site check with the real Inspirit and Grizzly Bears, so I asked what he saw) (v0.92.1, test copy).
 
 110. Chris (2026-12-01): a Spacecraft given to you did not offer Station: given cards arrived without rules text, which also hid Saga/Class/grant/reminder automation; fixed (rules text travels with the card; Scryfall recovers older ones). Also: Station parts moved to the left column (v0.92.2, test copy). v0.92.1 is published. Still slim on purpose: board recovery/transfer copies and the defs other players see; check later.
+
+111. Chris (2026-12-01): after choosing Station, also allow clicking the creature on the table (v0.92.3, test copy). v0.92.2 is published.
+
+112. Chris (2026-12-01): Hideous Taskmaster's Trample and Haste had no icons because its keyword line is printed last; keyword-only lines at the end of a card are now read, except on cards with parts (v0.92.4, test copy, includes v0.92.3). Not built, by his choice: icons for Annihilator and Devoid.

@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.92.2';
+const APP_VERSION = '0.92.4';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -293,6 +293,7 @@ const S = {
   arrange: false,   // editing my zone layout
   focus: null,      // opponent pid shown large
   attachFrom: null, // iid waiting for an attach target
+  stationPick: null, // iid of a Spacecraft waiting for me to click the creature to tap for Station
   attachToast: null,
   fit: {},          // 'mode:pid' -> {dw, dh} display size the auto-fit chose for that board
   regionDrag: null,
@@ -4034,17 +4035,46 @@ function setTrackStep(iid, step) {
   }
 }
 // Station (Spacecraft): tap one of my other untapped creatures and put charge counters equal to its power on the Spacecraft (ordinary Charge counters).
-function stationFrom(iid, x, y) {
-  const t = trackOfCard(iid); if (!t || t.trk.kind !== 'station') return;
-  const options = S.me.zones.battlefield.filter(c => c.iid !== iid && !c.fd && !c.att).map(c => {
+function stationOptions(iid) {
+  return S.me.zones.battlefield.filter(c => c.iid !== iid && !c.fd && !c.att).map(c => {
     const d = defOf(c); if (!d) return null;
     const efx = typeFxFor(S.pid, c);
     if (!/Creature/.test((efx && efx.line) || (c.fl && d.backType) || d.type || '')) return null;
     const power = parseInt(String(effPT(c, d, ptGrantFor(S.pid, c), cdaFor(S.pid, c, d)).text).split('/')[0], 10);
     return { c, d, power: Number.isFinite(power) ? Math.max(0, power) : 0 };
   }).filter(Boolean);
+}
+function stationFrom(iid, x, y) {
+  const t = trackOfCard(iid); if (!t || t.trk.kind !== 'station') return;
+  const options = stationOptions(iid);
   if (!options.length) { UI.toast('You have no other creature to tap for Station.'); return; }
-  UI.menu(x, y, options.slice(0, 25).map(o => ({ label: `${dname(o.d)} \u2014 power ${o.power}${o.c.t ? ' (already tapped)' : o.power ? '' : ' (adds no counters)'}`, disabled: !!o.c.t, onClick: () => doStation(iid, o.c.iid, o.power) })));
+  startStationPick(iid); // you can also just click the creature on the table
+  UI.menu(x, y, options.slice(0, 25).map(o => ({ label: `${dname(o.d)} \u2014 power ${o.power}${o.c.t ? ' (already tapped)' : o.power ? '' : ' (adds no counters)'}`, disabled: !!o.c.t, onClick: () => { endStationPick(); doStation(iid, o.c.iid, o.power); } })));
+}
+// Click mode: after choosing Station, click one of your untapped creatures on the table (instead of picking it from the list).
+function startStationPick(iid) {
+  endStationPick();
+  S.stationPick = iid;
+  document.body.classList.add('stationing');
+  S.stationToast = UI.toast('Click one of your untapped creatures to tap it for Station (or pick it from the list). Esc to cancel.', { ms: 20000 });
+}
+function endStationPick() {
+  S.stationPick = null;
+  document.body.classList.remove('stationing');
+  if (S.stationToast && S.stationToast.close) S.stationToast.close();
+  S.stationToast = null;
+}
+// A click on a card while Station waits for a creature. Returns true when the click was used.
+function pickStationCreature(cardEl) {
+  const iid = S.stationPick; if (!iid) return false;
+  const mine = cardEl && cardEl.dataset.pid === S.pid && cardEl.dataset.zone === 'battlefield';
+  if (!mine) { UI.toast('Station needs one of your own creatures on the battlefield.', { kind: 'warn' }); return true; }
+  if (cardEl.dataset.iid === iid) return true;
+  const o = stationOptions(iid).find(x => x.c.iid === cardEl.dataset.iid);
+  if (!o) { UI.toast('That is not a creature you can tap for Station.', { kind: 'warn' }); return true; }
+  if (o.c.t) { UI.toast(`${dname(o.d)} is already tapped.`, { kind: 'warn' }); return true; }
+  endStationPick(); doStation(iid, o.c.iid, o.power);
+  return true;
 }
 function doStation(iid, creatureIid, power) {
   const t = trackOfCard(iid), f = findCard(creatureIid);
@@ -5616,7 +5646,7 @@ function startTargeting(from, more) {
   doPublish(); // solo and host validation must see freshly played cards too
   const source = from ? CTTargeting.endpoint(from, S.players, arrowSeats()) : null;
   if (from && !source) return;
-  endAttach(); hidePreview(); UI.closeMenu();
+  endAttach(); endStationPick(); hidePreview(); UI.closeMenu();
   if (S.targetArrows.length >= CTTargeting.MAX_ARROWS) { UI.toast('Clear some arrows before adding more.'); return; }
   S.arrowControlsDismissed = false;
   // With several cards selected, one arrow goes from every one of them to the target that is picked.
@@ -5894,6 +5924,7 @@ function bindGame() {
   g.addEventListener('click', e => {
     if (Date.now() - S.dragEndAt < 250) return; // the click that ends a drag
     const t = e.target;
+    if (S.stationPick) { const el = t.closest('.board .card'); if (el) { pickStationCreature(el); return; } if (!t.closest('.w-menu')) endStationPick(); return; }
     if (S.attachFrom) {
       const card = t.closest('.board .card');
       const from = S.attachFrom;
@@ -5957,6 +5988,7 @@ function bindGame() {
     e.preventDefault();
     if (S.arrowPick) { endTargeting(); return; }
     if (S.attachFrom) { endAttach(); return; }
+    if (S.stationPick) { endStationPick(); return; }
     // right-click = go back one step on tax, counters, P/T and commander damage
     const tax = e.target.closest('[data-a="tax"]');
     if (tax) { changeTax(tax.dataset.iid, -1); return; }
@@ -6063,7 +6095,7 @@ function bindGame() {
   let touchHoldTimer = null, touchHoldTarget = null, touchHoldFired = false, touchHoldStart = null;
   const clearTouchHold = () => { if (touchHoldTimer) clearTimeout(touchHoldTimer); touchHoldTimer = null; touchHoldTarget = null; touchHoldStart = null; };
   g.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || S.attachFrom || S.arrowPick) return;
+    if (e.button !== 0 || S.attachFrom || S.stationPick || S.arrowPick) return;
     if (S.touchMode && e.pointerType === 'touch') {
       const target = e.target.closest('.badges .pt-stat, .card, [data-pile], [data-phead], .ohead, [data-a="tax"], .ctrs .ctr, .badges .pt');
       if (target) {
@@ -6749,6 +6781,7 @@ function onKey(e) {
   if (boardTransferLock) return;
   if (S.arrowPick) { if (e.key === 'Escape') { endTargeting(); e.preventDefault(); } return; }
   if (e.key === 'Escape' && S.attachFrom) { endAttach(); return; }
+  if (e.key === 'Escape' && S.stationPick) { endStationPick(); return; }
   if (e.key === 'Escape' && S.chatOpen) { setChatPanelOpen(false); e.preventDefault(); return; }
   if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
   if (document.querySelector('.w-backdrop')) return; // a dialog/viewer is open
