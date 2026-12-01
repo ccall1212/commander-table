@@ -647,8 +647,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
 [Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.95.1...HEAD
-[0.95.1]: https://github.com/ccall1212/commander-table/compare/v0.95.0...v0.95.1
-[0.95.0]: https://github.com/ccall1212/commander-table/compare/v0.94.0...v0.95.0
+[0.95.1]: https://github.com/ccall1212/commander-table/compare/v0.94.0...v0.95.1
+[0.95.0]: https://github.com/ccall1212/commander-table/compare/ca2ff92f54db2ed1ce270cf73fe67bef3a4dd40e...df8450349cc70af3ab369f33f658a9dd48fc16b7
 [0.94.0]: https://github.com/ccall1212/commander-table/compare/v0.93.0...v0.94.0
 [0.93.0]: https://github.com/ccall1212/commander-table/compare/v0.92.5...v0.93.0
 [0.92.5]: https://github.com/ccall1212/commander-table/compare/v0.92.4...v0.92.5
