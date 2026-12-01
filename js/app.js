@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.92.1';
+const APP_VERSION = '0.92.2';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1371,6 +1371,38 @@ function onReq(req, from) {
     if (S.me && before !== snapshot()) clearUndo();
   }
 }
+const giveDefOf = d => (typeof Deck.giveDef === 'function' ? Deck.giveDef : Deck.slimDef)(d); // the definition that travels with a card that changes hands (with its rules text)
+// A definition that arrives with a card another player gave me. Keep what is safe to read, and fill in the rules text of one I already hold without it.
+function acceptGivenDef(raw) {
+  const d = Object.assign({}, raw);
+  ['oracle', 'mana'].forEach(k => { if (typeof d[k] !== 'string') delete d[k]; else d[k] = d[k].slice(0, k === 'oracle' ? 6000 : 120); });
+  ['loyalty', 'defense'].forEach(k => { if (d[k] != null) d[k] = String(d[k]).slice(0, 12); });
+  const have = S.me.defs[d.id];
+  if (!have) S.me.defs[d.id] = d;
+  else if (typeof have.oracle !== 'string' && typeof d.oracle === 'string') { ['oracle', 'mana', 'loyalty', 'defense'].forEach(k => { if (d[k] != null && have[k] == null) have[k] = d[k]; }); grantEpoch++; }
+}
+// Cards that reached me without their rules text (given to me by an older version, or kept by a saved game): ask Scryfall once for the text, then redraw.
+const textAsked = new Set(), textQueue = [];
+let textBusy = false;
+function healMissingText() {
+  if (!S.me || typeof Deck === 'undefined' || typeof Deck.toDef !== 'function') return;
+  for (const z of ['battlefield', 'hand', 'graveyard', 'exile', 'command']) for (const c of S.me.zones[z] || []) {
+    const d = c && c.id ? S.me.defs[c.id] : null;
+    if (!d || typeof d.oracle === 'string' || d.isToken || textAsked.has(d.id) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(d.id)) continue;
+    textAsked.add(d.id); textQueue.push(d.id);
+  }
+  if (textQueue.length && !textBusy) { textBusy = true; setTimeout(nextMissingText, 150); }
+}
+function nextMissingText() {
+  const id = textQueue.shift();
+  if (!id) { textBusy = false; return; }
+  fetch('https://api.scryfall.com/cards/' + id).then(r => (r.ok ? r.json() : null)).then(card => {
+    const d = S.me && S.me.defs[id], full = card && Deck.toDef(card);
+    if (!d || !full || typeof full.oracle !== 'string') return;
+    ['oracle', 'mana', 'loyalty', 'defense', 'backPt'].forEach(k => { if (full[k] != null && d[k] == null) d[k] = full[k]; });
+    grantEpoch++; render(); doPublish();
+  }).catch(() => { textAsked.delete(id); }).then(() => setTimeout(nextMissingText, 150));
+}
 function applyPlayerRequest(req, from) {
   if (!isObj(req) || typeof req.k !== 'string') return;
   if (req.k === 'give' || req.k === 'return') {
@@ -1382,7 +1414,7 @@ function applyPlayerRequest(req, from) {
       return;
     }
     act(() => {
-      if (!S.me.defs[d.id]) S.me.defs[d.id] = d;
+      acceptGivenDef(d);
       if (findCard(c.iid)) return null; // already have it (duplicate message)
       const card = { iid: c.iid, id: d.id, own: c.own || from, t: zone === 'battlefield' ? !!c.t : false, fl: false, fd: false, c: zone === 'battlefield' ? c.c : {}, st: zone === 'battlefield' ? c.st : [], ts: zone === 'battlefield' ? c.ts : [], tp: zone === 'battlefield' ? c.tp : 0, tt: zone === 'battlefield' ? c.tt : 0, tb: zone === 'battlefield' ? c.tb : undefined, tok: !!c.tok, cmd: !!c.cmd, cp: !!c.cp };
       if (req.k === 'return' && card.tok && zone !== 'battlefield') return null;
@@ -1402,7 +1434,7 @@ function applyPlayerRequest(req, from) {
     const fd = !!req.fd;
     act(() => {
       if (findCard(c.iid)) return null; // already have it (duplicate message)
-      if (!S.me.defs[d.id]) S.me.defs[d.id] = d;
+      acceptGivenDef(d);
       insertCard({ iid: c.iid, id: d.id, own: c.own || from, t: false, fl: false, fd: fd, c: {}, st: [], ts: [], tp: 0, tt: 0, cmd: !!c.cmd, xp: 1 }, 'exile', {});
       return fd ? [`was given a face-down card in exile by ${pname(from)} (playable by them)`] : [`was given {0} in exile by ${pname(from)} (playable by them)`, [d]];
     }, { noUndo: true });
@@ -3169,7 +3201,7 @@ function giveControl(iid, to, at) {
     if (orphans.length) setTimeout(() => orphanToast(orphans), 0);
     const card = Object.assign({}, f.card); delete card.x; delete card.y; card.att = null;
     if (f.zone !== 'battlefield') { card.t = false; card.fd = false; card.fl = false; card.c = {}; card.st = []; card.ts = []; delete card.tys; card.tp = 0; card.tt = 0; card.tb = undefined; }
-    const req = { k: 'give', card, def: Deck.slimDef(d) };
+    const req = { k: 'give', card, def: giveDefOf(d) };
     if (at) { req.x = at.x; req.y = at.y; }
     sendReq(to, req);
     return [`gave control of {0} to ${pname(to)}${f.zone !== 'battlefield' ? ` (from ${ZL[f.zone]})` : ''}`, [d]];
@@ -3186,7 +3218,7 @@ function giveToExile(iid, to, faceDown) {
     const orphans = f.zone === 'battlefield' ? detachFrom(S.pid, iid) : [];
     if (orphans.length) setTimeout(() => orphanToast(orphans), 0);
     const card = { iid: f.card.iid, id: f.card.id, own: f.card.own, cmd: f.card.cmd ? 1 : 0, c: {} };
-    sendReq(to, { k: 'give-exile', card, def: Deck.slimDef(d), fd: !!faceDown });
+    sendReq(to, { k: 'give-exile', card, def: giveDefOf(d), fd: !!faceDown });
     return faceDown ? [`exiled a card face down and gave it to ${pname(to)} to play`] : [`exiled {0} and gave it to ${pname(to)} to play`, [d]];
   });
 }
@@ -3198,7 +3230,7 @@ async function giveTopToExile(to, faceDown) {
     const moved = [];
     for (let i = 0; i < n && S.me.zones.library.length; i++) {
       const c = S.me.zones.library.shift(), d = defOf(c);
-      sendReq(to, { k: 'give-exile', card: { iid: c.iid, id: c.id, own: c.own, cmd: c.cmd ? 1 : 0, c: {} }, def: Deck.slimDef(d), fd: !!faceDown });
+      sendReq(to, { k: 'give-exile', card: { iid: c.iid, id: c.id, own: c.own, cmd: c.cmd ? 1 : 0, c: {} }, def: giveDefOf(d), fd: !!faceDown });
       moved.push(d);
     }
     if (!moved.length) return null;
@@ -4578,6 +4610,7 @@ function setHTML(el, html) {
   el.__h = html; el.__e = uiEpoch;
 }
 function render() {
+  healMissingText();
   if (rq) return;
   rq = true;
   // rAF is paused in background tabs; the timeout keeps a hidden tab's board current anyway.
@@ -6380,7 +6413,7 @@ function giveControlGroup(group, to, at, anchorIid) {
       const card = Object.assign({}, f.card);
       delete card.x; delete card.y; card.att = null;
       if (f.zone !== 'battlefield') { card.t = false; card.fd = false; card.fl = false; card.c = {}; card.st = []; card.ts = []; delete card.tys; card.tp = 0; card.tt = 0; card.tb = undefined; }
-      const req = { k: 'give', card, def: Deck.slimDef(def) };
+      const req = { k: 'give', card, def: giveDefOf(def) };
       req.x = clamp(Math.round(at.x + p.x - lead.x), 0, BW - CW);
       req.y = clamp(Math.round(at.y + p.y - lead.y), 0, myBH() - CH);
       sendReq(to, req);

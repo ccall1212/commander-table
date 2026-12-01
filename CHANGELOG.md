@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.92.2] - 2026-12-01
+
+### Fixed
+- **A card someone gives you now works like your own.** When another player gave you control of a card (or exiled one and gave it to you to play), only a trimmed copy of the card travelled, without its rules text. Everything the game works out from that text was missing for you: a Spacecraft's parts and the **Station** menu, Saga chapters, Class levels, abilities the card gives, its trigger reminders, counted power/toughness. The rules text now travels with the card. A card that already reached you without it asks Scryfall once for the text and recovers by itself.
+- **The Station parts moved to the left side of the card**, in a column like a Saga's chapters, so they no longer sit over the 5/5 when a Spacecraft becomes a creature.
+
 ## [0.92.1] - 2026-12-01
 
 ### Changed
@@ -594,7 +600,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.92.1...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.92.2...HEAD
+[0.92.2]: https://github.com/ccall1212/commander-table/compare/v0.92.1...v0.92.2
 [0.92.1]: https://github.com/ccall1212/commander-table/compare/v0.92.0...v0.92.1
 [0.92.0]: https://github.com/ccall1212/commander-table/compare/v0.91.2...v0.92.0
 [0.91.2]: https://github.com/ccall1212/commander-table/compare/v0.91.1...v0.91.2
