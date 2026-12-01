@@ -1,24 +1,12 @@
-# Click a creature to Station — v0.92.3 test copy
+# Coat of Arms — v0.92.5 test copy
 
-To check this copy, extract the ZIP and double-click **index.html**.
+To check this copy, extract the ZIP and double-click **index.html**. A second player (another browser or private window) shows what others see.
 
-1. Put a Spacecraft (for example Inspirit, Flagship Vessel) and two or three creatures on your battlefield.
-2. Right-click the Spacecraft → **Station: tap a creature…**. A list of your creatures appears, and a message says you can also click one on the table. The cursor turns into a crosshair and a creature is outlined when you point at it.
-3. **Click a creature on the table**: it is tapped and the Spacecraft gets Charge counters equal to its power, same as picking from the list.
-4. Click something that is not a creature you can tap (a land, an already-tapped creature, an opponent's card): a message appears and it keeps waiting. Press **Esc** (twice if the list is still open), right-click, or click an empty spot to stop.
-5. Picking from the list still works.
+1. Put **Coat of Arms** and a few creatures on the table, some of them sharing creature types (for example an Elf Warrior, an Elf Druid and, for the other player, a Goblin Warrior). Each creature's P/T badge should be raised by 1/1 for each OTHER creature that shares at least one creature type with it, counting both players' creatures. Hover a badge to see "Includes +N/+N from Coat of Arms".
+2. A creature that shares no type is unchanged; the Coat itself (not a creature) has no badge.
+3. Move a creature to the graveyard: the numbers drop right away for everyone. A Changeling (or a creature set to All types) counts every creature that has a creature type.
 
 ## Assistant verification
-- `test_station_browser` (two real players) now also checks: click mode after choosing Station (clicking the Ogre taps it and gives 5 Charge counters), a click on a non-creature keeps waiting and changes nothing, and Esc stops it. All earlier Spacecraft, Class and Horsemanship checks pass.
-- Unit tests and the given-card, step-tracker, statuses and tab-alert browser tests pass.
-- **Not tested:** touch, opponent cards clicked during the mode, the Grid layout by eye.
-
----
-
-# Keywords printed last — v0.92.4 test copy (this copy also contains the click-to-Station change above)
-
-1. Play **Hideous Taskmaster** (or another card whose keywords are printed in the last line, under its text). When it enters the battlefield it should show the **Trample** and **Haste** icons, and no summoning-sickness Zz (it has haste). There is no icon for Devoid or Annihilator, as you asked (Annihilator already shows in Reminders).
-2. A card that already entered before this version does not get its icons retroactively: add them from right-click → Statuses & abilities…, or put it back and play it again.
-3. A creature with "Flying" on its first line still gets Flying. **Level up creatures, Spacecraft and Classes** should *not* get an ability icon just for entering.
-
-Assistant verification: `test_keywords` (unit) covers Hideous Taskmaster's wording, a keyword line in the middle of a card (not read) and Level up, Station and Class cards (not read); `test_auto_keywords_browser` (two real players) plays a Taskmaster-style card and sees Haste and Trample. Unit tests and the summoning-sickness, statuses, granted-abilities and Station browser tests pass. Not tested: every card with keywords last.
+- New unit test `test_coat_of_arms` (counts, Changeling, hand-added types, two Coats, another player's published copy) and two-player Chromium test `test_coat_of_arms_browser` (counts on both screens, a creature leaving, a Changeling). Unit tests and the grants, granted-power, "for each", step-tracker and Spacecraft browser tests pass.
+- **Not tested:** the real Coat of Arms card picture; cards that say "share a creature type" in other wordings.
+- Knight Exemplar: I checked it on the live site with the real Scryfall Knight Exemplar and Knight of the White Orchid: the Knight got +1/+1 and indestructible, a Grizzly Bears did not.

@@ -273,3 +273,5 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 111. Chris (2026-12-01): after choosing Station, also allow clicking the creature on the table (v0.92.3, test copy). v0.92.2 is published.
 
 112. Chris (2026-12-01): Hideous Taskmaster's Trample and Haste had no icons because its keyword line is printed last; keyword-only lines at the end of a card are now read, except on cards with parts (v0.92.4, test copy, includes v0.92.3). Not built, by his choice: icons for Annihilator and Devoid.
+
+113. Chris (2026-12-01): Coat of Arms was not automated; now each creature gets +1/+1 per other creature sharing a creature type (v0.92.5, test copy). He also reported Knight Exemplar "not working": it works in my live-site check with real cards (the other Knight got +1/+1 and indestructible), so I asked what he saw. v0.92.4 is published.

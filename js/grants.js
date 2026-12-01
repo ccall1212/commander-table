@@ -220,6 +220,10 @@
     const line = String(raw || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().replace(WORD_PREFIX_RE, '');
     // "During your turn, creature tokens you control get +1/+4." / "During your turn, Dion and other Knights you control have flying." / "During your turn, this Spacecraft and
     // creatures you control have hexproof.": the same grant, but only on its controller's turn (a card naming itself first also gives it to itself).
+    // Coat of Arms: "Each creature gets +1/+1 for each other creature on the battlefield that shares at least one creature type with it." Counted for each creature
+    // separately (every player's creatures), so it is its own kind of grant: `shares` is the bonus for each such creature.
+    const sh = /^(?:Each|All) creatures? gets? ([+\-\u2212]\d+)\/([+\-\u2212]\d+) for each other creature on the battlefield that shares at least one creature type with it\.?$/i.exec(line);
+    if (sh) return [{ scope: 'all', other: false, filters: { creature: true }, cond: null, when: null, abilities: [], pt: null, base: null, lose: [], loseAll: false, shares: { dp: signed(sh[1]), dt: signed(sh[2]) } }];
     const dt = /^During your turn, (.+)$/i.exec(line);
     if (dt) {
       const comp = new RegExp('^' + selfPattern(name) + ' and (.+)$', 'i').exec(dt[1]);
@@ -305,6 +309,7 @@
       if (f.notLand === true) out.filters.notLand = true;
       if (f.commander === true) out.filters.commander = true;
       if (f.modified === true) out.filters.modified = true;
+      if (g.shares && typeof g.shares === 'object' && intOrNull(g.shares.dp) !== null && intOrNull(g.shares.dt) !== null) out.shares = { dp: g.shares.dp, dt: g.shares.dt };
       if (g.cond && typeof g.cond.counter === 'string' && /^(?:any|[A-Za-z+\-/0-9' ]{1,21})$/.test(g.cond.counter)) out.cond = { counter: g.cond.counter };
       if (g.when && typeof g.when === 'object') {
         const w = {};
@@ -330,7 +335,7 @@
         }
       }
       out.each = g.each && Number.isInteger(g.each.a) && Number.isInteger(g.each.b) && Math.abs(g.each.a) <= 9 && Math.abs(g.each.b) <= 9 && typeof g.each.text === 'string' && /^[\w' ,+\-\/]{1,140}$/.test(g.each.text) ? { a: g.each.a, b: g.each.b, text: g.each.text } : null;
-      return out.abilities.length || out.pt || out.base || out.each || out.types || out.lose.length || out.loseAll ? out : null;
+      return out.abilities.length || out.pt || out.base || out.each || out.shares || out.types || out.lose.length || out.loseAll ? out : null;
     }).filter(Boolean);
   }
   // Does grant g (from the card `src`) apply to the card `c` whose definition is `def`? mods = { modified } facts about c that need the whole board.
@@ -441,6 +446,18 @@
       }
     }));
     if (ctx && typeof ctx.onTypes === 'function') ctx.onTypes(out.types); // lets the page count with the new types before the rest is worked out
+    // Creatures that share a creature type (a Changeling shares with every creature that has a type). Counted over every player's creatures, with the types as they are now.
+    const creatures = [];
+    boards.forEach(b => b.entries.forEach(u => {
+      if (!u || !u.c || !u.def || u.c.fd) return;
+      const ufx = out.types.get(b.pid + '|' + u.c.iid), line = String((ufx && ufx.line) || (u.c.fl && u.def.backType) || u.def.type || '');
+      if (!/\bCreature\b/.test(line.split('\u2014')[0])) return;
+      creatures.push({ u, subs: String(line.split('\u2014')[1] || '').toLowerCase().split(/\s+/).filter(Boolean), all: !!((ufx && ufx.all) || u.def.allTypes) });
+    }));
+    const sharingCount = (t, tfx) => {
+      const me = creatures.find(x => x.u === t); if (!me) return 0;
+      return creatures.filter(o => o !== me && ((me.all && (o.all || o.subs.length)) || (o.all && me.subs.length) || me.subs.some(w => o.subs.includes(w)))).length;
+    };
     // Pass 2: everything else, seen through the new types.
     boards.forEach(b => b.entries.forEach(t => {
       const tfx = t.c ? out.types.get(b.pid + '|' + t.c.iid) : null;
@@ -462,12 +479,14 @@
           out.lose.set(key, cur);
         }
         const counted = g.each && ctx && typeof ctx.each === 'function' ? ctx.each(g.each, s.pid, s.e.c.iid) : null; // a pump per counted thing, counted from the giver's side
-        if (g.pt || g.base || counted) {
+        const shared = g.shares ? sharingCount(t, tfx) : 0; // a pump per other creature that shares a creature type with THIS card (Coat of Arms)
+        if (g.pt || g.base || counted || shared) {
           const cur = out.pt.get(key) || { dp: 0, dt: 0, base: null, from: [] };
           if (g.pt) { cur.dp += g.pt.dp; cur.dt += g.pt.dt; }
           if (counted) { cur.dp += counted.dp; cur.dt += counted.dt; }
+          if (shared) { cur.dp += g.shares.dp * shared; cur.dt += g.shares.dt * shared; }
           if (g.base) cur.base = g.base;
-          cur.from.push({ from, dp: (g.pt ? g.pt.dp : 0) + (counted ? counted.dp : 0), dt: (g.pt ? g.pt.dt : 0) + (counted ? counted.dt : 0), base: g.base || null });
+          cur.from.push({ from, dp: (g.pt ? g.pt.dp : 0) + (counted ? counted.dp : 0) + (shared ? g.shares.dp * shared : 0), dt: (g.pt ? g.pt.dt : 0) + (counted ? counted.dt : 0) + (shared ? g.shares.dt * shared : 0), base: g.base || null });
           out.pt.set(key, cur);
         }
       }));
