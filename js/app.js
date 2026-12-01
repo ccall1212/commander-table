@@ -3564,7 +3564,7 @@ function cardMenu(x, y, iid) {
     items.push({ label: sel.length > 1 ? `${c.t ? 'Untap' : 'Tap'} ${sel.length} selected cards` : (c.t ? 'Untap' : 'Tap'), hint: CTHotkeys.key('tap'), onClick: () => sel.length > 1 ? tapMany(sel, !c.t) : toggleTap(iid) });
     if (c.att) items.push({ label: 'Unattach', onClick: () => unattach(iid) });
     items.push({ label: attachable ? (/Equipment/.test(d.type || '') ? 'Equip to…' : 'Enchant / attach to…') : 'Attach to…', hint: CTHotkeys.key('attach'), onClick: () => startAttach(iid) });
-    { const trk = typeof CTTracks === 'undefined' ? null : CTTracks.describe(d); if (trk && trk.kind === 'station' && !c.fd) items.push({ label: 'Station: add charge counters from a creature…', hint: 'its power', onClick: () => stationFrom(iid, x, y) }); }
+    { const trk = typeof CTTracks === 'undefined' ? null : CTTracks.describe(d); if (trk && trk.kind === 'station' && !c.fd) items.push({ label: 'Station: tap a creature…', hint: 'charge counters = its power', onClick: () => stationFrom(iid, x, y) }); }
     if (d.imgBack || d.backName) items.push({ label: 'Transform / flip', hint: CTHotkeys.key('flip'), onClick: () => flip(iid) });
     items.push({ sep: true });
     pruneSelection();
@@ -4001,26 +4001,27 @@ function setTrackStep(iid, step) {
     act(() => { c.tk = (c.tk | 0) ^ bit; if (!c.tk) delete c.tk; return [`${was ? 'locked' : 'unlocked'} the door ${name} of {0}`, [t.def]]; });
   }
 }
-// Station (Spacecraft): put charge counters equal to the power of one of my other creatures on the Spacecraft. The creature is not tapped for you (tap it yourself), and the counters are ordinary Charge counters.
+// Station (Spacecraft): tap one of my other untapped creatures and put charge counters equal to its power on the Spacecraft (ordinary Charge counters).
 function stationFrom(iid, x, y) {
   const t = trackOfCard(iid); if (!t || t.trk.kind !== 'station') return;
-  const options = S.me.zones.battlefield.filter(c => c.iid !== iid && !c.fd && !c.att).map(c => {
+  const options = S.me.zones.battlefield.filter(c => c.iid !== iid && !c.t && !c.fd && !c.att).map(c => {
     const d = defOf(c); if (!d) return null;
     const efx = typeFxFor(S.pid, c);
     if (!/Creature/.test((efx && efx.line) || (c.fl && d.backType) || d.type || '')) return null;
     const power = parseInt(String(effPT(c, d, ptGrantFor(S.pid, c), cdaFor(S.pid, c, d)).text).split('/')[0], 10);
     return { c, d, power: Number.isFinite(power) ? Math.max(0, power) : 0 };
   }).filter(Boolean);
-  if (!options.length) { UI.toast('You have no other creature to station with.'); return; }
+  if (!options.length) { UI.toast('You have no untapped creature to tap for Station.'); return; }
   UI.menu(x, y, options.slice(0, 25).map(o => ({ label: `${dname(o.d)} \u2014 power ${o.power}`, onClick: () => doStation(iid, o.c.iid, o.power) })));
 }
 function doStation(iid, creatureIid, power) {
   const t = trackOfCard(iid), f = findCard(creatureIid);
-  if (!t || !f || f.zone !== 'battlefield') return;
+  if (!t || !f || f.zone !== 'battlefield' || f.card.t) return;
   const cd = defOf(f.card), c = t.f.card;
   act(() => {
+    f.card.t = true;
     if (power > 0) { c.c = c.c || {}; const key = Object.keys(c.c).find(k => k.toLowerCase() === 'charge') || 'Charge'; c.c[key] = (c.c[key] || 0) + power; }
-    return [`stationed {0} with {1} (+${power} charge counters)`, [t.def, cd]];
+    return [`stationed {0} by tapping {1} (+${power} charge counters)`, [t.def, cd]];
   });
 }
 // Clicking a dot moves to that step; clicking the current (last lit) dot of a Saga or Class steps back one.

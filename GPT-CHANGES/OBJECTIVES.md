@@ -264,4 +264,4 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 
 107. Chris (2026-11-30): a larger Start button in the middle of the screen once everyone is ready (v0.91.2, test copy). v0.91.1 (quiet connection blips) is published.
 
-108. Chris (2026-12-01): Station cards (Spacecraft) with parts that need Charge counters, a station count, Class levels gated the same way, and the Horsemanship icon (v0.92.0, test copy). Decisions: parts are display only (Charge counters are ordinary counters), Station does not auto-tap. Known gap: counted power/toughness text inside a Station part is not gated yet. v0.91.2 is published.
+108. Chris (2026-12-01): Station cards (Spacecraft) with parts that need Charge counters, a station count, Class levels gated the same way, and the Horsemanship icon (v0.92.0, test copy). Decisions: parts are display only (Charge counters are ordinary counters); Station taps the chosen creature (Chris changed this to auto-tap after the first test copy). Known gap: counted power/toughness text inside a Station part is not gated yet. v0.91.2 is published.

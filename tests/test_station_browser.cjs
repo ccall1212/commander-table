@@ -61,10 +61,10 @@ const INSPIRIT = "Station (Tap another creature you control: Put charge counters
 
     // 2. Station: right-click, tap a creature; the charge counters equal its power
     await dad.locator(sel('ins')).first().click({ button: 'right' });
-    await dad.getByRole('menuitem', { name: /Station: add charge counters/ }).click();
+    await dad.getByRole('menuitem', { name: /Station: tap a creature/ }).click();
     await dad.getByRole('menuitem', { name: /Bear — power 3/ }).click();
     for (const pg of [dad, son]) await waitTrack(pg, 'ins', '⚡3', '1+* 8+');
-    assert.equal(await dad.evaluate(i => !!CT.S.me.zones.battlefield.find(c => c.iid === i).t, iid('bear')), false, 'the creature is not tapped for you');
+    assert.equal(await dad.evaluate(i => !!CT.S.me.zones.battlefield.find(c => c.iid === i).t, iid('bear')), true, 'the creature is tapped for you');
     assert.equal(await dad.evaluate(i => JSON.stringify(CT.S.me.zones.battlefield.find(c => c.iid === i).c), iid('ins')), '{"Charge":3}', 'the station count is an ordinary Charge counter');
     assert.equal(await marks(dad, 'rock'), '', 'the 8+ part is still off at 3');
     // the 1+ trigger shows in Reminders while 1+ works
@@ -75,7 +75,7 @@ const INSPIRIT = "Station (Tap another creature you control: Put charge counters
 
     // 3. a second Station with a 5-power creature: 8 counters, the 8+ part works for both players
     await dad.locator(sel('ins')).first().click({ button: 'right' });
-    await dad.getByRole('menuitem', { name: /Station: add charge counters/ }).click();
+    await dad.getByRole('menuitem', { name: /Station: tap a creature/ }).click();
     await dad.getByRole('menuitem', { name: /Ogre — power 5/ }).click();
     for (const pg of [dad, son]) await waitTrack(pg, 'ins', '⚡8', '1+* 8+*');
     for (const pg of [dad, son]) { await waitMarks(pg, 'rock', 'Hexproof|Indestructible', 'the other artifact at 8 counters'); await waitMarks(pg, 'ins', 'Creature|Flying', 'Inspirit itself at 8 counters (Flying, and a Creature tag for what it has become) (it does not give itself the artifacts\' hexproof)'); }
@@ -110,6 +110,6 @@ const INSPIRIT = "Station (Tap another creature you control: Put charge counters
     await dad.getByRole('menuitem', { name: /Statuses & abilities/ }).click();
     assert.ok(await dad.getByText('Horsemanship', { exact: true }).first().isVisible(), 'Horsemanship is in the Statuses & abilities list');
     assert.deepEqual(errors, [], 'no page errors');
-    console.log('PASS station (two real browsers): parts and station count on the card for both players, Station adds charge counters equal to a creature power (no auto-tap), a Class higher levels work only once reached, 8+ effects (hexproof and indestructible for other artifacts, flying, creature with 5/5) work only at 8 and stop when counters go, 1+ trigger in Reminders, Horsemanship icon');
+    console.log('PASS station (two real browsers): parts and station count on the card for both players, Station taps a creature and adds charge counters equal to its power, a Class higher levels work only once reached, 8+ effects (hexproof and indestructible for other artifacts, flying, creature with 5/5) work only at 8 and stop when counters go, 1+ trigger in Reminders, Horsemanship icon');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

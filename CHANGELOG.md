@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - **Station cards (Spacecraft) work by their Charge counters.** The parts of a Spacecraft ("1+ | …", "8+ | …") now switch on only once the card has that many **Charge** counters, which are ordinary counters you add and remove like any other. Along the bottom of the card you see the parts (for example **1+** and **8+**, lit once they work) and the **station count** (⚡ and the number of Charge counters). Until a part is reached, nothing from it applies: Inspirit, Flagship Vessel no longer makes your other artifacts hexproof and indestructible, or gives itself Flying, until it has 8 Charge counters, and its combat trigger appears in Reminders only from 1+. At its last part it becomes an artifact creature with its printed power and toughness (and gets a Creature tag). This covers all 64 Spacecraft.
-- **Station: add charge counters from a creature…** in a Spacecraft's right-click menu: pick one of your other creatures and the Spacecraft gets Charge counters equal to its power (counting counters and bonuses). It does not tap the creature for you.
+- **Station: tap a creature…** in a Spacecraft's right-click menu: pick one of your other untapped creatures; it is tapped and the Spacecraft gets Charge counters equal to its power (counting counters and bonuses).
 - **Class levels work the same way.** The lines under a Class's higher levels ("{1}{B}: Level 2 …") now apply only once the Class has reached that level, for the card's own owner and for the other players.
 - **Horsemanship** has its own icon (a horseshoe) and is read from cards that have it or give it.
 
