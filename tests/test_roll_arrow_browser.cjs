@@ -129,8 +129,8 @@ const mkDeck = who => ({
     await shot(dad, 'arrow');
     for (const pg of [dad, son]) {
       await pg.waitForFunction(() => { const r = document.querySelector('#ct-target-arrow .ct-arrow-target-outline'); return r && r.style.display !== 'none' && +r.getAttribute('width') > 10; }, null, { timeout: 10000 });
-      const info = await pg.evaluate(() => ({ colour: getComputedStyle(document.querySelector('#ct-target-arrow .ct-arrow-item')).color, shown: [...document.querySelectorAll('#ct-target-arrow .ct-arrow-target-outline')].filter(r => r.style.display !== 'none').length, src: [...document.querySelectorAll('#ct-target-arrow .ct-arrow-source-outline')].filter(r => r.style.display !== 'none').length }));
-      assert.equal(info.shown, 1, 'one target outline'); assert.equal(info.src, 1, 'one source outline'); assert.ok(info.colour);
+      const info = await pg.evaluate(() => ({ color: getComputedStyle(document.querySelector('#ct-target-arrow .ct-arrow-item')).color, shown: [...document.querySelectorAll('#ct-target-arrow .ct-arrow-target-outline')].filter(r => r.style.display !== 'none').length, src: [...document.querySelectorAll('#ct-target-arrow .ct-arrow-source-outline')].filter(r => r.style.display !== 'none').length }));
+      assert.equal(info.shown, 1, 'one target outline'); assert.equal(info.src, 1, 'one source outline'); assert.ok(info.color);
     }
     // An arrow to a player (not a card) draws no card outline.
     assert.deepEqual(errors, [], 'no page errors in any browser');

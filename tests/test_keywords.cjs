@@ -23,7 +23,7 @@ assert.equal(get('Devoid\nWhen you cast this spell, for each opponent, gain cont
 assert.equal(get('Level up {1}\nLEVEL 1-4\n2/2\nFlying\nLEVEL 5+\n4/4\nFlying, first strike', 'Creature — Human Wizard'), '', 'Level up creatures');
 assert.equal(get('Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft.)\n3+ | Flying, haste', 'Artifact — Spacecraft'), '', 'Station parts');
 assert.equal(get('Whenever you attack, draw a card.\n{1}{R}: Level 2\nFlying', 'Enchantment — Class'), '', 'Class levels');
-assert.equal(get('Hexproof from black\nFlying', 'Creature'), 'flying', 'hexproof from a colour is not plain hexproof');
+assert.equal(get('Hexproof from black\nFlying', 'Creature'), 'flying', 'hexproof from a color is not plain hexproof');
 assert.equal(get('Protection from red\nHexproof', 'Creature'), 'hexproof');
 assert.equal(get('Double strike\nFirst strike', 'Creature'), 'double strike,first strike');
 assert.equal(get('Shroud (This creature can\'t be the target of spells or abilities.)\nWhenever it attacks, draw a card.', 'Creature'), 'shroud', 'Shroud is an ability with an icon');

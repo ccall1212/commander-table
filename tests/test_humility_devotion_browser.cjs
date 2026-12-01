@@ -64,12 +64,12 @@ const mkDeck = who => ({ id: 'share-' + who, name: who + ' deck', commanders: []
     await dad.getByRole('menuitem', { name: 'Count devotion…' }).click();
     const cell = k => dad.locator(`[data-devotion="${k}"]`).textContent().then(x => x.trim());
     // Urborg-style card, Humility enchantment (gone) and the rest: Black: Cryptbreaker 1 + Demon 2 + Hybrid 1 = 4, Red: Hybrid 1, White: Phyrexian 1, Green: {2/G} 1
-    assert.deepEqual(await Promise.all(['W', 'U', 'B', 'R', 'G'].map(cell)), ['1', '0', '4', '1', '1'], 'devotion counts the coloured symbols of my permanents (hybrid for both colours, Phyrexian and {2/G} for their colour)');
+    assert.deepEqual(await Promise.all(['W', 'U', 'B', 'R', 'G'].map(cell)), ['1', '0', '4', '1', '1'], 'devotion counts the colored symbols of my permanents (hybrid for both colors, Phyrexian and {2/G} for their color)');
     // a permanent leaves: count again
     await dad.evaluate(() => CT.doMove(CT.S.pid + '_gdev2', 'graveyard'));
     await dad.getByRole('button', { name: 'Count again' }).click();
     assert.equal(await cell('B'), '2', 'after the Demon left, Count again shows 2 black');
     assert.deepEqual(errors, [], 'no page errors');
-    console.log('PASS humility, urborg, lord of atlantis, devotion (two real browsers): Lord gives +1/+1 only, Humility makes every creature a 1/1 without abilities and lifts when it leaves, every land is also a Swamp, Count devotion… counts mana symbols by colour');
+    console.log('PASS humility, urborg, lord of atlantis, devotion (two real browsers): Lord gives +1/+1 only, Humility makes every creature a 1/1 without abilities and lifts when it leaves, every land is also a Swamp, Count devotion… counts mana symbols by color');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

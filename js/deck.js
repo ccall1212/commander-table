@@ -109,6 +109,11 @@
     return !!p && (p.component === 'token' || /Emblem/.test(p.type_line || ''));
   }
 
+  // A card's colors from Scryfall data: the face's own list, else the whole card's. Only W U B R G are kept; undefined when the data carries no list at all.
+  function faceColors(face, card) {
+    const list = face && Array.isArray(face.colors) ? face.colors : (card && Array.isArray(card.colors) ? card.colors : null);
+    return list ? list.filter(function (k) { return 'WUBRG'.indexOf(k) !== -1; }).slice(0, 5) : undefined;
+  }
   function toDef(c) {
     c = c || {};
     const faces = Array.isArray(c.card_faces) ? c.card_faces : [];
@@ -159,6 +164,8 @@
       mana: (f0 && f0.mana_cost) || c.mana_cost || '',
       cmc: typeof c.cmc === 'number' ? c.cmc : 0,
       ci: Array.isArray(c.color_identity) ? c.color_identity.slice() : [],
+      colors: faceColors(f0, c),                          // the card's real colors (['W'], [] for colorless); undefined when the data has none
+      backColors: hasBack ? faceColors(f1, null) : undefined,
       pt: (pw != null && tg != null) ? (pw + '/' + tg) : null,
       loyalty: loyalty != null ? String(loyalty) : null,
       defense: defense != null ? String(defense) : null,
@@ -205,6 +212,7 @@
     const slim = {
       id: d.id, name: d.name, face: d.face, backName: d.backName,
       type: d.type, backType: d.backType, cmc: d.cmc, pt: d.pt, backPt: d.backPt,
+      mana: d.mana, colors: Array.isArray(d.colors) ? d.colors.slice() : undefined, backColors: Array.isArray(d.backColors) ? d.backColors.slice() : undefined, // other players need these for devotion and color anthems
       img: d.img, imgBack: d.imgBack, set: d.set, setName: d.setName
     };
     if (d.lay) slim.lay = d.lay;

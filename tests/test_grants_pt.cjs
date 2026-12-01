@@ -33,7 +33,7 @@ assert.equal(desc('Equipped creature gets +1/+1 for each charge counter on this 
 assert.equal(desc('Equipped creature gets +X/+0 where X is the exiled card\'s power and has menace.'), 'attached menace', 'a +X bonus is not read');
 assert.equal(desc('Equipped creature has lifelink if you control a Cleric, deathtouch if you control a Rogue, and haste if you control a Warrior.'), '', 'Multiclass Baldric: conditional per ability, left alone');
 assert.equal(desc('Equipped creature has double strike as long as two or more Equipment are attached to it.'), '', 'Brass Knuckles: left alone');
-assert.equal(desc('Equipped creature gets +1/+1. As long as it\'s legendary, it gets an additional +2/+2. As long as it\'s red, it has trample.'), 'attached - +1/+1 | attached - +2/+2', 'Tenza: the unconditional bonus, and the legendary one (the colour condition is left alone)');
+assert.equal(desc('Equipped creature gets +1/+1. As long as it\'s legendary, it gets an additional +2/+2. As long as it\'s red, it has trample.'), 'attached - +1/+1 | attached - +2/+2', 'Tenza: the unconditional bonus, and the legendary one (the color condition is left alone)');
 assert.equal(plain(G.parse('Equipped creature gets +1/+1. As long as it\'s legendary, it gets an additional +2/+2.')[1].filters).legendary, true);
 // "loses": abilities taken away (Colossus Hammer), all abilities (Aura frogs)
 assert.equal(desc('Equipped creature gets +10/+10 and loses flying.'), 'attached - +10/+10', 'Colossus Hammer');

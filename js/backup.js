@@ -18,6 +18,7 @@
     for (const key of ['face', 'backName', 'type', 'backType', 'oracle', 'mana', 'pt', 'backPt', 'loyalty', 'defense', 'set', 'setName', 'cn', 'year', 'rarity']) {
       if (v[key] != null) out[key] = string(v[key], key === 'oracle' ? 20000 : 1000, 'card ' + key, true);
     }
+    for (const key of ['colors', 'backColors']) { if (Array.isArray(v[key])) out[key] = v[key].filter(x => /^[WUBRG]$/.test(x)).slice(0, 5); } // the card's real colors
     // Token printing equivalence depends on these Scryfall fields. They are
     // optional so backups made before the token gallery change still load.
     for (const key of ['tokenLayout', 'tokenOracleId', 'tokenOracleBack', 'tokenManaBack', 'tokenPtBack', 'tokenLoyaltyBack']) {

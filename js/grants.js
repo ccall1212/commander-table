@@ -15,6 +15,32 @@
   const OUTLAWS = ['Assassin', 'Mercenary', 'Pirate', 'Rogue', 'Warlock']; // the "outlaw" creature types
   const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
   const MAX_GRANTS = 6;
+  const COLOR_WORDS = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' };
+  const COLOR_RE = '(?:white|blue|black|red|green)';
+  // The colors of a card as it is now: the real colors saved with its definition (['W'], [] for colorless), else worked out from its mana cost. A token has its own colors; a
+  // face-down card has none; a turned-over double-faced card uses its back face.
+  function manaColors(mana) {
+    const out = [];
+    (String(mana || '').split(' // ')[0].match(/\{[^}]+\}/g) || []).forEach(sym => sym.slice(1, -1).toUpperCase().split('/').forEach(k => { if (k.length === 1 && 'WUBRG'.includes(k) && !out.includes(k)) out.push(k); }));
+    return out;
+  }
+  function cardColors(c, def) {
+    if (!def || (c && c.fd)) return [];
+    const back = !!(c && c.fl && def.backName);
+    const tokenList = back ? def.tokenColorsBack : def.tokenColors;
+    if (Array.isArray(tokenList) && (c.tok || def.isToken)) return tokenList.filter(k => 'WUBRG'.includes(k));
+    const list = back ? def.backColors : def.colors;
+    return Array.isArray(list) ? list : (back ? [] : manaColors(def.mana));
+  }
+  // Devotion to some colors: the mana symbols of those colors among the mana costs of a player's permanents (a symbol of any of the colors counts once).
+  function devotion(entries, colors) {
+    let n = 0;
+    (entries || []).forEach(e => {
+      if (!e || !e.c || e.c.fd || !e.def || !e.def.mana || (e.c.fl && e.def.backName)) return;
+      (String(e.def.mana).split(' // ')[0].match(/\{[^}]+\}/g) || []).forEach(sym => { if (sym.slice(1, -1).toUpperCase().split('/').some(k => colors.includes(k))) n++; });
+    });
+    return n;
+  }
   const MINUS = '[-\\u2212]';
   // Ability words and their dash may come first ("Lieutenant — …", "The Will of the Hive Mind — …", "Jump — …").
   const WORD_PREFIX_RE = /^(?:• )?[A-Z][\w'’.!,\- ]{1,40} — /;
@@ -157,7 +183,7 @@
     const ctl = String(controller || '').toLowerCase();
     const scope = ctl === 'you control' ? 'you' : ctl ? 'opp' : 'all';
     let other = /^other /i.test(prefix || '');
-    if (scope === 'all' && !prefix) return null; // "Creatures have…" with no Each/All/Other is not a card's static ability we want to guess at
+    if (scope === 'all' && !prefix && !new RegExp('^(?:' + COLOR_RE + '|colorless|non' + COLOR_RE + ')\\b', 'i').test(String(subjectText).trim())) return null; // "Creatures have…" with no Each/All/Other is not a card's static ability we want to guess at ("White creatures get +1/+1" is)
     let subject = String(subjectText).trim();
     const g = { scope, other: false, filters: {}, cond: null, when: null, abilities: [], pt, base: null, lose: [], loseAll: false };
     if (/^other /i.test(subject)) { other = true; subject = subject.replace(/^other /i, ''); }
@@ -170,7 +196,7 @@
       const words = subject.split(' ');
       let noun = words.pop();
       if (!noun) return null;
-      if (/^creatures?$/i.test(noun) && words.length && /^[A-Z][a-z]+$/.test(words[words.length - 1]) && !['legendary', 'tapped', 'untapped', 'nontoken', 'nonlegendary', 'artifact', 'enchantment', 'commander', 'creature', 'modified'].includes(words[words.length - 1].toLowerCase())) {
+      if (/^creatures?$/i.test(noun) && words.length && /^[A-Z][a-z]+$/.test(words[words.length - 1]) && !COLOR_WORDS[words[words.length - 1].toLowerCase()] && !/^(?:colorless|non(?:white|blue|black|red|green))$/i.test(words[words.length - 1]) && !['legendary', 'tapped', 'untapped', 'nontoken', 'nonlegendary', 'artifact', 'enchantment', 'commander', 'creature', 'modified'].includes(words[words.length - 1].toLowerCase())) {
         noun = words.pop(); // "Sliver creatures": the creature type
       }
       if (/^tokens?$/i.test(noun) && words.length && /^[A-Z][a-z]+$/.test(words[words.length - 1]) && !['creature', 'artifact', 'legendary'].includes(words[words.length - 1].toLowerCase())) {
@@ -185,6 +211,9 @@
         else if (wd === 'nonland') g.filters.notLand = true;
         else if (wd === 'commander') g.filters.commander = true; // "Commander creatures you control have haste"
         else if (wd === 'modified') g.filters.modified = true;   // "Other modified creatures you control have vigilance"
+        else if (COLOR_WORDS[wd]) (g.filters.colors || (g.filters.colors = [])).push(COLOR_WORDS[wd]); // "White creatures get +1/+1"
+        else if (/^non(?:white|blue|black|red|green)$/.test(wd)) (g.filters.notColors || (g.filters.notColors = [])).push(COLOR_WORDS[wd.slice(3)]);
+        else if (wd === 'colorless') g.filters.colorless = true;
         else if (wd === 'creature') g.filters.creature = true;   // "Creature tokens you control have haste"
         else if (TYPES.includes(wd)) g.filters.type = wd[0].toUpperCase() + wd.slice(1);
         else return null; // an adjective we do not understand: leave the line alone
@@ -224,6 +253,13 @@
     // separately (every player's creatures), so it is its own kind of grant: `shares` is the bonus for each such creature.
     const sh = /^(?:Each|All) creatures? gets? ([+\-\u2212]\d+)\/([+\-\u2212]\d+) for each other creature on the battlefield that shares at least one creature type with it\.?$/i.exec(line);
     if (sh) return [{ scope: 'all', other: false, filters: { creature: true }, cond: null, when: null, abilities: [], pt: null, base: null, lose: [], loseAll: false, shares: { dp: signed(sh[1]), dt: signed(sh[2]) } }];
+    // The Gods: "As long as your devotion to red and white is less than seven, Iroas isn't a creature." Not a creature while your devotion (counted from the mana costs of your
+    // permanents) is below the number.
+    const god = new RegExp('^As long as your devotion to (' + COLOR_RE + '(?: and ' + COLOR_RE + ')?) is less than (\\w+), (.+?) (?:isn\'t|is not) a creature\\.?$', 'i').exec(line);
+    if (god && num(god[2]) && new RegExp('^' + selfPattern(name) + '$', 'i').test(god[3])) {
+      const colors = god[1].toLowerCase().split(' and ').map(w => COLOR_WORDS[w]);
+      return [{ scope: 'self', other: false, filters: {}, cond: null, when: { devotionBelow: { colors, n: num(god[2]) } }, abilities: [], pt: null, base: null, lose: [], loseAll: false, types: { mode: 'remove', M: ['Creature'], S: [] } }];
+    }
     // Humility: "All creatures lose all abilities and have base power and toughness 1/1." (also without the base power and toughness).
     const hum = /^(?:Each|All) creatures? (?:lose|loses) all abilities(?: and (?:have|are) base power and toughness (\d+)\/(\d+))?\.?$/i.exec(line);
     if (hum) return [{ scope: 'all', other: false, filters: { creature: true }, cond: null, when: null, abilities: [], pt: null, base: hum[1] !== undefined ? hum[1] + '/' + hum[2] : null, lose: [], loseAll: true }];
@@ -315,6 +351,9 @@
       if (Array.isArray(f.tribes)) out.filters.tribes = f.tribes.filter(t => typeof t === 'string' && /^[A-Za-z]{2,24}$/.test(t)).slice(0, 6);
       ['legendary', 'tapped', 'token'].forEach(k => { if (typeof f[k] === 'boolean') out.filters[k] = f[k]; });
       if (f.notLand === true) out.filters.notLand = true;
+      if (Array.isArray(f.colors)) { const k = f.colors.filter(x => typeof x === 'string' && /^[WUBRG]$/.test(x)).slice(0, 5); if (k.length) out.filters.colors = k; }
+      if (Array.isArray(f.notColors)) { const k = f.notColors.filter(x => typeof x === 'string' && /^[WUBRG]$/.test(x)).slice(0, 5); if (k.length) out.filters.notColors = k; }
+      if (f.colorless === true) out.filters.colorless = true;
       if (f.commander === true) out.filters.commander = true;
       if (f.modified === true) out.filters.modified = true;
       if (g.shares && typeof g.shares === 'object' && intOrNull(g.shares.dp) !== null && intOrNull(g.shares.dt) !== null) out.shares = { dp: g.shares.dp, dt: g.shares.dt };
@@ -325,6 +364,8 @@
         if (g.when.untapped === true) w.untapped = true;
         if (g.when.commander === true) w.commander = true;
         if (Number.isInteger(g.when.selfLevel) && g.when.selfLevel >= 2 && g.when.selfLevel <= 10) w.selfLevel = g.when.selfLevel;
+        const db = g.when.devotionBelow;
+        if (db && Array.isArray(db.colors) && Number.isInteger(db.n) && db.n >= 1 && db.n <= 99) { const ks = db.colors.filter(x => typeof x === 'string' && /^[WUBRG]$/.test(x)).slice(0, 5); if (ks.length) w.devotionBelow = { colors: ks, n: db.n }; }
         const sc = g.when.selfCounters;
         if (sc && typeof sc.name === 'string' && /^(?:any|[A-Za-z+\-/0-9' ]{1,21})$/.test(sc.name) && Number.isInteger(sc.min) && sc.min >= 1 && sc.min <= 99) w.selfCounters = { name: sc.name, min: sc.min };
         if (Object.keys(w).length) out.when = w;
@@ -337,7 +378,7 @@
       out.types = null;
       if (g.types && typeof g.types === 'object') {
         if (g.types.all === true) out.types = { all: true };
-        else if (g.types.mode === 'set' || g.types.mode === 'add') {
+        else if (g.types.mode === 'set' || g.types.mode === 'add' || g.types.mode === 'remove') {
           const M = (Array.isArray(g.types.M) ? g.types.M : []).filter(x => Object.values(MAIN_WORDS).includes(x)).slice(0, 4), S = (Array.isArray(g.types.S) ? g.types.S : []).filter(x => typeof x === 'string' && /^[A-Za-z]{2,24}$/.test(x)).slice(0, 4);
           if (M.length || S.length) out.types = { mode: g.types.mode, M, S };
         }
@@ -357,6 +398,12 @@
     const everyType = def.allTypes === true; // a Changeling is every creature type
     if (f.tribe && !everyType && !singular(f.tribe).some(t => have.includes(t))) return false;
     if (f.tribes && f.tribes.length && !everyType && !f.tribes.some(tr => singular(tr).some(t => have.includes(t)))) return false;
+    if (f.colors || f.notColors || f.colorless) {
+      const cs = cardColors(c, def);
+      if (f.colors && !f.colors.some(k => cs.includes(k))) return false;
+      if (f.notColors && f.notColors.some(k => cs.includes(k))) return false;
+      if (f.colorless && cs.length) return false;
+    }
     if (f.notLand && /\bLand\b/.test(type)) return false;
     if (f.commander && !c.cmd) return false;
     if (f.modified && !(mods && mods.modified)) return false;
@@ -381,6 +428,7 @@
     if (w.untapped && s.e.c.t) return false;
     if (w.commander && !board.entries.some(x => x && x.c && x.c.cmd && !x.c.fd)) return false;
     if (w.selfLevel && Math.max(1, (s.e.c.tk | 0) || 1) < w.selfLevel) return false; // a Class that has not reached that level yet
+    if (w.devotionBelow && devotion(board.entries, w.devotionBelow.colors) >= w.devotionBelow.n) return false; // a God works only while its controller's devotion is below the number
     if (w.selfCounters) {
       const ctr = s.e.c.c || {}, want = w.selfCounters.name.toLowerCase();
       const n = want === 'any' ? Object.values(ctr).reduce((a, v) => a + (v > 0 ? v : 0), 0) : Object.entries(ctr).reduce((a, [k, v]) => a + (k.toLowerCase() === want && v > 0 ? v : 0), 0);
@@ -400,6 +448,7 @@
       if (gr.length) sources.push({ pid: b.pid, e, gr, board: b });
     }));
     const out = new Map(); out.pt = new Map(); out.lose = new Map(); out.types = new Map();
+    out.usesColors = sources.some(s => s.gr.some(g => g.filters && (g.filters.colors || g.filters.notColors || g.filters.colorless))); // lets the page fetch the real colors of old decks' cards
     const anyManual = boards.some(b => b.entries.some(e => e && e.c && !e.c.fd && Array.isArray(e.c.tys) && e.c.tys.length));
     if (!sources.length && !anyManual) return out;
     // "Modified": has a counter, or an Equipment / Aura its controller controls attached to it.
@@ -432,9 +481,10 @@
       const tag = label => { if (!fx.tags.some(x => x.label === label)) fx.tags.push({ label, from }); };
       if (types.all) { fx.all = true; tag('All types'); }
       else {
-        if (types.mode === 'set') { if (types.M.length) fx.main = types.M.slice(); fx.subs = types.S.slice(); }
+        if (types.mode === 'remove') { fx.main = fx.main.filter(x => !types.M.includes(x)); types.M.forEach(x => tag('Not a ' + x.toLowerCase())); } // "isn't a creature": the card type goes, the rest stays
+        else if (types.mode === 'set') { if (types.M.length) fx.main = types.M.slice(); fx.subs = types.S.slice(); }
         else { types.M.forEach(x => { if (!fx.main.includes(x)) fx.main.push(x); }); types.S.forEach(x => { if (!fx.subs.includes(x)) fx.subs.push(x); }); }
-        (types.S.length ? types.S : types.M).forEach(tag);
+        if (types.mode !== 'remove') (types.S.length ? types.S : types.M).forEach(tag);
       }
       fx.main.sort((x, y) => MAIN_ORDER.indexOf(x) - MAIN_ORDER.indexOf(y));
       fx.line = fx.supers.concat(fx.main).join(' ') + (fx.subs.length ? ' \u2014 ' + fx.subs.join(' ') : '');
@@ -503,5 +553,5 @@
   }
   // One player's board on its own (everything is "yours").
   const forBoard = (entries, ctx) => { const m = forBoards([{ pid: 'p', entries }], ctx), out = new Map(); m.forEach((v, k) => out.set(k.slice(2), v)); out.pt = new Map(); m.pt.forEach((v, k) => out.pt.set(k.slice(2), v)); out.lose = new Map(); m.lose.forEach((v, k) => out.lose.set(k.slice(2), v)); out.types = new Map(); m.types.forEach((v, k) => out.types.set(k.slice(2), v)); return out; };
-  window.CTGrants = { parse, parseCard, parseLine, clean, applies, forBoard, forBoards, ABILITIES };
+  window.CTGrants = { parse, parseCard, parseLine, clean, cardColors, devotion, applies, forBoard, forBoards, ABILITIES };
 }());
