@@ -193,6 +193,14 @@
     return def;
   }
 
+  // The definition sent along with a card that changes hands (given control, exiled and given): the slim one plus the rules text and mana cost, so the new
+  // controller's game can read it (Station parts, Class levels, Saga chapters, granted abilities, reminders all come from the rules text).
+  function giveDef(d) {
+    const out = slimDef(d);
+    ['oracle', 'mana', 'loyalty', 'defense'].forEach(function (k) { if (d[k] != null && out[k] == null) out[k] = d[k]; });
+    if (Array.isArray(d.ci) && out.ci == null) out.ci = d.ci.slice(0, 5);
+    return out;
+  }
   function slimDef(d) {
     const slim = {
       id: d.id, name: d.name, face: d.face, backName: d.backName,
@@ -906,6 +914,7 @@
     resolve: resolve,
     toDef: toDef,
     slimDef: slimDef,
+    giveDef: giveDef,
     commanderCandidates: commanderCandidates,
     searchTokens: searchTokens,
     fetchPrints: fetchPrints,
