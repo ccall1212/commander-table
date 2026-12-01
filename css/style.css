@@ -1687,3 +1687,7 @@ body.me-out #myBf .board { filter: grayscale(.9) brightness(.45); }
 @media (max-width: 700px) { .start-prompt .start-big { font-size: 1.6rem; padding: 16px 40px; } .start-prompt-card { padding: 18px 22px 22px; } }
 
 .ctrack.station .tstep { cursor: default; }
+
+.devotion-table { border-collapse: collapse; margin: 4px 0 10px; width: 100%; }
+.devotion-table th { text-align: left; font-weight: 500; padding: 5px 16px 5px 0; }
+.devotion-table td { text-align: right; font-size: 1.25rem; padding: 5px 0; min-width: 3ch; }

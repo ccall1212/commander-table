@@ -275,3 +275,5 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 112. Chris (2026-12-01): Hideous Taskmaster's Trample and Haste had no icons because its keyword line is printed last; keyword-only lines at the end of a card are now read, except on cards with parts (v0.92.4, test copy, includes v0.92.3). Not built, by his choice: icons for Annihilator and Devoid.
 
 113. Chris (2026-12-01): Coat of Arms was not automated; now each creature gets +1/+1 per other creature sharing a creature type (v0.92.5, test copy). He also reported Knight Exemplar "not working": it works in my live-site check with real cards (the other Knight got +1/+1 and indestructible), so I asked what he saw. v0.92.4 is published.
+
+114. Chris (2026-12-01): automate Humility, Urborg (each land is a Swamp) and the +1/+1 of lords with a walk ability (Lord of Atlantis); devotion as a manual count (v0.93.0, test copy). Still open from my list of confusing cards: choose-a-type cards (Door of Destinies, Vanquisher's Banner, Metallic Mimic, Cavern of Souls), colour anthems (Crusade), Opalescence, one-shot Craterhoof/Overrun numbers, domain/party counts. v0.92.5 is published.

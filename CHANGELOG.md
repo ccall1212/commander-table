@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.93.0] - 2026-12-01
+
+### Added
+- **Count devotion…** (in the table menu, under Tokens…): shows your devotion to each colour: the mana symbols of that colour in the mana costs of the permanents you control right now. Hybrid symbols count for each of their colours, Phyrexian and {2/W}-style symbols count for their colour; tokens, face-down permanents and turned-over double-faced permanents have none. It is a count for you to use (Gray Merchant, Nykthos, Purphoros…): press **Count again** after things change. Nothing is changed by it.
+- **Humility is automated.** "All creatures lose all abilities and have base power and toughness 1/1" makes every creature on the table a base 1/1 with its printed ability icons hidden (counters, Auras and other bonuses still add), for both players, and lifts when Humility leaves. Similar "lose all abilities" lines (without the base 1/1) work too.
+- **Urborg, Tomb of Yawgmoth ("Each land is a Swamp in addition to its other land types")** and similar cards: every land on the table, both players', gets the extra Swamp type (shown as a type tag) and counts as a Swamp for other cards.
+- **Lords that also give a walk ability** (Lord of Atlantis: "Other Merfolk get +1/+1 and have islandwalk") now give their +1/+1 (the walk ability has no icon, so it is skipped).
+
 ## [0.92.5] - 2026-12-01
 
 ### Added
@@ -615,7 +623,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.92.5...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.93.0...HEAD
+[0.93.0]: https://github.com/ccall1212/commander-table/compare/v0.92.5...v0.93.0
 [0.92.5]: https://github.com/ccall1212/commander-table/compare/v0.92.4...v0.92.5
 [0.92.4]: https://github.com/ccall1212/commander-table/compare/v0.92.2...v0.92.4
 [0.92.3]: https://github.com/ccall1212/commander-table/compare/5853c0008e01dc7ad179d8182dd5f656319c32d5...8299fcba540d5445e366f432e1a37e640c2cbfbc
