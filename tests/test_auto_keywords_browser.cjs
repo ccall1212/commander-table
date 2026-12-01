@@ -64,12 +64,13 @@ const mkDeck = who => ({
     await dad.locator('button[data-a="start"]:not([disabled])').click();
     await son.waitForFunction(() => CT.S.table && CT.S.table.started, null, { timeout: 60000 });
     for (const pg of [dad, son]) await pg.evaluate(() => { const o = document.querySelector('#firstRollOverlay'); if (o) o.remove(); });
-    // Put four made-up cards into Dad's hand and play them.
+    // Put five made-up cards into Dad's hand and play them.
     const cases = [
       ['kim', 'Creature — Dragon', 'Vigilance\nWhenever Kimarhri attacks, draw a card.'],
       ['ixi', 'Enchantment Creature — Saga Knight', 'I — Draw a card.\nII — Gain 2 life.\nIII — Destroy target creature.\nFirst Strike'],
       ['late', 'Creature', 'Whenever you cast a spell, draw a card.\nFlying'],
-      ['multi', 'Creature', 'Flying, lifelink\nTrample']
+      ['multi', 'Creature', 'Flying, lifelink\nTrample'],
+      ['task', 'Creature — Eldrazi', 'Devoid\nWhen you cast this spell, for each opponent, gain control of up to one target creature that player controls until end of turn. Untap those creatures. They gain trample, haste, and annihilator 1 until end of turn.\nTrample, haste, annihilator 1']
     ];
     const play = (opts) => dad.evaluate(([cases, opts]) => {
       const m = CT.S.me; const out = {};
@@ -79,11 +80,11 @@ const mkDeck = who => ({
       return out;
     }, [cases, opts]);
     let got = await play({ tag: 'x' });
-    assert.deepEqual(got, { kim: 'vigilance', ixi: 'first strike', late: '', multi: 'flying,lifelink,trample' }, JSON.stringify(got));
+    assert.deepEqual(got, { kim: 'vigilance', ixi: 'first strike', late: 'flying', multi: 'flying,lifelink,trample', task: 'haste,trample' }, JSON.stringify(got));
     got = await play({ tag: 'f', faceDown: true });
-    assert.deepEqual(got, { kim: '', ixi: '', late: '', multi: '' }, 'face-down cards have no abilities: ' + JSON.stringify(got));
+    assert.deepEqual(got, { kim: '', ixi: '', late: '', multi: '', task: '' }, 'face-down cards have no abilities: ' + JSON.stringify(got));
     assert.deepEqual(errors, [], 'no page errors');
-    console.log('PASS auto keywords: icons switched on from the start of the rules text (end for a Saga creature), and nothing for later lines or face-down cards');
+    console.log('PASS auto keywords: icons switched on from the start of the rules text (end for a Saga creature), and keywords printed last are read too, nothing for face-down cards');
   } finally {
     await browser.close();
   }

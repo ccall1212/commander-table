@@ -12,3 +12,13 @@ To check this copy, extract the ZIP and double-click **index.html**.
 - `test_station_browser` (two real players) now also checks: click mode after choosing Station (clicking the Ogre taps it and gives 5 Charge counters), a click on a non-creature keeps waiting and changes nothing, and Esc stops it. All earlier Spacecraft, Class and Horsemanship checks pass.
 - Unit tests and the given-card, step-tracker, statuses and tab-alert browser tests pass.
 - **Not tested:** touch, opponent cards clicked during the mode, the Grid layout by eye.
+
+---
+
+# Keywords printed last — v0.92.4 test copy (this copy also contains the click-to-Station change above)
+
+1. Play **Hideous Taskmaster** (or another card whose keywords are printed in the last line, under its text). When it enters the battlefield it should show the **Trample** and **Haste** icons, and no summoning-sickness Zz (it has haste). There is no icon for Devoid or Annihilator, as you asked (Annihilator already shows in Reminders).
+2. A card that already entered before this version does not get its icons retroactively: add them from right-click → Statuses & abilities…, or put it back and play it again.
+3. A creature with "Flying" on its first line still gets Flying. **Level up creatures, Spacecraft and Classes** should *not* get an ability icon just for entering.
+
+Assistant verification: `test_keywords` (unit) covers Hideous Taskmaster's wording, a keyword line in the middle of a card (not read) and Level up, Station and Class cards (not read); `test_auto_keywords_browser` (two real players) plays a Taskmaster-style card and sees Haste and Trample. Unit tests and the summoning-sickness, statuses, granted-abilities and Station browser tests pass. Not tested: every card with keywords last.

@@ -15,7 +15,14 @@ assert.equal(get('Flying, vigilance, lifelink\nWhen this enters, gain 2 life.', 
 assert.equal(get('Flying\nLifelink\nWhenever you gain life, scry 1.', 'Creature'), 'flying,lifelink', 'one per line');
 assert.equal(get('Trample (This creature can assign excess combat damage to the player.)\nHaste', 'Creature'), 'trample,haste', 'reminder text in brackets is ignored');
 assert.equal(get('Flash\nFlying\nWard {2}', 'Creature'), 'flying', 'flash and ward are skipped, not turned on');
-assert.equal(get('Whenever you cast a spell, draw a card.\nFlying', 'Creature'), '', 'a keyword that only appears later is not at the beginning');
+assert.equal(get('Whenever you cast a spell, draw a card.\nFlying\nWhenever this attacks, draw a card.', 'Creature'), '', 'a keyword line in the middle of the card is not read');
+assert.equal(get('Whenever you cast a spell, draw a card.\nFlying', 'Creature'), 'flying', 'a keyword line printed last is read');
+// Hideous Taskmaster: Devoid first, its keywords last
+assert.equal(get('Devoid\nWhen you cast this spell, for each opponent, gain control of up to one target creature that player controls until end of turn. Untap those creatures. They gain trample, haste, and annihilator 1 until end of turn.\nTrample, haste, annihilator 1', 'Creature — Eldrazi'), 'trample,haste', 'keywords printed at the end (annihilator and devoid have no icon)');
+// the last keyword line of a card with parts belongs to a part: not on at entry
+assert.equal(get('Level up {1}\nLEVEL 1-4\n2/2\nFlying\nLEVEL 5+\n4/4\nFlying, first strike', 'Creature — Human Wizard'), '', 'Level up creatures');
+assert.equal(get('Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft.)\n3+ | Flying, haste', 'Artifact — Spacecraft'), '', 'Station parts');
+assert.equal(get('Whenever you attack, draw a card.\n{1}{R}: Level 2\nFlying', 'Enchantment — Class'), '', 'Class levels');
 assert.equal(get('Hexproof from black\nFlying', 'Creature'), 'flying', 'hexproof from a colour is not plain hexproof');
 assert.equal(get('Protection from red\nHexproof', 'Creature'), 'hexproof');
 assert.equal(get('Double strike\nFirst strike', 'Creature'), 'double strike,first strike');
@@ -28,4 +35,4 @@ assert.equal(get('I — Draw a card.\nII — Gain 2 life.\nFlying\nHaste', 'Ench
 assert.equal(get('I — Create a token.\nII — Draw a card.', 'Enchantment — Saga'), '', 'an ordinary Saga has none');
 // Double-faced: only the front face counts.
 assert.equal(get('Flying\n—\nVigilance', 'Creature'), 'flying');
-console.log('PASS keywords: printed keywords at the start (or end of a Saga) are read; skipped keywords, "from" variants and later lines are not');
+console.log('PASS keywords: printed keywords at the start (or at the end of the card) are read; skipped keywords, "from" variants and later lines are not');
