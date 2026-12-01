@@ -33,6 +33,10 @@
       let top = 1; oracle.split('\n').forEach(l => { const m = /:\s*Level (\d+)\s*$/.exec(l.trim()); if (m) top = Math.max(top, +m[1]); });
       return top > 1 ? { kind: 'class', labels: Array.from({ length: Math.min(top, MAX_STEPS) }, (_, i) => String(i + 1)) } : null;
     }
+    if (/\bSpacecraft\b/.test(type) && window.CTStation) { // a Station card: its parts light up by charge counters (1+, 8+…)
+      const at = window.CTStation.thresholds(oracle);
+      return at.length ? { kind: 'station', labels: at.map(n => n + '+'), at, creatureAt: def.pt ? window.CTStation.creatureAt(oracle) : 0 } : null;
+    }
     if (/\bRoom\b/.test(type)) {
       const names = String(def.name || '').split(' // ').map(s => s.trim()).filter(Boolean);
       return { kind: 'room', labels: ['1', '2'], names: names.length === 2 ? names : ['Door 1', 'Door 2'] };
@@ -40,11 +44,17 @@
     return null;
   }
   function clean(t) {
-    const kind = ['saga', 'class', 'room', 'daynight'].includes(t.kind) ? t.kind : null;
+    const kind = ['saga', 'class', 'room', 'daynight', 'station'].includes(t.kind) ? t.kind : null;
     const labels = Array.isArray(t.labels) ? t.labels.slice(0, MAX_STEPS).map(x => String(x).slice(0, 6)) : [];
     if (!kind || !labels.length) return null;
     const out = { kind, labels };
     if (kind === 'room') out.names = (Array.isArray(t.names) ? t.names : []).slice(0, 2).map(x => String(x).slice(0, 40));
+    if (kind === 'station') {
+      out.at = (Array.isArray(t.at) ? t.at : []).slice(0, labels.length).map(n => Math.max(1, Math.min(99, Math.round(+n) || 1)));
+      if (out.at.length !== labels.length) return null;
+      out.labels = out.at.map(n => n + '+');
+      out.creatureAt = Math.max(0, Math.min(99, Math.round(+t.creatureAt) || 0));
+    }
     return out;
   }
   // Which dots are lit and which is current, given the card's state: lore counters (Saga), tk = level (Class) or door bits (Room).
@@ -53,6 +63,7 @@
     const n = trk.labels.length;
     if (trk.kind === 'saga') { const lore = Math.max(0, Math.min(n, Math.round(+((card && card.c && card.c.Lore) || 0)))); return { on: trk.labels.map((_, i) => i < lore), cur: lore - 1 }; }
     if (trk.kind === 'class') { const lvl = Math.max(1, Math.min(n, Math.round(+(card && card.tk) || 1))); return { on: trk.labels.map((_, i) => i < lvl), cur: lvl - 1 }; }
+    if (trk.kind === 'station') { const charge = window.CTStation ? window.CTStation.chargeOf(card) : 0; const on = trk.at.map(n => charge >= n); return { on, cur: on.lastIndexOf(true), charge }; } // lit by charge counters; cur = the highest part it has reached
     if (trk.kind === 'daynight') { const night = !!(card && card.fl); return { on: [!night, night], cur: night ? 1 : 0 }; } // the marker is a double-faced card: Day on the front, Night on the back (flipped)
     const bits = (card && card.tk) | 0;
     return { on: [!!(bits & 1), !!(bits & 2)], cur: -1 };
