@@ -283,3 +283,5 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 116. Chris (2026-12-02): prompt when a card says choose a color / creature type / basic land type, remember it on the card, and apply "of the chosen type/color" lines (v0.95.0, test copy). Not automated: Door of Destinies' charge-counter bonus, Cavern of Souls' counter protection, Metallic Mimic's extra counter (reminders only), Painter's Servant (changes colors). v0.94.0 is published.
 
 117. Chris (2026-12-02): Iroas stayed "Not a creature" with devotion above seven; likely cause: the other player's page was older and published no mana costs. Fixed: unknown devotion leaves the God a creature; manual "Count as a creature (devotion met)" on your own God (v0.95.1, test copy; includes v0.95.0 choices). Asked him which player owned the God and whether pages were reloaded.
+
+118. Chris (2026-12-02): With Great Power... did not add +2/+2 per Aura and Equipment attached (it counted attachments on the Aura instead of the enchanted creature); fixed (v0.95.2, test copy). v0.95.1 is published.

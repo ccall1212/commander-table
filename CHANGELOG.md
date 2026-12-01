@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.95.2] - 2026-12-02
+
+### Fixed
+- **With Great Power... works.** "Enchanted creature gets +2/+2 for each Aura and Equipment attached to it" counted the things attached to the Aura itself (none) instead of the enchanted creature, so the creature got nothing. It now counts every Aura and Equipment attached to the enchanted creature (the Aura itself included): the creature gets +2/+2 for each, live as Equipment is attached and removed, for both players. The same wording on other Auras and Equipment ("for each … attached to it") works the same way.
+
 ## [0.95.1] - 2026-12-02
 
 ### Fixed
@@ -646,7 +651,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.95.1...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.95.2...HEAD
+[0.95.2]: https://github.com/ccall1212/commander-table/compare/v0.95.1...v0.95.2
 [0.95.1]: https://github.com/ccall1212/commander-table/compare/v0.94.0...v0.95.1
 [0.95.0]: https://github.com/ccall1212/commander-table/compare/ca2ff92f54db2ed1ce270cf73fe67bef3a4dd40e...df8450349cc70af3ab369f33f658a9dd48fc16b7
 [0.94.0]: https://github.com/ccall1212/commander-table/compare/v0.93.0...v0.94.0
