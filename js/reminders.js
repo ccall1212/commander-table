@@ -111,7 +111,7 @@
     return String(oracle == null ? '' : oracle).split(/\n+/).map(l => l.trim()).flatMap(l => {
       if (!l) return [];
       if (AS_ENTERS_RE.test(l)) return []; // shown once on entry, not under Always on
-      if (TRIGGER_RE.test(l) || GRANT_TRIGGER_RE.test(l) || (PERMISSION_RE.test(l) && !IN_PILE.test(l)) || ENTERS_WITH_RE.test(l) || REPLACEMENT_RE.test(l) || COST_RE.test(l)) return (own || AFFECTS_YOU_RE.test(l)) ? [clip(l, 400)] : [];
+      if (TRIGGER_RE.test(l) || GRANT_TRIGGER_RE.test(l) || (/\bchosen (?:type|color)\b/i.test(l) && /\b(?:spells?|countered)\b/i.test(l) && !/^\{/.test(l)) || (PERMISSION_RE.test(l) && !IN_PILE.test(l)) || ENTERS_WITH_RE.test(l) || REPLACEMENT_RE.test(l) || COST_RE.test(l)) return (own || AFFECTS_YOU_RE.test(l)) ? [clip(l, 400)] : [];
       return own ? keywordLines(l) : []; // keyword abilities only matter for the card's own controller
     });
   }

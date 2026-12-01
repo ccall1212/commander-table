@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.95.1] - 2026-12-02
+
+### Fixed
+- **A God could stay "Not a creature" when its devotion was really high.** The game counts devotion from the mana costs of the God controller's permanents. A player who has not reloaded the page since v0.94.0 publishes their permanents **without** mana costs, so the other players counted devotion 0 for that player's God. Now, when a player's devotion cannot be known, the God is left a creature instead of being hidden as "Not a creature".
+- **You can say the devotion is enough.** Right-click your God → **Count as a creature (devotion met)** (it also shows what the game counted, for example "6 of seven"). Click it again to go back to counting. Other players see the result.
+
+## [0.95.0] - 2026-12-02
+
+### Added
+- **"Choose a creature type / a color / a basic land type" when a card enters.** A card that says "As this enters, choose a creature type" (Vanquisher's Banner, Obelisk of Urd, Metallic Mimic, Adaptive Automaton, Door of Destinies, Cavern of Souls…), "…choose a color" (Heraldic Banner, Painter's Servant…) or "…choose a basic land type" (Thran Portal) now asks you as it enters the battlefield. A color gets five color buttons, a basic land type five land buttons, and a creature type a box with a list of the creature types in your deck (or type any other, spelled as on the cards; letters are tidied to a capital). **Decide later** leaves it open.
+- **The choice is kept on the card** and shown as a **Chosen: Elf** tag for everyone. Right-click the card → **Chosen: Elf — change…** (or **Choose a creature type…** if you skipped it) to set or change it.
+- **Lines that use the choice work:** "Creatures you control of the chosen type get +1/+1" (Vanquisher's Banner, +2/+2 for Obelisk of Urd), "…of the chosen color get +1/+0" (Heraldic Banner), "X is the chosen type in addition to its other types" (Adaptive Automaton, Metallic Mimic, Thran Portal's land type), also for the other players. Nothing applies until something is chosen. Lines about spells of the chosen type (Cavern of Souls) appear in Reminders with the chosen type in brackets.
+
 ## [0.94.0] - 2026-12-02
 
 ### Added
@@ -14,7 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **The Gods are creatures only at their devotion.** "As long as your devotion to red and white is less than seven, Iroas isn't a creature" (and the other Gods) now works: below the number the God shows a **Not a creature** tag, no power/toughness and no summoning-sickness icon; at the number it becomes a creature again. Devotion is counted from the mana costs of your own permanents (a symbol of any of the named colors counts once), also on the other players' screens. Its other lines ("Creatures you control have menace") keep working.
 
 ### Changed
-- **"Color", not "colour", everywhere** in the game, the guide and the notes.
+- **"Color" is spelled the American way everywhere** in the game, the guide and the notes.
 
 ## [0.93.0] - 2026-12-01
 
@@ -633,7 +646,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.94.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.95.1...HEAD
+[0.95.1]: https://github.com/ccall1212/commander-table/compare/v0.94.0...v0.95.1
+[0.95.0]: https://github.com/ccall1212/commander-table/compare/ca2ff92f54db2ed1ce270cf73fe67bef3a4dd40e...df8450349cc70af3ab369f33f658a9dd48fc16b7
 [0.94.0]: https://github.com/ccall1212/commander-table/compare/v0.93.0...v0.94.0
 [0.93.0]: https://github.com/ccall1212/commander-table/compare/v0.92.5...v0.93.0
 [0.92.5]: https://github.com/ccall1212/commander-table/compare/v0.92.4...v0.92.5

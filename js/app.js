@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.94.0';
+const APP_VERSION = '0.95.1';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -107,7 +107,7 @@ function markHTML(entry) {
   const id = typeof entry === 'string' ? entry : entry.id, temp = typeof entry === 'string' ? false : !!entry.temp;
   const granted = typeof entry === 'string' ? '' : (entry.from ? String(entry.from) : (entry.granted ? 'another permanent' : '')), by = typeof entry === 'string' ? '' : String(entry.by || '');
   const m = CARD_MARK_BY_ID[id];
-  const label = m ? m.label : id.slice(2), tip = (m ? `${m.label} — ${m.tip}` : (id.startsWith('t:') ? `${id.slice(2)} \u2014 a card type or creature type another card gives this one` : `${id.slice(2)} (a marker added by the card's controller)`)) + (temp ? ' · Temporary: ends when the turn passes' : '') + (granted && !by ? ` · Granted by ${granted}` : '');
+  const label = m ? m.label : id.slice(2), tip = (m ? `${m.label} — ${m.tip}` : (id.startsWith('t:Chosen: ') ? `${id.slice(2)} \u2014 what was chosen for this card as it entered (right-click the card to change it)` : id.startsWith('t:') ? `${id.slice(2)} \u2014 a card type or creature type another card gives this one` : `${id.slice(2)} (a marker added by the card's controller)`)) + (temp ? ' · Temporary: ends when the turn passes' : '') + (granted && !by ? ` · Granted by ${granted}` : '');
   const word = !m || !m.p;
   return `<span class="cmark ${m ? m.kind : 'status'}${word ? ' word' : ''}${m ? '' : ' custom'}${temp ? ' temp' : ''}${granted ? ' granted' : ''}"${granted && by ? ` data-tip="${esc(tip)}" data-from="${esc(granted)}" data-by="${esc(by)}"` : ` title="${esc(tip)}"`} role="img" aria-label="${esc(label + (temp ? ' (temporary)' : '') + (granted ? ' (granted by ' + granted + ')' : ''))}">${m ? markSvg(m) : `<span class="mark-word">${esc(label)}</span>`}</span>`;
 }
@@ -216,7 +216,7 @@ function ptGrantFor(pid, c) { grantsFor(pid, c); return (grantCache.pt && grantC
 function loseFor(pid, c) { grantsFor(pid, c); return (grantCache.lose && grantCache.lose.get(pid + '|' + c.iid)) || null; }
 // Card types and creature types other permanents give or change ("is a Frog", "All lands are Islands", Changeling): { line, all, tags: [{ label, from }] } or null. Shown as tags on the card and used when counting and for "Elves you control".
 function typeFxFor(pid, c) { grantsFor(pid, c); return (grantCache.types && grantCache.types.get(pid + '|' + c.iid)) || null; }
-const withGrants = (pid, c) => { const gr = grantsFor(pid, c).filter(g => !(c.sx || []).includes(g.id)), ls = loseFor(pid, c), fx = typeFxFor(pid, c), ty = fx && fx.tags.length ? fx.tags : null; return gr.length || ls || ty ? Object.assign({}, c, gr.length ? { gr } : {}, ls ? { ls } : {}, ty ? { ty } : {}) : c; }; // grants the owner switched off by hand (sx) are left out
+const withGrants = (pid, c) => { const gr = grantsFor(pid, c).filter(g => !(c.sx || []).includes(g.id)), ls = loseFor(pid, c), fx = typeFxFor(pid, c), tags = (fx && fx.tags.length ? fx.tags.slice() : []).concat(c.ch && typeof CTChoice !== 'undefined' ? [{ label: 'Chosen: ' + CTChoice.label(c.ch), from: 'its own choice' }] : []), ty = tags.length ? tags : null; return gr.length || ls || ty ? Object.assign({}, c, gr.length ? { gr } : {}, ls ? { ls } : {}, ty ? { ty } : {}) : c; }; // grants the owner switched off by hand (sx) are left out
 const PLAYER_COUNTERS = ['Energy', 'Experience', 'Rad', 'Tickets'];
 const IMG_OK = u => typeof u === 'string' && u.startsWith('https://cards.scryfall.io/');
 
@@ -598,7 +598,7 @@ function pubCard(c) {
   const pos = { x: c.x, y: c.y, att: c.att || null };
   if (c.fd) return Object.assign({ iid: c.iid, fd: 1, t: c.t ? 1 : 0, c: c.c, st: c.st || [], ts: c.ts || [], tp: c.tp || 0, tt: c.tt || 0, tb: c.tb || undefined, own: c.own, tok: c.tok ? 1 : 0, xp: c.xp ? 1 : undefined }, pos);
   return Object.assign({ iid: c.iid, id: c.id, t: c.t ? 1 : 0, fl: c.fl ? 1 : 0, c: c.c, st: c.st || [], ts: c.ts || [], tp: c.tp || 0, tt: c.tt || 0, tb: c.tb || undefined, own: c.own, tok: c.tok ? 1 : 0, cmd: c.cmd ? 1 : 0, cp: c.cp ? 1 : 0,
-    pb: c.pb || undefined, dp: c.dp || 0, dt: c.dt || 0, xp: c.xp ? 1 : undefined, tk: c.tk || undefined, sx: c.sx && c.sx.length ? c.sx : undefined, tys: c.tys && c.tys.length ? c.tys : undefined }, pos);
+    pb: c.pb || undefined, dp: c.dp || 0, dt: c.dt || 0, xp: c.xp ? 1 : undefined, tk: c.tk || undefined, sx: c.sx && c.sx.length ? c.sx : undefined, tys: c.tys && c.tys.length ? c.tys : undefined, ch: c.ch || undefined, dv: c.dv ? 1 : undefined }, pos);
 }
 function topIsRevealed(m) {
   const top = m && m.zones && m.zones.library && m.zones.library[0];
@@ -1143,7 +1143,7 @@ function cleanCards(a, n = 400) {
     y: Number.isFinite(+x.y) && x.y !== null ? clamp(Math.round(+x.y), 0, BH_MAX - CH) : undefined,
     att: isObj(x.att) && typeof x.att.p === 'string' && typeof x.att.i === 'string' ? { p: x.att.p.slice(0, 40), i: x.att.i.slice(0, 40) } : null,
     pb: typeof x.pb === 'string' && /^-?\d{1,6}\/-?\d{1,6}$/.test(x.pb) ? x.pb : undefined, xp: x.xp ? 1 : undefined, tk: clamp(num(x.tk), 0, 99) || undefined, tn: typeof x.tn === 'string' ? x.tn.slice(0, 90) : undefined, sx: (a => (a.length ? a : undefined))(cleanMarks(x.sx).filter(id => CARD_MARK_BY_ID[id] && CARD_MARK_BY_ID[id].kind === 'ability')),
-    dp: clamp(num(x.dp), -999999, 999999), dt: clamp(num(x.dt), -999999, 999999), tys: cleanTypes(x.tys), st: cleanMarks(x.st), ts: cleanMarks(x.ts), tp: clamp(num(x.tp), -999999, 999999), tt: clamp(num(x.tt), -999999, 999999), tb: typeof x.tb === 'string' && /^-?\d{1,6}\/-?\d{1,6}$/.test(x.tb) ? x.tb : undefined
+    dp: clamp(num(x.dp), -999999, 999999), dt: clamp(num(x.dt), -999999, 999999), tys: cleanTypes(x.tys), ch: typeof CTChoice === 'undefined' ? undefined : CTChoice.clean(x.ch), dv: x.dv ? 1 : undefined, st: cleanMarks(x.st), ts: cleanMarks(x.ts), tp: clamp(num(x.tp), -999999, 999999), tt: clamp(num(x.tt), -999999, 999999), tb: typeof x.tb === 'string' && /^-?\d{1,6}\/-?\d{1,6}$/.test(x.tb) ? x.tb : undefined
   })) : [];
 }
 const numMap = o => (isObj(o) ? Object.fromEntries(Object.entries(o).slice(0, 40).map(([k, v]) => [String(k).slice(0, 90), num(v)])) : {});
@@ -1690,7 +1690,7 @@ function tableTriggers() {
       : CTReminders.triggerLines(def.oracle, false);
     const charge = typeof CTStation === 'undefined' ? 0 : CTStation.chargeOf(c); // a Station card's parts ("1+ | …") show only while it has that many charge counters
     const level = Math.max(1, (c.tk | 0) || 1); // a Class's lines for a higher level ("L2 | …") show only once it has reached that level
-    lines.map(l => { const tm = /^(\d+)\+ \| (.*)$/.exec(l), lm = /^L(\d+) \| (.*)$/.exec(l); return tm ? (charge >= +tm[1] ? tm[2] : '') : lm ? (level >= +lm[1] ? lm[2] : '') : l; }).filter(Boolean).forEach(line => {
+    lines.map(l => { const tm = /^(\d+)\+ \| (.*)$/.exec(l), lm = /^L(\d+) \| (.*)$/.exec(l); return tm ? (charge >= +tm[1] ? tm[2] : '') : lm ? (level >= +lm[1] ? lm[2] : '') : l; }).filter(Boolean).map(l => (typeof CTChoice === 'undefined' ? l : CTChoice.annotate(l, c.ch))).forEach(line => {
       const key = (mine ? 'me' : pid) + '|' + name + '|' + line;
       if (hide.has(name + '|' + line)) return;
       const e = out.get(key) || { key, hideKey: name + '|' + line, owner: mine ? '' : pname(pid), ownerColor: mine ? '' : colorOf(pid), name, line, count: 0, phase: CTReminders.phaseOf(line) };
@@ -2068,6 +2068,7 @@ function insertCard(card, to, opts = {}) {
   }
   if (to === 'battlefield' && !opts.noAuto) { autoMarkPrintedAbilities(card); autoFirstLoreCounter(card); autoEnterTapped(card, opts); autoEnterCounters(card, opts); }
   if (to === 'battlefield') offerDayNight(card);
+  if (to === 'battlefield' && !opts.noAuto) offerChoice(card); // "As this enters, choose a creature type / a color"
   if (to === 'battlefield') autoSummoningSick(card); // after the printed abilities (they are skipped on a card that already has a status); also when it arrives from another player
   if (to === 'battlefield') {
     const d = defOf(card);
@@ -3602,6 +3603,15 @@ function cardMenu(x, y, iid) {
     if (c.att) items.push({ label: 'Unattach', onClick: () => unattach(iid) });
     items.push({ label: attachable ? (/Equipment/.test(d.type || '') ? 'Equip to…' : 'Enchant / attach to…') : 'Attach to…', hint: CTHotkeys.key('attach'), onClick: () => startAttach(iid) });
     { const trk = typeof CTTracks === 'undefined' ? null : CTTracks.describe(d); if (trk && trk.kind === 'station' && !c.fd) items.push({ label: 'Station: tap a creature…', hint: 'charge counters = its power', onClick: () => stationFrom(iid, x, y) }); }
+    { // a God ("As long as your devotion to red and white is less than seven, … isn't a creature"): shows what the game counts and lets you say the devotion is enough
+      const fi = faceInfo(c), gm = !c.fd && fi && typeof CTGrants !== 'undefined' ? /\bdevotion to ((?:white|blue|black|red|green)(?: and (?:white|blue|black|red|green))?) is less than (\w+)/i.exec(fi.oracle) : null;
+      if (gm) {
+        const keys = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' }, colors = gm[1].toLowerCase().split(' and ').map(w => keys[w]);
+        const have = CTGrants.devotion(S.me.zones.battlefield.map(x => ({ c: x, def: defOf(x) })), colors);
+        items.push({ label: 'Count as a creature (devotion met)', hint: `${have === null ? '?' : have} of ${gm[2]}`, checked: !!c.dv, onClick: () => act(() => { if (c.dv) delete c.dv; else c.dv = 1; return [c.dv ? 'counted {0} as a creature (devotion met)' : 'went back to counting the devotion of {0}', [defOf(c)]]; }) });
+      }
+    }
+    { const kinds = chosenKinds(c); if (kinds.length && !c.fd) items.push({ label: c.ch ? `Chosen: ${CTChoice.label(c.ch)} \u2014 change\u2026` : (kinds[0].k === 'color' ? 'Choose a color\u2026' : kinds[0].k === 'land' ? 'Choose a basic land type\u2026' : 'Choose a creature type\u2026'), onClick: () => askChoice(iid, kinds[0].k) }); }
     if (d.imgBack || d.backName) items.push({ label: 'Transform / flip', hint: CTHotkeys.key('flip'), onClick: () => flip(iid) });
     items.push({ sep: true });
     pruneSelection();
@@ -4025,6 +4035,47 @@ function removeDayNight(iid) {
   act(() => { const z = S.me.zones.battlefield, i = z.findIndex(c => c.iid === iid); if (i >= 0) z.splice(i, 1); return ['removed the Day / Night marker']; });
 }
 // A daybound or nightbound permanent entering is the moment the day/night cycle begins (rule 702.145d): offer to start it once.
+// ---- "Choose a creature type / a color / a basic land type" as a card enters ----------------------------------------------------------------------
+// The choice is kept on the card (card.ch = { k, v }), shown as a tag and read by lines that say "of the chosen type" (see grants.js).
+function deckCreatureTypes() {
+  const set = new Set();
+  Object.values(S.me.defs || {}).forEach(d => [d.type, d.backType].forEach(t => {
+    const parts = String(t || '').split('\u2014');
+    if (/Creature|Kindred|Tribal/.test(parts[0]) && parts[1]) parts[1].trim().split(/\s+/).forEach(w => { if (/^[A-Z][A-Za-z'\u2019\-]{1,23}$/.test(w)) set.add(w); });
+  }));
+  return [...set].sort();
+}
+function chosenKinds(card) { const f = faceInfo(card); return typeof CTChoice === 'undefined' || !f ? [] : CTChoice.detect(f.oracle); }
+function offerChoice(card) {
+  if (card.fd || card.ch || card.tok) return;
+  const kinds = chosenKinds(card);
+  if (kinds.length) setTimeout(() => askChoice(card.iid, kinds[0].k), 0);
+}
+function setChoice(iid, ch) {
+  const f = findCard(iid); if (!f) return;
+  act(() => { if (ch) f.card.ch = ch; else delete f.card.ch; return [ch ? `chose ${CTChoice.label(ch)} for {0}` : 'cleared the choice on {0}', [defOf(f.card)]]; });
+}
+// Ask what to choose: five color buttons, the five basic land types, or a creature type (a list of the types in my deck, or type any other exactly as it is spelled).
+function askChoice(iid, kind) {
+  const f = findCard(iid); if (!f || typeof CTChoice === 'undefined') return;
+  const name = dname(defOf(f.card));
+  const title = kind === 'color' ? `${name}: choose a color` : kind === 'land' ? `${name}: choose a basic land type` : `${name}: choose a creature type`;
+  let html;
+  if (kind === 'color') html = `<div class="choice-buttons">${Object.entries(CTChoice.COLORS).map(([k, n]) => `<button type="button" class="choice-color choice-${k}" data-v="${k}">${n}</button>`).join('')}</div>`;
+  else if (kind === 'land') html = `<div class="choice-buttons">${CTChoice.LANDS.map(n => `<button type="button" data-v="${n}">${n}</button>`).join('')}</div>`;
+  else html = `<label class="choice-type">Creature type <input type="text" list="ctChoiceTypes" maxlength="24" autocomplete="off" placeholder="Start typing, or pick from your deck's types"><datalist id="ctChoiceTypes">${deckCreatureTypes().map(t => `<option value="${esc(t)}">`).join('')}</datalist></label><p class="muted small choice-hint">Spell it exactly as it appears on the cards (for example Elf, Zombie, Time Lord).</p><div class="modal-actions"><button type="button" class="primary" data-a="choice-ok">Choose</button></div>`;
+  const dlg = UI.modal({ title, className: 'w-choice', html: html + `<div class="modal-actions"><button type="button" data-a="choice-skip">Decide later</button></div>` });
+  const done = ch => { dlg.close(); if (ch) setChoice(iid, ch); };
+  dlg.el.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => done(CTChoice.clean({ k: kind, v: b.dataset.v })); });
+  dlg.el.querySelector('[data-a="choice-skip"]').onclick = () => done(null);
+  const input = dlg.el.querySelector('.choice-type input');
+  if (input) {
+    const ok = () => { const ch = CTChoice.clean({ k: 'type', v: input.value }); if (!ch) { UI.toast('Type a creature type (letters only).', { kind: 'warn' }); return; } done(ch); };
+    dlg.el.querySelector('[data-a="choice-ok"]').onclick = ok;
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
+    setTimeout(() => input.focus(), 50);
+  }
+}
 function offerDayNight(card) {
   const d = defOf(card);
   if (!d || card.fd || !/\b(?:daybound|nightbound)\b/i.test(String(d.oracle || '')) || dayNightMarker()) return;
