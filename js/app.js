@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.92.0';
+const APP_VERSION = '0.92.1';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -4004,15 +4004,15 @@ function setTrackStep(iid, step) {
 // Station (Spacecraft): tap one of my other untapped creatures and put charge counters equal to its power on the Spacecraft (ordinary Charge counters).
 function stationFrom(iid, x, y) {
   const t = trackOfCard(iid); if (!t || t.trk.kind !== 'station') return;
-  const options = S.me.zones.battlefield.filter(c => c.iid !== iid && !c.t && !c.fd && !c.att).map(c => {
+  const options = S.me.zones.battlefield.filter(c => c.iid !== iid && !c.fd && !c.att).map(c => {
     const d = defOf(c); if (!d) return null;
     const efx = typeFxFor(S.pid, c);
     if (!/Creature/.test((efx && efx.line) || (c.fl && d.backType) || d.type || '')) return null;
     const power = parseInt(String(effPT(c, d, ptGrantFor(S.pid, c), cdaFor(S.pid, c, d)).text).split('/')[0], 10);
     return { c, d, power: Number.isFinite(power) ? Math.max(0, power) : 0 };
   }).filter(Boolean);
-  if (!options.length) { UI.toast('You have no untapped creature to tap for Station.'); return; }
-  UI.menu(x, y, options.slice(0, 25).map(o => ({ label: `${dname(o.d)} \u2014 power ${o.power}`, onClick: () => doStation(iid, o.c.iid, o.power) })));
+  if (!options.length) { UI.toast('You have no other creature to tap for Station.'); return; }
+  UI.menu(x, y, options.slice(0, 25).map(o => ({ label: `${dname(o.d)} \u2014 power ${o.power}${o.c.t ? ' (already tapped)' : o.power ? '' : ' (adds no counters)'}`, disabled: !!o.c.t, onClick: () => doStation(iid, o.c.iid, o.power) })));
 }
 function doStation(iid, creatureIid, power) {
   const t = trackOfCard(iid), f = findCard(creatureIid);
@@ -4023,6 +4023,7 @@ function doStation(iid, creatureIid, power) {
     if (power > 0) { c.c = c.c || {}; const key = Object.keys(c.c).find(k => k.toLowerCase() === 'charge') || 'Charge'; c.c[key] = (c.c[key] || 0) + power; }
     return [`stationed {0} by tapping {1} (+${power} charge counters)`, [t.def, cd]];
   });
+  UI.toast(power > 0 ? `Stationed: tapped ${dname(cd)} and added ${power} Charge counter${power === 1 ? '' : 's'}.` : `${dname(cd)} has power 0, so it was tapped but no Charge counters were added.`);
 }
 // Clicking a dot moves to that step; clicking the current (last lit) dot of a Saga or Class steps back one.
 function clickTrackStep(iid, step) {
@@ -4672,7 +4673,7 @@ function cardHTML(c, def, o) {
     if (trk) {
       const st = CTTracks.state(trk, c), own = ctrl === S.pid;
       const tip = i => trk.kind === 'daynight' ? `${i === 0 ? 'Day' : 'Night'}${st.cur === i ? ' (now)' : ''}` : trk.kind === 'room' ? `${(trk.names && trk.names[i]) || 'Door ' + (i + 1)} — ${st.on[i] ? 'unlocked' : 'locked'}` : trk.kind === 'station' ? `Station ${trk.labels[i]} \u2014 ${st.on[i] ? 'working' : 'needs ' + trk.at[i] + ' charge counters (has ' + st.charge + ')'}${trk.creatureAt === trk.at[i] ? ' \u00b7 becomes an artifact creature here' : ''}` : `${trk.kind === 'saga' ? 'Chapter' : 'Level'} ${trk.labels[i]}${st.cur === i ? ' (current)' : ''}`;
-      track = `<div class="ctrack ${trk.kind}${own ? ' mine' : ''}">${trk.kind === 'station' ? `<span class="tcount" title="Station count: charge counters on this card">\u26a1${st.charge}</span>` : ''}${trk.labels.map((l, i) => `<span class="tstep${st.on[i] ? ' on' : ''}${st.cur === i ? ' cur' : ''}" data-step="${i + 1}" title="${esc(tip(i) + (own ? (trk.kind === 'station' ? '' : ' · click to ' + (trk.kind === 'room' ? 'toggle' : trk.kind === 'daynight' ? 'switch to this' : 'move here')) : ''))}">${trk.kind === 'room' ? (st.on[i] ? '🔓' : '🔒') : esc(l)}</span>`).join('')}</div>`;
+      track = `<div class="ctrack ${trk.kind}${own ? ' mine' : ''}">${trk.labels.map((l, i) => `<span class="tstep${st.on[i] ? ' on' : ''}${st.cur === i ? ' cur' : ''}" data-step="${i + 1}" title="${esc(tip(i) + (own ? (trk.kind === 'station' ? '' : ' · click to ' + (trk.kind === 'room' ? 'toggle' : trk.kind === 'daynight' ? 'switch to this' : 'move here')) : ''))}">${trk.kind === 'room' ? (st.on[i] ? '🔓' : '🔒') : esc(l)}</span>`).join('')}</div>`;
     }
   }
   // mana cost along the top edge of cards in hand
