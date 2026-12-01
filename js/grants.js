@@ -208,7 +208,7 @@
   // "Creatures your opponents control lose flying." (optionally "and can't have or gain flying"): a group that loses abilities.
   const LOSE_RE = /^(Each |All |Other )?(.+?)(?: (you control|your opponents control|you don't control|an opponent controls|opponents control))?(?: with (.+?))? loses? (.+?)(?: and can't have or gain .+)?\.?$/i;
   const EVERY_RE = /^(Each |All |Other )?(.+?)(?: (you control|your opponents control|you don't control|an opponent controls|opponents control))?(?: with (.+?))? (?:is|are) every creature type\.?$/i;
-  const ADD_RE = /^(Each |All |Other )?(.+?)(?: (you control|your opponents control|you don't control|an opponent controls|opponents control))?(?: with (.+?))? (?:is|are) (?:an? )?(.+?) in addition to (?:its|their) other (?:card |creature )?types\b.*$/i;
+  const ADD_RE = /^(Each |All |Other )?(.+?)(?: (you control|your opponents control|you don't control|an opponent controls|opponents control))?(?: with (.+?))? (?:is|are) (?:an? )?(.+?) in addition to (?:its|their) other (?:card |creature |land )?types\b.*$/i;
   // The words a card uses for itself: "this creature", its name, the part of its name before a comma or "the" ("Dion, Bahamut's Dominant" is "Dion").
   function selfPattern(name) {
     const names = [];
@@ -224,6 +224,9 @@
     // separately (every player's creatures), so it is its own kind of grant: `shares` is the bonus for each such creature.
     const sh = /^(?:Each|All) creatures? gets? ([+\-\u2212]\d+)\/([+\-\u2212]\d+) for each other creature on the battlefield that shares at least one creature type with it\.?$/i.exec(line);
     if (sh) return [{ scope: 'all', other: false, filters: { creature: true }, cond: null, when: null, abilities: [], pt: null, base: null, lose: [], loseAll: false, shares: { dp: signed(sh[1]), dt: signed(sh[2]) } }];
+    // Humility: "All creatures lose all abilities and have base power and toughness 1/1." (also without the base power and toughness).
+    const hum = /^(?:Each|All) creatures? (?:lose|loses) all abilities(?: and (?:have|are) base power and toughness (\d+)\/(\d+))?\.?$/i.exec(line);
+    if (hum) return [{ scope: 'all', other: false, filters: { creature: true }, cond: null, when: null, abilities: [], pt: null, base: hum[1] !== undefined ? hum[1] + '/' + hum[2] : null, lose: [], loseAll: true }];
     const dt = /^During your turn, (.+)$/i.exec(line);
     if (dt) {
       const comp = new RegExp('^' + selfPattern(name) + ' and (.+)$', 'i').exec(dt[1]);
@@ -250,6 +253,11 @@
       const g = subjectGrant(m[1], m[2], m[3], m[4], ptOf(m[5], m[6]));
       const abilities = g && abilityList(m[7]);
       if (abilities) { g.abilities = abilities; return [g]; } // otherwise try the other shapes below ("…lose flying and can't have or gain flying" also contains "have")
+      // A lord that also gives a landwalk ability the game has no icon for ("Other Merfolk get +1/+1 and have islandwalk"): the +N/+N and any known abilities still apply.
+      if (g && g.pt && !/\b(?:until|as long as|if|unless|during|whenever|when|at the beginning)\b/i.test(m[7])) {
+        const parts = String(m[7]).split(/\s*,\s*(?:and\s+)?|\s+and\s+/i).map(x => x.trim().toLowerCase()).filter(Boolean);
+        if (parts.length && parts.every(p => ABILITIES.includes(p) || /^[a-z]+walk$/.test(p))) { g.abilities = parts.filter(p => ABILITIES.includes(p)); return [g]; }
+      }
     }
     m = ANTHEM_RE.exec(line);
     if (m) { const g = subjectGrant(m[1], m[2], m[3], m[4], ptOf(m[5], m[6])); return g ? [g] : []; }

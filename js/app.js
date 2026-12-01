@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.92.5';
+const APP_VERSION = '0.93.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -3717,6 +3717,28 @@ function toggleShareCard(iid) {
     return [show ? `showed a card from their hand to ${pname(to)}` : `stopped showing a card to ${pname(to)}`]; // never names the card
   }, { noUndo: true });
 }
+// Devotion (Gray Merchant, Nykthos, Purphoros…): the mana symbols of one colour among the mana costs of the permanents I control. Counted when asked, never kept up to date.
+// A hybrid symbol counts for each of its colours, Phyrexian and {2/W} symbols count for their colour, generic and colourless symbols for none; face-down permanents,
+// tokens and a double-faced permanent turned over have no mana cost.
+function devotionCounts() {
+  const out = { W: 0, U: 0, B: 0, R: 0, G: 0 };
+  for (const c of S.me.zones.battlefield) {
+    const d = defOf(c);
+    if (c.fd || !d || !d.mana || (c.fl && d.backName)) continue;
+    for (const sym of String(d.mana).split(' // ')[0].match(/\{[^}]+\}/g) || []) {
+      const colours = new Set(sym.slice(1, -1).toUpperCase().split('/').filter(x => x.length === 1 && 'WUBRG'.includes(x)));
+      colours.forEach(k => { out[k]++; });
+    }
+  }
+  return out;
+}
+function showDevotion() {
+  if (!S.me) return;
+  const names = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
+  const body = () => { const n = devotionCounts(); return `<table class="devotion-table">${Object.keys(names).map(k => `<tr><th scope="row">Devotion to ${names[k]}</th><td data-devotion="${k}"><b>${n[k]}</b></td></tr>`).join('')}</table>`; };
+  const dlg = UI.modal({ title: 'Devotion', className: 'w-devotion', html: `<div class="devotion-body">${body()}</div><p class="muted small">Counts the mana symbols in the mana costs of the permanents you control right now (hybrid symbols count for each of their colours; tokens, face-down permanents and turned-over double-faced permanents have none). It is a count for you to use, nothing is changed.</p><div class="modal-actions"><button type="button" data-a="devrefresh">Count again</button></div>` });
+  dlg.el.querySelector('[data-a="devrefresh"]').onclick = () => { dlg.el.querySelector('.devotion-body').innerHTML = body(); };
+}
 function showShareDialog() {
   if (!S.me || S.role === 'solo' || S.role === 'spectator' || !S.table) return;
   const others = S.table.seats.filter(p => p !== S.pid);
@@ -4447,6 +4469,7 @@ function mainMenu(x, y) {
     { label: 'Draw a card', hint: CTHotkeys.key('draw'), onClick: () => draw(1) },
     { label: 'Untap all', hint: CTHotkeys.key('untapAll'), onClick: untapAll },
     { label: 'Tokens…', hint: CTHotkeys.key('tokens'), onClick: () => tokensMenu(x, y) },
+    { label: 'Count devotion…', onClick: showDevotion },
     dayNightMenuItem(),
     ...(dayNightMarker() ? [{ label: 'Day / Night sounds', checked: daynightSoundOn(), onClick: () => { LS.set('ct.dayNightSound', !daynightSoundOn()); UI.toast(`Day / Night sounds ${daynightSoundOn() ? 'on' : 'off'}`, { ms: 1500 }); } }] : []),
     { sep: true },
