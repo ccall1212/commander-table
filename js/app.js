@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.91.2';
+const APP_VERSION = '0.92.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -67,6 +67,7 @@ const CARD_MARKS = [
   { id: 'flying', kind: 'ability', label: 'Flying', tip: "Can be blocked only by creatures with flying or reach.", vb: '0 0 26 32', p: 'M8.84 0c1.075 1.081 2.092 2.374 2.204 3.961 0.415 4.398-1.741 8.433-3.498 12.314 2.848-2.524 4.759-5.862 6.841-8.997 0.309 1.235 1.587 2.88 0.378 3.988-2.369 2.598-5.031 4.919-7.682 7.224-1.837 1.549-3.737 3.093-5.989 4.014 3.769-7.033 6.277-14.678 7.746-22.504zM5.859 21.029c-1.768 1.432-3.998 2.364-5.356 4.248-1.006 1.416-0.309 3.445 1.113 4.291 4.451 3.28 10.456 2.779 15.455 1.198-2.374-0.846-4.871-1.384-7.123-2.566 2.348 0.037 4.738 0.516 7.049-0.128 2.534-0.618 4.376-2.651 5.814-4.706-3.391 0.378-6.761 1.171-10.19 1.102 2.406-1.086 4.988-1.789 7.246-3.194 2.987-1.602 5.542-4.509 5.606-8.050-4.099 2.321-8.082 4.935-12.538 6.548 3.652-3.253 7.81-6.154 10.35-10.451 1.374-2.076 1.336-4.658 0.82-7.006-5.462 6.793-11.303 13.39-18.245 18.713z' },
   { id: 'haste', kind: 'ability', label: 'Haste', tip: "Can attack and use tap abilities as soon as it comes under your control.", vb: '0 0 29 32', p: 'M0.006 1.25c3.176 1.066 6.289 2.311 9.451 3.425-0.934 1.239-1.944 2.408-2.954 3.584 1.785 0.948 3.984 2.14 5.803 3.040-0.045 0.072-0.066 0.168-0.137 0.219-1.448 1.038-2.61 3.828-1.066 5.792 1.764 2.256 4.444 4.094 5.191 7.049-3.667-2.256-7.467-4.475-11.231-6.564 0.595-0.969 1.28-1.882 1.979-2.781-2-1.598-4.027-3.169-6.082-4.705 1.315-1.571 2.671-3.1 4.006-4.65-1.716-1.398-3.28-2.975-4.961-4.407zM27.774 2.556h-9.785c-0.569 2.13-1.12 4.266-1.625 6.413-0.457 2.588-3.992 3.204-4.338 5.819-0.201 2.221 2.027 3.432 3.273 4.926 2.581 2.671 2.747 7.113 6.179 9.043 2.311 1.211 6.918 2.52 7.44 1.775 1.53-2.186-2.795-4.907-2.982-8.782-0.004-0.092-0.086-2.384-0.688-3.75-2.235-5.761-0.63-10.276 2.526-15.444z' },
   { id: 'hexproof', kind: 'ability', label: 'Hexproof', tip: "Can't be the target of spells or abilities your opponents control.", vb: '0 0 30 32', p: 'M15 1c8.284 0 15 6.716 15 15s-6.716 15-15 15c-8.284 0-15-6.716-15-15s6.716-15 15-15zM6.83 24.078l-1.323 1.323c2.258 2.407 5.424 3.815 8.718 3.981l-1.195-2.070c-2.424-0.307-4.436-1.624-6.2-3.235zM23.016 24.232c-1.581 1.73-3.7 2.591-5.948 3.030l-1.222 2.117c3.217-0.132 6.239-1.57 8.493-3.824l-1.323-1.323zM15 6.098c-5.469 0-9.902 4.433-9.902 9.902s4.433 9.902 9.902 9.902c5.469 0 9.902-4.433 9.902-9.902s-4.433-9.902-9.902-9.902zM25.184 21.417c-1.030 1.699-0.488 0.992-1.539 2.185l1.323 1.323c0.834-0.777 1.503-1.746 1.946-2.796l-1.731-0.712zM3.327 9.412c-1.275 1.956-1.633 4.313-1.748 6.588 0.108 3.117 1.025 6.498 3.299 8.772l1.323-1.323c-1.904-1.994-2.608-4.784-2.742-7.448 0.093-1.444 0.052-1.639 0.533-3.335 0.12-0.424 0.339-0.814 0.509-1.221l-1.173-2.032zM26.698 9.45l-1.2 2.078c0.707 1.388 0.903 2.943 1.043 4.472-0.081 1.241-0.072 1.663-0.432 3.081-0.133 0.525-0.364 1.020-0.546 1.531l1.697 0.699c0.883-1.634 1.069-3.49 1.16-5.31-0.095-2.221-0.445-4.658-1.723-6.55zM14.555 2.601c-4.127 0.134-8.105 2.186-10.428 5.626h2.483c2.037-2.365 4.909-3.447 7.945-3.746v-1.88zM16.372 2.648l-0.927-0.047v1.88c3.207 0.147 5.798 1.399 7.969 3.722h2.443c-1.587-2.403-4.121-4.175-6.866-5.021-0.851-0.263-1.746-0.356-2.619-0.534z M23.198 10.837l-8.198 14.938-8.198-14.938h16.395zM19.424 13.106h-8.849l4.425 7.863 4.425-7.863z' },
+  { id: 'horsemanship', kind: 'ability', label: 'Horsemanship', tip: "Can't be blocked except by creatures with horsemanship.", vb: '0 0 32 32', p: 'M3 29V16A13 13 0 0 1 29 16V29H21V16A5 5 0 0 0 11 16V29ZM7 22.5a1.5 1.5 0 1 0 0 3.0a1.5 1.5 0 1 0 0 -3.0zM7 16.5a1.5 1.5 0 1 0 0 3.0a1.5 1.5 0 1 0 0 -3.0zM25 22.5a1.5 1.5 0 1 0 0 3.0a1.5 1.5 0 1 0 0 -3.0zM25 16.5a1.5 1.5 0 1 0 0 3.0a1.5 1.5 0 1 0 0 -3.0zM9.6 8.1a1.5 1.5 0 1 0 0 3.0a1.5 1.5 0 1 0 0 -3.0zM22.4 8.1a1.5 1.5 0 1 0 0 3.0a1.5 1.5 0 1 0 0 -3.0zM16 5.0a1.5 1.5 0 1 0 0 3.0a1.5 1.5 0 1 0 0 -3.0z' },
   { id: 'indestructible', kind: 'ability', label: 'Indestructible', tip: "Can't be destroyed by damage or by effects that say destroy.", vb: '0 0 31 32', p: 'M11.137 1.015l-2.81 4.422c2.414-1.76 5.238-2.544 8.205-2.638v0c7.783 0 14.092 6.309 14.092 14.092s-6.309 14.092-14.092 14.092-14.092-6.309-14.092-14.092c-0.022-2.839 0.91-5.567 2.449-7.93l-4.889 2.955 3.812-5.953-1.612-2.902 2.852 1.661 6.086-3.707zM7.954 6.025l-0.68 1.070 1.142 2.3-2.284-1.185-1.124 0.679 2.926 1.306c0.185 2.397 0.216 4.804 0.46 7.197 0.076 0.742 0.128 1.045 0.229 1.695 0.808 3.829 4.098 6.717 7.71 7.91 2.519-0.465 4.679-2.218 6.268-4.166 2.709-3.749 1.78-8.66 2.519-12.975-3.036 0.296-5.994-0.639-8.761-1.795v0c-2.152 1.047-4.505 1.794-6.905 1.922l-1.5-3.958zM10.556 11.953c2.012 0.143 3.918-0.475 5.767-1.193 2.054 0.459 4.040 1.362 6.205 1.236-0.312 2.582-0.201 5.244-0.887 7.768-0.782 2.397-2.978 3.913-5.191 4.874-2.091-1.051-4.23-2.461-5.069-4.758-0.908-2.529-0.618-5.286-0.824-7.926zM9.278 11.177c0.523 3.813-0.407 8.349 2.498 11.401 1.373 1.373 3.052 2.83 5.017 3.1 2.656-1.172 5.196-3.19 6.062-6.073 0.591-2.762 0.502-5.613 0.776-8.412-2.524-0.042-4.937-0.803-7.245-1.753-2.207 1.114-4.626 1.769-7.108 1.737z' },
   { id: 'lifelink', kind: 'ability', label: 'Lifelink', tip: "Damage this deals also gains its controller that much life.", vb: '0 0 31 32', p: 'M27.033 6.806v0c3.042 0.842 4.572 3.841 4.314 6.85-0.241 2.261-1.636 4.528-3.468 5.977-3.029 2.473-6.841 3.885-9.54 6.778-1.262 1.284-2.059 2.897-2.646 4.584l-0.113-0.316c-0.56-1.579-1.379-3.048-2.533-4.269-2.699-2.893-6.511-4.305-9.54-6.778-1.832-1.449-3.227-3.717-3.468-5.977-0.32-2.997 1.342-6.072 4.314-6.85v0c-0.772 1.848-2 3.712-1.664 5.812 0.304 1.376 1.187 2.642 2.362 3.426 2.92 1.947 6.301 3.19 8.906 5.589 0.824 2.426 1.076 4.998 1.701 7.477l0.036 0.083 0.036-0.083c0.625-2.478 0.877-5.051 1.701-7.477 2.604-2.399 5.985-3.642 8.906-5.589 1.175-0.784 2.057-2.050 2.362-3.426 0.308-2.080-0.856-3.985-1.664-5.812v0 0zM15.572 5.723l0.121-0.128c1.351 1.427 0.653 0.697 2.095 2.188-0.893 1.187-0.945 2.625-0.851 4.053 1.187 0.21 2.373 0.399 3.549 0.64-1.066 1.181-2.657 1.244-4.143 1.444 0.42 0.567 1.003 0.956 1.586 1.328-0.315 1.754-0.651 3.502-1.013 5.245 4.615-2.861 8.947-7.109 9.934-12.659 0.58-2.913-1.412-6.068-4.35-6.694 0 0-0.355-0.119-1.583-0.137-2.262-0.033-4.039 1.772-5.224 3.737v0c-1.184-1.964-2.962-3.77-5.224-3.737-1.229 0.018-1.583 0.137-1.583 0.137-2.937 0.626-4.93 3.781-4.35 6.694 0.987 5.55 5.319 9.797 9.934 12.659-0.362-1.743-0.698-3.491-1.013-5.245 0.583-0.373 1.166-0.761 1.586-1.328-1.486-0.2-3.077-0.262-4.143-1.444 1.176-0.242 2.363-0.431 3.549-0.64 0.095-1.428 0.042-2.867-0.851-4.053 0.661-0.684 1.324-1.365 1.974-2.060z' },
   { id: 'menace', kind: 'ability', label: 'Menace', tip: "Can't be blocked except by two or more creatures.", vb: '0 0 32 32', p: 'M15.845 0.695c1.065 1.442 1.508 3.235 2.532 4.697 1.819 0.937 3.831 1.488 5.599 2.553 2.644-1.391 5.258-2.858 8.024-4.010l-0.229 0.255c-2.069 2.282-4.137 4.85-4.708 7.963-0.219 2.603-0.143 5.268-0.993 7.78 1.055 2.099 2.125 4.193 3.215 6.277-1.778-1.111-3.633-2.084-5.604-2.797-1.635 1.895-3.531 3.546-5.665 4.85-1.172 0.591-1.523 1.895-1.916 3.042-0.606-1.1-1.060-2.405-2.226-3.036-2.17-1.309-4.111-2.955-5.716-4.911-2.099 0.596-4.025 1.62-5.859 2.771 1.070-2.262 2.262-4.463 3.276-6.745-0.657-2.527-0.469-5.146-0.825-7.703-0.769-2.986-2.828-5.4-4.748-7.724 2.716 1.172 5.298 2.619 7.917 3.989 1.768-1.080 3.79-1.635 5.625-2.573 1.014-1.421 1.447-3.164 2.303-4.677zM18.142 18.13c0.983 0.774 2.028 1.472 3.047 2.216 1.824-1.233 2.787-3.266 3.143-5.39-1.956 1.263-4.152 2.063-6.19 3.174zM7.535 15.083c0.428 2.002 1.284 4.055 3.087 5.192 1.146-0.581 2.135-1.432 3.169-2.191-2.109-0.958-4.193-1.967-6.256-3.001z' },
@@ -613,7 +614,7 @@ function publicView() {
       if (trg.length) defs[p.id].trg = trg;
       const trk = typeof CTTracks === 'undefined' ? null : CTTracks.describe(m.defs[p.id]); // step tracker (Saga chapters, Class levels, Room doors) for other players' screens
       if (trk) defs[p.id].trk = trk;
-      const gr = typeof CTGrants === 'undefined' ? [] : CTGrants.parse(m.defs[p.id].oracle, m.defs[p.id].face || m.defs[p.id].name); // abilities and power/toughness this card gives to its controller's other permanents, for the other players' screens
+      const gr = typeof CTGrants === 'undefined' ? [] : CTGrants.parseCard(m.defs[p.id]); // abilities and power/toughness this card gives to its controller's other permanents, for the other players' screens
       if (gr.length) defs[p.id].gr = gr;
       const faces = String(m.defs[p.id].oracle || '').split(/\n—\n/); // a double-faced card counts for the face that is showing: front text for the front, back text for the back
       const cda = typeof CTCda === 'undefined' ? null : CTCda.parse(faces[0], m.defs[p.id].face || m.defs[p.id].name); // power/toughness this card works out from a count (Bronze Guardian), for the other players' screens
@@ -1650,7 +1651,9 @@ function tableTriggers() {
     const lines = mine ? CTReminders.triggerLines(def.oracle, true)
       : Array.isArray(def.trg) ? def.trg.filter(x => typeof x === 'string').slice(0, 4).map(x => CTReminders.clip(x, 400)).filter(Boolean)
       : CTReminders.triggerLines(def.oracle, false);
-    lines.forEach(line => {
+    const charge = typeof CTStation === 'undefined' ? 0 : CTStation.chargeOf(c); // a Station card's parts ("1+ | …") show only while it has that many charge counters
+    const level = Math.max(1, (c.tk | 0) || 1); // a Class's lines for a higher level ("L2 | …") show only once it has reached that level
+    lines.map(l => { const tm = /^(\d+)\+ \| (.*)$/.exec(l), lm = /^L(\d+) \| (.*)$/.exec(l); return tm ? (charge >= +tm[1] ? tm[2] : '') : lm ? (level >= +lm[1] ? lm[2] : '') : l; }).filter(Boolean).forEach(line => {
       const key = (mine ? 'me' : pid) + '|' + name + '|' + line;
       if (hide.has(name + '|' + line)) return;
       const e = out.get(key) || { key, hideKey: name + '|' + line, owner: mine ? '' : pname(pid), ownerColor: mine ? '' : colorOf(pid), name, line, count: 0, phase: CTReminders.phaseOf(line) };
@@ -3561,6 +3564,7 @@ function cardMenu(x, y, iid) {
     items.push({ label: sel.length > 1 ? `${c.t ? 'Untap' : 'Tap'} ${sel.length} selected cards` : (c.t ? 'Untap' : 'Tap'), hint: CTHotkeys.key('tap'), onClick: () => sel.length > 1 ? tapMany(sel, !c.t) : toggleTap(iid) });
     if (c.att) items.push({ label: 'Unattach', onClick: () => unattach(iid) });
     items.push({ label: attachable ? (/Equipment/.test(d.type || '') ? 'Equip to…' : 'Enchant / attach to…') : 'Attach to…', hint: CTHotkeys.key('attach'), onClick: () => startAttach(iid) });
+    { const trk = typeof CTTracks === 'undefined' ? null : CTTracks.describe(d); if (trk && trk.kind === 'station' && !c.fd) items.push({ label: 'Station: tap a creature…', hint: 'charge counters = its power', onClick: () => stationFrom(iid, x, y) }); }
     if (d.imgBack || d.backName) items.push({ label: 'Transform / flip', hint: CTHotkeys.key('flip'), onClick: () => flip(iid) });
     items.push({ sep: true });
     pruneSelection();
@@ -3997,9 +4001,33 @@ function setTrackStep(iid, step) {
     act(() => { c.tk = (c.tk | 0) ^ bit; if (!c.tk) delete c.tk; return [`${was ? 'locked' : 'unlocked'} the door ${name} of {0}`, [t.def]]; });
   }
 }
+// Station (Spacecraft): tap one of my other untapped creatures and put charge counters equal to its power on the Spacecraft (ordinary Charge counters).
+function stationFrom(iid, x, y) {
+  const t = trackOfCard(iid); if (!t || t.trk.kind !== 'station') return;
+  const options = S.me.zones.battlefield.filter(c => c.iid !== iid && !c.t && !c.fd && !c.att).map(c => {
+    const d = defOf(c); if (!d) return null;
+    const efx = typeFxFor(S.pid, c);
+    if (!/Creature/.test((efx && efx.line) || (c.fl && d.backType) || d.type || '')) return null;
+    const power = parseInt(String(effPT(c, d, ptGrantFor(S.pid, c), cdaFor(S.pid, c, d)).text).split('/')[0], 10);
+    return { c, d, power: Number.isFinite(power) ? Math.max(0, power) : 0 };
+  }).filter(Boolean);
+  if (!options.length) { UI.toast('You have no untapped creature to tap for Station.'); return; }
+  UI.menu(x, y, options.slice(0, 25).map(o => ({ label: `${dname(o.d)} \u2014 power ${o.power}`, onClick: () => doStation(iid, o.c.iid, o.power) })));
+}
+function doStation(iid, creatureIid, power) {
+  const t = trackOfCard(iid), f = findCard(creatureIid);
+  if (!t || !f || f.zone !== 'battlefield' || f.card.t) return;
+  const cd = defOf(f.card), c = t.f.card;
+  act(() => {
+    f.card.t = true;
+    if (power > 0) { c.c = c.c || {}; const key = Object.keys(c.c).find(k => k.toLowerCase() === 'charge') || 'Charge'; c.c[key] = (c.c[key] || 0) + power; }
+    return [`stationed {0} by tapping {1} (+${power} charge counters)`, [t.def, cd]];
+  });
+}
 // Clicking a dot moves to that step; clicking the current (last lit) dot of a Saga or Class steps back one.
 function clickTrackStep(iid, step) {
   const t = trackOfCard(iid); if (!t) return;
+  if (t.trk.kind === 'station') return; // the parts of a Station card light up by its Charge counters, which are ordinary counters
   if (t.trk.kind === 'room' || t.trk.kind === 'daynight') { setTrackStep(iid, step); return; }
   setTrackStep(iid, t.st.cur + 1 === step ? step - 1 : step);
 }
@@ -4008,6 +4036,7 @@ function trackItems(iid) {
   const n = t.trk.labels.length, cur = t.st.cur + 1;
   if (t.trk.kind === 'daynight') return [{ label: cur === 2 ? 'Change to day ☀' : 'Change to night ☾', onClick: () => setTrackStep(iid, cur === 2 ? 1 : 2) }, { label: 'Remove the Day / Night marker', onClick: () => removeDayNight(iid) }];
   if (t.trk.kind === 'room') return [{ label: 'Doors', sub: t.trk.labels.map((_, i) => ({ label: `${(t.trk.names && t.trk.names[i]) || 'Door ' + (i + 1)} — ${t.st.on[i] ? 'unlocked (lock again)' : 'locked (unlock)'}`, onClick: () => setTrackStep(iid, i + 1) })) }];
+  if (t.trk.kind === 'station') return [];
   const word = t.trk.kind === 'saga' ? 'chapter' : 'level', lo = t.trk.kind === 'saga' ? 0 : 1;
   return [
     { label: t.trk.kind === 'saga' ? 'Add a lore counter (next chapter)' : 'Next level', disabled: cur >= n, onClick: () => setTrackStep(iid, cur + 1) },
@@ -4623,7 +4652,8 @@ function cardHTML(c, def, o) {
     const sg = v => (v >= 0 ? '+' + v : '\u2212' + Math.abs(v));
     const cdaNote = cda ? ((cda.p !== null || cda.t !== null) && !(c.tb || c.pb || (gp && gp.base)) ? ` Base ${[cda.p !== null ? 'power ' + cda.p : '', cda.t !== null ? 'toughness ' + cda.t : ''].filter(Boolean).join(' and ')} counted from the card's own text.` : '') + (cda.dp || cda.dt ? ` Includes ${sg(cda.dp)}/${sg(cda.dt)} counted from the card's own text.` : '') : '';
     const gpNote = cdaNote + (gp ? ` Includes ${gp.from.map(f => (f.base ? 'base ' + f.base : '') + (f.dp || f.dt ? (f.base ? ' and ' : '') + sg(f.dp) + '/' + sg(f.dt) : '') + ' from ' + f.from).join(', ')}.` : '');
-    const creature = def && /Creature/.test((c.fl && def.backType) || def.type || '');
+    const efx = typeFxFor(ctrl, c); // a Spacecraft with enough charge counters is a creature now
+    const creature = def && /Creature/.test((efx && efx.line) || (c.fl && def.backType) || def.type || '');
     if (pt.text && (pt.modified || creature)) {
       const parts = String(pt.text).split('/');
       const power = parts[0] || '?', toughness = parts[1] || '?';
@@ -4641,8 +4671,8 @@ function cardHTML(c, def, o) {
     const trk = CTTracks.describe(def);
     if (trk) {
       const st = CTTracks.state(trk, c), own = ctrl === S.pid;
-      const tip = i => trk.kind === 'daynight' ? `${i === 0 ? 'Day' : 'Night'}${st.cur === i ? ' (now)' : ''}` : trk.kind === 'room' ? `${(trk.names && trk.names[i]) || 'Door ' + (i + 1)} — ${st.on[i] ? 'unlocked' : 'locked'}` : `${trk.kind === 'saga' ? 'Chapter' : 'Level'} ${trk.labels[i]}${st.cur === i ? ' (current)' : ''}`;
-      track = `<div class="ctrack ${trk.kind}${own ? ' mine' : ''}">${trk.labels.map((l, i) => `<span class="tstep${st.on[i] ? ' on' : ''}${st.cur === i ? ' cur' : ''}" data-step="${i + 1}" title="${esc(tip(i) + (own ? ' · click to ' + (trk.kind === 'room' ? 'toggle' : trk.kind === 'daynight' ? 'switch to this' : 'move here') : ''))}">${trk.kind === 'room' ? (st.on[i] ? '🔓' : '🔒') : esc(l)}</span>`).join('')}</div>`;
+      const tip = i => trk.kind === 'daynight' ? `${i === 0 ? 'Day' : 'Night'}${st.cur === i ? ' (now)' : ''}` : trk.kind === 'room' ? `${(trk.names && trk.names[i]) || 'Door ' + (i + 1)} — ${st.on[i] ? 'unlocked' : 'locked'}` : trk.kind === 'station' ? `Station ${trk.labels[i]} \u2014 ${st.on[i] ? 'working' : 'needs ' + trk.at[i] + ' charge counters (has ' + st.charge + ')'}${trk.creatureAt === trk.at[i] ? ' \u00b7 becomes an artifact creature here' : ''}` : `${trk.kind === 'saga' ? 'Chapter' : 'Level'} ${trk.labels[i]}${st.cur === i ? ' (current)' : ''}`;
+      track = `<div class="ctrack ${trk.kind}${own ? ' mine' : ''}">${trk.kind === 'station' ? `<span class="tcount" title="Station count: charge counters on this card">\u26a1${st.charge}</span>` : ''}${trk.labels.map((l, i) => `<span class="tstep${st.on[i] ? ' on' : ''}${st.cur === i ? ' cur' : ''}" data-step="${i + 1}" title="${esc(tip(i) + (own ? (trk.kind === 'station' ? '' : ' · click to ' + (trk.kind === 'room' ? 'toggle' : trk.kind === 'daynight' ? 'switch to this' : 'move here')) : ''))}">${trk.kind === 'room' ? (st.on[i] ? '🔓' : '🔒') : esc(l)}</span>`).join('')}</div>`;
     }
   }
   // mana cost along the top edge of cards in hand

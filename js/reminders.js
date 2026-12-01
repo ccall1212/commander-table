@@ -102,7 +102,12 @@
   const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
   // Trigger lines of one card's rules text. own = the card is mine (every trigger counts); otherwise only ones that can affect me.
+  // A Station card's parts ("1+ | At the beginning of combat…") keep their "N+ | " marker so the page can show the line only while the card has N charge counters.
   function triggerLines(oracle, own) {
+    const parts = typeof window !== 'undefined' && window.CTStation ? window.CTStation.lineTiers(oracle) : String(oracle == null ? '' : oracle).split(/\n+/).map(l => ({ text: l.trim(), tier: 0 }));
+    return parts.flatMap(part => part.tier ? triggerLinesOf(part.text, own).map(x => part.tier + '+ | ' + x) : part.level > 1 ? triggerLinesOf(part.text, own).map(x => 'L' + part.level + ' | ' + x) : triggerLinesOf(part.text, own));
+  }
+  function triggerLinesOf(oracle, own) {
     return String(oracle == null ? '' : oracle).split(/\n+/).map(l => l.trim()).flatMap(l => {
       if (!l) return [];
       if (AS_ENTERS_RE.test(l)) return []; // shown once on entry, not under Always on

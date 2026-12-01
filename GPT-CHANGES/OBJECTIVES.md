@@ -263,3 +263,5 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 106. Chris (2026-11-30): the game disconnects and reconnects for about half a second every few minutes. A 12-minute test on the real relay reproduced it (code 1006 cuts, back in 0.5-0.9 s); v0.91.1 hides blips under 3 s (test copy). Also asked: a "Commander Table" web address (custom domain); needs the relay's allowed origins updated first and a plan for saved decks, which are stored per web address.
 
 107. Chris (2026-11-30): a larger Start button in the middle of the screen once everyone is ready (v0.91.2, test copy). v0.91.1 (quiet connection blips) is published.
+
+108. Chris (2026-12-01): Station cards (Spacecraft) with parts that need Charge counters, a station count, Class levels gated the same way, and the Horsemanship icon (v0.92.0, test copy). Decisions: parts are display only (Charge counters are ordinary counters); Station taps the chosen creature (Chris changed this to auto-tap after the first test copy). Known gap: counted power/toughness text inside a Station part is not gated yet. v0.91.2 is published.

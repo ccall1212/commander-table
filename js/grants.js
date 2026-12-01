@@ -10,7 +10,7 @@
  * (during your turn, untapped, you control your commander, N or more counters on it). */
 (function () {
   'use strict';
-  const ABILITIES = ['deathtouch', 'defender', 'double strike', 'first strike', 'flying', 'haste', 'hexproof', 'indestructible', 'lifelink', 'menace', 'reach', 'shroud', 'trample', 'vigilance'];
+  const ABILITIES = ['deathtouch', 'defender', 'double strike', 'first strike', 'flying', 'haste', 'hexproof', 'horsemanship', 'indestructible', 'lifelink', 'menace', 'reach', 'shroud', 'trample', 'vigilance'];
   const TYPES = ['artifact', 'enchantment', 'land', 'planeswalker'];
   const OUTLAWS = ['Assassin', 'Mercenary', 'Pirate', 'Rogue', 'Warlock']; // the "outlaw" creature types
   const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
@@ -33,7 +33,7 @@
     while ((m = re.exec(sentence))) {
       let rest = sentence.slice(m.index + m[0].length);
       for (;;) {
-        const a = /^(deathtouch|defender|double strike|first strike|flying|haste|hexproof|indestructible|lifelink|menace|reach|shroud|trample|vigilance)\b(?:,? and |, and |, | and )?/i.exec(rest);
+        const a = /^(deathtouch|defender|double strike|first strike|flying|haste|hexproof|horsemanship|indestructible|lifelink|menace|reach|shroud|trample|vigilance)\b(?:,? and |, and |, | and )?/i.exec(rest);
         if (!a) break;
         const id = a[1].toLowerCase();
         if (!out.includes(id)) out.push(id);
@@ -57,7 +57,7 @@
   // "…loses flying", "…loses all abilities", "…and it loses all other abilities": the abilities a card takes away (their icons are hidden).
   function losses(sentence) {
     const out = { ids: [], all: false };
-    const re = /\bloses? (all(?: other)? abilities|((?:deathtouch|defender|double strike|first strike|flying|haste|hexproof|indestructible|lifelink|menace|reach|shroud|trample|vigilance)(?:(?:,? and |, and |, )(?:deathtouch|defender|double strike|first strike|flying|haste|hexproof|indestructible|lifelink|menace|reach|shroud|trample|vigilance))*))/gi;
+    const re = /\bloses? (all(?: other)? abilities|((?:deathtouch|defender|double strike|first strike|flying|haste|hexproof|horsemanship|indestructible|lifelink|menace|reach|shroud|trample|vigilance)(?:(?:,? and |, and |, )(?:deathtouch|defender|double strike|first strike|flying|haste|hexproof|indestructible|lifelink|menace|reach|shroud|trample|vigilance))*))/gi;
     let m;
     while ((m = re.exec(sentence))) { if (/^all/i.test(m[1])) out.all = true; else abilityList(m[2]).forEach(id => { if (!out.ids.includes(id)) out.ids.push(id); }); }
     return out;
@@ -259,13 +259,31 @@
     return [];
   }
   const parseLine = (raw, name) => parseAll(raw, name)[0] || null;
+  // Everything a card gives or has on its own: its text, plus (for a Station card with a printed power/toughness) becoming an artifact creature at its last part.
+  function parseCard(def) {
+    const list = parse(def.oracle, def.face || def.name).slice();
+    const at = def.pt && typeof window !== 'undefined' && window.CTStation ? window.CTStation.creatureAt(def.oracle) : 0;
+    if (at && !/\bCreature\b/.test(String(def.type || ''))) list.push({ scope: 'self', other: false, filters: {}, cond: null, when: { selfCounters: { name: 'charge', min: at } }, abilities: [], pt: null, base: null, lose: [], loseAll: false, types: { mode: 'add', M: ['Creature'], S: [] } });
+    return list;
+  }
   const cache = new Map();
   // All grants of a card's rules text (front face only). `name` is the card's face name, for lines about the card itself ("Cait has…").
   function parse(oracle, name) {
     const key = String(name || '') + '\u0001' + String(oracle || '');
     if (cache.has(key)) return cache.get(key);
     const out = [];
-    String(oracle || '').split(/\n—\n/)[0].split('\n').forEach(l => { parseAll(l, name).forEach(g => { if (out.length < MAX_GRANTS) out.push(g); }); });
+    // A Station card (Spacecraft) prints its abilities in parts that need charge counters ("8+ | Flying"): each grant of a part works only while the card has that many.
+    const tiered = (g, tier, level) => (tier ? Object.assign({}, g, { when: Object.assign({}, g.when || {}, { selfCounters: { name: 'charge', min: tier } }) })
+      : level > 1 ? Object.assign({}, g, { when: Object.assign({}, g.when || {}, { selfLevel: level }) }) : g); // a Class's lines under a higher level work only once it has reached it
+    const lines = typeof window !== 'undefined' && window.CTStation ? window.CTStation.lineTiers(String(oracle || '').split(/\n—\n/)[0]) : String(oracle || '').split(/\n—\n/)[0].split('\n').map(text => ({ text, tier: 0 }));
+    lines.forEach(({ text, tier, level }) => {
+      let found = parseAll(text, name);
+      if (!found.length && tier) { // "8+ | Flying, vigilance": the card's own abilities, once it has enough counters
+        const own = abilityList(text.replace(/\([^)]*\)/g, ' ').replace(/[.]+$/, '').trim());
+        if (own) found = [{ scope: 'self', other: false, filters: {}, cond: null, when: null, abilities: own, pt: null, base: null, lose: [], loseAll: false }];
+      }
+      found.forEach(g => { if (out.length < MAX_GRANTS) out.push(tiered(g, tier, level)); });
+    });
     if (cache.size > 400) cache.clear();
     cache.set(key, out);
     return out;
@@ -293,6 +311,7 @@
         if (g.when.turn === true) w.turn = true;
         if (g.when.untapped === true) w.untapped = true;
         if (g.when.commander === true) w.commander = true;
+        if (Number.isInteger(g.when.selfLevel) && g.when.selfLevel >= 2 && g.when.selfLevel <= 10) w.selfLevel = g.when.selfLevel;
         const sc = g.when.selfCounters;
         if (sc && typeof sc.name === 'string' && /^(?:any|[A-Za-z+\-/0-9' ]{1,21})$/.test(sc.name) && Number.isInteger(sc.min) && sc.min >= 1 && sc.min <= 99) w.selfCounters = { name: sc.name, min: sc.min };
         if (Object.keys(w).length) out.when = w;
@@ -348,6 +367,7 @@
     if (w.turn && !(ctx && ctx.active === s.pid)) return false;
     if (w.untapped && s.e.c.t) return false;
     if (w.commander && !board.entries.some(x => x && x.c && x.c.cmd && !x.c.fd)) return false;
+    if (w.selfLevel && Math.max(1, (s.e.c.tk | 0) || 1) < w.selfLevel) return false; // a Class that has not reached that level yet
     if (w.selfCounters) {
       const ctr = s.e.c.c || {}, want = w.selfCounters.name.toLowerCase();
       const n = want === 'any' ? Object.values(ctr).reduce((a, v) => a + (v > 0 ? v : 0), 0) : Object.entries(ctr).reduce((a, [k, v]) => a + (k.toLowerCase() === want && v > 0 ? v : 0), 0);
@@ -363,7 +383,7 @@
     const sources = [];
     boards.forEach(b => b.entries.forEach(e => {
       if (!e || !e.c || !e.def || e.c.fd) return;
-      const gr = Array.isArray(e.def.gr) ? clean(e.def.gr) : parse(e.def.oracle, e.def.face || e.def.name);
+      const gr = Array.isArray(e.def.gr) ? clean(e.def.gr) : parseCard(e.def);
       if (gr.length) sources.push({ pid: b.pid, e, gr, board: b });
     }));
     const out = new Map(); out.pt = new Map(); out.lose = new Map(); out.types = new Map();
@@ -456,5 +476,5 @@
   }
   // One player's board on its own (everything is "yours").
   const forBoard = (entries, ctx) => { const m = forBoards([{ pid: 'p', entries }], ctx), out = new Map(); m.forEach((v, k) => out.set(k.slice(2), v)); out.pt = new Map(); m.pt.forEach((v, k) => out.pt.set(k.slice(2), v)); out.lose = new Map(); m.lose.forEach((v, k) => out.lose.set(k.slice(2), v)); out.types = new Map(); m.types.forEach((v, k) => out.types.set(k.slice(2), v)); return out; };
-  window.CTGrants = { parse, parseLine, clean, applies, forBoard, forBoards, ABILITIES };
+  window.CTGrants = { parse, parseCard, parseLine, clean, applies, forBoard, forBoards, ABILITIES };
 }());

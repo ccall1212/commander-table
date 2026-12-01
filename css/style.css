@@ -1683,3 +1683,7 @@ body.me-out #myBf .board { filter: grayscale(.9) brightness(.45); }
 .start-prompt .start-big { font-size: 2.2rem; font-weight: 700; padding: 20px 72px; border-radius: 14px; cursor: pointer; box-shadow: 0 0 0 4px rgba(212, 167, 44, .25), 0 8px 28px rgba(0, 0, 0, .5); }
 .start-prompt .start-big:hover { filter: brightness(1.1); transform: scale(1.03); }
 @media (max-width: 700px) { .start-prompt .start-big { font-size: 1.6rem; padding: 16px 40px; } .start-prompt-card { padding: 18px 22px 22px; } }
+
+/* Station cards (Spacecraft): the parts light up by charge counters; the count sits in front of them */
+.ctrack.station .tcount { display: grid; place-items: center; padding: 0 calc(var(--cw, 80px) * .03); font-weight: 700; font-size: max(9px, calc(var(--cw, 80px) * .11)); color: #ffd36b; white-space: nowrap; }
+.ctrack.station .tstep { cursor: default; }
