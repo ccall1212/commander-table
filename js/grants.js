@@ -561,7 +561,8 @@
           cur.from.push(from);
           out.lose.set(key, cur);
         }
-        const counted = g.each && ctx && typeof ctx.each === 'function' ? ctx.each(g.each, s.pid, s.e.c.iid) : null; // a pump per counted thing, counted from the giver's side
+        // a pump per counted thing, counted from the giver's side - except "for each Aura and Equipment attached to it" on an Aura or Equipment (With Great Power), where "it" is the creature it is attached to
+        const counted = g.each && ctx && typeof ctx.each === 'function' ? ctx.each(g.each, s.pid, g.scope === 'attached' && /\battached to it\b/i.test(g.each.text) ? t.c.iid : s.e.c.iid) : null;
         const shared = g.shares ? sharingCount(t, tfx) : 0; // a pump per other creature that shares a creature type with THIS card (Coat of Arms)
         if (g.pt || g.base || counted || shared) {
           const cur = out.pt.get(key) || { dp: 0, dt: 0, base: null, from: [] };
