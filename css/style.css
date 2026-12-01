@@ -335,6 +335,8 @@ body.side-open #side { display: grid; }
 .boardwrap.dropok { outline: 2px dashed var(--accent); outline-offset: -3px; }
 body.attaching .board .card { cursor: crosshair; }
 body.attaching .board .card:hover { outline: 3px solid #7c4dff; }
+body.stationing .board .card { cursor: crosshair; }
+body.stationing .board .card:hover { outline: 3px solid #ffd36b; }
 #myHand .card { touch-action: none; }
 #handWrap { position: relative; min-width: 0; height: 100%; overflow: visible; }
 /* Hand never scrolls: cards overlap to fit and peek up from the bottom edge (see "Hand overlap + lift" at the end). */
