@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.92.1] - 2026-12-01
+
+### Changed
+- **The Station count is the ordinary Charge counter.** The extra ⚡ number next to a Spacecraft's parts is gone; the card shows its Charge counters like any other counter ("3 Charge"), and the parts (1+, 8+) still light up by that number.
+- **Station: tap a creature…** now lists all your other creatures: ones already tapped are greyed out ("already tapped"), a creature with 0 power says it adds no counters, and after stationing a message says what was tapped and how many Charge counters were added.
+
 ## [0.92.0] - 2026-12-01
 
 ### Added
@@ -588,7 +594,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.92.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.92.1...HEAD
+[0.92.1]: https://github.com/ccall1212/commander-table/compare/v0.92.0...v0.92.1
 [0.92.0]: https://github.com/ccall1212/commander-table/compare/v0.91.2...v0.92.0
 [0.91.2]: https://github.com/ccall1212/commander-table/compare/v0.91.1...v0.91.2
 [0.91.1]: https://github.com/ccall1212/commander-table/compare/v0.91.0...v0.91.1
