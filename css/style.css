@@ -2344,4 +2344,10 @@ body.view-stage #myBar .pname { flex: 1 1 auto; }
 /* Stage name bars: a hand that is being shown lights up gold and can be clicked to look through the shown cards. */
 .hzones .oz.hand.revealed { cursor: pointer; padding: 0 7px; margin: -1px 0; border-radius: 999px; background: rgba(226,181,60,.16); box-shadow: 0 0 0 1px var(--accent), 0 0 10px rgba(226,181,60,.45); color: #f6edd0; }
 .hzones .oz.hand.revealed:hover, .hzones .oz.hand.revealed:focus-visible { background: rgba(226,181,60,.3); outline: none; }
-.hzones .hrevn { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+/* No words on a shown hand in the Stage bar (Chris: the gold highlight alone is enough); this also drops the older "revealed" word used elsewhere. */
+.hzones .ohhand.revealed .ohn::after { content: none; }
+/* A little tighter so the commander card at the end is never cut off on a three-opponent table. */
+#table.view-stage .opp.tile .hzones { gap: 5px; padding: 2px 3px 2px 6px; }
+#table.view-stage .opp.tile .hzones .oz { font-size: 12px; gap: 2px; }
+#table.view-stage .opp.tile .hzones .zic { width: 13px; height: 13px; }
+#table.view-stage .opp.tile .ohead { padding: 4px 6px; }

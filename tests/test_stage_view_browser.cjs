@@ -101,6 +101,9 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
       await other.evaluate(() => CT.act(() => { CT.S.me.revealHand = true; }));
       await head.locator('.ohhand.revealed').waitFor();
       assert.match(await head.locator('.ohhand').getAttribute('aria-label'), /revealed/);
+      assert.equal(await head.locator('.ohhand.revealed').evaluate(e => (e.innerText + getComputedStyle(e.querySelector('.ohn'), '::after').content).replace(/\s+/g, ' ').trim()), `${await other.evaluate(() => CT.S.me.zones.hand.length)}none`, who + ': the chip shows only the count (the gold highlight says it is being shown)');
+      const strip = await head.locator('.hzones').boundingBox(), barBox = await head.boundingBox();
+      assert.ok(strip.x + strip.width <= barBox.x + barBox.width + 1, who + ': every number still fits inside the bar while a hand is shown');
       const handSize = await other.evaluate(() => CT.S.me.zones.hand.length);
       await head.locator('.ohhand.revealed').click();
       const viewer = p.locator('.w-dialog').last();

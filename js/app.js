@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.109.0';
+const APP_VERSION = '0.109.1';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -5200,7 +5200,7 @@ function stageHeadZonesHTML(pid) {
   const rev = revealedHandOf(pid);
   const handNote = rev.cards.length ? (rev.whole ? (rev.shared ? ', shared with you' : ', revealed') : `, ${rev.cards.length} revealed`) : '';
   const handChip = rev.cards.length
-    ? `<span class="oz zi hand ohhand revealed" role="button" tabindex="0" data-a="viewrevhand" data-pid="${esc(pid)}" title="Cards in hand: ${handN}${handNote} (click to look)" aria-label="Hand ${handN}${handNote}"><i class="zic zic-hand" aria-hidden="true"></i><b class="ohn">${handN}</b><span class="hrevn">${rev.whole ? 'shown' : rev.cards.length + ' shown'}</span></span>`
+    ? `<span class="oz zi hand ohhand revealed" role="button" tabindex="0" data-a="viewrevhand" data-pid="${esc(pid)}" title="Cards in hand: ${handN}${handNote} (click to look)" aria-label="Hand ${handN}${handNote}"><i class="zic zic-hand" aria-hidden="true"></i><b class="ohn">${handN}</b></span>`
     : `<span class="oz zi hand ohhand" title="Cards in hand: ${handN}" aria-label="Hand ${handN}"><i class="zic zic-hand" aria-hidden="true"></i><b class="ohn">${handN}</b></span>`;
   return `<span class="hzones">${handChip}${oz('library')}${oz('graveyard')}${oz('exile')}` +
     `<span class="oz zi cmdz" title="Command zone${cmd ? '' : ': empty'}" aria-label="Command zone">${cmd ? `<span class="ocmd">${cmd}</span>` : '<i class="zic zic-cmd" aria-hidden="true"></i><b>0</b>'}</span></span>`;
