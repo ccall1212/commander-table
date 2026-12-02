@@ -2271,3 +2271,22 @@ body.view-stage #myZones { overflow: hidden; }
 body.view-stage #myZones .zbox { min-width: 0; }
 body.view-stage #myZones .cmdcards { display: flex; }
 body.view-stage #myZones .cmdcards .card + .card { margin-left: calc(var(--cw) * -0.62); } /* two commanders overlap so the row still fits */
+
+/* Stage view: an opponent's hand count and piles live in their name bar, so their tile is all battlefield. */
+.opp.nostrip .tstrip { display: none; }
+.hzones { display: inline-flex; align-items: center; gap: 4px; flex-wrap: nowrap; margin-left: 2px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; }
+.hzones .oz { white-space: nowrap; }
+.hzones .oz.ohhand { padding: 1px 7px; border-radius: 10px; }
+.hzones .cmdz { display: inline-flex; align-items: center; gap: 4px; cursor: default; }
+.hzones .ocmd { --cw: 20px; }
+.hzones .ocmd .card:hover { z-index: 30; }
+#table.view-stage .opp.tile .ohead { flex-wrap: wrap; row-gap: 3px; }
+html.look-beta .hzones .oz { background: rgba(8,10,16,.7); border-color: rgba(226,181,60,.28); color: #b9b3a0; }
+html.look-beta .hzones .oz b { color: #f6edd0; }
+
+/* Commander damage chips (Beta look): each commander's portrait with the damage it has dealt. */
+.cdfaces { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; }
+.cdface { display: inline-flex; align-items: center; gap: 2px; font: 700 12px/1 system-ui, sans-serif; color: #f6edd0; }
+.cdface i { width: 18px; height: 18px; border-radius: 50%; background: #2a3350 center 18% / cover no-repeat; border: 2px solid var(--pc, #e2b53c); box-shadow: 0 0 0 1px rgba(0,0,0,.7); }
+.cdface.lethal { color: #ff8f86; }
+.cdface.lethal i { box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 0 8px rgba(229,83,75,.9); }

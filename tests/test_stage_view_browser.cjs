@@ -65,6 +65,17 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
       assert.equal(await p.locator('#sideBtn').isVisible(), false, who + ': no Log button needed in this view');
       assert.equal(await p.evaluate(() => localStorage.getItem('ct.view')), '"stage"', who + ': the choice is remembered');
 
+      // The opponent's hand count and piles are in their name bar, and their tile is all battlefield (no strip under it)
+      const head = p.locator('#opps .opp.tile:not(.youtile) .ohead');
+      assert.match((await head.locator('.hzones').innerText()).replace(/\s+/g, ' '), /HAND \d+ LIB \d+ GY \d+ EXILE 0 CMD/, who + ': hand, Library, Graveyard, Exile and Command in the name bar');
+      assert.equal(await p.locator('#opps .opp.tile:not(.youtile) .tstrip').isVisible(), false, who + ': no hand / pile strip under the opponent\'s board');
+      assert.equal(await head.locator('.hzones .ocmd .card').count(), 1, who + ': their commander is shown in the bar');
+      await head.locator('.hzones [data-pile="graveyard"]').click();
+      await p.locator('.w-dialog').waitFor(); // clicking the Graveyard chip opens that graveyard
+      await p.keyboard.press('Escape');
+      await p.locator('.w-dialog').waitFor({ state: 'detached' });
+      assert.equal(await p.evaluate(() => CT.S.focus), null, who + ': clicking a pile chip does not switch to that player\'s board');
+
       // Drag a hand card onto the docked Graveyard pile
       const card = await box(p, '#myHand .card'), gy = await box(p, '#myZones [data-pile="graveyard"]');
       await p.mouse.move(card.x + card.width / 2, card.y + 20);
@@ -90,9 +101,20 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
       assert.equal(await p.locator('#side').isVisible(), false, who + ': the log closes again outside Stage');
       await p.locator('#topbar [data-a="view"][data-v="side"]').click();
       await p.waitForFunction(() => document.querySelector('#table').classList.contains('view-side') && !document.querySelector('#table').classList.contains('view-stage'));
+      assert.equal(await p.locator('#opps .opp.tile:not(.youtile) .hzones').count(), 0, who + ': in Sidebar the opponent\'s strip is back under their board');
+      assert.equal(await p.locator('#opps .opp.tile:not(.youtile) .tstrip').isVisible(), true);
       const back = await box(p, '#myZones'), mine2 = await box(p, '#mine');
       assert.ok(back.x + back.width <= mine2.x + mine2.width + 2, who + ': in Sidebar the piles are back beside the hand');
     }
+
+    // Commander damage: Beta shows one portrait chip per commander with its amount; the normal look keeps the single highest number
+    for (const p of [dad, son]) await p.evaluate(() => CT.act(() => { const pid = Object.keys(CT.S.players).find(x => x !== CT.S.pid); CT.S.me.cmdDmg[pid + ':' + CT.S.players[pid].cmdrs[0].iid] = 7; }));
+    await dad.locator('#myBar .cdface').waitFor();
+    assert.equal((await dad.locator('#myBar .cdface').innerText()).trim(), '7');
+    assert.match(await dad.locator('#myBar .cdface').getAttribute('title'), /7 commander damage from Son Commander \(Son\)/);
+    assert.match(await dad.locator('#myBar .cdface i').evaluate(e => e.style.backgroundImage), /art_crop/, 'the chip carries that commander\'s portrait');
+    await son.locator('#myBar .cdbadge').waitFor();
+    assert.equal(await son.locator('#myBar .cdface').count(), 0);
 
     // Portraits: Beta only
     assert.ok(await dad.locator('.pface').count() >= 2, 'Beta: a commander portrait beside my name and the opponent\'s');

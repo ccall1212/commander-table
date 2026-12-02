@@ -80,7 +80,7 @@ To keep the same decks on more than one computer without exporting and importing
 
 ## Playing a game
 
-**Layouts.** The three small buttons at the top right choose how the table is arranged: **Sidebar** (your board large, opponents in a column on the right), **Grid** (every player gets an equal part of the screen) and **Stage** (opponents in a row across the top, your board below, the game log always open on the right with your Library, Graveyard, Exile and Command zone in a row underneath it). Your choice is remembered.
+**Layouts.** The three small buttons at the top right choose how the table is arranged: **Sidebar** (your board large, opponents in a column on the right), **Grid** (every player gets an equal part of the screen) and **Stage** (opponents in a row across the top, your board below, the game log always open on the right with your Library, Graveyard, Exile and Command zone in a row underneath it; each opponent's hand count and piles are shown in their name bar, where you can click GY or EXILE to look through them). Your choice is remembered.
 
 - One person clicks **Host a game**, chooses an opening-hand rule plus their own **Auto-Draw** and **Auto Untap All** options, then presses **Continue** and chooses their color. Cancel or Esc returns to the start screen without creating a room. The rule dialog remembers your last confirmed opening-hand choice. You get a 5-letter room code. Click the code in the top-left to copy an invite link, and send it to your friends. (☰ → **Copy invite link** does the same thing.)
 - Everyone else opens the link (or enters the code), clicks **Join**, chooses their own Auto-Draw and Auto Untap All options, then chooses a color. Each option can be turned on or off independently and changed in-game.
@@ -127,7 +127,7 @@ When the host starts the game, a **versus** screen shows every player's name, co
 
 ### The table with the Beta look
 
-Inside a game the Beta look keeps everything where it is and changes how it is drawn. The top bar is simpler: **Log**, **Chat**, **Dice** and **Undo** are icon buttons (point at one to see its name), "Connected" is a green dot, and the **Auto-Draw / Auto-Untap** switches are in **☰ → On my turn** instead of the top bar. Zones, piles, life totals, the log and menus use the same gold lettering and frames as the start screen. Each player's name has a small portrait of their commander, and the board of the player whose turn it is glows gold.
+Inside a game the Beta look keeps everything where it is and changes how it is drawn. The top bar is simpler: **Log**, **Chat**, **Dice** and **Undo** are icon buttons (point at one to see its name), "Connected" is a green dot, and the **Auto-Draw / Auto-Untap** switches are in **☰ → On my turn** instead of the top bar. Zones, piles, life totals, the log and menus use the same gold lettering and frames as the start screen. Each player's name has a small portrait of their commander, and the board of the player whose turn it is glows gold. Commander damage is shown beside a life total as one small commander portrait per commander with the amount next to it.
 
 ## Display settings
 

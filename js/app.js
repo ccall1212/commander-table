@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.106.0';
+const APP_VERSION = '0.107.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1843,7 +1843,7 @@ function ensureRemPanel() {
       <div class="rem-opts" hidden><span>Opponents' triggers</span><button type="button" data-rem="opp" aria-pressed="true">On</button></div></div>`;
   game.append(tab, panel);
   const place = () => {
-    const pos = LS.get('ct.remPos', null) || { x: 18, y: 96 };
+    const pos = LS.get('ct.remPos', null) || { x: 18, y: S.view === 'stage' ? Math.round(innerHeight * 0.36) : 96 }; // Stage: start below the opponents' row, not on their name bars
     const x = clamp(+pos.x || 18, 0, Math.max(0, innerWidth - 60)), y = clamp(+pos.y || 96, 40, Math.max(40, innerHeight - 60));
     [tab, panel].forEach(el => { el.style.left = x + 'px'; el.style.top = y + 'px'; });
   };
@@ -5034,7 +5034,7 @@ function fitBoards() {
     if (!mode && pid === S.pid && !thumb && S.me && S.me.layoutAuto && !S.arrange && !S.dragging) stretchAutoLayout(W, H);
     const bh = pid === S.pid && S.me ? (thumb || mode ? myBH() : myBoardHeight(W, H)) : ((S.players[pid] && S.players[pid].bh) || BH);
     let dw = BW, dh = bh;
-    const extra = mode === 'tile' ? TILE_STRIP : 0;
+    const extra = mode === 'tile' && !w.closest('.opp.nostrip') ? TILE_STRIP : 0; // Stage view: no strip under an opponent's board
     if (mode) { // size the board to this area; redraw if the chosen size changed
       const bf = pid === S.pid ? S.me.zones.battlefield : ((S.players[pid] && S.players[pid].zones.battlefield) || []);
       const want = computeFit(W, H, bf.length, bh, mode, extra), key = fitKey(pid, mode), cur = S.fit[key];
@@ -5144,6 +5144,37 @@ function ctrPanelHTML(pid) {
   const cdPanel = cmdDmgPanelHTML(pid);
   return `<div class="ctrpanel">${cdPanel}${cdPanel ? '<div class="ctrsep"></div>' : ''}${rows}</div>`;
 }
+// One commander's artwork (by the owner's player id and the commander's name), looked up once.
+const cmdArtCache = new Map();
+function commanderArtFor(pid, name) {
+  const key = pid + '|' + name;
+  if (cmdArtCache.has(key)) return cmdArtCache.get(key);
+  const p = pid === S.pid ? S.me : S.players[pid];
+  const d = p && Object.values(p.defs || {}).find(x => x && (x.face || x.name) === name);
+  const art = d ? artCropOf(d.img) : '';
+  if (art) { if (cmdArtCache.size > 60) cmdArtCache.clear(); cmdArtCache.set(key, art); } // only remember a picture that was found
+  return art;
+}
+// Commander damage taken, one chip per commander that has dealt any: its portrait ringed in its owner's color, then the amount.
+function cdFacesHTML(cd) {
+  const chips = [];
+  cd.groups.forEach(g => g.rows.forEach(r => {
+    if (!(r.v > 0)) return;
+    const art = commanderArtFor(g.src, r.name);
+    chips.push(`<span class="cdface${r.v >= 21 ? ' lethal' : ''}" title="${esc(`${r.v} commander damage from ${r.name} (${pname(g.src)})`)}"><i style="--pc:${esc(colorOf(g.src))};${art ? `background-image:url('${esc(art)}')` : ''}"></i>${r.v}</span>`);
+  }));
+  return chips.length ? `<span class="cdfaces">${chips.join('')}</span> ` : '';
+}
+// Stage view: an opponent's hand count, Library, Graveyard, Exile and Command zone in their name bar, so their whole tile is battlefield.
+// The same classes and data attributes as the other pile chips are used on purpose: clicking Graveyard / Exile opens it, and the draw
+// animation finds the hand (.ohhand) and the Library ([data-pile="library"]) here when the strip under the board is not shown.
+function stageHeadZonesHTML(pid) {
+  const p = viewOf(pid), defs = p.defs || {}, pi = pileInfo(pid);
+  const oz = (k, label) => `<span class="oz" data-pile="${k}" data-pid="${esc(pid)}" title="${esc(pi[k].tip)}${k === 'library' ? '' : ' (click to look)'}">${label} <b class="${k === 'library' && pi[k].n === 0 ? 'lib-empty' : ''}">${pi[k].n}</b></span>`;
+  const cmd = (p.zones.command || []).map(c => cardHTML(c, c.id && defs[c.id], { mine: false, pid, ctrl: pid, zone: 'command' })).join('');
+  return `<span class="hzones"><span class="oz hand ohhand" title="Cards in hand">HAND <b class="ohn">${Math.max(0, Math.floor(num(p.hand)))}</b></span>${oz('library', 'LIB')}${oz('graveyard', 'GY')}${oz('exile', 'EXILE')}` +
+    `<span class="oz cmdz" title="Command zone">CMD${cmd ? `<span class="ocmd">${cmd}</span>` : ' <b>0</b>'}</span></span>`;
+}
 function lifeBoxHTML(pid, noPanel) {
   const mine = pid === S.pid;
   const p = mine ? null : S.players[pid];
@@ -5153,7 +5184,9 @@ function lifeBoxHTML(pid, noPanel) {
   const vals = mine ? Object.assign({ Poison: S.me.poison }, S.me.ctr) : Object.assign({ Poison: p.poison }, p.ctr || {});
   const any = Object.keys(PLAYER_CTR_ICONS).filter(k => vals[k]).map(k => `${PLAYER_CTR_ICONS[k]}${vals[k]}`).join(' ');
   const cd = cmdDmgInfo(pid);
-  const cdBadge = cd.max ? `<span class="cdbadge${cd.max >= 21 ? ' lethal' : ''}" title="Highest commander damage taken">⚔${cd.max}</span> ` : '';
+  // Beta look: every commander that has dealt damage is shown as its own small portrait with the amount (not only the highest one).
+  const cdBadge = window.CTPrefs && CTPrefs.get().beta ? cdFacesHTML(cd)
+    : cd.max ? `<span class="cdbadge${cd.max >= 21 ? ' lethal' : ''}" title="Highest commander damage taken">⚔${cd.max}</span> ` : '';
   return `<span class="lifebox" title="Life${mine ? ' (Shift-click: ±5)' : ` — changing it asks ${esc(p.name)}'s game to apply it`}">
       <button class="life-adjust" type="button" data-a="${a}" data-pid="${esc(pid)}" data-d="-1" aria-label="Decrease life total">−</button><button class="lifeN life-edit" type="button" data-a="setlife" data-pid="${esc(pid)}" title="Click to set life total directly" aria-label="Set life total">${life}</button><button class="life-adjust" type="button" data-a="${a}" data-pid="${esc(pid)}" data-d="1" aria-label="Increase life total">+</button>
       <button class="more" data-a="ctrs" data-pid="${esc(pid)}" title="Commander damage, poison, energy, experience, rad, tickets">${cdBadge}${any ? esc(any) + ' ' : ''}▾</button></span>` +
@@ -5492,9 +5525,12 @@ function renderOpp(el, pid, idx) {
   el.classList.toggle('focus', S.focus === pid);
   const tile = S.focus !== pid;
   el.classList.toggle('tile', tile);
+  // Stage view: the hand and piles move into the name bar, unless this player is showing cards from their hand (those need the strip).
+  const noStrip = tile && S.view === 'stage' && !((p.revHand && p.revHand.length) || (Array.isArray(p.revCards) && p.revCards.length) || p.privateReveal);
+  el.classList.toggle('nostrip', !!noStrip);
   if (tile) {
     setHTML(el.querySelector('.ohead'), `<span class="dot" style="--pc:${colorOf(pid)}"></span>${pfaceHTML(pid)}<span class="pname" data-phead="${esc(pid)}" title="Right-click for options">${esc(p.name)}</span>
-      ${off ? '<span class="tag off">RECONNECTING</span>' : ''}${T.out && T.out[pid] ? '<span class="tag off">OUT</span>' : ''}${T.active === pid ? '<span class="tag">TURN</span>' : ''}${T.monarch === pid ? '<span title="Monarch">👑</span>' : ''}${T.initiative === pid ? '<span title="Initiative">🏰</span>' : ''}<span class="hlife">${lifeBoxHTML(pid, true)}</span>`);
+      ${off ? '<span class="tag off">RECONNECTING</span>' : ''}${T.out && T.out[pid] ? '<span class="tag off">OUT</span>' : ''}${T.active === pid ? '<span class="tag">TURN</span>' : ''}${T.monarch === pid ? '<span title="Monarch">👑</span>' : ''}${T.initiative === pid ? '<span title="Initiative">🏰</span>' : ''}<span class="hlife">${lifeBoxHTML(pid, true)}</span>${noStrip ? stageHeadZonesHTML(pid) : ''}`);
     el.querySelector('.obf').removeAttribute('style');
     setHTML(el.querySelector('.obf'), `<div class="boardwrap tile" data-board="${esc(pid)}" style="${esc(appearanceBoardStyleFor(pid))}">${boardHTML(pid, idx, 'tile')}</div>`);
     return;

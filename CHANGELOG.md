@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.107.0] - 2026-12-02
+
+### Changed
+- **Stage view: opponents' hand and piles moved into their name bar.** Each opponent's bar now shows **HAND**, **LIB**, **GY**, **EXILE** and **CMD** (with their commander) beside their name and life, so their whole tile is battlefield and their cards have more room. Click **GY** or **EXILE** to look through that pile. If an opponent is showing you cards from their hand, the strip under their board comes back for that player so the cards can be seen. Sidebar and Grid are unchanged.
+- In Stage view the **Reminders** button now starts below the opponents' row (it can still be dragged anywhere).
+
+### Added
+- **Commander damage shows every commander (Beta look).** Beside your life total (and each opponent's), every commander that has dealt damage has its own small portrait, ringed in its owner's color, with the amount next to it. It used to show only the single highest number. A commander at 21 or more is shown in red. The ▾ menu with the full list and the + and − buttons is unchanged. The normal look keeps the single highest number.
+
 ## [0.106.0] - 2026-12-02
 
 ### Added
@@ -757,7 +766,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.106.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.107.0...HEAD
+[0.107.0]: https://github.com/ccall1212/commander-table/compare/v0.106.0...v0.107.0
 [0.106.0]: https://github.com/ccall1212/commander-table/compare/v0.105.0...v0.106.0
 [0.105.0]: https://github.com/ccall1212/commander-table/compare/v0.104.0...v0.105.0
 [0.104.0]: https://github.com/ccall1212/commander-table/compare/v0.103.0...v0.104.0
