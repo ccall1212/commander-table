@@ -81,6 +81,10 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     await dad.mouse.down();
     await dad.mouse.move(first.x + first.width / 2 + 40, first.y + first.height / 2, { steps: 4 });
     await dad.mouse.move(last.x + last.width + 30, last.y + last.height / 2, { steps: 12 });
+    // While it is being dragged the card itself follows the pointer (it must be seen moving, not only land in the new place)
+    const mid = await win.locator('.oh-card.dragging').boundingBox();
+    assert.ok(mid && mid.x > first.x + 200, `the dragged card is drawn under the pointer while dragging (${Math.round(first.x)} -> ${mid && Math.round(mid.x)})`);
+    assert.equal(await win.locator('.oh-card.gap-after, .oh-card.gap-before').count(), 1, 'a gap shows where it will land');
     await dad.mouse.up();
     await dad.waitForFunction(id => CT.S.me.zones.hand[CT.S.me.zones.hand.length - 1].iid === id, before[0]);
     assert.deepEqual(await handIds(dad), [...before.slice(1), before[0]], 'the hand is in the new order');

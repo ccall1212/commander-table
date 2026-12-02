@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.111.2] - 2026-12-02
+
+### Fixed
+- **Dragging a card in the opening-hand window now shows the card moving** (Beta look). The card used to stay frozen in its place while you dragged (only the gap moved), and then the whole hand was dealt in again when you let go. Now the card follows your pointer, a gap shows where it will land, and on release only that card moves.
+
 ## [0.111.1] - 2026-12-02
 
 ### Fixed
@@ -805,7 +810,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.111.1...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.111.2...HEAD
+[0.111.2]: https://github.com/ccall1212/commander-table/compare/v0.111.1...v0.111.2
 [0.111.1]: https://github.com/ccall1212/commander-table/compare/v0.111.0...v0.111.1
 [0.111.0]: https://github.com/ccall1212/commander-table/compare/v0.110.0...v0.111.0
 [0.110.0]: https://github.com/ccall1212/commander-table/compare/v0.109.1...v0.110.0

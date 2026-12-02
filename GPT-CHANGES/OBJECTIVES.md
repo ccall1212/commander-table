@@ -291,3 +291,5 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 120. Chris (2026-12-02): after v0.110.0 was published: make the dice roll pop-up in the game (🎲 Dice menu) fancier, and show the commander images for "Pick a random player" (v0.111.0, test copy): dice shaped like the real dice, a gold coin, and a roulette of commander tiles for the random player.
 
 121. Chris (2026-12-02): the opening hand seemed to reload each time a player joined; he asked whether hands should wait until everyone has joined, or whether to add a waiting room. Cause found: the Beta opening-hand window was redrawn (with its deal animation) on every join or keep; the cards were never re-dealt. Fixed in v0.111.1 (test copy). A waiting room / dealing hands only when the host says so was offered as a separate, larger change; not built, waiting for his decision.
+
+122. Chris (2026-12-02): dragging a card side to side in the opening-hand window did not show the card moving and then reset the whole hand. Cause: the deal animation kept overriding the dragged card's position; fixed in v0.111.2 (test copy), together with the redraw fix from #121.
