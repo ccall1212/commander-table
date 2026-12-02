@@ -274,6 +274,13 @@
       });
       t.appendChild(b);
     });
+    // Every notice can be closed at once with its ✕ (or by clicking the notice itself), so it is never stuck in the way.
+    const x = h('button', 'w-toast-x', '✕');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Dismiss this notice');
+    x.addEventListener('click', e => { e.stopPropagation(); dismiss(); });
+    t.appendChild(x);
+    t.addEventListener('click', e => { if (!e.target.closest('.w-toast-btn')) dismiss(); });
     toastBox.appendChild(t);
 
     // Cap the visible stack: dismiss the oldest first.

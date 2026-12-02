@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.103.0] - 2026-12-02
+
+### Changed
+- **Notices no longer sit on your hand.** The small pop-up notices (for example "As this land enters, you may reveal a card from your hand…") used to appear at the bottom of the screen over your hand, and could not be closed. They now appear at the top left of the table, just under the top bar, and every notice has a **✕** (or click the notice) to close it at once. The "As … enters" notice also stays for 10 seconds instead of 15. This applies to the normal look and the Beta look.
+- **The versus intro stays longer** (about four seconds instead of two); click or press any key to skip as before.
+
+### Added
+- **Versus intro sound (Beta look).** A short clash of swords with a low thump when the versus screen appears. It is made by the browser itself, so no sound file is downloaded. Switch it off in **Preferences → Animations → Versus intro sound**.
+- **A new roll for first player (Beta look).** Each player has a twenty-sided die in their color over their commander artwork. The dice tumble, slow down and land one after another with a small bounce and a ring; then the winner's tile steps forward with a crown and a gold glow, the others dim, and the title says who goes first. The normal look keeps the existing roll.
+
 ## [0.102.0] - 2026-12-02
 
 ### Added
@@ -716,7 +726,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.102.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.103.0...HEAD
+[0.103.0]: https://github.com/ccall1212/commander-table/compare/v0.102.0...v0.103.0
 [0.102.0]: https://github.com/ccall1212/commander-table/compare/v0.101.0...v0.102.0
 [0.101.0]: https://github.com/ccall1212/commander-table/compare/v0.100.0...v0.101.0
 [0.100.0]: https://github.com/ccall1212/commander-table/compare/v0.99.0...v0.100.0

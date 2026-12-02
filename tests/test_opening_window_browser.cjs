@@ -110,11 +110,34 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     assert.match((await versus.locator('.versus-text small').allInnerTexts()).join('|'), /Dad Commander/, 'each tile names the commander');
     await son.locator('.first-roll-panel').waitFor();
     assert.equal(await son.locator('.versus-overlay').count(), 0, 'the normal look goes straight to the roll');
+    await dad.waitForTimeout(3000);
+    assert.equal(await versus.count(), 1, 'the intro stays up for more than three seconds when nobody skips it');
+    // The sword-clash sound follows the Preferences switch (nobody can hear it here; this only checks it runs and can be turned off)
+    const sound = await dad.evaluate(() => { const on = CT.playVersusSound(); CTPrefs.set('introSound', false); const off = CT.playVersusSound(); CTPrefs.set('introSound', true); return [typeof on, off]; });
+    assert.deepEqual(sound, ['boolean', false], 'the intro sound is silent when switched off');
     await dad.keyboard.press('Space'); // skips the intro; must not also pass the turn
     await dad.locator('.first-roll-panel').waitFor();
     assert.equal(await dad.locator('.versus-overlay').count(), 0, 'a key press moves on to the roll');
     await dad.waitForTimeout(600);
     assert.equal(await dad.evaluate(() => CT.S.table.turnSeq), 1, 'skipping with Space did not pass the turn');
+
+    // The Beta roll: dice land one after another, then the winner is named in the title; the normal look keeps the old roll
+    assert.equal(await dad.locator('.first-roll-overlay.roll-beta .first-roll-facets').count(), 2, 'twenty-sided dice for both players');
+    assert.equal(await son.locator('.roll-beta').count(), 0);
+    await dad.waitForFunction(() => document.querySelector('.first-roll-overlay.decided .first-roll-tile.winner'));
+    const goesFirst = await dad.evaluate(() => CT.S.players[CT.S.table.order[0]].name);
+    assert.equal((await dad.locator('.first-roll-title').innerText()).trim(), `${goesFirst} goes first!`);
+    assert.equal(await dad.locator('.first-roll-tile.winner .first-roll-name').innerText(), goesFirst, 'the highlighted die belongs to the player who goes first');
+    await dad.locator('.first-roll-overlay').waitFor({ state: 'detached', timeout: 15000 });
+
+    // Notices: at the top of the screen (never on the hand), and closable
+    await dad.evaluate(() => UI.toast('A long notice about a land that may enter tapped unless you reveal a card.', { ms: 0 }));
+    const note = dad.locator('.w-toast').last();
+    const nb = await note.boundingBox(), hb = await dad.locator('#myRow').boundingBox();
+    assert.ok(nb.y + nb.height < hb.y, `the notice is above the hand and piles (${Math.round(nb.y + nb.height)} < ${Math.round(hb.y)})`);
+    assert.ok(nb.y < 140, 'the notice sits just under the top bar');
+    await note.locator('.w-toast-x').click();
+    await note.waitFor({ state: 'detached' });
 
     assert.deepEqual(errors, [], 'no page errors: ' + errors.join(' | '));
     console.log('PASS Beta opening-hand window (cards, Hand check, drag to reorder, put away / reopen, mulligan, keep) and versus intro (shown, skippable, not in the normal look)');
