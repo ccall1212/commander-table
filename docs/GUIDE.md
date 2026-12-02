@@ -123,6 +123,10 @@ When the host starts the game, a **versus** screen shows every player's name, co
 
 **Notices** (short messages such as a land's "As this enters…" reminder) appear at the top left of the table. Click the **✕** on a notice, or the notice itself, to close it.
 
+### The table with the Beta look
+
+Inside a game the Beta look keeps everything where it is and changes how it is drawn. The top bar is simpler: **Log**, **Chat**, **Dice** and **Undo** are icon buttons (point at one to see its name), "Connected" is a green dot, and the **Auto-Draw / Auto-Untap** switches are in **☰ → On my turn** instead of the top bar. Zones, piles, life totals, the log and menus use the same gold lettering and frames as the start screen.
+
 ## Display settings
 
 Open ☰ → **Display & layout → Display settings…** to adjust how things look on your screen:

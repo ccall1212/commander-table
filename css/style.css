@@ -2148,3 +2148,73 @@ html.anim-minimal .oh-card:hover, html.anim-off .oh-card:hover { transform: none
 html.anim-minimal .roll-beta .first-roll-die, html.anim-off .roll-beta .first-roll-die, html.anim-minimal .roll-beta .first-roll-tile::after, html.anim-off .roll-beta .first-roll-tile::after { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .roll-beta .first-roll-die, .roll-beta .first-roll-tile::after, .roll-beta .first-roll-title { animation: none !important; } .roll-beta .first-roll-tile { transition: none; } }
 @media (max-width: 600px) { .roll-beta .first-roll-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+
+/* ---------- Beta look: in the game ----------
+   Paint only: nothing is moved, so dragging, hover shortcuts and hotkeys behave exactly as before. The top bar is calmer
+   (icon buttons, a dot for "Connected", the Auto switches left to the ☰ → On my turn menu and the Library pile), and the
+   table uses the same engraved gold lettering and thin gold frames as the start screen. */
+html.look-beta #topbar { gap: 10px; background: linear-gradient(180deg, #131824, #0c1018); box-shadow: 0 2px 14px rgba(0,0,0,.5); }
+html.look-beta #topbar .brand { display: none; }
+html.look-beta #topbar button { border-radius: 8px; }
+html.look-beta #topbar .tb-right > button, html.look-beta #topbar .ct-undo-controls button, html.look-beta #topbar .viewsw button:not(.on),
+html.look-beta #topbar .ztool > button, html.look-beta #topbar .ct-opening-rule, html.look-beta #topbar [data-a="openingstatus"] {
+  background-color: transparent; border-color: rgba(255,255,255,.1); color: #d9d2bd; }
+html.look-beta #topbar button:hover:not(:disabled) { border-color: var(--accent); color: #fff; background-color: rgba(226,181,60,.08); }
+html.look-beta #roomBtn { font: 700 14px/1 var(--hub-serif); letter-spacing: .22em; padding: 7px 12px; color: var(--accent); background: rgba(226,181,60,.07); border-color: rgba(226,181,60,.4); }
+/* "Connected" becomes a small green dot; any other state (Reconnecting…, Offline) still shows its words. */
+html.look-beta #netPill.online { width: 10px; height: 10px; padding: 0; font-size: 0; border: 0; border-radius: 50%; background: var(--good); box-shadow: 0 0 8px rgba(63,185,80,.8); }
+html.look-beta #turnBox { font: 600 15px/1.2 var(--hub-serif); letter-spacing: .04em; color: #e6dfc8; }
+html.look-beta #turnBox b { font-weight: 700; }
+html.look-beta #turnBox button { font: 13px/1.2 system-ui, sans-serif; letter-spacing: 0; }
+/* The Auto-Draw / Auto-Untap switches leave the top bar (they stay in ☰ → On my turn and on the Library pile). */
+html.look-beta #topbar .turn-actions .tgl, html.look-beta #topbar .turn-actions .ad-label { display: none; }
+html.look-beta #topbar [data-a="pass"] { font: 700 14px/1 var(--hub-serif); letter-spacing: .06em; padding: 8px 16px; }
+html.look-beta #topbar [data-a="pass"].primary { box-shadow: 0 0 16px rgba(226,181,60,.35), inset 0 1px 0 rgba(255,255,255,.5); }
+/* Icon buttons: Log, Chat, Dice, Undo. Their names are still read by screen readers and shown when you point at them. */
+html.look-beta #sideBtn, html.look-beta #topbar [data-a="dice"], html.look-beta #topbar [data-a="undo"], html.look-beta #chatBtn {
+  width: 36px; height: 32px; padding: 0; font-size: 0; background-repeat: no-repeat; background-position: center; background-size: 19px 19px; }
+html.look-beta #sideBtn { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6d9a8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7'/%3E%3Cpath d='M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2'/%3E%3Cpath d='M9.5 9h6'/%3E%3Cpath d='M9.5 13h6'/%3E%3C/svg%3E"); }
+html.look-beta #topbar [data-a="dice"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6d9a8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5h14v14H5z'/%3E%3Cg fill='%23e6d9a8' stroke='none'%3E%3Ccircle cx='9' cy='9' r='1.3'/%3E%3Ccircle cx='15' cy='15' r='1.3'/%3E%3Ccircle cx='12' cy='12' r='1.3'/%3E%3C/g%3E%3C/svg%3E"); }
+html.look-beta #topbar [data-a="undo"] { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6d9a8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5 4 10l5 5'/%3E%3Cpath d='M4 10h10a5 5 0 0 1 0 10h-3'/%3E%3C/svg%3E"); }
+html.look-beta #chatBtn { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6d9a8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11h-9l-5 4v-4H4z'/%3E%3C/svg%3E"); position: relative; }
+html.look-beta #chatBtn > span[aria-hidden="true"], html.look-beta #chatBtn .ct-chat-label { display: none; }
+html.look-beta #chatBtn > span:not([aria-hidden]):not(.ct-chat-label) { position: absolute; top: -6px; right: -6px; font-size: 11px; }
+html.look-beta #topbar .ct-undo-controls button + button { width: 22px; padding: 0; }
+html.look-beta #responseBtn { font: 700 13px/1 var(--hub-serif); letter-spacing: .05em; padding: 8px 12px; border-color: rgba(226,181,60,.55); color: #f3d274; background: rgba(226,181,60,.06); }
+html.look-beta #responseBtn:disabled { color: #8f8a7a; border-color: rgba(255,255,255,.1); background: transparent; }
+html.look-beta .viewsw button.on { background: var(--hub-gold); border-color: #e2b53c; }
+
+/* Zones on the battlefield: thin gold frames and engraved labels */
+html.look-beta .region { border-color: rgba(226,181,60,.22); border-radius: 10px; background: rgba(6,8,13,.16); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+html.look-beta .region .rlabel { font-family: var(--hub-serif); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #cdbb85; text-shadow: 0 1px 4px #000; }
+html.look-beta .opp.tile .region .rlabel { letter-spacing: .05em; }
+html.look-beta .region.dropok { background: rgba(226,181,60,.14); }
+html.look-beta .zlabel, html.look-beta .handlabel { font-family: var(--hub-serif); letter-spacing: .14em; color: #cdbb85; }
+html.look-beta .zlabel b, html.look-beta .handlabel b { color: #f6edd0; }
+html.look-beta .pile .pcard { box-shadow: 0 0 0 1px rgba(226,181,60,.35), 0 6px 14px rgba(0,0,0,.55); }
+html.look-beta .pile:hover .pcard { outline-color: var(--accent); }
+
+/* Name bars and life totals */
+html.look-beta #myBar, html.look-beta .ohead { font-family: var(--hub-serif); letter-spacing: .03em; }
+html.look-beta #myBar { border-radius: 12px; border: 1px solid rgba(226,181,60,.4); background: rgba(10,13,20,.86); backdrop-filter: blur(6px); box-shadow: 0 8px 22px rgba(0,0,0,.5); }
+html.look-beta .ohead { background: linear-gradient(180deg, #171c29, #10141d); border-bottom-color: rgba(226,181,60,.25); }
+html.look-beta .lifebox { border-radius: 10px; border-color: rgba(226,181,60,.35); background: rgba(8,10,16,.8); font-family: system-ui, sans-serif; }
+html.look-beta .lifebox .lifeN, html.look-beta .life b { font-family: var(--hub-serif); color: #f6edd0; }
+html.look-beta .opp { border-color: rgba(226,181,60,.18); border-radius: 10px; overflow: hidden; }
+
+/* Game log, chat, menus and banners */
+html.look-beta #side { background: linear-gradient(180deg, #121722, #0c1018); border-left: 1px solid rgba(226,181,60,.35); box-shadow: -12px 0 34px rgba(0,0,0,.6); }
+html.look-beta .side-h { font: 700 13px/1.2 var(--hub-serif); letter-spacing: .2em; color: var(--accent); padding: 12px 12px 6px; }
+html.look-beta #log .le { padding: 3px 0; line-height: 1.45; }
+html.look-beta #log .le b { font-family: var(--hub-serif); letter-spacing: .02em; }
+html.look-beta .ct-chat-panel { border-color: rgba(226,181,60,.4); border-radius: 12px; }
+html.look-beta .ct-chat-head { background: linear-gradient(180deg, #171c29, #10141d); font-family: var(--hub-serif); letter-spacing: .05em; }
+html.look-beta .w-menu { border-radius: 10px; border-color: rgba(226,181,60,.4); background: #10141d; box-shadow: 0 16px 40px rgba(0,0,0,.65); }
+html.look-beta .w-menu-item.w-active, html.look-beta .w-menu-item.w-open { background: rgba(226,181,60,.12); }
+html.look-beta .w-toast { border-radius: 10px; background: #141925; border-color: rgba(226,181,60,.3); border-left-color: var(--accent); }
+html.look-beta .ct-turn-notice { font-family: var(--hub-serif); font-weight: 700; letter-spacing: .12em; color: #f6edd0;
+  background: radial-gradient(ellipse at center, rgba(226,181,60,.26), rgba(10,13,18,.05) 66%, transparent 100%); }
+html.look-beta .ct-response-notice { color: var(--ct-response-color, #e0a33a); }
+html.look-beta #mullBar { font-family: var(--hub-serif); border-radius: 12px; border-color: rgba(226,181,60,.4); }
+html.look-beta .start-prompt-card { border-radius: 14px; border-color: rgba(226,181,60,.5); }
+html.look-beta .start-big { font-family: var(--hub-serif); letter-spacing: .06em; }

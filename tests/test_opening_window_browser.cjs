@@ -137,6 +137,27 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     await note.locator('.w-toast-x').click();
     await note.waitFor({ state: 'detached' });
 
+    // In-game Beta look: a calmer top bar. Nothing is removed from the game: the same buttons work, as icons; the Auto switches are in the menu.
+    assert.equal(await dad.locator('#topbar .turn-actions .tgl').first().isVisible(), false, 'Beta: the Auto switches are not in the top bar');
+    assert.equal(await son.locator('#topbar .turn-actions .tgl').first().isVisible(), true, 'normal look: the Auto switches stay in the top bar');
+    const pill = await dad.locator('#netPill').boundingBox();
+    assert.ok(pill.width <= 12 && pill.height <= 12, 'Beta: "Connected" is a small dot');
+    for (const sel of ['#sideBtn', '#chatBtn', '#topbar [data-a="dice"]', '#topbar [data-a="undo"]']) {
+      const b = await dad.locator(sel).boundingBox();
+      assert.ok(b.width >= 30 && b.width <= 40 && b.height >= 28, `Beta: ${sel} is an icon button (${Math.round(b.width)}x${Math.round(b.height)})`);
+      assert.ok(await dad.locator(sel).getAttribute('title'), `${sel} keeps its tooltip`);
+      assert.match(await dad.locator(sel).evaluate(e => getComputedStyle(e).backgroundImage), /^url\(/, `${sel} shows its icon`);
+    }
+    await dad.locator('#sideBtn').click();
+    await dad.waitForFunction(() => document.body.classList.contains('side-open'));
+    await dad.locator('#sideBtn').click();
+    await dad.locator('#topbar [data-a="menu"]').click();
+    await dad.getByText('On my turn').first().hover();
+    await dad.getByText('Auto-draw on my turn').first().click();
+    await dad.waitForFunction(() => CT.S.me.autoDraw === true); // the switch that left the top bar still works from the menu
+    assert.equal(await dad.locator('#topbar [data-a="pass"]').isVisible(), true);
+    assert.equal(await dad.locator('#topbar [data-a="untapall"]').isVisible(), true);
+
     assert.deepEqual(errors, [], 'no page errors: ' + errors.join(' | '));
     console.log('PASS Beta opening-hand window (cards, Hand check, drag to reorder, put away / reopen, mulligan, keep) and versus intro (shown, skippable, not in the normal look)');
   } finally { await browser.close(); }

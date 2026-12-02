@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.105.0] - 2026-12-02
+
+### Added
+- **The Beta look now reaches the table.** Nothing is moved, so dragging, hover shortcuts and hotkeys work exactly as before; only how things are drawn changes.
+  - **A calmer top bar.** **Log**, **Chat**, **Dice** and **Undo** are small icon buttons (point at one to see its name). "Connected" is a small green dot, and words appear only when something is wrong (Reconnecting…, Offline). The room code, the round and whose turn it is use the engraved gold lettering, and **Pass turn** stands out when it is your turn.
+  - **The Auto-Draw and Auto-Untap switches leave the top bar.** They are still one click away in **☰ → On my turn**, and your starting choices are in **Preferences**.
+  - **The battlefield:** thin gold frames around the zones with engraved labels (Creatures / Planeswalkers, Lands, Artifacts / Enchantments), matching labels for your hand and piles, and gold-edged life totals and name bars.
+  - **Panels:** the game log, chat, menus, notices and the turn banner match the start screen's style.
+- Works in the Sidebar and Grid layouts. The normal look is unchanged.
+
 ## [0.104.0] - 2026-12-02
 
 ### Removed
@@ -734,7 +744,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.104.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.105.0...HEAD
+[0.105.0]: https://github.com/ccall1212/commander-table/compare/v0.104.0...v0.105.0
 [0.104.0]: https://github.com/ccall1212/commander-table/compare/v0.103.0...v0.104.0
 [0.103.0]: https://github.com/ccall1212/commander-table/compare/v0.102.0...v0.103.0
 [0.102.0]: https://github.com/ccall1212/commander-table/compare/v0.101.0...v0.102.0
