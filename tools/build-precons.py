@@ -64,7 +64,7 @@ def front(name: str) -> str:
 
 def deck_summary(cache: Path, meta: dict) -> dict:
     """The compact record of one deck: name, release, commander(s) and the card counts. Downloaded once, then cached."""
-    path = cache / (meta['fileName'] + '.json')
+    path = cache / (meta['fileName'] + '.v2.json')  # v2 also records the commanders' artwork ids and color identity
     if path.exists():
         return json.loads(path.read_text(encoding='utf-8'))
     data = fetch_json(BASE + 'decks/' + meta['fileName'] + '.json')['data']
@@ -74,6 +74,9 @@ def deck_summary(cache: Path, meta: dict) -> dict:
     rec = {
         'file': meta['fileName'], 'name': data['name'], 'code': data['code'], 'date': data['releaseDate'],
         'commanders': [c['name'] for c in data.get('commander', [])],
+        # Scryfall ids of the commander printings in this product (for the artwork on the start screen) and their color identity.
+        'art': [c.get('identifiers', {}).get('scryfallId', '') for c in data.get('commander', [])],
+        'ci': ''.join(k for k in 'WUBRG' if any(k in c.get('colorIdentity', []) for c in data.get('commander', []))),
         'main': sorted(main.items()),
     }
     path.write_text(json.dumps(rec, ensure_ascii=False), encoding='utf-8')
@@ -137,8 +140,9 @@ def main() -> int:
         text = 'Commander\n' + '\n'.join('1 ' + c for c in d['commanders']) + '\n\nDeck\n' + '\n'.join(f'{n} {k}' for k, n in d['main'])
         for bad in ('`', '${', '\\'):
             assert bad not in text, (d['name'], bad)
-        entry = {'id': d['file'].lower(), 'name': title, 'commander': title,
-                 'group': group_label(sets.get(d['code'], d['code']), d['date'][:4]), 'code': d['code'], 'date': d['date']}
+        entry = {'id': d['file'].lower(), 'name': title, 'commander': title, 'deck': d['name'],
+                 'group': group_label(sets.get(d['code'], d['code']), d['date'][:4]), 'code': d['code'], 'date': d['date'],
+                 'art': [a for a in d.get('art', []) if a][:2], 'ci': d.get('ci', '')}
         body = ', '.join(f'{k}: {json.dumps(v, ensure_ascii=False)}' for k, v in entry.items())
         lines.append('  { ' + body + ', text: `' + text + '` }' + (',' if i < len(kept) - 1 else ''))
     lines.append('];')

@@ -36,6 +36,8 @@ Before starting a game, use **Your look** on the opening screen to choose from 1
 
 ## Pre-con decks (no deck yet?)
 
+With the **Beta look** on, **Browse pre-con decks…** opens a picture gallery instead of the dropdown: every deck with its commander artwork, grouped by set, with a search box. Point at a deck to see its commander card full size, and click a deck to add it.
+
 Under **Your deck** on the start screen, the **Choose a pre-con deck…** dropdown holds **every Commander pre-con deck from 2016 on** (158 decks), each complete with its 100 cards and commander. They are grouped by set and year, newest first, for example **Final Fantasy: 2025** holds its four decks. Pick one to add it to your saved decks (the game looks the cards up online, which takes a few seconds), or click **🎲 Surprise me** for a random one you haven't added yet. A ✓ marks the ones you already have. Each deck appears only once: Collector's Edition versions and reprints (such as the Commander Anthology decks) are left out because they have the same cards as the original.
 
 The new deck is selected for you, so you can go straight to **Host a game** or **Practice solo**. Picking a deck you already added just selects it, and deleting a pre-con deck lets you add it again later. They are normal saved decks: you can open them in the Deck Builder and change them.
@@ -43,6 +45,8 @@ The new deck is selected for you, so you can go straight to **Host a game** or *
 Want something else? The links under Your deck go to **[Moxfield](https://moxfield.com/)** and **[Archidekt](https://archidekt.com/)** (they open in a new tab) where you can find a deck, then use **+ Import a deck** below.
 
 ## Importing your deck
+
+To **rename a deck**, click the **✎** button on it on the start screen, type the new name and press Enter.
 
 1. Export your deck:
    - **Moxfield:** More, then Export, then "Copy Plain Text" (or "Copy for MTGA")
@@ -76,6 +80,8 @@ To keep the same decks on more than one computer without exporting and importing
 
 ## Playing a game
 
+**Layouts.** The three small buttons at the top right choose how the table is arranged: **Sidebar** (your board large, opponents in a column on the right), **Grid** (every player gets an equal part of the screen) and **Stage** (opponents in a row across the top, your board below, the game log always open on the right with your Library, Graveyard, Exile and Command zone in a row underneath it; each opponent's hand count and piles are shown in their name bar as a small picture and a number, where you can click the graveyard or exile to look through them, a revealed Library top card appears as a small card you can point at to read, and a hand that is being shown lights up and opens when clicked; your own name and life sit in the right-hand column above your piles). Your choice is remembered.
+
 - One person clicks **Host a game**, chooses an opening-hand rule plus their own **Auto-Draw** and **Auto Untap All** options, then presses **Continue** and chooses their color. Cancel or Esc returns to the start screen without creating a room. The rule dialog remembers your last confirmed opening-hand choice. You get a 5-letter room code. Click the code in the top-left to copy an invite link, and send it to your friends. (☰ → **Copy invite link** does the same thing.)
 - Everyone else opens the link (or enters the code), clicks **Join**, chooses their own Auto-Draw and Auto Untap All options, then chooses a color. Each option can be turned on or off independently and changed in-game.
 - When every player has kept an opening hand, a large **Start game** button appears in the middle of the host's screen (the others see that the host can start). The host clicks it to begin.
@@ -95,6 +101,38 @@ To keep the same decks on more than one computer without exporting and importing
 
 On an iPad or phone, open the top-right **☰** menu → **Display & layout** and turn on **Touch mode (Beta)**. On narrow screens the menu button stays pinned to the visible top-right corner, including in landscape. The setting is saved only in that browser on that device, and does not change what other players see. Touch mode keeps the page fixed while dragging cards, including near the bottom edge of your hand, and uses the visible mobile screen height. Card menus, the game log, and dialogs can still scroll internally. On a phone in portrait, a reminder recommends rotating to landscape for more room; you can dismiss it and keep playing upright. Turn Touch mode off from the same menu to restore standard page behavior.
 
+## Preferences
+
+Click **⚙ Preferences** on the start screen, or open ☰ → **Display & layout → Preferences…** in a game. These settings only change what you see, are saved in this browser, and are never sent to other players.
+
+- **Beta look:** turns on the new look while it is being built. More screens get it in later versions. Switch it off to go back to the normal look. On the start screen it adds a tab bar: **Play** (your decks shown as tiles with their commander artwork, and a Play panel with your name and the big Host / Join / Practice buttons) and **Your look** (card backs and backgrounds), plus a **Preferences** button. The backdrop is the play-area background you chose, and the Play panel shows the deck you are about to play.
+- **Animations:** **Full** (everything moves), **Minimal** (no cards flying across the table and nothing that keeps looping) or **Off** (nothing moves; changes are instant, good for slower computers). Alert banners such as "In response!" still appear on every setting.
+- **Full screen:** hides the browser bars to leave more room for the table. Press **Esc** (or use the button again) to leave. The **F11** key does the same in most browsers.
+- **When I host or join a game:** the starting choices for **Auto-Draw** and **Auto Untap All**, and **Don't ask each time**. The setup window remembers your last choices; with Don't ask each time on, hosting only asks for the opening-hand rule and joining goes straight to the game.
+- In a game, the panel also has a button to the **Display settings** (magnifier and hand size).
+
+### Opening-hand window and versus intro (Beta look)
+
+With the **Beta look** on, your opening hand is shown large in the middle of the screen until you keep it:
+
+- **Arrange:** drag a card left or right. The order you leave is the order of your hand.
+- **Read:** point at a card to see it full size.
+- **Hand check:** click **💡 Hand check** for a short opinion on the hand and the numbers behind it (lands, cheap cards, cards that make mana). It is only a hint; the game never keeps or mulligans for you.
+- **Keep / Mulligan:** the same rules as the small bar, including choosing cards for the bottom.
+- **Look at the table** puts the window away; **Open hand window** in the small Opening hand bar brings it back.
+
+When the host starts the game, a **versus** screen shows every player's name, color and commander artwork for about four seconds. Then each player's twenty-sided die rolls for who goes first; the result stays up long enough to read every number. Click or press any key to skip the versus screen. It is not shown when **Animations** is Off.
+
+**Notices** (short messages such as a land's "As this enters…" reminder) appear at the top left of the table. Click the **✕** on a notice, or the notice itself, to close it.
+
+### Players who are out of the game
+
+When a player concedes, their board is put away so the players still in the game get the room, and they stay in the top bar as a small ☠ chip with their name crossed through. Click the chip to look at their board (click it again to go back); right-click the name for the player menu, including **Restore to game (undo concede)**. If you are the one who is out, or only one player is left, nothing is hidden. Turn this off in **Preferences → Table → Hide defeated players** to keep the old grayed-out tile.
+
+### The table with the Beta look
+
+Inside a game the Beta look keeps everything where it is and changes how it is drawn. The top bar is simpler: **Log**, **Chat**, **Dice** and **Undo** are icon buttons (point at one to see its name), "Connected" is a green dot, and the **Auto-Draw / Auto-Untap** switches are in **☰ → On my turn** instead of the top bar. Zones, piles, life totals, the log and menus use the same gold lettering and frames as the start screen. Each player's name has a small portrait of their commander, and the board of the player whose turn it is glows gold. Commander damage is shown beside a life total as one small commander portrait per commander with the amount next to it.
+
 ## Display settings
 
 Open ☰ → **Display & layout → Display settings…** to adjust how things look on your screen:
@@ -107,7 +145,7 @@ Open ☰ → **Display & layout → Display settings…** to adjust how things l
 
 - **Keyboard:** the start screen, the top bar, menus and dialogs work with the keyboard. Use **Tab** to move, **Enter** or **Space** to press a button, the arrow keys to choose a deck, and **Esc** to close a dialog. A dialog keeps keyboard focus inside it and puts it back where it was when you close it. Every dialog and button has a name for screen readers, and the page can be zoomed.
 - **Hotkeys:** every game shortcut can be reassigned from ☰ → **Hotkeys**.
-- **Motion:** if your device is set to reduce motion, the game's animations are toned down or replaced with a brief static flash.
+- **Motion:** if your device is set to reduce motion, the game's animations are toned down or replaced with a brief static flash. You can also choose **Minimal** or **Off** yourself in **Preferences → Animations**.
 - **Not supported yet:** cards on the table can't be moved or acted on from the keyboard alone, because dragging, right-clicking and hover shortcuts need a mouse or touch. Playing the table with only a keyboard or a screen reader isn't possible yet. The Deck Builder's card list has small buttons inside list items, which some screen readers announce awkwardly.
 - If something gets in your way, please [report it](https://github.com/ccall1212/commander-table/issues).
 

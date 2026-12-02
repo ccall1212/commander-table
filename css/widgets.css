@@ -85,13 +85,14 @@
 
 .w-toasts {
   position: fixed;
-  left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%);
+  /* In a game: top left, just under the top bar and beside the Reminders button, so notices never sit on your hand,
+     your piles or your life total. On the start screen (no game showing) they are centered instead; see below. */
+  left: clamp(12px, 10vw, 140px);
+  top: 56px;
   z-index: 1100;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   width: max-content;
   max-width: min(92vw, 520px);
@@ -128,9 +129,13 @@
   color: var(--accent, #7c9cff);
   cursor: pointer;
 }
+body:has(#game.hidden) .w-toasts { left: 50%; transform: translateX(-50%); align-items: center; }
 .w-toast-btn:hover { filter: brightness(1.25); }
-.w-toast.w-out { opacity: 0; transform: translateY(6px); transition: opacity .18s, transform .18s; }
-@keyframes w-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.w-toast { cursor: pointer; }
+.w-toast-x { flex: none; margin: -4px -6px -4px 0; padding: 4px 8px; border: 0; border-radius: 5px; background: transparent; color: var(--muted, #8b93a7); font: inherit; font-size: 13px; cursor: pointer; }
+.w-toast-x:hover, .w-toast-x:focus-visible { background: rgba(255,255,255,.1); color: var(--text, #e6e9f2); }
+.w-toast.w-out { opacity: 0; transform: translateY(-6px); transition: opacity .18s, transform .18s; }
+@keyframes w-toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Modal shell ---------- */
 

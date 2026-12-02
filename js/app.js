@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.95.2';
+const APP_VERSION = '0.110.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -29,6 +29,13 @@ function makeStore(getArea) {
   };
 }
 const LS = makeStore(() => window.localStorage);
+// True when moving effects should be skipped (the computer asks for less motion, or the player chose Minimal / Off in Preferences).
+function motionReduced() { return window.CTPrefs ? CTPrefs.motionReduced() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+// Opens the Preferences panel. Inside a game it also links to the in-game display settings.
+function openPreferences() {
+  const inGame = !!(S.me && $('#game') && !$('#game').classList.contains('hidden'));
+  CTPrefs.open({ extra: inGame ? [{ label: 'Display settings…', hint: 'Magnifier size and hand size.', onClick: displaySettings }] : [] });
+}
 const SS = makeStore(() => window.sessionStorage);
 const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
 function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = rnd(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
@@ -263,8 +270,8 @@ function fittedLayout() {
   let W = wrap && wrap.clientWidth, H = wrap && wrap.clientHeight;
   if (!W || !H) { // not laid out yet (e.g. resuming): estimate from the window and the chosen layout
     const v = LS.get('ct.view', 'side');
-    W = innerWidth * (v === 'side' ? 0.8 : 1);
-    H = v === 'top' ? innerHeight * 0.55 : innerHeight - 50;
+    W = innerWidth * (v === 'side' || v === 'stage' ? 0.8 : 1);
+    H = v === 'top' ? innerHeight * 0.55 : v === 'stage' ? (innerHeight - 50) * 0.64 : innerHeight - 50;
   }
   const fit = clamp(Math.round(Math.min(BW * H / W, 800)), BH, BH_MAX), f = fit / BH;
   return cloneLayout(DEFAULT_LAYOUT).map(r => Object.assign(r, { y: Math.round(r.y * f), h: Math.round(r.h * f) }));
@@ -1186,6 +1193,69 @@ function cleanLog(msg, from) {
 }
 
 // ----- everyone -----
+// ---- Beta look: the versus intro ----------------------------------------------------------------------------------------
+// When the host starts the game, everyone sees who is playing (name, player color and commander artwork) for a couple of
+// seconds, then the roll for first player. Click, tap or press a key to skip. It is not shown when Animations is Off.
+// It uses the roll overlay's id and class on purpose: the turn notice and the first auto-draw already wait for that overlay.
+function versusIntroWanted(results) {
+  return !!(window.CTPrefs && CTPrefs.get().beta && CTPrefs.get().animations !== 'off' && results.length >= 2);
+}
+function commanderArtOf(pid) {
+  const p = pid === S.pid ? S.me : S.players[pid];
+  if (!p) return { arts: [], names: [] };
+  const names = (p.cmdrs || []).map(c => c.name), defs = Object.values(p.defs || {});
+  const arts = names.map(n => { const d = defs.find(x => x && (x.face || x.name) === n); return d ? artCropOf(d.img) : ''; }).filter(Boolean).slice(0, 2);
+  return { arts, names };
+}
+// Beta look: a small round commander portrait beside a player's name (name bars and tiles). Looked up once per player and commander.
+const pfaceCache = new Map();
+function pfaceHTML(pid) {
+  if (!(window.CTPrefs && CTPrefs.get().beta)) return '';
+  const p = pid === S.pid ? S.me : S.players[pid];
+  if (!p) return '';
+  const key = pid + '|' + (p.cmdrs || []).map(c => c.name).join('|');
+  if (!pfaceCache.has(key)) { if (pfaceCache.size > 40) pfaceCache.clear(); pfaceCache.set(key, commanderArtOf(pid).arts[0] || ''); }
+  const art = pfaceCache.get(key);
+  if (!art && Object.keys(p.defs || {}).length) pfaceCache.delete(key); // no picture found yet (cards still arriving): look again next time
+  return art ? `<span class="pface" style="--pc:${esc(colorOf(pid))};background-image:url('${esc(art)}')" aria-hidden="true"></span>` : '';
+}
+function showVersusIntro(results, then) {
+  const previous = $('#firstRollOverlay');
+  if (previous) { (previous._ctRollIntervals || []).forEach(clearInterval); (previous._ctRollTimeouts || []).forEach(clearTimeout); previous.remove(); }
+  const overlay = document.createElement('div');
+  overlay.id = 'firstRollOverlay';
+  overlay.className = 'first-roll-overlay versus-overlay' + (motionReduced() ? ' still' : '');
+  overlay.setAttribute('role', 'group');
+  overlay.setAttribute('aria-label', 'Players in this game: ' + results.map(r => r.name).join(' versus '));
+  overlay._ctRollIntervals = []; overlay._ctRollTimeouts = [];
+  const tile = (r, i) => {
+    const c = commanderArtOf(r.pid);
+    return `<div class="versus-tile" style="--pc:${esc(colorOf(r.pid))};--i:${i}">
+      <span class="versus-art">${c.arts.length ? c.arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>'}</span>
+      <span class="versus-text"><b>${esc(r.name)}</b><small>${esc(c.names.join(' + ') || 'No commander')}</small></span></div>`;
+  };
+  overlay.innerHTML = `<section class="versus-panel versus-n${results.length}">
+      <div class="versus-eyebrow">The table is set</div>
+      <div class="versus-row">${results.map((r, i) => (i ? '<span class="versus-vs" aria-hidden="true">VS</span>' : '') + tile(r, i)).join('')}</div>
+      <div class="versus-skip">Click or press any key to continue</div>
+    </section>`;
+  document.body.appendChild(overlay);
+  let done = false;
+  const go = e => {
+    if (e && e.type === 'keydown') { e.stopPropagation(); e.preventDefault(); } // the key only skips the intro; it must not also pass the turn
+    if (done) return; done = true;
+    document.removeEventListener('keydown', go, true);
+    if (overlay.isConnected) then(); // the roll replaces this overlay
+  };
+  overlay.addEventListener('click', go);
+  document.addEventListener('keydown', go, true);
+  overlay._ctRollTimeouts.push(setTimeout(go, motionReduced() ? 2600 : 4200));
+}
+// Beta look: the player's commander artwork behind their die in the roll for first player.
+function rollTileArtHTML(pid) {
+  const c = commanderArtOf(pid);
+  return c.arts.length ? `<span class="first-roll-art" aria-hidden="true">${c.arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('')}</span>` : '';
+}
 function showFirstRoll(msg) {
   const raw = Array.isArray(msg.rolls) ? msg.rolls.slice(0, 6) : [];
   const seen = new Set();
@@ -1201,6 +1271,8 @@ function showFirstRoll(msg) {
     value: +item.value
   }));
   if (!results.length) return;
+  // Beta look: a short "versus" screen first, then the roll (see showVersusIntro).
+  if (!msg.afterVersus && versusIntroWanted(results)) { showVersusIntro(results, () => showFirstRoll({ ...msg, afterVersus: true })); return; }
 
   const previous = $('#firstRollOverlay');
   if (previous) {
@@ -1210,9 +1282,10 @@ function showFirstRoll(msg) {
   }
 
   const winner = typeof msg.winner === 'string' ? msg.winner : '';
+  const beta = !!(window.CTPrefs && CTPrefs.get().beta); // Beta look: twenty-sided dice that tumble, slow down and land one after another
   const overlay = document.createElement('div');
   overlay.id = 'firstRollOverlay';
-  overlay.className = 'first-roll-overlay';
+  overlay.className = 'first-roll-overlay' + (beta ? ' roll-beta' : '');
   overlay.setAttribute('role', 'group');
   overlay.setAttribute('aria-label', 'Roll for first player results');
   overlay._ctRollIntervals = [];
@@ -1227,8 +1300,10 @@ function showFirstRoll(msg) {
           <div class="first-roll-tile" style="--first-roll-color:${esc(colorOf(result.pid))}"
                data-roll="${result.value}" data-winner="${result.pid === winner ? 'true' : 'false'}"
                aria-label="${esc(result.name)} d20 result">
+            ${beta ? rollTileArtHTML(result.pid) : ''}
             <div class="first-roll-name">${esc(result.name)}</div>
             <div class="first-roll-die" aria-hidden="true">
+              ${beta ? '<svg class="first-roll-facets" viewBox="0 0 100 100"><path d="M50 2 93 26v48L50 98 7 74V26z M50 22 80 70H20z M50 2v20 M93 26 50 22 M7 26 50 22 M93 74 80 70 M7 74 20 70 M50 98 20 70 M50 98 80 70 M93 26 80 70 M7 26 20 70"/></svg>' : ''}
               <span class="first-roll-number">20</span>
             </div>
             <div class="first-roll-die-caption">D20</div>
@@ -1240,7 +1315,7 @@ function showFirstRoll(msg) {
   document.body.appendChild(overlay);
 
   const tiles = [...overlay.querySelectorAll('.first-roll-tile')];
-  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reduceMotion = motionReduced();
   let lastRevealAt = 0;
 
   tiles.forEach((tile, index) => {
@@ -1254,6 +1329,20 @@ function showFirstRoll(msg) {
     }
 
     tile.classList.add('rolling');
+    if (beta) { // each die rolls a little longer than the one before it, and its numbers change more and more slowly before it lands
+      const stopAfter = 2000 + index * 550, startedAt = Date.now();
+      lastRevealAt = Math.max(lastRevealAt, stopAfter);
+      const tick = () => {
+        if (!overlay.isConnected) return;
+        const p = (Date.now() - startedAt) / stopAfter;
+        if (p >= 1) { number.textContent = String(result); tile.classList.remove('rolling'); tile.classList.add('revealed'); return; }
+        number.textContent = String(rnd(20) + 1);
+        tile.style.setProperty('--roll-speed', (0.34 + 0.7 * p * p).toFixed(2) + 's');
+        overlay._ctRollTimeouts.push(setTimeout(tick, 55 + 230 * p * p * p));
+      };
+      tick();
+      return;
+    }
     const rollDelay = index * 140;
     const stopAfter = 2400;
     lastRevealAt = Math.max(lastRevealAt, rollDelay + stopAfter);
@@ -1278,12 +1367,22 @@ function showFirstRoll(msg) {
     overlay._ctRollTimeouts.push(startRoll);
   });
 
+  if (beta) { // once every die has landed: the winner steps forward, the others dim, and the title names who goes first
+    const decide = () => {
+      if (!overlay.isConnected) return;
+      overlay.classList.add('decided');
+      const won = tiles.find(t => t.dataset.winner === 'true'), name = (results.find(r => r.pid === winner) || {}).name;
+      if (won) won.classList.add('winner');
+      if (name) { overlay.querySelector('.first-roll-title').textContent = `${name} goes first!`; overlay.querySelector('.first-roll-eyebrow').textContent = 'HIGHEST ROLL'; }
+    };
+    if (reduceMotion) decide(); else overlay._ctRollTimeouts.push(setTimeout(decide, lastRevealAt + 1800)); // everyone gets time to read every number before the winner is picked out
+  }
   const dismiss = setTimeout(() => {
     if (!overlay.isConnected) return;
     overlay.classList.add('is-leaving');
     const remove = setTimeout(() => overlay.remove(), 240);
     overlay._ctRollTimeouts.push(remove);
-  }, (reduceMotion ? 0 : lastRevealAt) + 3000);
+  }, (reduceMotion ? 0 : lastRevealAt) + (beta ? 7200 : 3000));
   overlay._ctRollTimeouts.push(dismiss);
 }
 
@@ -1568,7 +1667,7 @@ function showRollPopup(msg) {
   seenRollFx.add(msg.id);
   if (seenRollFx.size > 64) seenRollFx.delete(seenRollFx.values().next().value);
   closeRollPopup();
-  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reduceMotion = motionReduced();
   const box = document.createElement('div');
   box.id = 'rollPopup'; box.className = 'ct-roll-popup ' + (kind === 'coin' ? 'is-coin' : kind === 'die' ? 'is-die' : 'is-player');
   box.setAttribute('role', 'status'); box.style.setProperty('--ct-roll-color', colorOf(msg.pid));
@@ -1628,7 +1727,7 @@ function victoryKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImm
 function showVictory(pid) {
   if (!S.me || S.role === 'spectator') return;
   closeVictory();
-  const me = pid === S.pid, color = colorOf(pid), reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const me = pid === S.pid, color = colorOf(pid), reduce = motionReduced();
   const o = document.createElement('div');
   o.id = 'victoryOverlay'; o.className = 'victory-overlay'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Victory');
   o.style.setProperty('--vc', color);
@@ -1744,7 +1843,7 @@ function ensureRemPanel() {
       <div class="rem-opts" hidden><span>Opponents' triggers</span><button type="button" data-rem="opp" aria-pressed="true">On</button></div></div>`;
   game.append(tab, panel);
   const place = () => {
-    const pos = LS.get('ct.remPos', null) || { x: 18, y: 96 };
+    const pos = LS.get('ct.remPos', null) || { x: 18, y: S.view === 'stage' ? Math.round(innerHeight * 0.36) : 96 }; // Stage: start below the opponents' row, not on their name bars
     const x = clamp(+pos.x || 18, 0, Math.max(0, innerWidth - 60)), y = clamp(+pos.y || 96, 40, Math.max(40, innerHeight - 60));
     [tab, panel].forEach(el => { el.style.left = x + 'px'; el.style.top = y + 'px'; });
   };
@@ -1886,10 +1985,10 @@ function seedTurnNotice(t) {
 function scheduleTurnNotice(pid, key) {
   cancelTurnNotice();
   const token = turnNoticeToken, waitStarted = Date.now();
-  const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reducedMotion = motionReduced();
   const showWhenReady = () => {
     if (token !== turnNoticeToken) return;
-    if (document.querySelector('.first-roll-overlay') && Date.now() - waitStarted < 9000) {
+    if (document.querySelector('.first-roll-overlay') && Date.now() - waitStarted < 24000) { // long enough for the versus intro plus the roll and the time the result stays up
       turnNoticeTimer = setTimeout(showWhenReady, 100);
       return;
     }
@@ -2075,7 +2174,7 @@ function insertCard(card, to, opts = {}) {
     if (d && d.loyalty && !card.c.Loyalty && /Planeswalker/.test(d.type || '')) card.c.Loyalty = parseInt(d.loyalty, 10) || 0;
     if (d && d.defense && !card.c.Defense && /\bBattle\b/.test(d.type || '')) card.c.Defense = parseInt(d.defense, 10) || 0; // a Battle enters with its defense
     if (d && !card.fd && typeof CTReminders !== 'undefined') CTReminders.entryLines(d.oracle).forEach(line => {
-      UI.toast(`${dname(d)} — ${line}`, { ms: 15000 }); // once on entry; never a standing "Always on" reminder
+      UI.toast(`${dname(d)} — ${line}`, { ms: 10000 }); // once on entry; never a standing "Always on" reminder
     });
   }
   return true;
@@ -2462,7 +2561,7 @@ function animateDrawCard(pid, count) {
   const pendingIds = pid === S.pid ? takePendingDraw(requested) : [];
   const release = () => finishPendingDraw(pendingIds);
   if (!pid || $('#game').classList.contains('hidden') || !document.body) { release(); return; }
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { release(); return; }
+  if (motionReduced()) { release(); return; }
 
   let started = false;
   const startAnimation = () => {
@@ -2603,7 +2702,7 @@ function emitCommanderSlam(iid, ci) {
 
 function animateCommanderSlam(pid, iid, ci) {
   if (!pid || !iid) return;
-  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reduceMotion = motionReduced();
   // The player who cast it already heard the gesture-triggered sound in emitCommanderSlam.
   if (pid !== S.pid) playCommanderSlamSound();
   const palette = { W: '#f2e4b5', U: '#62c5f2', B: '#a38bd2', R: '#ff705f', G: '#76cf91' };
@@ -2623,7 +2722,7 @@ function animateCommanderSlam(pid, iid, ci) {
   let attempts = 0;
 
   const start = () => {
-    if (!reduceMotion && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!reduceMotion && motionReduced()) return;
     const candidates = [...document.querySelectorAll('.card[data-iid][data-zone="battlefield"]')]
       .filter(el => el.dataset.iid === iid && (!el.dataset.pid || el.dataset.pid === pid) && drawAnimationVisible(el))
       .map(el => ({ el, rect: el.getBoundingClientRect() }))
@@ -3762,7 +3861,7 @@ function showShareDialog() {
     <div class="share-dialog">
       <fieldset class="share-group"><legend>Share with</legend>
         <label class="share-row"><input type="radio" name="ctShareWho" value=""><span>Nobody</span></label>
-        ${others.map(p => `<label class="share-row"><input type="radio" name="ctShareWho" value="${esc(p)}"><span><span class="dot" style="--pc:${colorOf(p)}"></span> ${esc(pname(p))}</span></label>`).join('')}
+        ${others.map(p => `<label class="share-row"><input type="radio" name="ctShareWho" value="${esc(p)}"><span><span class="dot" style="--pc:${colorOf(p)}"></span>${pfaceHTML(p)} ${esc(pname(p))}</span></label>`).join('')}
       </fieldset>
       <fieldset class="share-group"><legend>What they see</legend>
         <label class="share-row"><input type="radio" name="ctShareWhat" value="all"><span><b>My whole hand</b><small>It updates as I draw and play cards.</small></span></label>
@@ -4539,6 +4638,7 @@ function mainMenu(x, y) {
       { label: 'Discard at random', onClick: discardRandom }
     ] },
     { label: 'Display & layout', sub: [
+      { label: 'Preferences…', onClick: openPreferences },
       { label: 'Display settings…', onClick: displaySettings },
       { label: S.arrange ? 'Done arranging zones' : 'Arrange my zones', onClick: toggleArrange },
       { label: 'Tidy up my cards', onClick: () => act(() => { tidyBoard(); return ['tidied up their battlefield']; }) },
@@ -4672,8 +4772,9 @@ function displaySettings() {
 // Current view mode; with no opponents there's only one sensible layout.
 function curView() {
   if (!S.view) S.view = LS.get('ct.view', 'side');
-  if (!['side', 'grid'].includes(S.view)) S.view = 'side'; // the old Top and Focus layouts are gone
-  return oppPids().length ? S.view : 'top'; // 'top' is only the internal layout for a table with nobody else at it (solo)
+  if (!['side', 'grid', 'stage'].includes(S.view)) S.view = 'side'; // the old Top and Focus layouts are gone
+  // Stage is drawn by the Sidebar code (same tiles, same rules); only where things sit differs (see body.view-stage in the style sheet).
+  return oppPids().length ? (S.view === 'stage' ? 'side' : S.view) : 'top'; // 'top' is only the internal layout for a table with nobody else at it (solo)
 }
 
 // =====================================================================
@@ -4933,7 +5034,7 @@ function fitBoards() {
     if (!mode && pid === S.pid && !thumb && S.me && S.me.layoutAuto && !S.arrange && !S.dragging) stretchAutoLayout(W, H);
     const bh = pid === S.pid && S.me ? (thumb || mode ? myBH() : myBoardHeight(W, H)) : ((S.players[pid] && S.players[pid].bh) || BH);
     let dw = BW, dh = bh;
-    const extra = mode === 'tile' ? TILE_STRIP : 0;
+    const extra = mode === 'tile' && !w.closest('.opp.nostrip') ? TILE_STRIP : 0; // Stage view: no strip under an opponent's board
     if (mode) { // size the board to this area; redraw if the chosen size changed
       const bf = pid === S.pid ? S.me.zones.battlefield : ((S.players[pid] && S.players[pid].zones.battlefield) || []);
       const want = computeFit(W, H, bf.length, bh, mode, extra), key = fitKey(pid, mode), cur = S.fit[key];
@@ -5043,6 +5144,67 @@ function ctrPanelHTML(pid) {
   const cdPanel = cmdDmgPanelHTML(pid);
   return `<div class="ctrpanel">${cdPanel}${cdPanel ? '<div class="ctrsep"></div>' : ''}${rows}</div>`;
 }
+// One commander's artwork (by the owner's player id and the commander's name), looked up once.
+const cmdArtCache = new Map();
+function commanderArtFor(pid, name) {
+  const key = pid + '|' + name;
+  if (cmdArtCache.has(key)) return cmdArtCache.get(key);
+  const p = pid === S.pid ? S.me : S.players[pid];
+  const d = p && Object.values(p.defs || {}).find(x => x && (x.face || x.name) === name);
+  const art = d ? artCropOf(d.img) : '';
+  if (art) { if (cmdArtCache.size > 60) cmdArtCache.clear(); cmdArtCache.set(key, art); } // only remember a picture that was found
+  return art;
+}
+// Commander damage taken, one chip per commander that has dealt any: its portrait ringed in its owner's color, then the amount.
+function cdFacesHTML(cd) {
+  const chips = [];
+  cd.groups.forEach(g => g.rows.forEach(r => {
+    if (!(r.v > 0)) return;
+    const art = commanderArtFor(g.src, r.name);
+    chips.push(`<span class="cdface${r.v >= 21 ? ' lethal' : ''}" title="${esc(`${r.v} commander damage from ${r.name} (${pname(g.src)})`)}"><i style="--pc:${esc(colorOf(g.src))};${art ? `background-image:url('${esc(art)}')` : ''}"></i>${r.v}</span>`);
+  }));
+  return chips.length ? `<span class="cdfaces">${chips.join('')}</span> ` : '';
+}
+// Stage view: an opponent's hand count, Library, Graveyard, Exile and Command zone in their name bar, so their whole tile is battlefield.
+// The same classes and data attributes as the other pile chips are used on purpose: clicking Graveyard / Exile opens it, and the draw
+// animation finds the hand (.ohhand) and the Library ([data-pile="library"]) here when the strip under the board is not shown.
+// The cards a player is currently showing from their hand, as this browser knows them.
+function revealedHandOf(pid) {
+  const p = viewOf(pid) || {};
+  const whole = !!(p.revHand && p.revHand.length);
+  return { whole, shared: !!p.privateReveal, cards: whole ? p.revHand : (Array.isArray(p.revCards) ? p.revCards : []), defs: p.defs || {} };
+}
+// Opens the cards a player is showing from their hand (Stage view: click their lit-up hand count).
+function viewRevealedHand(pid) {
+  const rev = revealedHandOf(pid);
+  if (!rev.cards.length) { UI.toast(`${pname(pid)} is not showing any cards from their hand now.`); return; }
+  UI.viewer({
+    title: rev.whole ? `${pname(pid)}'s hand (${rev.shared ? 'shared with you' : 'revealed'})` : `Cards ${pname(pid)} is showing from their hand (${rev.cards.length})`,
+    cards: rev.cards.map(c => ({ iid: c.iid, def: (c.id && rev.defs[c.id]) || { name: 'Unknown card', img: '' } })),
+    actions: [],
+    onHover: d => preview(d)
+  });
+}
+function stageHeadZonesHTML(pid) {
+  const p = viewOf(pid), defs = p.defs || {}, pi = pileInfo(pid);
+  // Each one is a small picture and a number (the name is in the tooltip and read out by screen readers), so the bar stays on one line.
+  const names = { library: 'Library', graveyard: 'Graveyard', exile: 'Exile' };
+  // A card everyone may see is shown as a small card beside its number: the revealed top card of the Library, and the top card of the
+  // Graveyard and Exile. Pointing at it shows it full size (the same hover preview the piles use: an image inside [data-pile][data-pid]).
+  const top = k => (pi[k].top ? `<span class="ztop${k === 'library' ? ' revealed' : ''}" title="${k === 'library' ? 'Top card of the Library (revealed)' : 'Top card of the ' + names[k]}">${pi[k].face}</span>` : '');
+  const oz = k => `<span class="oz zi${pi[k].top ? ' has-top' : ''}" data-pile="${k}" data-pid="${esc(pid)}" title="${names[k]}: ${esc(pi[k].tip)}${k === 'library' ? '' : ' (click to look)'}" aria-label="${names[k]} ${pi[k].n}${k === 'library' && pi[k].top ? ', top card revealed' : ''}"><i class="zic zic-${k}" aria-hidden="true"></i><b class="${k === 'library' && pi[k].n === 0 ? 'lib-empty' : ''}">${pi[k].n}</b>${top(k)}</span>`;
+  const cmd = (p.zones.command || []).map(c => cardHTML(c, c.id && defs[c.id], { mine: false, pid, ctrl: pid, zone: 'command' })).join('');
+  const handN = Math.max(0, Math.floor(num(p.hand)));
+  // When this player is showing cards from their hand (the whole hand, some cards, or a hand shared with me), the hand count lights
+  // up and becomes a button: clicking it opens those cards to look through, like the Graveyard and Exile.
+  const rev = revealedHandOf(pid);
+  const handNote = rev.cards.length ? (rev.whole ? (rev.shared ? ', shared with you' : ', revealed') : `, ${rev.cards.length} revealed`) : '';
+  const handChip = rev.cards.length
+    ? `<span class="oz zi hand ohhand revealed" role="button" tabindex="0" data-a="viewrevhand" data-pid="${esc(pid)}" title="Cards in hand: ${handN}${handNote} (click to look)" aria-label="Hand ${handN}${handNote}"><i class="zic zic-hand" aria-hidden="true"></i><b class="ohn">${handN}</b></span>`
+    : `<span class="oz zi hand ohhand" title="Cards in hand: ${handN}" aria-label="Hand ${handN}"><i class="zic zic-hand" aria-hidden="true"></i><b class="ohn">${handN}</b></span>`;
+  return `<span class="hzones">${handChip}${oz('library')}${oz('graveyard')}${oz('exile')}` +
+    `<span class="oz zi cmdz" title="Command zone${cmd ? '' : ': empty'}" aria-label="Command zone">${cmd ? `<span class="ocmd">${cmd}</span>` : '<i class="zic zic-cmd" aria-hidden="true"></i><b>0</b>'}</span></span>`;
+}
 function lifeBoxHTML(pid, noPanel) {
   const mine = pid === S.pid;
   const p = mine ? null : S.players[pid];
@@ -5052,7 +5214,9 @@ function lifeBoxHTML(pid, noPanel) {
   const vals = mine ? Object.assign({ Poison: S.me.poison }, S.me.ctr) : Object.assign({ Poison: p.poison }, p.ctr || {});
   const any = Object.keys(PLAYER_CTR_ICONS).filter(k => vals[k]).map(k => `${PLAYER_CTR_ICONS[k]}${vals[k]}`).join(' ');
   const cd = cmdDmgInfo(pid);
-  const cdBadge = cd.max ? `<span class="cdbadge${cd.max >= 21 ? ' lethal' : ''}" title="Highest commander damage taken">⚔${cd.max}</span> ` : '';
+  // Beta look: every commander that has dealt damage is shown as its own small portrait with the amount (not only the highest one).
+  const cdBadge = window.CTPrefs && CTPrefs.get().beta ? cdFacesHTML(cd)
+    : cd.max ? `<span class="cdbadge${cd.max >= 21 ? ' lethal' : ''}" title="Highest commander damage taken">⚔${cd.max}</span> ` : '';
   return `<span class="lifebox" title="Life${mine ? ' (Shift-click: ±5)' : ` — changing it asks ${esc(p.name)}'s game to apply it`}">
       <button class="life-adjust" type="button" data-a="${a}" data-pid="${esc(pid)}" data-d="-1" aria-label="Decrease life total">−</button><button class="lifeN life-edit" type="button" data-a="setlife" data-pid="${esc(pid)}" title="Click to set life total directly" aria-label="Set life total">${life}</button><button class="life-adjust" type="button" data-a="${a}" data-pid="${esc(pid)}" data-d="1" aria-label="Increase life total">+</button>
       <button class="more" data-a="ctrs" data-pid="${esc(pid)}" title="Commander damage, poison, energy, experience, rad, tickets">${cdBadge}${any ? esc(any) + ' ' : ''}▾</button></span>` +
@@ -5155,6 +5319,7 @@ function renderTop() {
     const dnChip = dn ? ` <span class="ct-daynight ${dn.night ? 'night' : 'day'}" title="${esc(dn.mine ? 'You keep the Day / Night marker: click the sun or the moon on it to change it.' : pname(dn.pid) + ' keeps the Day / Night marker.')}">${dn.night ? '☾ Night' : '☀ Day'}</span>` : '';
     html = `${ruleControl}<span>Round <b>${T.turn}</b> · <b style="color:${colorOf(T.active)}">${esc(mine ? 'Your' : pname(T.active) + "'s")}</b> turn</span>${dnChip}`;
   }
+  if (T && T.started) html += defeatedChipsHTML();
   $('#turnBox').innerHTML = html;
   renderStartPrompt();
   refreshOpeningRoster();
@@ -5197,9 +5362,29 @@ function oppPids() {
   const rot = i >= 0 ? base.slice(i + 1).concat(base.slice(0, i)) : base;
   return rot.filter(p => p !== S.pid && S.players[p]);
 }
+// Opponents who are out of the game (conceded) give their space to the players still in it: their tile is left out of the table
+// and they appear as a small chip in the top bar instead. Clicking the chip shows their board large (they are then drawn again);
+// "Restore to game" in their right-click menu brings the tile back. Nothing is hidden when the Preferences switch is off, while
+// I am looking at that player's board, when nobody else is left (the game is over), or for a spectator.
+function hideDefeatedOn() { return !(window.CTPrefs && CTPrefs.get().hideOut === false); }
+function defeatedOppPids() {
+  const T = S.table, all = oppPids();
+  if (!T || !T.started || S.role === 'spectator' || !hideDefeatedOn()) return [];
+  const out = all.filter(p => T.out && T.out[p]);
+  return out.length && out.length < all.length ? out : [];
+}
+function shownOppPids() {
+  const gone = defeatedOppPids();
+  return gone.length ? oppPids().filter(p => !gone.includes(p) || p === S.focus) : oppPids();
+}
+function defeatedChipsHTML() {
+  const gone = defeatedOppPids();
+  if (!gone.length) return '';
+  return `<span class="outchips" aria-label="Players who are out">${gone.map(pid => `<button type="button" class="outchip${S.focus === pid ? ' on' : ''}" data-a="peekout" data-pid="${esc(pid)}" style="--pc:${esc(colorOf(pid))}" title="${esc(pname(pid))} is out of the game. Click to ${S.focus === pid ? 'go back to your board' : 'look at their board'}; right-click the name for options."><span class="outskull" aria-hidden="true">☠</span>${pfaceHTML(pid)}<span class="pname" data-phead="${esc(pid)}">${esc(pname(pid))}</span></button>`).join('')}</span>`;
+}
 function renderOpps(idx) {
   const box = $('#opps');
-  const pids = oppPids();
+  const pids = shownOppPids();
   const view = curView();
   if (S.focus && !pids.includes(S.focus)) S.focus = null;
   box.className = 'n' + pids.length;
@@ -5209,6 +5394,11 @@ function renderOpps(idx) {
   ['top', 'side', 'grid'].forEach(v => tbl.classList.toggle('view-' + v, v === view));
   document.body.classList.toggle('view-side', view === 'side');
   document.body.classList.toggle('view-grid', view === 'grid');
+  // Stage view: opponents in a row across the top, my board below, the log and my piles docked on the right.
+  const stage = S.view === 'stage' && S.role !== 'spectator';
+  tbl.classList.toggle('view-stage', stage);
+  document.body.classList.toggle('view-stage', stage);
+  tbl.style.setProperty('--stage-n', Math.max(1, pids.length)); // tiles in the top row (the one being viewed big is swapped for the YOU tile)
   tbl.dataset.n = pids.length;
   tbl.classList.toggle('has-focus', !!S.focus);
   document.querySelectorAll('.viewsw [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === (S.view || 'side')));
@@ -5252,7 +5442,7 @@ function renderYouTile(el, idx) {
   el.classList.toggle('viewing', viewingMe && !spectator);
   el.classList.toggle('tile', spectator || !viewingMe);
   el.classList.toggle('active', T.active === S.pid);
-  el.querySelector('.ohead').innerHTML = `<span class="dot" style="--pc:${colorOf(S.pid)}"></span><span class="pname">${esc(S.me.name)}</span>${spectator ? '' : '<span class="tag you">YOU</span>'}
+  el.querySelector('.ohead').innerHTML = `<span class="dot" style="--pc:${colorOf(S.pid)}"></span>${pfaceHTML(S.pid)}<span class="pname">${esc(S.me.name)}</span>${spectator ? '' : '<span class="tag you">YOU</span>'}
     ${T.active === S.pid ? '<span class="tag">TURN</span>' : ''}<span class="life-ro">♥ <b>${S.me.life}</b></span>`;
   if (spectator) {
     el.querySelector('.obf').removeAttribute('style');
@@ -5348,7 +5538,7 @@ function renderMyTile(el, idx) {
   const T = S.table || {}, m = S.me;
   el.classList.toggle('active', T.active === S.pid);
   el.classList.toggle('out', !!(T.started && T.out && T.out[S.pid] && !m.keepBoard));
-  setHTML(el.querySelector('.ohead'), `<span class="dot" style="--pc:${colorOf(S.pid)}"></span><span class="pname" data-phead="${esc(S.pid)}" title="Right-click for options">${esc(m.name)}</span>${S.role === 'spectator' ? '' : '<span class="tag you">YOU</span>'}
+  setHTML(el.querySelector('.ohead'), `<span class="dot" style="--pc:${colorOf(S.pid)}"></span>${pfaceHTML(S.pid)}<span class="pname" data-phead="${esc(S.pid)}" title="Right-click for options">${esc(m.name)}</span>${S.role === 'spectator' ? '' : '<span class="tag you">YOU</span>'}
     ${T.active === S.pid ? '<span class="tag">TURN</span>' : ''}${T.monarch === S.pid ? '<span title="Monarch">👑</span>' : ''}${T.initiative === S.pid ? '<span title="Initiative">🏰</span>' : ''}<span class="hlife">${lifeBoxHTML(S.pid, true)}</span>`);
   el.querySelector('.obf').removeAttribute('style');
   setHTML(el.querySelector('.obf'), `<div class="boardwrap tile" data-board="${esc(S.pid)}" style="${esc(appearanceBoardStyleFor(S.pid))}">${boardHTML(S.pid, idx, 'tile')}</div>`);
@@ -5386,9 +5576,12 @@ function renderOpp(el, pid, idx) {
   el.classList.toggle('focus', S.focus === pid);
   const tile = S.focus !== pid;
   el.classList.toggle('tile', tile);
+  // Stage view: the hand and piles move into the name bar (revealed cards are shown there too, as small cards).
+  const noStrip = tile && S.view === 'stage';
+  el.classList.toggle('nostrip', !!noStrip);
   if (tile) {
-    setHTML(el.querySelector('.ohead'), `<span class="dot" style="--pc:${colorOf(pid)}"></span><span class="pname" data-phead="${esc(pid)}" title="Right-click for options">${esc(p.name)}</span>
-      ${off ? '<span class="tag off">RECONNECTING</span>' : ''}${T.out && T.out[pid] ? '<span class="tag off">OUT</span>' : ''}${T.active === pid ? '<span class="tag">TURN</span>' : ''}${T.monarch === pid ? '<span title="Monarch">👑</span>' : ''}${T.initiative === pid ? '<span title="Initiative">🏰</span>' : ''}<span class="hlife">${lifeBoxHTML(pid, true)}</span>`);
+    setHTML(el.querySelector('.ohead'), `<span class="dot" style="--pc:${colorOf(pid)}"></span>${pfaceHTML(pid)}<span class="pname" data-phead="${esc(pid)}" title="Right-click for options">${esc(p.name)}</span>
+      ${off ? '<span class="tag off">RECONNECTING</span>' : ''}${T.out && T.out[pid] ? '<span class="tag off">OUT</span>' : ''}${T.active === pid ? '<span class="tag">TURN</span>' : ''}${T.monarch === pid ? '<span title="Monarch">👑</span>' : ''}${T.initiative === pid ? '<span title="Initiative">🏰</span>' : ''}<span class="hlife">${lifeBoxHTML(pid, true)}</span>${noStrip ? stageHeadZonesHTML(pid) : ''}`);
     el.querySelector('.obf').removeAttribute('style');
     setHTML(el.querySelector('.obf'), `<div class="boardwrap tile" data-board="${esc(pid)}" style="${esc(appearanceBoardStyleFor(pid))}">${boardHTML(pid, idx, 'tile')}</div>`);
     return;
@@ -5415,7 +5608,7 @@ function renderOpp(el, pid, idx) {
       : Array.from({ length: shown }, (_, i) => backAt(i)).join('');
   const handTitle = p.privateReveal ? ' (shared with you — only you can see this)' : revealed ? ' (revealed — hover to read)' : revCards.length ? ` (${revCards.length} card${revCards.length === 1 ? '' : 's'} revealed — hover to read)` : '';
   const handHTML = `<span class="ohhand${revealed ? ' revealed' : revCards.length ? ' partial-reveal' : ''}${p.privateReveal ? ' private-reveal' : ''}${handN ? '' : ' empty'}" title="${esc(p.name)} has ${plural(handN, 'card')} in hand${handTitle}">${handCards}<b class="ohn">${handN}</b></span>`;
-  setHTML(el.querySelector('.ohead'), `${curView() === 'grid' ? `<button data-a="viewme" title="Back to my board">← My board${S.role !== 'spectator' ? ` · <span class="pname" data-phead="${esc(S.pid)}">${esc(S.me.name)}</span>` : ''}</button>` : ''}<span class="dot" style="--pc:${colorOf(pid)}"></span>
+  setHTML(el.querySelector('.ohead'), `${curView() === 'grid' ? `<button data-a="viewme" title="Back to my board">← My board${S.role !== 'spectator' ? ` · <span class="pname" data-phead="${esc(S.pid)}">${esc(S.me.name)}</span>` : ''}</button>` : ''}<span class="dot" style="--pc:${colorOf(pid)}"></span>${pfaceHTML(pid)}
     <span class="pname" data-phead="${esc(pid)}" title="Right-click for options">${esc(p.name)}</span>
     ${off ? '<span class="tag off">RECONNECTING</span>' : ''}${T.out && T.out[pid] ? '<span class="tag off">OUT</span>' : ''}
     ${T.active === pid ? '<span class="tag">TURN</span>' : ''}${T.monarch === pid ? '<span title="Monarch">👑</span>' : ''}${T.initiative === pid ? '<span title="Initiative">🏰</span>' : ''}
@@ -5434,7 +5627,7 @@ function renderMine(idx) {
   const o = { mine: true, pid: S.pid };
   $('#mine').classList.toggle('active', T.active === S.pid);
   // --- bar: name, life box (+ counters panel), colored commander-damage tags, actions
-  $('#myBar').innerHTML = `<span class="dot" style="--pc:${colorOf(S.pid)}"></span><span class="pname" data-phead="${esc(S.pid)}" title="Right-click for options">${esc(m.name)}</span>
+  $('#myBar').innerHTML = `<span class="dot" style="--pc:${colorOf(S.pid)}"></span>${pfaceHTML(S.pid)}<span class="pname" data-phead="${esc(S.pid)}" title="Right-click for options">${esc(m.name)}</span>
     ${T.monarch === S.pid ? '<span title="Monarch">👑</span>' : ''}${T.initiative === S.pid ? '<span title="Initiative">🏰</span>' : ''}
     ${lifeBoxHTML(S.pid)}
     ${S.arrange ? `<span class="mb-actions"><button data-a="tidy" title="Put every card back into its zone">Tidy cards</button><button data-a="resetzones">Reset zones</button>
@@ -5474,11 +5667,131 @@ function renderMine(idx) {
       ? (m.mull === 0 ? 'first mulligan is free' : `bottom ${Math.max(0, m.mull - 1)} after keeping`)
       : mode === 'three-lands' ? `${lands}/3 lands${possibleLands < 3 ? ' · fewer than 3 in deck' : m.mull >= limit && lands < 3 ? ' · limit reached, keep allowed' : ''}`
         : `bottom ${Math.min(3, Math.max(0, z.hand.length - 1))} after keeping`;
+    const canMull = CTMulligan.canMulligan(m.mull, mode, grants);
+    // Beta look: the same choices in a large window; the small bar is only shown while that window is put away.
+    const windowOpen = renderOpenHand({ keepLabel, landBlocked, canMull, limit, next });
+    const reopen = window.CTPrefs && CTPrefs.get().beta && openHandMin ? ' <button data-a="ohopen">Open hand window</button>' : '';
     mb.innerHTML = `<b>Opening hand</b> <button class="primary" data-a="keep"${landBlocked ? ' disabled' : ''}>${keepLabel}</button>
-      <button data-a="mull"${!CTMulligan.canMulligan(m.mull, mode, grants) ? ' disabled' : ''}>Mulligan (${m.mull}/${limit})</button><span class="muted small">${next}</span>`;
-    mb.classList.remove('hidden');
+      <button data-a="mull"${!canMull ? ' disabled' : ''}>Mulligan (${m.mull}/${limit})</button><span class="muted small">${next}</span>${reopen}`;
+    mb.classList.toggle('hidden', windowOpen);
     positionMulliganBar();
-  } else mb.classList.add('hidden');
+  } else { mb.classList.add('hidden'); openHandMin = false; renderOpenHand(null); }
+}
+// ---- Beta look: the opening-hand window ---------------------------------------------------------------------------------
+// While you have not kept a hand, your cards are shown large in the middle of the screen. You can drag them into any order
+// (that is the order they stay in your hand), point at one to read it, ask for a "Hand check" hint, and Keep or Mulligan.
+// "Look at the table" hides the window (the small Opening hand bar stays) until you reopen it. Nothing here is sent to other
+// players beyond what the normal Keep / Mulligan already tell them.
+let openHandMin = false, openHandSig = '', openHandDrag = null;
+const handCheckOn = () => !!LS.get('ct.handCheck', false);
+function openHandWanted() {
+  return !!(window.CTPrefs && CTPrefs.get().beta && S.me && !S.me.kept && S.role !== 'spectator' && !viewedOpp() && !openHandMin);
+}
+// Plain facts about the hand plus a gentle opinion. It is only a hint: the game never keeps or mulligans for you.
+function handCheck(hand, defs) {
+  const cards = hand.map(c => defs[c.id]).filter(Boolean);
+  const lands = cards.filter(d => /\bLand\b/.test(d.type || ''));
+  const spells = cards.filter(d => !/\bLand\b/.test(d.type || ''));
+  const makers = spells.filter(d => /\{T\}[^.\n]*: Add |: Add \{/.test(String(d.oracle || '').split(/\n—\n/)[0])); // mana rocks and mana creatures
+  const cheap = spells.filter(d => num(d.cmc) <= 3);
+  const avg = spells.length ? spells.reduce((n, d) => n + num(d.cmc), 0) / spells.length : 0;
+  const facts = [plural(lands.length, 'land'), `${plural(spells.length, 'other card')}${spells.length ? ` (${cheap.length} cost three or less)` : ''}`];
+  if (makers.length) facts.push(`${plural(makers.length, 'card')} that make${makers.length === 1 ? 's' : ''} mana besides lands`);
+  if (spells.length) facts.push(`average cost ${avg.toFixed(1)}`);
+  let tone = 'ok', verdict;
+  const n = lands.length, early = cheap.length + makers.length;
+  if (hand.length !== 7) { tone = 'info'; verdict = 'Most seven-card Commander hands want 3 or 4 lands.'; }
+  else if (n <= 1) { tone = 'bad'; verdict = 'Risky: very few lands. Most players would mulligan this.'; }
+  else if (n === 2) { tone = 'warn'; verdict = early >= 3 ? 'Only 2 lands, but cheap plays help. Keepable if you are comfortable.' : 'Risky: only 2 lands and little to do early.'; }
+  else if (n <= 4) { verdict = cheap.length ? 'Looks healthy: a good number of lands and something to play early.' : 'A good number of lands, but nothing cheap to play early.'; if (!cheap.length) tone = 'warn'; }
+  else if (n === 5) { verdict = 'Fine, a little land-heavy.'; }
+  else { tone = 'bad'; verdict = 'Risky: almost all lands. Most players would mulligan this.'; }
+  return { facts, verdict, tone };
+}
+function renderOpenHand(info) {
+  const game = $('#game');
+  let box = $('#openHand');
+  if (!openHandWanted() || !info) { if (box) { box.remove(); hidePreview(); } openHandSig = ''; return false; }
+  if (openHandDrag) return true; // never redraw under a card that is being dragged
+  const m = S.me, hand = m.zones.hand, check = handCheckOn();
+  const pending = openingPending(S.table), seats = S.table ? S.table.seats.filter(p => !S.table.out[p]) : [];
+  const sig = JSON.stringify([hand.map(c => c.iid), m.mull, info, check, pending, seats.length]);
+  if (box && sig === openHandSig) return true;
+  openHandSig = sig;
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'openHand'; box.className = 'open-hand';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Opening hand');
+    game.appendChild(box);
+    wireOpenHand(box);
+  }
+  const hc = check ? handCheck(hand, m.defs) : null;
+  const cardHTML = c => {
+    const d = m.defs[c.id] || {};
+    return `<div class="oh-card" data-oh-iid="${esc(c.iid)}" data-pvkeep title="Drag to move">${IMG_OK(d.img)
+      ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="oh-name"><b>${esc(dname(d))}</b><small>${esc(d.type || '')}</small></span>`}</div>`;
+  };
+  const others = seats.length > 1 ? `<span class="oh-roster">${seats.length - pending.length} of ${seats.length} players ready</span>` : '';
+  box.innerHTML = `<div class="oh-panel">
+    <div class="oh-head"><small>Opening hand · ${esc(openingModeName((S.table && S.table.openingMode) || 'london'))}</small><h2>Keep this hand?</h2>
+      <p>Drag cards to arrange them. Point at a card to read it.</p></div>
+    <div class="oh-cards" style="--n:${Math.max(1, hand.length)}">${hand.map(cardHTML).join('')}</div>
+    <div class="oh-check ${hc ? 'on tone-' + hc.tone : ''}">
+      <button type="button" data-a="ohcheck" aria-pressed="${check}">${check ? 'Hide hand check' : '💡 Hand check'}</button>
+      ${hc ? `<div class="oh-check-text"><b>${esc(hc.verdict)}</b><span>${esc(hc.facts.join(' · '))}</span><small>A hint only. It is your call.</small></div>` : '<span class="muted small">Not sure? Ask for a hint about this hand.</span>'}
+    </div>
+    <div class="oh-actions">
+      <button data-a="mull"${info.canMull ? '' : ' disabled'}>Mulligan (${m.mull}/${info.limit})</button>
+      <button class="primary" data-a="keep"${info.landBlocked ? ' disabled' : ''}>${esc(info.keepLabel)}</button>
+    </div>
+    <div class="oh-foot"><span>${esc(info.next)}</span>${others}<button type="button" class="oh-min" data-a="ohmin">Look at the table</button></div>
+  </div>`;
+  return true;
+}
+// Dragging a card left or right moves it; letting go saves the new order of your hand.
+function wireOpenHand(box) {
+  box.addEventListener('pointerdown', e => {
+    const card = e.target.closest('.oh-card');
+    if (!card || e.button > 0) return;
+    openHandDrag = { card, x0: e.clientX, moved: false, id: e.pointerId };
+  });
+  box.addEventListener('pointermove', e => {
+    const d = openHandDrag;
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x0;
+    if (!d.moved && Math.abs(dx) < 8) return;
+    if (!d.moved) { d.moved = true; d.card.classList.add('dragging'); hidePreview(); try { d.card.setPointerCapture(d.id); } catch (_) { /* optional */ } }
+    d.card.style.transform = `translate(${dx}px, -14px) scale(1.04)`;
+    // The card lands before the first other card whose middle is right of the pointer.
+    const rest = [...box.querySelectorAll('.oh-card')].filter(c => c !== d.card);
+    rest.forEach(c => c.classList.remove('gap-before', 'gap-after'));
+    const before = rest.find(c => { const r = c.getBoundingClientRect(); return e.clientX < r.left + r.width / 2; });
+    d.before = before ? before.dataset.ohIid : null;
+    if (before) before.classList.add('gap-before'); else if (rest.length) rest[rest.length - 1].classList.add('gap-after');
+  });
+  const finish = e => {
+    const d = openHandDrag;
+    if (!d || (e && e.pointerId !== d.id)) return;
+    openHandDrag = null;
+    if (!d.moved) return;
+    const iid = d.card.dataset.ohIid, before = d.before;
+    openHandSig = ''; // redraw even if the order did not change, to put the card back
+    act(() => {
+      const hand = S.me.zones.hand, from = hand.findIndex(c => c.iid === iid);
+      if (from < 0) return;
+      const [c] = hand.splice(from, 1);
+      const to = before ? hand.findIndex(x => x.iid === before) : hand.length;
+      hand.splice(to < 0 ? hand.length : to, 0, c);
+    }, { noUndo: true });
+  };
+  box.addEventListener('pointerup', finish);
+  box.addEventListener('pointercancel', finish);
+  box.addEventListener('mouseover', e => {
+    const card = e.target.closest('.oh-card'); if (!card || openHandDrag && openHandDrag.moved) return;
+    const c = S.me.zones.hand.find(x => x.iid === card.dataset.ohIid);
+    if (c) preview(defOf(c));
+  });
+  box.addEventListener('mouseout', e => { const card = e.target.closest('.oh-card'); if (card && !card.contains(e.relatedTarget)) hidePreview(); });
 }
 function positionMulliganBar() {
   const mb = $('#mullBar'), hand = $('#handWrap');
@@ -6153,7 +6466,7 @@ function bindGame() {
   document.addEventListener('pointermove', e => {
     pvMouse = { x: e.clientX, y: e.clientY };
     // anything that isn't a card (board, hand, log reference, zone viewer tile) hides the preview
-    if (!(e.target.closest && e.target.closest('.card, .cref, [data-pvid], [data-iid]'))) hidePreview(); else placePv();
+    if (!(e.target.closest && e.target.closest('.card, .cref, [data-pvid], [data-iid], [data-pvkeep]'))) hidePreview(); else placePv(); // data-pvkeep: start screen deck tiles
   }, { passive: true });
   document.addEventListener('pointerdown', e => {
     if (S.touchMode && e.target.closest && e.target.closest('#pv')) return;
@@ -6692,6 +7005,11 @@ function onButton(a, btn, e) {
     case 'tokens': tokensMenu(r.left, r.bottom + 4); break;
     case 'keep': keepHand(); break;
     case 'mull': mulligan(); break;
+    case 'viewrevhand': viewRevealedHand(btn.dataset.pid); break;
+    case 'peekout': toggleFocus(btn.dataset.pid); break;
+    case 'ohmin': openHandMin = true; render(); break;
+    case 'ohopen': openHandMin = false; render(); break;
+    case 'ohcheck': LS.set('ct.handCheck', !handCheckOn()); render(); break;
     case 'start': toHost({ t: 'op', op: { k: 'start' } }); break;
     case 'pass': passTurn(); break;
     case 'passmenu': UI.menu(r.left, r.bottom + 4, [{ label: 'Take an extra turn', onClick: () => passTurn({ extra: true }) }]); break;
@@ -7521,6 +7839,8 @@ function showLobby() {
   renderAppearancePickers();
   selDeck = LS.get('ct.selDeck', null);
   renderDeckList();
+  if (window.CTPrefs) CTPrefs.onChange(() => renderDeckList()); // the deck list changes shape with the Beta look
+  if (window.CTPrefs) CTPrefs.onChange(() => { if (S.me && !$('#game').classList.contains('hidden')) render(); }); // a Preferences change shows on the table at once
   renderReadyDecks();
   $('#netWarn').classList.toggle('hidden', typeof Peer !== 'undefined');
   const inv = (new URLSearchParams(location.search).get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -7550,13 +7870,67 @@ function showGame() {
   logLen = -1;
   render();
 }
+// Asks for a new name for a saved deck (start screen ✎ button). The cards are not touched.
+async function renameDeck(id) {
+  const d = Deck.get(id); if (!d) return;
+  const name = await UI.prompt({ title: 'Rename deck', label: 'Deck name', value: d.name, okLabel: 'Rename' });
+  const clean = typeof name === 'string' ? name.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+  if (!clean || clean === d.name) return;
+  Deck.rename(id, clean);
+  renderDeckList();
+  UI.toast(`Deck renamed to “${clean}”.`);
+}
+// A Scryfall card picture address turned into the same card's cropped artwork (the picture without the frame and text).
+function artCropOf(url) {
+  const m = /^https:\/\/cards\.scryfall\.io\/(?:small|normal|large|png|border_crop|art_crop)\/(.+?)\.(?:jpg|png)(\?[\w=&-]*)?$/.exec(String(url || ''));
+  return m ? `https://cards.scryfall.io/art_crop/${m[1]}.jpg${m[2] || ''}` : '';
+}
+// Beta look: each deck is a picture tile showing its commander's artwork (two commanders share the tile side by side).
+function deckTileHTML(d) {
+  const arts = (d.commanderImgs || []).map(artCropOf).filter(Boolean).slice(0, 2);
+  const art = arts.length ? arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>';
+  return `<div class="deck-row deck-tile ${d.id === selDeck ? 'sel' : ''}" data-pvkeep data-deck="${esc(d.id)}">
+      <span class="dart" aria-hidden="true">${art}</span>
+      <input type="radio" name="deck" aria-label="${esc(d.name)}" ${d.id === selDeck ? 'checked' : ''}>
+      <span class="dtext"><span class="dn">${esc(d.name)}</span><span class="dc"><span class="dct">${esc(deckSubtitle(d))}</span>${deckPipsHTML(d)}</span></span>
+      <span class="dtools"><button class="x" data-rename="${esc(d.id)}" title="Rename deck" aria-label="Rename ${esc(d.name)}">✎</button><button class="x" data-del="${esc(d.id)}" title="Delete deck" aria-label="Delete ${esc(d.name)}">✕</button></span></div>`;
+}
+// The small line under a deck's name. A deck still named after its commander does not repeat the commander's name.
+function deckSubtitle(d) {
+  const cards = `${d.count} cards`;
+  if (!d.commanderNames.length) return 'no commander · ' + cards;
+  return d.autoNamed ? cards : `${d.commanderNames.join(' + ')} · ${cards}`;
+}
+// Colored gems for the commanders' color identity (white, blue, black, red, green); a gray one for colorless.
+function deckPipsHTML(d) {
+  if (!d.commanderNames.length) return '';
+  const names = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' };
+  const ci = d.ci && d.ci.length ? d.ci : ['C'];
+  return `<span class="ci-gems" title="Color identity: ${ci.map(k => names[k] || 'colorless').join(', ')}">${ci.map(k => `<i class="ci-gem g${k}"></i>`).join('')}</span>`;
+}
+// Beta look: the Play panel shows the deck you are about to play, with its commander artwork.
+function renderDeckBanner(decks) {
+  const box = $('#hubDeckBanner'); if (!box) return;
+  const d = decks.find(x => x.id === selDeck);
+  if (!d) { box.innerHTML = '<div class="hub-banner-empty"><b>No deck yet</b><span>Choose a pre-con deck or import one on the left to begin.</span></div>'; return; }
+  const arts = (d.commanderImgs || []).map(artCropOf).filter(Boolean).slice(0, 2);
+  box.innerHTML = `<div class="hub-banner-art" aria-hidden="true">${arts.length ? arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>'}</div>
+    <div class="hub-banner-text"><small>You are playing</small><b>${esc(d.name)}</b><span><span class="dct">${esc(deckSubtitle(d))}</span>${deckPipsHTML(d)}</span></div>`;
+}
 function renderDeckList() {
   const decks = Deck.list();
   if (selDeck && !decks.some(d => d.id === selDeck)) selDeck = null;
   if (!selDeck && decks.length) selDeck = decks[0].id;
+  if (window.CTPrefs && CTPrefs.get().beta) {
+    $('#deckList').innerHTML = decks.map(deckTileHTML).join('');
+    renderDeckBanner(decks);
+    renderReadyDecks();
+    return;
+  }
   $('#deckList').innerHTML = decks.map(d => `<div class="deck-row ${d.id === selDeck ? 'sel' : ''}" data-deck="${esc(d.id)}">
       <input type="radio" name="deck" aria-label="${esc(d.name)}" ${d.id === selDeck ? 'checked' : ''}>
-      <span class="dn">${esc(d.name)}</span><span class="dc">${esc(d.commanderNames.join(' + ') || 'no commander')} · ${d.count} cards</span>
+      <span class="dn">${esc(d.name)}</span><span class="dc">${esc(deckSubtitle(d))}</span>
+      <button class="x" data-rename="${esc(d.id)}" title="Rename deck" aria-label="Rename ${esc(d.name)}">✎</button>
       <button class="x" data-del="${esc(d.id)}" title="Delete deck">✕</button></div>`).join('');
   renderReadyDecks(); // the ✓ marks follow what is saved
 }
@@ -7580,6 +7954,63 @@ function renderReadyDecks() {
     `<optgroup label="${esc(g)}">${items.map(p => `<option value="${esc(p.id)}">${have.has(readySource(p)) ? '✓ ' : ''}${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
   pick.value = '';
   box.querySelectorAll('button, select').forEach(b => { b.disabled = readyBusy; });
+}
+// The artwork address for a Scryfall card id (the pre-con list stores each commander's id).
+function artById(id) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(id || '')) ? `https://cards.scryfall.io/art_crop/front/${id[0]}/${id[1]}/${id}.jpg` : '';
+}
+// The full card picture address for a Scryfall card id.
+function cardImgById(id) { return artById(id).replace('/art_crop/', '/normal/'); }
+// Beta look: a picture gallery of every pre-con deck, grouped by set, with a search box. Pictures load only as they scroll into view.
+function showPreconGallery() {
+  const list = readyDecks(), have = savedReadySources(), groups = new Map();
+  list.forEach(p => { const g = p.group || 'More decks'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); });
+  const tile = p => {
+    const arts = (p.art || []).map(artById).filter(Boolean).slice(0, 2);
+    const gems = deckPipsHTML({ commanderNames: [p.name], ci: String(p.ci || '').split('') });
+    return `<button type="button" class="precon-tile" data-pvkeep data-precon="${esc(p.id)}" data-find="${esc(`${p.deck || ''} ${p.name} ${p.group || ''}`.toLowerCase())}">
+      <span class="dart" aria-hidden="true">${arts.length ? arts.map(u => `<img loading="lazy" decoding="async" alt="" src="${esc(u)}">`).join('') : '<i class="noart"></i>'}</span>
+      ${have.has(readySource(p)) ? '<span class="precon-have">✓ In your decks</span>' : ''}
+      <span class="dtext"><span class="dn">${esc(p.deck || p.name)}</span><span class="dc"><span class="dct">${esc(p.name)}</span>${gems}</span></span></button>`;
+  };
+  const m = UI.modal({ title: 'Pre-con decks', wide: true, className: 'w-precon-dialog', onClose: hidePreview, html: `<div class="precon-gallery">
+      <div class="precon-tools"><input type="search" id="preconFind" placeholder="Search by deck name, commander or set…" aria-label="Search pre-con decks" autocomplete="off">
+        <span class="muted small">${list.length} decks · click one to add it to your decks</span></div>
+      <div class="precon-groups">${[...groups].map(([g, items]) => `<section class="precon-group"><h3>${esc(g)}</h3><div class="precon-grid">${items.map(tile).join('')}</div></section>`).join('')}</div>
+      <p class="precon-none muted hidden">No pre-con deck matches that search.</p></div>` });
+  const el = m.el, find = el.querySelector('#preconFind');
+  find.addEventListener('input', () => {
+    const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    el.querySelectorAll('.precon-group').forEach(sec => {
+      let any = false;
+      sec.querySelectorAll('.precon-tile').forEach(t => { const ok = words.every(w => t.dataset.find.includes(w)); t.classList.toggle('hidden', !ok); if (ok) { any = true; shown++; } });
+      sec.classList.toggle('hidden', !any);
+    });
+    el.querySelector('.precon-none').classList.toggle('hidden', shown > 0);
+  });
+  el.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.classList.add('failed'); }, true); // a picture that will not load leaves a plain tile
+  // Pointing at a deck shows its commander card full size (both cards for two commanders), so you can read what it does.
+  el.addEventListener('mouseover', e => {
+    const t = e.target.closest('[data-precon]'); if (!t) return;
+    const p = list.find(x => x.id === t.dataset.precon), cards = ((p && p.art) || []).map(cardImgById).filter(Boolean);
+    if (cards.length) preview({ name: p.name, img: cards[0], imgBack: cards[1] || null });
+  });
+  el.addEventListener('mouseout', e => { const t = e.target.closest('[data-precon]'); if (t && !t.contains(e.relatedTarget)) hidePreview(); });
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-precon]'); if (!t) return;
+    hidePreview(); m.close(); addReadyDeck(t.dataset.precon);
+  });
+  find.focus();
+}
+// Beta look: a banner at the top of the Host / Join setup window showing who is sitting down with which deck.
+function entryBannerHTML(role) {
+  if (!(window.CTPrefs && CTPrefs.get().beta)) return '';
+  const d = Deck.list().find(x => x.id === selDeck); if (!d) return '';
+  const arts = (d.commanderImgs || []).map(artCropOf).filter(Boolean).slice(0, 2);
+  const line = role === 'host' ? 'Hosting a new room' : `Joining room ${$('#joinIn').value.trim().toUpperCase()}`;
+  return `<div class="hub-banner entry-banner"><div class="hub-banner-art" aria-hidden="true">${arts.length ? arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>'}</div>
+    <div class="hub-banner-text"><small>${esc(line)}</small><b>${esc($('#nameIn').value.trim())}</b><span><span class="dct">${esc(d.name)}</span>${deckPipsHTML(d)}</span></div></div>`;
 }
 async function addReadyDeck(id) {
   const p = readyDecks().find(x => x.id === id);
@@ -7647,17 +8078,30 @@ function bindLobby() {
       }
       return;
     }
+    hidePreview();
+    const ren = e.target.closest('[data-rename]');
+    if (ren) { e.stopPropagation(); renameDeck(ren.dataset.rename); return; }
     const row = e.target.closest('[data-deck]');
     if (row) {
       if (selDeck !== row.dataset.deck) CTDeckEditor.close();
       selDeck = row.dataset.deck; LS.set('ct.selDeck', selDeck); renderDeckList();
     }
   });
+  // Beta look: pointing at one of your deck tiles shows its commander card full size (both cards for two commanders).
+  $('#deckList').addEventListener('mouseover', e => {
+    const t = e.target.closest('.deck-tile'); if (!t || e.target.closest('.dtools')) return;
+    const d = Deck.get(t.dataset.deck), cards = ((d && d.commanders) || []).map(c => c.img).filter(IMG_OK);
+    if (cards.length) preview({ name: d.name, img: cards[0], imgBack: cards[1] || null });
+  });
+  $('#deckList').addEventListener('mouseout', e => { const t = e.target.closest('.deck-tile'); if (t && !t.contains(e.relatedTarget)) hidePreview(); });
   $('#importBtn').onclick = () => { $('#importBox').classList.remove('hidden'); $('#importBtn').classList.add('hidden'); $('#deckText').focus(); };
   $('#cancelImport').onclick = closeImport;
   $('#loadDeck').onclick = loadDeck;
   $('#readyDeckSelect').addEventListener('change', e => { const id = e.target.value; e.target.value = ''; if (id) addReadyDeck(id); });
   $('#readySurprise').onclick = surpriseReadyDeck;
+  $('#readyBrowse').onclick = showPreconGallery;
+  // Saved as you type (not only when you leave the box), so closing the tab right after typing keeps the name.
+  $('#nameIn').addEventListener('input', () => LS.set('ct.name', $('#nameIn').value.trim()));
   $('#nameIn').addEventListener('change', () => LS.set('ct.name', $('#nameIn').value.trim()));
   let hostStartPending = false;
   $('#hostBtn').onclick = async () => {
@@ -7667,6 +8111,8 @@ function bindLobby() {
     finally { hostStartPending = false; }
   };
   $('#soloBtn').onclick = () => begin('solo');
+  $('#prefsBtn').onclick = openPreferences;
+  document.querySelectorAll('.hub-prefs').forEach(b => { b.onclick = openPreferences; });
   let joinStartPending = false;
   const joinGame = async () => {
     if (joinStartPending) return;
@@ -7692,23 +8138,42 @@ function trackAdminEntry(e) {
 }
 
 let hostOpeningPromptOpen = false;
+// The Auto-Draw / Auto Untap All choices are remembered (Preferences keeps them), so the boxes start the way you left them.
+// "Don't ask again" skips the question next time: hosting then only asks for the opening-hand rule and joining goes straight in.
+const entryAutoPrefs = () => (window.CTPrefs ? CTPrefs.get().entry : { autoDraw: false, autoUntap: false, skip: false });
 function autoActionChoices() {
+  const saved = entryAutoPrefs();
   return `<fieldset class="ct-entry-auto-actions">
     <legend>Would you like to turn on auto-actions?</legend>
-    <label><input type="checkbox" name="entry-auto-draw"><span><b>Auto-Draw</b><small>Draw a card at the start of your turn.</small></span></label>
-    <label><input type="checkbox" name="entry-auto-untap"><span><b>Auto Untap All</b><small>Untap your cards at the start of your turn.</small></span></label>
-  </fieldset><p class="muted small ct-entry-auto-note">These apply only to your board. You can change either setting in-game.</p>`;
+    <label><input type="checkbox" name="entry-auto-draw"${saved.autoDraw ? ' checked' : ''}><span><b>Auto-Draw</b><small>Draw a card at the start of your turn.</small></span></label>
+    <label><input type="checkbox" name="entry-auto-untap"${saved.autoUntap ? ' checked' : ''}><span><b>Auto Untap All</b><small>Untap your cards at the start of your turn.</small></span></label>
+  </fieldset><p class="muted small ct-entry-auto-note">These apply only to your board. You can change either setting in-game. Your choices are remembered for next time.</p>
+  <label class="ct-entry-skip"><input type="checkbox" name="entry-skip"><span><b>Don't ask again</b><small>Use these choices every time. Turn the question back on in Preferences.</small></span></label>`;
+}
+// Shown instead of the question when "Don't ask again" is on (host window only; joining skips the window).
+function autoActionSummary() {
+  const saved = entryAutoPrefs(), word = on => (on ? 'On' : 'Off');
+  return `<div class="ct-entry-auto-summary" data-entry-auto-summary><span>Auto-Draw <b>${word(saved.autoDraw)}</b> · Auto Untap All <b>${word(saved.autoUntap)}</b></span>
+    <button type="button" data-entry-ask>Change…</button></div>`;
+}
+function wireAutoActionSummary(form) {
+  const btn = form.querySelector('[data-entry-ask]'); if (!btn) return;
+  btn.addEventListener('click', () => { form.querySelector('[data-entry-auto-summary]').outerHTML = autoActionChoices(); });
 }
 function selectedAutoActions(form) {
-  return { autoDraw: form.elements['entry-auto-draw'].checked, autoUntap: form.elements['entry-auto-untap'].checked };
+  const draw = form.elements['entry-auto-draw'];
+  if (!draw) { const saved = entryAutoPrefs(); return { autoDraw: saved.autoDraw, autoUntap: saved.autoUntap }; } // the question was skipped
+  const out = { autoDraw: draw.checked, autoUntap: form.elements['entry-auto-untap'].checked };
+  if (window.CTPrefs) CTPrefs.set('entry', { ...out, skip: form.elements['entry-skip'].checked });
+  return out;
 }
 function chooseHostOpeningMode() {
   if (hostOpeningPromptOpen) return Promise.resolve(null);
   hostOpeningPromptOpen = true;
   const options = [
-    ['london', 'London (7; first free)', 'Draw 7. First mulligan free; later mulligans cost one card each.'],
-    ['three-lands', 'At least 3 lands', 'Deal 7 with 3 lands if available. One mulligan.'],
-    ['ten-bottom-three', 'Draw 10, bottom 3', 'Draw 10 and bottom 3. One mulligan.']
+    ['london', 'London (7; first free)', 'Draw 7. First mulligan free; later mulligans cost one card each.', '7'],
+    ['three-lands', 'At least 3 lands', 'Deal 7 with 3 lands if available. One mulligan.', '3+'],
+    ['ten-bottom-three', 'Draw 10, bottom 3', 'Draw 10 and bottom 3. One mulligan.', '10']
   ];
   let done = false;
   let modal;
@@ -7719,15 +8184,16 @@ function chooseHostOpeningMode() {
     modal.close();
   };
   const saved = CTMulligan.normalizeMode(LS.get('ct.openingMode', 'london'));
-  const html = `<form class="ct-host-opening-form">
+  const html = `<form class="ct-host-opening-form">${entryBannerHTML('host')}
     <fieldset class="ct-host-opening-options" aria-label="Opening-hand rule">
-      ${options.map(([mode, label, hint]) => `<label class="ct-host-opening-option">
+      ${options.map(([mode, label, hint, art]) => `<label class="ct-host-opening-option">
         <input type="radio" name="host-opening-mode" value="${mode}"${mode === saved ? ' checked' : ''}>
+        <span class="ct-opening-art" aria-hidden="true">${art}</span>
         <span class="ct-host-opening-copy"><b>${label}</b><span>${hint}</span></span>
       </label>`).join('')}
     </fieldset>
     <p class="muted small ct-host-opening-note">You can change this after joining the game. The host can grant extra mulligans.</p>
-    ${autoActionChoices()}
+    ${entryAutoPrefs().skip ? autoActionSummary() : autoActionChoices()}
     <div class="row ct-host-opening-actions"><button type="button" data-host-opening-cancel>Cancel</button><button type="submit" class="primary">Continue</button></div>
   </form>`;
   const promise = new Promise(resolve => {
@@ -7740,6 +8206,7 @@ function chooseHostOpeningMode() {
       }
     });
     const form = modal.el.querySelector('form');
+    wireAutoActionSummary(form);
     form.addEventListener('submit', event => {
       event.preventDefault();
       const input = form.querySelector('input[name="host-opening-mode"]:checked');
@@ -7758,13 +8225,18 @@ function chooseHostOpeningMode() {
 }
 
 function chooseJoinAutoActions() {
+  const saved = entryAutoPrefs();
+  if (saved.skip) { // "Don't ask again": go straight to the game with the remembered choices
+    UI.toast(`Joining with Auto-Draw ${saved.autoDraw ? 'on' : 'off'} and Auto Untap All ${saved.autoUntap ? 'on' : 'off'}. Change this in Preferences.`, { ms: 5000 });
+    return Promise.resolve({ autoDraw: saved.autoDraw, autoUntap: saved.autoUntap });
+  }
   let done = false;
   let modal;
   const promise = new Promise(resolve => {
     modal = UI.modal({
       title: 'Choose your turn options',
       className: 'ct-host-opening-dialog',
-      html: `<form class="ct-host-opening-form">${autoActionChoices()}<div class="row ct-host-opening-actions"><button type="button" data-entry-cancel>Cancel</button><button type="submit" class="primary">Join game</button></div></form>`,
+      html: `<form class="ct-host-opening-form">${entryBannerHTML('client')}${autoActionChoices()}<div class="row ct-host-opening-actions"><button type="button" data-entry-cancel>Cancel</button><button type="submit" class="primary">Join game</button></div></form>`,
       onClose() { if (!done) { done = true; resolve(null); } }
     });
     const form = modal.el.querySelector('form');
@@ -7785,6 +8257,7 @@ function chooseJoinAutoActions() {
 }
 
 function renderAppearancePickers(preserveBackground = false) {
+  if (window.CTStartHub) CTStartHub.refreshArt(); // the Beta start screen uses your chosen background as its backdrop
   const prefs = CTAppearance.getPrefs(), custom = CTAppearance.getCustom();
   $('#cardBackPicker').innerHTML = CTAppearance.renderCardBacks(custom.cardBack && custom.cardBackActive ? 'custom-local' : prefs.cardBack);
   const background = custom.background && custom.backgroundActive ? 'custom-local' : prefs.background;
@@ -8099,7 +8572,7 @@ function boot() {
   if (sess) resume(sess); else showLobby();
 }
 // Expose a little for debugging from the console.
-window.CT = { S, act, render, dragState: () => drag, hostRecv, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl };
+window.CT = { S, act, render, dragState: () => drag, hostRecv, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
 // ---- stay on one version -----------------------------------------------------------------------
 // GitHub Pages lets browsers reuse cached files for 10 minutes. index.html links every file with ?v=<version>
 // (tools/bump-version.py), so a new page never pulls old files. If this script and the page that loaded it

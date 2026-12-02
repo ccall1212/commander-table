@@ -764,6 +764,11 @@
         id: d.id,
         name: d.name,
         commanderNames: cmd.map(function (c) { return c.name; }),
+        commanderImgs: cmd.map(function (c) { return c.img || ''; }),
+        // The commanders' combined color identity in WUBRG order, for the colored gems on the deck tile.
+        ci: ['W', 'U', 'B', 'R', 'G'].filter(function (k) { return cmd.some(function (c) { return Array.isArray(c.ci) && c.ci.indexOf(k) >= 0; }); }),
+        // True while the deck still has the name it was given automatically (its commanders' names).
+        autoNamed: cmd.length > 0 && d.name === defaultName(cmd.map(function (c) { return c.name; })),
         count: count,
         createdAt: d.createdAt
       };

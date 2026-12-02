@@ -16,7 +16,7 @@
  * OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 window.CTPrecons = [
-  { id: "landingparty_trc", name: "Commander Spock", commander: "Commander Spock", group: "Star Trek: 2026", code: "TRC", date: "2026-11-13", text: `Commander
+  { id: "landingparty_trc", name: "Commander Spock", commander: "Commander Spock", deck: "Landing Party", group: "Star Trek: 2026", code: "TRC", date: "2026-11-13", art: ["cf114392-a38d-4117-aa41-911d6dc1051b"], ci: "WUG", text: `Commander
 1 Commander Spock
 
 Deck
@@ -114,7 +114,7 @@ Deck
 1 Vineglimmer Snarl
 1 Vulcan
 1 Wrath of God` },
-  { id: "federationfleet_trc", name: "Jean-Luc Picard, Luminary", commander: "Jean-Luc Picard, Luminary", group: "Star Trek: 2026", code: "TRC", date: "2026-11-13", text: `Commander
+  { id: "federationfleet_trc", name: "Jean-Luc Picard, Luminary", commander: "Jean-Luc Picard, Luminary", deck: "Federation Fleet", group: "Star Trek: 2026", code: "TRC", date: "2026-11-13", art: ["901eaed9-dbea-4a31-87b0-e17e9bcabfed"], ci: "WUR", text: `Commander
 1 Jean-Luc Picard, Luminary
 
 Deck
@@ -207,7 +207,7 @@ Deck
 1 Unification
 1 Vic Fontaine, One Night Only
 1 Worf, Son of Mogh` },
-  { id: "wearetheborg_trc", name: "The Borg Queen", commander: "The Borg Queen", group: "Star Trek: 2026", code: "TRC", date: "2026-11-13", text: `Commander
+  { id: "wearetheborg_trc", name: "The Borg Queen", commander: "The Borg Queen", deck: "We Are the Borg", group: "Star Trek: 2026", code: "TRC", date: "2026-11-13", art: ["8ed939ba-bf8d-4a68-ae9f-f8ca4eb301ab"], ci: "WUB", text: `Commander
 1 The Borg Queen
 
 Deck
@@ -301,7 +301,7 @@ Deck
 1 Unwinding Clock
 1 Võx, Child of the Collective
 1 Wayfarer's Bauble` },
-  { id: "klingonfury_trc", name: "Worf, Defiant Commander", commander: "Worf, Defiant Commander", group: "Star Trek: 2026", code: "TRC", date: "2026-11-13", text: `Commander
+  { id: "klingonfury_trc", name: "Worf, Defiant Commander", commander: "Worf, Defiant Commander", deck: "Klingon Fury", group: "Star Trek: 2026", code: "TRC", date: "2026-11-13", art: ["da030114-a4ee-46d7-a6fd-6c0d8e779bcf"], ci: "WBR", text: `Commander
 1 Worf, Defiant Commander
 
 Deck
@@ -392,7 +392,7 @@ Deck
 1 Voq, Torchbearer
 1 Warleader's Call
 1 World at War` },
-  { id: "multiversereforged_frc", name: "Jace, Multiverse Architect", commander: "Jace, Multiverse Architect", group: "Reality Fracture: 2026", code: "FRC", date: "2026-10-02", text: `Commander
+  { id: "multiversereforged_frc", name: "Jace, Multiverse Architect", commander: "Jace, Multiverse Architect", deck: "Multiverse Reforged", group: "Reality Fracture: 2026", code: "FRC", date: "2026-10-02", art: ["55cd03d9-2535-4cf3-a8b2-1418e1190f4a"], ci: "WUBR", text: `Commander
 1 Jace, Multiverse Architect
 
 Deck
@@ -488,7 +488,7 @@ Deck
 1 Whirlwind of Thought
 1 White Sun's Twilight
 1 Windcrag Siege` },
-  { id: "tramplesaurusrex_fdc", name: "Ghalta, Primal Hunger", commander: "Ghalta, Primal Hunger", group: "Foundations: 2026", code: "FDC", date: "2026-10-02", text: `Commander
+  { id: "tramplesaurusrex_fdc", name: "Ghalta, Primal Hunger", commander: "Ghalta, Primal Hunger", deck: "Tramplesaurus Rex", group: "Foundations: 2026", code: "FDC", date: "2026-10-02", art: ["5d9951d1-3228-4d69-8e63-6e6f0a893a86"], ci: "G", text: `Commander
 1 Ghalta, Primal Hunger
 
 Deck
@@ -560,7 +560,7 @@ Deck
 1 Whisperer of the Wilds
 1 Witch's Clinic
 1 Yeva, Nature's Herald` },
-  { id: "wretchedranks_fdc", name: "Ghoulcaller Gisa", commander: "Ghoulcaller Gisa", group: "Foundations: 2026", code: "FDC", date: "2026-10-02", text: `Commander
+  { id: "wretchedranks_fdc", name: "Ghoulcaller Gisa", commander: "Ghoulcaller Gisa", deck: "Wretched Ranks", group: "Foundations: 2026", code: "FDC", date: "2026-10-02", art: ["909e62fa-4585-495e-812b-5df56af24610"], ci: "B", text: `Commander
 1 Ghoulcaller Gisa
 
 Deck
@@ -631,7 +631,7 @@ Deck
 1 Witch's Cottage
 1 Withering Torment
 1 Zul Ashur, Lich Lord` },
-  { id: "callingallangels_fdc", name: "Giada, Font of Hope", commander: "Giada, Font of Hope", group: "Foundations: 2026", code: "FDC", date: "2026-10-02", text: `Commander
+  { id: "callingallangels_fdc", name: "Giada, Font of Hope", commander: "Giada, Font of Hope", deck: "Calling All Angels", group: "Foundations: 2026", code: "FDC", date: "2026-10-02", art: ["4ebc7622-08a1-4f43-92dd-8675d395e8f6"], ci: "W", text: `Commander
 1 Giada, Font of Hope
 
 Deck
@@ -703,7 +703,7 @@ Deck
 1 War Room
 1 Wojek Investigator
 1 Youthful Valkyrie` },
-  { id: "reignofdragons_fdc", name: "Lathliss, Dragon Queen", commander: "Lathliss, Dragon Queen", group: "Foundations: 2026", code: "FDC", date: "2026-10-02", text: `Commander
+  { id: "reignofdragons_fdc", name: "Lathliss, Dragon Queen", commander: "Lathliss, Dragon Queen", deck: "Reign of Dragons", group: "Foundations: 2026", code: "FDC", date: "2026-10-02", art: ["8a17ec4e-b508-41af-803b-32acd863e598"], ci: "R", text: `Commander
 1 Lathliss, Dragon Queen
 
 Deck
@@ -775,7 +775,7 @@ Deck
 1 Utvara Hellkite
 1 War Room
 1 Warstorm Surge` },
-  { id: "keenengineering_fdc", name: "Sai, Master Thopterist", commander: "Sai, Master Thopterist", group: "Foundations: 2026", code: "FDC", date: "2026-10-02", text: `Commander
+  { id: "keenengineering_fdc", name: "Sai, Master Thopterist", commander: "Sai, Master Thopterist", deck: "Keen Engineering", group: "Foundations: 2026", code: "FDC", date: "2026-10-02", art: ["5650587a-27a5-4d68-97e2-5745627bd094"], ci: "U", text: `Commander
 1 Sai, Master Thopterist
 
 Deck
@@ -845,7 +845,7 @@ Deck
 1 Vedalken Archmage
 1 War Room
 1 Whirler Rogue` },
-  { id: "hatsunemiku_sld", name: "Trostani, Selesnya's Voice", commander: "Trostani, Selesnya's Voice", group: "Secret Lair: 2026", code: "SLD", date: "2026-08-10", text: `Commander
+  { id: "hatsunemiku_sld", name: "Trostani, Selesnya's Voice", commander: "Trostani, Selesnya's Voice", deck: "Hatsune Miku", group: "Secret Lair: 2026", code: "SLD", date: "2026-08-10", art: ["6ab6e6c9-fe20-40d3-997e-fe3480081f03"], ci: "WG", text: `Commander
 1 Trostani, Selesnya's Voice
 
 Deck
@@ -936,7 +936,7 @@ Deck
 1 Voice of Resurgence
 1 Voice of the Blessed
 1 Vorinclex, Voice of Hunger` },
-  { id: "oddsandends_sld", name: "Yennett, Cryptic Sovereign", commander: "Yennett, Cryptic Sovereign", group: "Secret Lair: 2026", code: "SLD", date: "2026-09-28", text: `Commander
+  { id: "oddsandends_sld", name: "Yennett, Cryptic Sovereign", commander: "Yennett, Cryptic Sovereign", deck: "Odds and Ends", group: "Secret Lair: 2026", code: "SLD", date: "2026-09-28", art: ["0ba9362f-eb35-4e72-8c51-7047c0a3f648"], ci: "WUB", text: `Commander
 1 Yennett, Cryptic Sovereign
 
 Deck
@@ -1030,7 +1030,7 @@ Deck
 1 Wayfarer's Bauble
 1 Weathered Wayfarer
 1 Yavimaya, Cradle of Growth` },
-  { id: "goblinstorm_sld", name: "Zada, Hedron Grinder", commander: "Zada, Hedron Grinder", group: "Secret Lair: 2026", code: "SLD", date: "2026-05-18", text: `Commander
+  { id: "goblinstorm_sld", name: "Zada, Hedron Grinder", commander: "Zada, Hedron Grinder", deck: "Goblin Storm", group: "Secret Lair: 2026", code: "SLD", date: "2026-05-18", art: ["b17fb671-f7ff-4633-bdef-39375c6f857c"], ci: "R", text: `Commander
 1 Zada, Hedron Grinder
 
 Deck
@@ -1112,7 +1112,7 @@ Deck
 1 War Room
 1 Wild Ride
 1 Witch's Mark` },
-  { id: "avengersassemble_msc", name: "Captain America, Team Leader", commander: "Captain America, Team Leader", group: "Marvel Super Heroes: 2026", code: "MSC", date: "2026-06-26", text: `Commander
+  { id: "avengersassemble_msc", name: "Captain America, Team Leader", commander: "Captain America, Team Leader", deck: "Avengers Assemble", group: "Marvel Super Heroes: 2026", code: "MSC", date: "2026-06-26", art: ["61a51b67-d941-4e07-9c12-ffe583cb65d4"], ci: "WUR", text: `Commander
 1 Captain America, Team Leader
 
 Deck
@@ -1202,7 +1202,7 @@ Deck
 1 War Machine, Avenging Arsenal
 1 West Coast Expansion
 1 Winter Soldier, Reborn Avenger` },
-  { id: "doomprevails_msc", name: "Doctor Doom, King of Latveria", commander: "Doctor Doom, King of Latveria", group: "Marvel Super Heroes: 2026", code: "MSC", date: "2026-06-26", text: `Commander
+  { id: "doomprevails_msc", name: "Doctor Doom, King of Latveria", commander: "Doctor Doom, King of Latveria", deck: "Doom Prevails", group: "Marvel Super Heroes: 2026", code: "MSC", date: "2026-06-26", art: ["099ed408-9178-4403-8b2d-479ca3cbda9b"], ci: "UBR", text: `Commander
 1 Doctor Doom, King of Latveria
 
 Deck
@@ -1293,7 +1293,7 @@ Deck
 1 Vandalblast
 1 Villainous Hideout
 1 Withering Torment` },
-  { id: "thefantasticfour_msc", name: "Invisible Woman", commander: "Invisible Woman", group: "Marvel Super Heroes: 2026", code: "MSC", date: "2026-06-26", text: `Commander
+  { id: "thefantasticfour_msc", name: "Invisible Woman", commander: "Invisible Woman", deck: "The Fantastic Four", group: "Marvel Super Heroes: 2026", code: "MSC", date: "2026-06-26", art: ["d8e13ecb-98be-4d9b-86a2-24eaa98f7f0d"], ci: "WURG", text: `Commander
 1 Invisible Woman
 
 Deck
@@ -1383,7 +1383,7 @@ Deck
 1 Valeria Richards, Precocious
 1 Whirlwind of Thought
 1 Willie Lumpkin, Postman` },
-  { id: "wakandaforever_msc", name: "T'Challa, the Black Panther", commander: "T'Challa, the Black Panther", group: "Marvel Super Heroes: 2026", code: "MSC", date: "2026-06-26", text: `Commander
+  { id: "wakandaforever_msc", name: "T'Challa, the Black Panther", commander: "T'Challa, the Black Panther", deck: "Wakanda Forever", group: "Marvel Super Heroes: 2026", code: "MSC", date: "2026-06-26", art: ["c1c8ad61-b7e1-446c-8b74-6e29371ea1d5"], ci: "WG", text: `Commander
 1 T'Challa, the Black Panther
 
 Deck
@@ -1464,7 +1464,7 @@ Deck
 1 Wakanda Forever!
 1 Whispersilk Cloak
 1 Zuri, Warrior of Wakanda` },
-  { id: "witherbloompestilence_soc", name: "Dina, Essence Brewer", commander: "Dina, Essence Brewer", group: "Secrets of Strixhaven: 2026", code: "SOC", date: "2026-04-24", text: `Commander
+  { id: "witherbloompestilence_soc", name: "Dina, Essence Brewer", commander: "Dina, Essence Brewer", deck: "Witherbloom Pestilence", group: "Secrets of Strixhaven: 2026", code: "SOC", date: "2026-04-24", art: ["9fe237b8-c02c-41ea-9fc4-b771b91d2157"], ci: "BG", text: `Commander
 1 Dina, Essence Brewer
 
 Deck
@@ -1553,7 +1553,7 @@ Deck
 1 Woodland Cemetery
 1 Yahenni, Undying Partisan
 1 Zulaport Cutthroat` },
-  { id: "silverquillinfluence_soc", name: "Killian, Decisive Mentor", commander: "Killian, Decisive Mentor", group: "Secrets of Strixhaven: 2026", code: "SOC", date: "2026-04-24", text: `Commander
+  { id: "silverquillinfluence_soc", name: "Killian, Decisive Mentor", commander: "Killian, Decisive Mentor", deck: "Silverquill Influence", group: "Secrets of Strixhaven: 2026", code: "SOC", date: "2026-04-24", art: ["76b6c35a-bb92-4ad3-8f85-88b9bafc6266"], ci: "WB", text: `Commander
 1 Killian, Decisive Mentor
 
 Deck
@@ -1642,7 +1642,7 @@ Deck
 1 Vanishing Verse
 1 War Room
 1 Winds of Rath` },
-  { id: "loreholdspirit_soc", name: "Quintorius, History Chaser", commander: "Quintorius, History Chaser", group: "Secrets of Strixhaven: 2026", code: "SOC", date: "2026-04-24", text: `Commander
+  { id: "loreholdspirit_soc", name: "Quintorius, History Chaser", commander: "Quintorius, History Chaser", deck: "Lorehold Spirit", group: "Secrets of Strixhaven: 2026", code: "SOC", date: "2026-04-24", art: ["0742f19d-179c-43c4-ab95-4160c56b4384"], ci: "WR", text: `Commander
 1 Quintorius, History Chaser
 
 Deck
@@ -1730,7 +1730,7 @@ Deck
 1 Venerable Warsinger
 1 Wave of Reckoning
 1 White Orchid Phantom` },
-  { id: "prismariartistry_soc", name: "Rootha, Mastering the Moment", commander: "Rootha, Mastering the Moment", group: "Secrets of Strixhaven: 2026", code: "SOC", date: "2026-04-24", text: `Commander
+  { id: "prismariartistry_soc", name: "Rootha, Mastering the Moment", commander: "Rootha, Mastering the Moment", deck: "Prismari Artistry", group: "Secrets of Strixhaven: 2026", code: "SOC", date: "2026-04-24", art: ["a5b3dbb2-c090-4118-9e47-56c16202572c"], ci: "UR", text: `Commander
 1 Rootha, Mastering the Moment
 
 Deck
@@ -1820,7 +1820,7 @@ Deck
 1 Veyran, Voice of Duality
 1 Volcanic Salvo
 1 Volcanic Torrent` },
-  { id: "quandrixunlimited_soc", name: "Zimone, Infinite Analyst", commander: "Zimone, Infinite Analyst", group: "Secrets of Strixhaven: 2026", code: "SOC", date: "2026-04-24", text: `Commander
+  { id: "quandrixunlimited_soc", name: "Zimone, Infinite Analyst", commander: "Zimone, Infinite Analyst", deck: "Quandrix Unlimited", group: "Secrets of Strixhaven: 2026", code: "SOC", date: "2026-04-24", art: ["605afac4-d2e5-4e68-97d2-3ac2ead5f3a9"], ci: "UG", text: `Commander
 1 Zimone, Infinite Analyst
 
 Deck
@@ -1912,7 +1912,7 @@ Deck
 1 Zimone's Hypothesis
 1 Zimone, All-Questioning
 1 Zimone, Quandrix Prodigy` },
-  { id: "turtlepower_tmc", name: "Heroes in a Half Shell", commander: "Heroes in a Half Shell", group: "Teenage Mutant Ninja Turtles Eternal: 2026", code: "TMC", date: "2026-03-06", text: `Commander
+  { id: "turtlepower_tmc", name: "Heroes in a Half Shell", commander: "Heroes in a Half Shell", deck: "Turtle Power!", group: "Teenage Mutant Ninja Turtles Eternal: 2026", code: "TMC", date: "2026-03-06", art: ["ccc2a4e6-f505-4040-9d8a-c7b8e1a2b55e"], ci: "WUBRG", text: `Commander
 1 Heroes in a Half Shell
 
 Deck
@@ -2008,7 +2008,7 @@ Deck
 1 Vigor
 1 Voracious Hydra
 1 Wave Goodbye` },
-  { id: "danceoftheelements_ecc", name: "Ashling, the Limitless", commander: "Ashling, the Limitless", group: "Lorwyn Eclipsed: 2026", code: "ECC", date: "2026-01-23", text: `Commander
+  { id: "danceoftheelements_ecc", name: "Ashling, the Limitless", commander: "Ashling, the Limitless", deck: "Dance of the Elements", group: "Lorwyn Eclipsed: 2026", code: "ECC", date: "2026-01-23", art: ["5924c01f-2815-4e37-b700-3ba6cc81e0e4"], ci: "WUBRG", text: `Commander
 1 Ashling, the Limitless
 
 Deck
@@ -2100,7 +2100,7 @@ Deck
 1 Unclaimed Territory
 1 Vernal Sovereign
 1 Yarok, the Desecrated` },
-  { id: "blightcurse_ecc", name: "Auntie Ool, Cursewretch", commander: "Auntie Ool, Cursewretch", group: "Lorwyn Eclipsed: 2026", code: "ECC", date: "2026-01-23", text: `Commander
+  { id: "blightcurse_ecc", name: "Auntie Ool, Cursewretch", commander: "Auntie Ool, Cursewretch", deck: "Blight Curse", group: "Lorwyn Eclipsed: 2026", code: "ECC", date: "2026-01-23", art: ["9a2e4252-9fbc-4d43-8935-db2cafaa7b5f"], ci: "BRG", text: `Commander
 1 Auntie Ool, Cursewretch
 
 Deck
@@ -2188,7 +2188,7 @@ Deck
 1 Wickerbough Elder
 1 Wickersmith's Tools
 1 Woodland Cemetery` },
-  { id: "worldshaper_eoc", name: "Hearthhull, the Worldseed", commander: "Hearthhull, the Worldseed", group: "Edge of Eternities: 2025", code: "EOC", date: "2025-08-01", text: `Commander
+  { id: "worldshaper_eoc", name: "Hearthhull, the Worldseed", commander: "Hearthhull, the Worldseed", deck: "World Shaper", group: "Edge of Eternities: 2025", code: "EOC", date: "2025-08-01", art: ["6b913e79-a9f6-44d4-bb37-c4f6f66b8151"], ci: "BRG", text: `Commander
 1 Hearthhull, the Worldseed
 
 Deck
@@ -2278,7 +2278,7 @@ Deck
 1 Windgrace's Judgment
 1 World Breaker
 1 Worldsoul's Rage` },
-  { id: "counterintelligence_eoc", name: "Inspirit, Flagship Vessel", commander: "Inspirit, Flagship Vessel", group: "Edge of Eternities: 2025", code: "EOC", date: "2025-08-01", text: `Commander
+  { id: "counterintelligence_eoc", name: "Inspirit, Flagship Vessel", commander: "Inspirit, Flagship Vessel", deck: "Counter Intelligence", group: "Edge of Eternities: 2025", code: "EOC", date: "2025-08-01", art: ["46900ec7-eb18-45c4-8e90-a48b665cfdee"], ci: "WUR", text: `Commander
 1 Inspirit, Flagship Vessel
 
 Deck
@@ -2375,7 +2375,7 @@ Deck
 1 Universal Surveillance
 1 Uthros Research Craft
 1 Wake the Past` },
-  { id: "limitbreakfinalfantasyvii_fic", name: "Cloud, Ex-SOLDIER", commander: "Cloud, Ex-SOLDIER", group: "Final Fantasy: 2025", code: "FIC", date: "2025-06-13", text: `Commander
+  { id: "limitbreakfinalfantasyvii_fic", name: "Cloud, Ex-SOLDIER", commander: "Cloud, Ex-SOLDIER", deck: "Limit Break (FINAL FANTASY VII)", group: "Final Fantasy: 2025", code: "FIC", date: "2025-06-13", art: ["07b4e4f8-6a31-4533-be51-668ce3ddc84f"], ci: "WRG", text: `Commander
 1 Cloud, Ex-SOLDIER
 
 Deck
@@ -2472,7 +2472,7 @@ Deck
 1 Wrecking Ball Arm
 1 Yuffie, Materia Hunter
 1 Zack Fair` },
-  { id: "revivaltrancefinalfantasyvi_fic", name: "Terra, Herald of Hope", commander: "Terra, Herald of Hope", group: "Final Fantasy: 2025", code: "FIC", date: "2025-06-13", text: `Commander
+  { id: "revivaltrancefinalfantasyvi_fic", name: "Terra, Herald of Hope", commander: "Terra, Herald of Hope", deck: "Revival Trance (FINAL FANTASY VI)", group: "Final Fantasy: 2025", code: "FIC", date: "2025-06-13", art: ["5aa1a2d7-6133-41a9-9662-9008d1309935"], ci: "WBR", text: `Commander
 1 Terra, Herald of Hope
 
 Deck
@@ -2568,7 +2568,7 @@ Deck
 1 Tragic Arrogance
 1 Umaro, Raging Yeti
 1 Wayfarer's Bauble` },
-  { id: "counterblitzfinalfantasyx_fic", name: "Tidus, Yuna's Guardian", commander: "Tidus, Yuna's Guardian", group: "Final Fantasy: 2025", code: "FIC", date: "2025-06-13", text: `Commander
+  { id: "counterblitzfinalfantasyx_fic", name: "Tidus, Yuna's Guardian", commander: "Tidus, Yuna's Guardian", deck: "Counter Blitz (FINAL FANTASY X)", group: "Final Fantasy: 2025", code: "FIC", date: "2025-06-13", art: ["2cfd4494-346c-4cbc-8072-e267254cefcc"], ci: "WUG", text: `Commander
 1 Tidus, Yuna's Guardian
 
 Deck
@@ -2665,7 +2665,7 @@ Deck
 1 Yuna's Decision
 1 Yuna's Whistle
 1 Yuna, Grand Summoner` },
-  { id: "scionsspellcraftfinalfantasyxiv_fic", name: "Y'shtola, Night's Blessed", commander: "Y'shtola, Night's Blessed", group: "Final Fantasy: 2025", code: "FIC", date: "2025-06-13", text: `Commander
+  { id: "scionsspellcraftfinalfantasyxiv_fic", name: "Y'shtola, Night's Blessed", commander: "Y'shtola, Night's Blessed", deck: "Scions & Spellcraft (FINAL FANTASY XIV)", group: "Final Fantasy: 2025", code: "FIC", date: "2025-06-13", art: ["c7f2c2d5-e052-49e8-b5de-712858c2ea78"], ci: "WUB", text: `Commander
 1 Y'shtola, Night's Blessed
 
 Deck
@@ -2760,7 +2760,7 @@ Deck
 1 Vindicate
 1 Void Rend
 1 White Auracite` },
-  { id: "everyonesinvited_sld", name: "Morophon, the Boundless", commander: "Morophon, the Boundless", group: "Secret Lair: 2025", code: "SLD", date: "2025-05-12", text: `Commander
+  { id: "everyonesinvited_sld", name: "Morophon, the Boundless", commander: "Morophon, the Boundless", deck: "Everyone's Invited!", group: "Secret Lair: 2025", code: "SLD", date: "2025-05-12", art: ["58e4a55f-b35a-411a-9a05-0cbb0d767920"], ci: "WUBRG", text: `Commander
 1 Morophon, the Boundless
 
 Deck
@@ -2856,7 +2856,7 @@ Deck
 1 Unsettled Mariner
 1 Wanderwine Hub
 1 Yavimaya Coast` },
-  { id: "temurroar_tdc", name: "Eshki, Temur's Roar", commander: "Eshki, Temur's Roar", group: "Tarkir – Dragonstorm: 2025", code: "TDC", date: "2025-04-11", text: `Commander
+  { id: "temurroar_tdc", name: "Eshki, Temur's Roar", commander: "Eshki, Temur's Roar", deck: "Temur Roar", group: "Tarkir – Dragonstorm: 2025", code: "TDC", date: "2025-04-11", art: ["ff9aa863-8773-452d-946c-ae334c632e11"], ci: "URG", text: `Commander
 1 Eshki, Temur's Roar
 
 Deck
@@ -2948,7 +2948,7 @@ Deck
 1 Will of the Temur
 1 Yavimaya Coast
 1 Zenith Festival` },
-  { id: "abzanarmor_tdc", name: "Felothar the Steadfast", commander: "Felothar the Steadfast", group: "Tarkir – Dragonstorm: 2025", code: "TDC", date: "2025-04-11", text: `Commander
+  { id: "abzanarmor_tdc", name: "Felothar the Steadfast", commander: "Felothar the Steadfast", deck: "Abzan Armor", group: "Tarkir – Dragonstorm: 2025", code: "TDC", date: "2025-04-11", art: ["2c3549f6-25df-4ea7-84ad-922ccd4af6b2"], ci: "WBG", text: `Commander
 1 Felothar the Steadfast
 
 Deck
@@ -3036,7 +3036,7 @@ Deck
 1 Wingmantle Chaplain
 1 Woodland Cemetery
 1 Zetalpa, Primal Dawn` },
-  { id: "jeskaistriker_tdc", name: "Shiko and Narset, Unified", commander: "Shiko and Narset, Unified", group: "Tarkir – Dragonstorm: 2025", code: "TDC", date: "2025-04-11", text: `Commander
+  { id: "jeskaistriker_tdc", name: "Shiko and Narset, Unified", commander: "Shiko and Narset, Unified", deck: "Jeskai Striker", group: "Tarkir – Dragonstorm: 2025", code: "TDC", date: "2025-04-11", art: ["5a42fc7d-52ac-4e95-9e04-8f8fa7f687c8"], ci: "WUR", text: `Commander
 1 Shiko and Narset, Unified
 
 Deck
@@ -3128,7 +3128,7 @@ Deck
 1 Whirlwind of Thought
 1 Will of the Jeskai
 1 Young Pyromancer` },
-  { id: "sultaiarisen_tdc", name: "Teval, the Balanced Scale", commander: "Teval, the Balanced Scale", group: "Tarkir – Dragonstorm: 2025", code: "TDC", date: "2025-04-11", text: `Commander
+  { id: "sultaiarisen_tdc", name: "Teval, the Balanced Scale", commander: "Teval, the Balanced Scale", deck: "Sultai Arisen", group: "Tarkir – Dragonstorm: 2025", code: "TDC", date: "2025-04-11", art: ["b5d1955a-9ff0-4f8b-9af8-341371957299"], ci: "UBG", text: `Commander
 1 Teval, the Balanced Scale
 
 Deck
@@ -3219,7 +3219,7 @@ Deck
 1 Woe Strider
 1 Wonder
 1 Woodland Cemetery` },
-  { id: "mardusurge_tdc", name: "Zurgo Stormrender", commander: "Zurgo Stormrender", group: "Tarkir – Dragonstorm: 2025", code: "TDC", date: "2025-04-11", text: `Commander
+  { id: "mardusurge_tdc", name: "Zurgo Stormrender", commander: "Zurgo Stormrender", deck: "Mardu Surge", group: "Tarkir – Dragonstorm: 2025", code: "TDC", date: "2025-04-11", art: ["dc8eb325-75c9-4331-830d-3f7d62d77290"], ci: "WBR", text: `Commander
 1 Zurgo Stormrender
 
 Deck
@@ -3310,7 +3310,7 @@ Deck
 1 Windbrisk Heights
 1 Within Range
 1 Yahenni, Undying Partisan` },
-  { id: "livingenergy_drc", name: "Saheeli, Radiant Creator", commander: "Saheeli, Radiant Creator", group: "Aetherdrift: 2025", code: "DRC", date: "2025-02-14", text: `Commander
+  { id: "livingenergy_drc", name: "Saheeli, Radiant Creator", commander: "Saheeli, Radiant Creator", deck: "Living Energy", group: "Aetherdrift: 2025", code: "DRC", date: "2025-02-14", art: ["5fea0781-e933-47ef-9414-92c8652a7778"], ci: "URG", text: `Commander
 1 Saheeli, Radiant Creator
 
 Deck
@@ -3400,7 +3400,7 @@ Deck
 1 Whirler Rogue
 1 Whirler Virtuoso
 1 Yavimaya Coast` },
-  { id: "eternalmight_drc", name: "Temmet, Naktamun's Will", commander: "Temmet, Naktamun's Will", group: "Aetherdrift: 2025", code: "DRC", date: "2025-02-14", text: `Commander
+  { id: "eternalmight_drc", name: "Temmet, Naktamun's Will", commander: "Temmet, Naktamun's Will", deck: "Eternal Might", group: "Aetherdrift: 2025", code: "DRC", date: "2025-02-14", art: ["c0629894-0b72-4abe-9771-03becfdb241c"], ci: "WUB", text: `Commander
 1 Temmet, Naktamun's Will
 
 Deck
@@ -3492,7 +3492,7 @@ Deck
 1 Wayward Servant
 1 Wizened Mentor
 1 Zombie Master` },
-  { id: "20waystowin_sld", name: "Go-Shintai of Life's Origin", commander: "Go-Shintai of Life's Origin", group: "Secret Lair: 2024", code: "SLD", date: "2024-12-04", text: `Commander
+  { id: "20waystowin_sld", name: "Go-Shintai of Life's Origin", commander: "Go-Shintai of Life's Origin", deck: "20 Ways to Win", group: "Secret Lair: 2024", code: "SLD", date: "2024-12-04", art: ["4e9a1f19-6ee3-49fb-a08d-4048ee7c1e34"], ci: "WUBRG", text: `Commander
 1 Go-Shintai of Life's Origin
 
 Deck
@@ -3595,7 +3595,7 @@ Deck
 1 Twenty-Toed Toad
 1 Wooded Bastion
 1 Yahenni, Undying Partisan` },
-  { id: "rainingcatsanddogs_sld", name: "Rin and Seri, Inseparable", commander: "Rin and Seri, Inseparable", group: "Secret Lair: 2024", code: "SLD", date: "2024-01-22", text: `Commander
+  { id: "rainingcatsanddogs_sld", name: "Rin and Seri, Inseparable", commander: "Rin and Seri, Inseparable", deck: "Raining Cats and Dogs", group: "Secret Lair: 2024", code: "SLD", date: "2024-01-22", art: ["a129558c-45a1-441c-97f0-b70b4e9d8a56"], ci: "WRG", text: `Commander
 1 Rin and Seri, Inseparable // Rin and Seri, Inseparable
 
 Deck
@@ -3679,7 +3679,7 @@ Deck
 1 Warp World
 1 White Sun's Zenith
 1 Whitemane Lion` },
-  { id: "miracleworker_dsc", name: "Aminatou, Veil Piercer", commander: "Aminatou, Veil Piercer", group: "Duskmourn – House of Horror: 2024", code: "DSC", date: "2024-09-27", text: `Commander
+  { id: "miracleworker_dsc", name: "Aminatou, Veil Piercer", commander: "Aminatou, Veil Piercer", deck: "Miracle Worker", group: "Duskmourn – House of Horror: 2024", code: "DSC", date: "2024-09-27", art: ["9f868023-6035-403d-ba91-7a4840c6c392"], ci: "WUB", text: `Commander
 1 Aminatou, Veil Piercer
 
 Deck
@@ -3771,7 +3771,7 @@ Deck
 1 Underground River
 1 Utter End
 1 Verge Rangers` },
-  { id: "endlesspunishment_dsc", name: "Valgavoth, Harrower of Souls", commander: "Valgavoth, Harrower of Souls", group: "Duskmourn – House of Horror: 2024", code: "DSC", date: "2024-09-27", text: `Commander
+  { id: "endlesspunishment_dsc", name: "Valgavoth, Harrower of Souls", commander: "Valgavoth, Harrower of Souls", deck: "Endless Punishment", group: "Duskmourn – House of Horror: 2024", code: "DSC", date: "2024-09-27", art: ["8d7c1f6c-af45-4449-8cf8-e13830b3df8a"], ci: "BR", text: `Commander
 1 Valgavoth, Harrower of Souls
 
 Deck
@@ -3860,7 +3860,7 @@ Deck
 1 Thought Vessel
 1 Vial Smasher the Fierce
 1 Witch's Clinic` },
-  { id: "deathtoll_dsc", name: "Winter, Cynical Opportunist", commander: "Winter, Cynical Opportunist", group: "Duskmourn – House of Horror: 2024", code: "DSC", date: "2024-09-27", text: `Commander
+  { id: "deathtoll_dsc", name: "Winter, Cynical Opportunist", commander: "Winter, Cynical Opportunist", deck: "Death Toll", group: "Duskmourn – House of Horror: 2024", code: "DSC", date: "2024-09-27", art: ["94dc35e4-a492-4019-afcd-cbef6f59a512"], ci: "BG", text: `Commander
 1 Winter, Cynical Opportunist
 
 Deck
@@ -3951,7 +3951,7 @@ Deck
 1 Whispersilk Cloak
 1 Woodland Cemetery
 1 Wrenn and Seven` },
-  { id: "jumpscare_dsc", name: "Zimone, Mystery Unraveler", commander: "Zimone, Mystery Unraveler", group: "Duskmourn – House of Horror: 2024", code: "DSC", date: "2024-09-27", text: `Commander
+  { id: "jumpscare_dsc", name: "Zimone, Mystery Unraveler", commander: "Zimone, Mystery Unraveler", deck: "Jump Scare!", group: "Duskmourn – House of Horror: 2024", code: "DSC", date: "2024-09-27", art: ["30f23588-5064-48d9-a271-039df757f8d2"], ci: "UG", text: `Commander
 1 Zimone, Mystery Unraveler
 
 Deck
@@ -4038,7 +4038,7 @@ Deck
 1 Yavimaya Elder
 1 Yedora, Grave Gardener
 1 Zimone's Hypothesis` },
-  { id: "animatedarmy_blc", name: "Bello, Bard of the Brambles", commander: "Bello, Bard of the Brambles", group: "Bloomburrow: 2024", code: "BLC", date: "2024-08-02", text: `Commander
+  { id: "animatedarmy_blc", name: "Bello, Bard of the Brambles", commander: "Bello, Bard of the Brambles", deck: "Animated Army", group: "Bloomburrow: 2024", code: "BLC", date: "2024-08-02", art: ["31e4b7a1-b377-49d2-a92e-4bcb0db35f16"], ci: "RG", text: `Commander
 1 Bello, Bard of the Brambles
 
 Deck
@@ -4125,7 +4125,7 @@ Deck
 1 Warstorm Surge
 1 Wildsear, Scouring Maw
 1 Wooded Ridgeline` },
-  { id: "squirreledaway_blc", name: "Hazel of the Rootbloom", commander: "Hazel of the Rootbloom", group: "Bloomburrow: 2024", code: "BLC", date: "2024-08-02", text: `Commander
+  { id: "squirreledaway_blc", name: "Hazel of the Rootbloom", commander: "Hazel of the Rootbloom", deck: "Squirreled Away", group: "Bloomburrow: 2024", code: "BLC", date: "2024-08-02", art: ["1269ca79-907e-4932-9e77-a9a5d2929060"], ci: "BG", text: `Commander
 1 Hazel of the Rootbloom
 
 Deck
@@ -4213,7 +4213,7 @@ Deck
 1 Wolfwillow Haven
 1 Woodland Cemetery
 1 Zulaport Cutthroat` },
-  { id: "peaceoffering_blc", name: "Ms. Bumbleflower", commander: "Ms. Bumbleflower", group: "Bloomburrow: 2024", code: "BLC", date: "2024-08-02", text: `Commander
+  { id: "peaceoffering_blc", name: "Ms. Bumbleflower", commander: "Ms. Bumbleflower", deck: "Peace Offering", group: "Bloomburrow: 2024", code: "BLC", date: "2024-08-02", art: ["42bbedc1-6b83-46b4-8b3b-a4e05ce77d87"], ci: "WUG", text: `Commander
 1 Ms. Bumbleflower
 
 Deck
@@ -4307,7 +4307,7 @@ Deck
 1 Wear Down
 1 Wizard Class
 1 Yavimaya Coast` },
-  { id: "familymatters_blc", name: "Zinnia, Valley's Voice", commander: "Zinnia, Valley's Voice", group: "Bloomburrow: 2024", code: "BLC", date: "2024-08-02", text: `Commander
+  { id: "familymatters_blc", name: "Zinnia, Valley's Voice", commander: "Zinnia, Valley's Voice", deck: "Family Matters", group: "Bloomburrow: 2024", code: "BLC", date: "2024-08-02", art: ["dfe36901-5841-4942-8b61-c273111f715e"], ci: "WUR", text: `Commander
 1 Zinnia, Valley's Voice
 
 Deck
@@ -4400,7 +4400,7 @@ Deck
 1 Thriving Heath
 1 Thriving Isle
 1 Time Wipe` },
-  { id: "graveyardoverdrive_m3c", name: "Disa the Restless", commander: "Disa the Restless", group: "Modern Horizons 3: 2024", code: "M3C", date: "2024-06-14", text: `Commander
+  { id: "graveyardoverdrive_m3c", name: "Disa the Restless", commander: "Disa the Restless", deck: "Graveyard Overdrive", group: "Modern Horizons 3: 2024", code: "M3C", date: "2024-06-14", art: ["c976edeb-0fa1-4647-a16c-870d8a3c30c6"], ci: "BRG", text: `Commander
 1 Disa the Restless
 
 Deck
@@ -4494,7 +4494,7 @@ Deck
 1 Viridescent Bog
 1 Yavimaya Elder
 1 Ziatora, the Incinerator` },
-  { id: "trickyterrain_m3c", name: "Omo, Queen of Vesuva", commander: "Omo, Queen of Vesuva", group: "Modern Horizons 3: 2024", code: "M3C", date: "2024-06-14", text: `Commander
+  { id: "trickyterrain_m3c", name: "Omo, Queen of Vesuva", commander: "Omo, Queen of Vesuva", deck: "Tricky Terrain", group: "Modern Horizons 3: 2024", code: "M3C", date: "2024-06-14", art: ["e5d1c814-4c22-4917-95ae-dffaf491db32"], ci: "UG", text: `Commander
 1 Omo, Queen of Vesuva
 
 Deck
@@ -4592,7 +4592,7 @@ Deck
 1 Wonderscape Sage
 1 Yavimaya Coast
 1 Yavimaya, Cradle of Growth` },
-  { id: "creativeenergy_m3c", name: "Satya, Aetherflux Genius", commander: "Satya, Aetherflux Genius", group: "Modern Horizons 3: 2024", code: "M3C", date: "2024-06-14", text: `Commander
+  { id: "creativeenergy_m3c", name: "Satya, Aetherflux Genius", commander: "Satya, Aetherflux Genius", deck: "Creative Energy", group: "Modern Horizons 3: 2024", code: "M3C", date: "2024-06-14", art: ["3b964bbe-54cc-425c-9cc6-c877f82af7ba"], ci: "WUR", text: `Commander
 1 Satya, Aetherflux Genius
 
 Deck
@@ -4678,7 +4678,7 @@ Deck
 1 Unstable Amulet
 1 Wayfarer's Bauble
 1 Whirler Virtuoso` },
-  { id: "eldraziincursion_m3c", name: "Ulalek, Fused Atrocity", commander: "Ulalek, Fused Atrocity", group: "Modern Horizons 3: 2024", code: "M3C", date: "2024-06-14", text: `Commander
+  { id: "eldraziincursion_m3c", name: "Ulalek, Fused Atrocity", commander: "Ulalek, Fused Atrocity", deck: "Eldrazi Incursion", group: "Modern Horizons 3: 2024", code: "M3C", date: "2024-06-14", art: ["fdad1b0e-d3cc-4d76-ae7e-fee12558cf2c"], ci: "WUBRG", text: `Commander
 1 Ulalek, Fused Atrocity
 
 Deck
@@ -4781,7 +4781,7 @@ Deck
 1 Wastescape Battlemage
 1 World Breaker
 1 Yavimaya Coast` },
-  { id: "grandlarceny_otc", name: "Gonti, Canny Acquisitor", commander: "Gonti, Canny Acquisitor", group: "Outlaws of Thunder Junction: 2024", code: "OTC", date: "2024-04-19", text: `Commander
+  { id: "grandlarceny_otc", name: "Gonti, Canny Acquisitor", commander: "Gonti, Canny Acquisitor", deck: "Grand Larceny", group: "Outlaws of Thunder Junction: 2024", code: "OTC", date: "2024-04-19", art: ["03a7e79f-625a-49ac-9cb1-e1fe5f51f5a0"], ci: "UBG", text: `Commander
 1 Gonti, Canny Acquisitor
 
 Deck
@@ -4872,7 +4872,7 @@ Deck
 1 Whirler Rogue
 1 Woodland Cemetery
 1 Yavimaya Coast` },
-  { id: "mostwanted_otc", name: "Olivia, Opulent Outlaw", commander: "Olivia, Opulent Outlaw", group: "Outlaws of Thunder Junction: 2024", code: "OTC", date: "2024-04-19", text: `Commander
+  { id: "mostwanted_otc", name: "Olivia, Opulent Outlaw", commander: "Olivia, Opulent Outlaw", deck: "Most Wanted", group: "Outlaws of Thunder Junction: 2024", code: "OTC", date: "2024-04-19", art: ["55e6c31b-f9e9-4e42-a875-985d99300d9d"], ci: "WBR", text: `Commander
 1 Olivia, Opulent Outlaw
 
 Deck
@@ -4970,7 +4970,7 @@ Deck
 1 Vihaan, Goldwaker
 1 We Ride at Dawn
 1 Witch of the Moors` },
-  { id: "quickdraw_otc", name: "Stella Lee, Wild Card", commander: "Stella Lee, Wild Card", group: "Outlaws of Thunder Junction: 2024", code: "OTC", date: "2024-04-19", text: `Commander
+  { id: "quickdraw_otc", name: "Stella Lee, Wild Card", commander: "Stella Lee, Wild Card", deck: "Quick Draw", group: "Outlaws of Thunder Junction: 2024", code: "OTC", date: "2024-04-19", art: ["2a8a7696-b5d9-4378-9d5c-2c9007e4df63"], ci: "UR", text: `Commander
 1 Stella Lee, Wild Card
 
 Deck
@@ -5048,7 +5048,7 @@ Deck
 1 Windfall
 1 Winged Boots
 1 Young Pyromancer` },
-  { id: "desertbloom_otc", name: "Yuma, Proud Protector", commander: "Yuma, Proud Protector", group: "Outlaws of Thunder Junction: 2024", code: "OTC", date: "2024-04-19", text: `Commander
+  { id: "desertbloom_otc", name: "Yuma, Proud Protector", commander: "Yuma, Proud Protector", deck: "Desert Bloom", group: "Outlaws of Thunder Junction: 2024", code: "OTC", date: "2024-04-19", art: ["18df72be-07d2-4412-b36d-a45119763db3"], ci: "WRG", text: `Commander
 1 Yuma, Proud Protector
 
 Deck
@@ -5137,7 +5137,7 @@ Deck
 1 Winding Way
 1 World Shaper
 1 Wreck and Rebuild` },
-  { id: "hailcaesar_pip", name: "Caesar, Legion's Emperor", commander: "Caesar, Legion's Emperor", group: "Fallout: 2024", code: "PIP", date: "2024-03-08", text: `Commander
+  { id: "hailcaesar_pip", name: "Caesar, Legion's Emperor", commander: "Caesar, Legion's Emperor", deck: "Hail, Caesar", group: "Fallout: 2024", code: "PIP", date: "2024-03-08", art: ["246a7176-98bc-4f54-aa61-38747420f178"], ci: "WBR", text: `Commander
 1 Caesar, Legion's Emperor
 
 Deck
@@ -5229,7 +5229,7 @@ Deck
 1 Wild Wasteland
 1 Windbrisk Heights
 1 Yes Man, Personal Securitron` },
-  { id: "scrappysurvivors_pip", name: "Dogmeat, Ever Loyal", commander: "Dogmeat, Ever Loyal", group: "Fallout: 2024", code: "PIP", date: "2024-03-08", text: `Commander
+  { id: "scrappysurvivors_pip", name: "Dogmeat, Ever Loyal", commander: "Dogmeat, Ever Loyal", deck: "Scrappy Survivors", group: "Fallout: 2024", code: "PIP", date: "2024-03-08", art: ["86b45e3e-8460-4678-87d1-d74479936c83"], ci: "WRG", text: `Commander
 1 Dogmeat, Ever Loyal
 
 Deck
@@ -5323,7 +5323,7 @@ Deck
 1 Veronica, Dissident Scribe
 1 Well Rested
 1 Wild Growth` },
-  { id: "science_pip", name: "Dr. Madison Li", commander: "Dr. Madison Li", group: "Fallout: 2024", code: "PIP", date: "2024-03-08", text: `Commander
+  { id: "science_pip", name: "Dr. Madison Li", commander: "Dr. Madison Li", deck: "Science!", group: "Fallout: 2024", code: "PIP", date: "2024-03-08", art: ["95af426d-a8af-4314-9ad0-ac61935e8e8e"], ci: "WUR", text: `Commander
 1 Dr. Madison Li
 
 Deck
@@ -5416,7 +5416,7 @@ Deck
 1 Wake the Past
 1 Wayfarer's Bauble
 1 Whirler Rogue` },
-  { id: "mutantmenace_pip", name: "The Wise Mothman", commander: "The Wise Mothman", group: "Fallout: 2024", code: "PIP", date: "2024-03-08", text: `Commander
+  { id: "mutantmenace_pip", name: "The Wise Mothman", commander: "The Wise Mothman", deck: "Mutant Menace", group: "Fallout: 2024", code: "PIP", date: "2024-03-08", art: ["3d6d6944-a364-41c2-b824-7a1bf6ad0d1e"], ci: "UBG", text: `Commander
 1 The Wise Mothman
 
 Deck
@@ -5507,7 +5507,7 @@ Deck
 1 Winding Constrictor
 1 Woodland Cemetery
 1 Young Deathclaws` },
-  { id: "deadlydisguise_mkc", name: "Kaust, Eyes of the Glade", commander: "Kaust, Eyes of the Glade", group: "Murders at Karlov Manor: 2024", code: "MKC", date: "2024-02-09", text: `Commander
+  { id: "deadlydisguise_mkc", name: "Kaust, Eyes of the Glade", commander: "Kaust, Eyes of the Glade", deck: "Deadly Disguise", group: "Murders at Karlov Manor: 2024", code: "MKC", date: "2024-02-09", art: ["648c15d1-a2a2-4f59-9b0a-5448be3e990f"], ci: "WRG", text: `Commander
 1 Kaust, Eyes of the Glade
 
 Deck
@@ -5602,7 +5602,7 @@ Deck
 1 Wild Growth
 1 Yedora, Grave Gardener
 1 Zoetic Cavern` },
-  { id: "revenantrecon_mkc", name: "Mirko, Obsessive Theorist", commander: "Mirko, Obsessive Theorist", group: "Murders at Karlov Manor: 2024", code: "MKC", date: "2024-02-09", text: `Commander
+  { id: "revenantrecon_mkc", name: "Mirko, Obsessive Theorist", commander: "Mirko, Obsessive Theorist", deck: "Revenant Recon", group: "Murders at Karlov Manor: 2024", code: "MKC", date: "2024-02-09", art: ["690acbbf-5e92-4323-b939-31bdb07f9905"], ci: "UB", text: `Commander
 1 Mirko, Obsessive Theorist
 
 Deck
@@ -5689,7 +5689,7 @@ Deck
 1 Vizier of Many Faces
 1 Watcher of Hours
 1 Whispering Snitch` },
-  { id: "deepcluesea_mkc", name: "Morska, Undersea Sleuth", commander: "Morska, Undersea Sleuth", group: "Murders at Karlov Manor: 2024", code: "MKC", date: "2024-02-09", text: `Commander
+  { id: "deepcluesea_mkc", name: "Morska, Undersea Sleuth", commander: "Morska, Undersea Sleuth", deck: "Deep Clue Sea", group: "Murders at Karlov Manor: 2024", code: "MKC", date: "2024-02-09", art: ["ae9ccfec-05c6-469e-b1dd-dfbafa1e927f"], ci: "WUG", text: `Commander
 1 Morska, Undersea Sleuth
 
 Deck
@@ -5781,7 +5781,7 @@ Deck
 1 Wavesifter
 1 Whirler Rogue
 1 Wilderness Reclamation` },
-  { id: "blamegame_mkc", name: "Nelly Borca, Impulsive Accuser", commander: "Nelly Borca, Impulsive Accuser", group: "Murders at Karlov Manor: 2024", code: "MKC", date: "2024-02-09", text: `Commander
+  { id: "blamegame_mkc", name: "Nelly Borca, Impulsive Accuser", commander: "Nelly Borca, Impulsive Accuser", deck: "Blame Game", group: "Murders at Karlov Manor: 2024", code: "MKC", date: "2024-02-09", art: ["2ef59aa9-f5e1-413a-869b-d287db95efd0"], ci: "WR", text: `Commander
 1 Nelly Borca, Impulsive Accuser
 
 Deck
@@ -5870,7 +5870,7 @@ Deck
 1 War Room
 1 Windborn Muse
 1 Winds of Rath` },
-  { id: "ahoymateys_lcc", name: "Admiral Brass, Unsinkable", commander: "Admiral Brass, Unsinkable", group: "The Lost Caverns of Ixalan: 2023", code: "LCC", date: "2023-11-17", text: `Commander
+  { id: "ahoymateys_lcc", name: "Admiral Brass, Unsinkable", commander: "Admiral Brass, Unsinkable", deck: "Ahoy Mateys", group: "The Lost Caverns of Ixalan: 2023", code: "LCC", date: "2023-11-17", art: ["bdc2d492-9d1e-4543-8b9c-c66ee67992ce"], ci: "UBR", text: `Commander
 1 Admiral Brass, Unsinkable
 
 Deck
@@ -5961,7 +5961,7 @@ Deck
 1 Wayfarer's Bauble
 1 Windfall
 1 Zara, Renegade Recruiter` },
-  { id: "bloodrites_lcc", name: "Clavileño, First of the Blessed", commander: "Clavileño, First of the Blessed", group: "The Lost Caverns of Ixalan: 2023", code: "LCC", date: "2023-11-17", text: `Commander
+  { id: "bloodrites_lcc", name: "Clavileño, First of the Blessed", commander: "Clavileño, First of the Blessed", deck: "Blood Rites", group: "The Lost Caverns of Ixalan: 2023", code: "LCC", date: "2023-11-17", art: ["9f55b648-b1ec-407a-a0c7-7647755793d1"], ci: "WB", text: `Commander
 1 Clavileño, First of the Blessed
 
 Deck
@@ -6045,7 +6045,7 @@ Deck
 1 Welcoming Vampire
 1 Windbrisk Heights
 1 Yahenni, Undying Partisan` },
-  { id: "explorersofthedeep_lcc", name: "Hakbal of the Surging Soul", commander: "Hakbal of the Surging Soul", group: "The Lost Caverns of Ixalan: 2023", code: "LCC", date: "2023-11-17", text: `Commander
+  { id: "explorersofthedeep_lcc", name: "Hakbal of the Surging Soul", commander: "Hakbal of the Surging Soul", deck: "Explorers of the Deep", group: "The Lost Caverns of Ixalan: 2023", code: "LCC", date: "2023-11-17", art: ["e738e675-4fd1-4bc3-97f5-71d0e2fc3f2e"], ci: "UG", text: `Commander
 1 Hakbal of the Surging Soul
 
 Deck
@@ -6130,7 +6130,7 @@ Deck
 1 Wave Goodbye
 1 Xolatoyac, the Smiling Flood
 1 Zegana, Utopian Speaker` },
-  { id: "velociramptor_lcc", name: "Pantlaza, Sun-Favored", commander: "Pantlaza, Sun-Favored", group: "The Lost Caverns of Ixalan: 2023", code: "LCC", date: "2023-11-17", text: `Commander
+  { id: "velociramptor_lcc", name: "Pantlaza, Sun-Favored", commander: "Pantlaza, Sun-Favored", deck: "Veloci-Ramp-Tor", group: "The Lost Caverns of Ixalan: 2023", code: "LCC", date: "2023-11-17", art: ["2524645e-b066-4351-885b-10faa8d819d7"], ci: "WRG", text: `Commander
 1 Pantlaza, Sun-Favored
 
 Deck
@@ -6220,7 +6220,7 @@ Deck
 1 Xenagos, God of Revels
 1 Zacama, Primal Calamity
 1 Zetalpa, Primal Dawn` },
-  { id: "mastersofevil_who", name: "Davros, Dalek Creator", commander: "Davros, Dalek Creator", group: "Doctor Who: 2023", code: "WHO", date: "2023-10-13", text: `Commander
+  { id: "mastersofevil_who", name: "Davros, Dalek Creator", commander: "Davros, Dalek Creator", deck: "Masters of Evil", group: "Doctor Who: 2023", code: "WHO", date: "2023-10-13", art: ["59c5bd2b-cf68-4e5e-819d-53917a6c5275"], ci: "UBR", text: `Commander
 1 Davros, Dalek Creator
 
 Deck
@@ -6320,7 +6320,7 @@ Deck
 1 Weeping Angel
 1 Wound Reflection
 1 Zygon Infiltrator` },
-  { id: "blastfromthepast_who", name: "The Fourth Doctor + Sarah Jane Smith", commander: "The Fourth Doctor + Sarah Jane Smith", group: "Doctor Who: 2023", code: "WHO", date: "2023-10-13", text: `Commander
+  { id: "blastfromthepast_who", name: "The Fourth Doctor + Sarah Jane Smith", commander: "The Fourth Doctor + Sarah Jane Smith", deck: "Blast from the Past", group: "Doctor Who: 2023", code: "WHO", date: "2023-10-13", art: ["c84ea0fd-efc7-4614-9f8f-41a3c71fceaa", "1ba76f68-e647-4786-903c-92dbd3cef05d"], ci: "WUG", text: `Commander
 1 The Fourth Doctor
 1 Sarah Jane Smith
 
@@ -6419,7 +6419,7 @@ Deck
 1 Vineglimmer Snarl
 1 Vrestin, Menoptra Leader
 1 Waterlogged Grove` },
-  { id: "timeywimey_who", name: "The Tenth Doctor + Rose Tyler", commander: "The Tenth Doctor + Rose Tyler", group: "Doctor Who: 2023", code: "WHO", date: "2023-10-13", text: `Commander
+  { id: "timeywimey_who", name: "The Tenth Doctor + Rose Tyler", commander: "The Tenth Doctor + Rose Tyler", deck: "Timey-Wimey", group: "Doctor Who: 2023", code: "WHO", date: "2023-10-13", art: ["f1499f49-793b-4265-9ad0-883a431941ab", "3aa8d034-f98c-4e27-b6af-850eadf59941"], ci: "WUR", text: `Commander
 1 The Tenth Doctor
 1 Rose Tyler
 
@@ -6516,7 +6516,7 @@ Deck
 1 Wedding Ring
 1 Wibbly-wobbly, Timey-wimey
 1 Wilfred Mott` },
-  { id: "paradoxpower_who", name: "The Thirteenth Doctor + Yasmin Khan", commander: "The Thirteenth Doctor + Yasmin Khan", group: "Doctor Who: 2023", code: "WHO", date: "2023-10-13", text: `Commander
+  { id: "paradoxpower_who", name: "The Thirteenth Doctor + Yasmin Khan", commander: "The Thirteenth Doctor + Yasmin Khan", deck: "Paradox Power", group: "Doctor Who: 2023", code: "WHO", date: "2023-10-13", art: ["0dc4ec90-1650-4b98-9350-66341394cf0b", "12b09a4f-bb62-4766-8115-cae4d5cc4c12"], ci: "URG", text: `Commander
 1 The Thirteenth Doctor
 1 Yasmin Khan
 
@@ -6611,7 +6611,7 @@ Deck
 1 Vineglimmer Snarl
 1 Waterlogged Grove
 1 Wreck and Rebuild` },
-  { id: "virtueandvalor_woc", name: "Ellivere of the Wild Court", commander: "Ellivere of the Wild Court", group: "Wilds of Eldraine: 2023", code: "WOC", date: "2023-09-08", text: `Commander
+  { id: "virtueandvalor_woc", name: "Ellivere of the Wild Court", commander: "Ellivere of the Wild Court", deck: "Virtue and Valor", group: "Wilds of Eldraine: 2023", code: "WOC", date: "2023-09-08", art: ["45851394-b8f3-4713-8239-afcb387d47c5"], ci: "WG", text: `Commander
 1 Ellivere of the Wild Court
 
 Deck
@@ -6687,7 +6687,7 @@ Deck
 1 Vitu-Ghazi, the City-Tree
 1 Warbriar Blessing
 1 Winds of Rath` },
-  { id: "faedominion_woc", name: "Tegwyll, Duke of Splendor", commander: "Tegwyll, Duke of Splendor", group: "Wilds of Eldraine: 2023", code: "WOC", date: "2023-09-08", text: `Commander
+  { id: "faedominion_woc", name: "Tegwyll, Duke of Splendor", commander: "Tegwyll, Duke of Splendor", deck: "Fae Dominion", group: "Wilds of Eldraine: 2023", code: "WOC", date: "2023-09-08", art: ["03fab911-7bd4-45fa-ba07-cd0e51b0cd95"], ci: "UB", text: `Commander
 1 Tegwyll, Duke of Splendor
 
 Deck
@@ -6767,7 +6767,7 @@ Deck
 1 Theoretical Duplication
 1 Thrilling Encore
 1 Wayfarer's Bauble` },
-  { id: "fromcutetobrute_sld", name: "Esika, God of the Tree", commander: "Esika, God of the Tree", group: "Secret Lair: 2023", code: "SLD", date: "2023-05-08", text: `Commander
+  { id: "fromcutetobrute_sld", name: "Esika, God of the Tree", commander: "Esika, God of the Tree", deck: "From Cute to Brute", group: "Secret Lair: 2023", code: "SLD", date: "2023-05-08", art: ["46d43696-3c63-4c55-bc61-e1560c8b8201"], ci: "WUBRG", text: `Commander
 1 Esika, God of the Tree // The Prismatic Bridge
 
 Deck
@@ -6868,7 +6868,7 @@ Deck
 1 Westvale Abbey // Ormendahl, Profane Prince
 1 Woodland Chasm
 1 Zetalpa, Primal Dawn` },
-  { id: "angelstheyrejustlikeusbutcoolerandwithwings_sld", name: "Gisela, the Broken Blade", commander: "Gisela, the Broken Blade", group: "Secret Lair: 2023", code: "SLD", date: "2023-08-14", text: `Commander
+  { id: "angelstheyrejustlikeusbutcoolerandwithwings_sld", name: "Gisela, the Broken Blade", commander: "Gisela, the Broken Blade", deck: "Angels: They're Just Like Us but Cooler and with Wings", group: "Secret Lair: 2023", code: "SLD", date: "2023-08-14", art: ["d1cfc318-9c3e-471f-90eb-dc76454da957"], ci: "W", text: `Commander
 1 Gisela, the Broken Blade // Brisela, Voice of Nightmares
 
 Deck
@@ -6942,7 +6942,7 @@ Deck
 1 Vanquisher's Banner
 1 War Room
 1 Well of Lost Dreams` },
-  { id: "enduringenchantments_cmm", name: "Anikthea, Hand of Erebos", commander: "Anikthea, Hand of Erebos", group: "Commander Masters: 2023", code: "CMM", date: "2023-08-04", text: `Commander
+  { id: "enduringenchantments_cmm", name: "Anikthea, Hand of Erebos", commander: "Anikthea, Hand of Erebos", deck: "Enduring Enchantments", group: "Commander Masters: 2023", code: "CMM", date: "2023-08-04", art: ["8b796a56-1611-4835-ac5b-48b4e9263685"], ci: "WBG", text: `Commander
 1 Anikthea, Hand of Erebos
 
 Deck
@@ -7029,7 +7029,7 @@ Deck
 1 The Eldest Reborn
 1 The Mending of Dominaria
 1 Verduran Enchantress` },
-  { id: "planeswalkerparty_cmm", name: "Commodore Guff", commander: "Commodore Guff", group: "Commander Masters: 2023", code: "CMM", date: "2023-08-04", text: `Commander
+  { id: "planeswalkerparty_cmm", name: "Commodore Guff", commander: "Commodore Guff", deck: "Planeswalker Party", group: "Commander Masters: 2023", code: "CMM", date: "2023-08-04", art: ["92870fc6-a6bc-4198-bb31-397e07e0e835"], ci: "WUR", text: `Commander
 1 Commodore Guff
 
 Deck
@@ -7117,7 +7117,7 @@ Deck
 1 Vronos, Masked Inquisitor
 1 Wall of Denial
 1 Wayfarer's Bauble` },
-  { id: "sliverswarm_cmm", name: "Sliver Gravemother", commander: "Sliver Gravemother", group: "Commander Masters: 2023", code: "CMM", date: "2023-08-04", text: `Commander
+  { id: "sliverswarm_cmm", name: "Sliver Gravemother", commander: "Sliver Gravemother", deck: "Sliver Swarm", group: "Commander Masters: 2023", code: "CMM", date: "2023-08-04", art: ["9f5d253e-9eb2-423c-90ee-68f27ec6bf88"], ci: "WUBRG", text: `Commander
 1 Sliver Gravemother
 
 Deck
@@ -7214,7 +7214,7 @@ Deck
 1 Venom Sliver
 1 Windfall
 1 Winged Sliver` },
-  { id: "eldraziunbound_cmm", name: "Zhulodok, Void Gorger", commander: "Zhulodok, Void Gorger", group: "Commander Masters: 2023", code: "CMM", date: "2023-08-04", text: `Commander
+  { id: "eldraziunbound_cmm", name: "Zhulodok, Void Gorger", commander: "Zhulodok, Void Gorger", deck: "Eldrazi Unbound", group: "Commander Masters: 2023", code: "CMM", date: "2023-08-04", art: ["a015461d-4214-4feb-8b04-519c537759eb"], ci: "", text: `Commander
 1 Zhulodok, Void Gorger
 
 Deck
@@ -7303,7 +7303,7 @@ Deck
 1 Warping Wail
 15 Wastes
 1 Worn Powerstone` },
-  { id: "foodandfellowship_ltc", name: "Frodo, Adventurous Hobbit + Sam, Loyal Attendant", commander: "Frodo, Adventurous Hobbit + Sam, Loyal Attendant", group: "Tales of Middle-earth: 2023", code: "LTC", date: "2023-06-23", text: `Commander
+  { id: "foodandfellowship_ltc", name: "Frodo, Adventurous Hobbit + Sam, Loyal Attendant", commander: "Frodo, Adventurous Hobbit + Sam, Loyal Attendant", deck: "Food and Fellowship", group: "Tales of Middle-earth: 2023", code: "LTC", date: "2023-06-23", art: ["328df403-7428-4b17-bdd1-9759fc0f32d8", "687a2b76-3f05-4732-bd9b-513d06d16300"], ci: "WBG", text: `Commander
 1 Frodo, Adventurous Hobbit
 1 Sam, Loyal Attendant
 
@@ -7393,7 +7393,7 @@ Deck
 1 Well of Lost Dreams
 1 Woodfall Primus
 1 Woodland Cemetery` },
-  { id: "elvencouncil_ltc", name: "Galadriel, Elven-Queen", commander: "Galadriel, Elven-Queen", group: "Tales of Middle-earth: 2023", code: "LTC", date: "2023-06-23", text: `Commander
+  { id: "elvencouncil_ltc", name: "Galadriel, Elven-Queen", commander: "Galadriel, Elven-Queen", deck: "Elven Council", group: "Tales of Middle-earth: 2023", code: "LTC", date: "2023-06-23", art: ["8fa46d54-563d-4b5c-9c69-5ab37dd529b3"], ci: "UG", text: `Commander
 1 Galadriel, Elven-Queen
 
 Deck
@@ -7472,7 +7472,7 @@ Deck
 1 Wood Elves
 1 Woodland Stream
 1 Wose Pathfinder` },
-  { id: "thehostsofmordor_ltc", name: "Sauron, Lord of the Rings", commander: "Sauron, Lord of the Rings", group: "Tales of Middle-earth: 2023", code: "LTC", date: "2023-06-23", text: `Commander
+  { id: "thehostsofmordor_ltc", name: "Sauron, Lord of the Rings", commander: "Sauron, Lord of the Rings", deck: "The Hosts of Mordor", group: "Tales of Middle-earth: 2023", code: "LTC", date: "2023-06-23", art: ["fc53dec0-79fe-4f6f-9d5b-cf298588e808"], ci: "UBR", text: `Commander
 1 Sauron, Lord of the Rings
 
 Deck
@@ -7559,7 +7559,7 @@ Deck
 1 Voracious Fell Beast
 1 Wake the Dragon
 1 Worn Powerstone` },
-  { id: "ridersofrohan_ltc", name: "Éowyn, Shieldmaiden", commander: "Éowyn, Shieldmaiden", group: "Tales of Middle-earth: 2023", code: "LTC", date: "2023-06-23", text: `Commander
+  { id: "ridersofrohan_ltc", name: "Éowyn, Shieldmaiden", commander: "Éowyn, Shieldmaiden", deck: "Riders of Rohan", group: "Tales of Middle-earth: 2023", code: "LTC", date: "2023-06-23", art: ["dd4a00ff-2206-4e12-a0ab-61ed82c9e6c5"], ci: "WUR", text: `Commander
 1 Éowyn, Shieldmaiden
 
 Deck
@@ -7646,7 +7646,7 @@ Deck
 1 Windbrisk Heights
 1 Zealous Conscripts
 1 Éomer, King of Rohan` },
-  { id: "callforbackup_moc", name: "Bright-Palm, Soul Awakener", commander: "Bright-Palm, Soul Awakener", group: "March of the Machine: 2023", code: "MOC", date: "2023-04-21", text: `Commander
+  { id: "callforbackup_moc", name: "Bright-Palm, Soul Awakener", commander: "Bright-Palm, Soul Awakener", deck: "Call for Backup", group: "March of the Machine: 2023", code: "MOC", date: "2023-04-21", art: ["a485c2c3-c90b-43b4-bb00-c1b811b4b392"], ci: "WRG", text: `Commander
 1 Bright-Palm, Soul Awakener
 
 Deck
@@ -7739,7 +7739,7 @@ Deck
 1 Triskelion
 1 Uncivil Unrest
 1 Wood Elves` },
-  { id: "growingthreat_moc", name: "Brimaz, Blight of Oreskos", commander: "Brimaz, Blight of Oreskos", group: "March of the Machine: 2023", code: "MOC", date: "2023-04-21", text: `Commander
+  { id: "growingthreat_moc", name: "Brimaz, Blight of Oreskos", commander: "Brimaz, Blight of Oreskos", deck: "Growing Threat", group: "March of the Machine: 2023", code: "MOC", date: "2023-04-21", art: ["f0d31ae7-8580-402a-a917-3d626a9e1f49"], ci: "WB", text: `Commander
 1 Brimaz, Blight of Oreskos
 
 Deck
@@ -7821,7 +7821,7 @@ Deck
 1 Vulpine Harvester
 1 Wayfarer's Bauble
 1 Yawgmoth's Vile Offering` },
-  { id: "tinkertime_moc", name: "Gimbal, Gremlin Prodigy", commander: "Gimbal, Gremlin Prodigy", group: "March of the Machine: 2023", code: "MOC", date: "2023-04-21", text: `Commander
+  { id: "tinkertime_moc", name: "Gimbal, Gremlin Prodigy", commander: "Gimbal, Gremlin Prodigy", deck: "Tinker Time", group: "March of the Machine: 2023", code: "MOC", date: "2023-04-21", art: ["4a9aa899-752b-4106-89ba-9475ee777d41"], ci: "URG", text: `Commander
 1 Gimbal, Gremlin Prodigy
 
 Deck
@@ -7904,7 +7904,7 @@ Deck
 1 Weirding Wood
 1 Whirler Rogue
 1 Workshop Elders` },
-  { id: "divineconvocation_moc", name: "Kasla, the Broken Halo", commander: "Kasla, the Broken Halo", group: "March of the Machine: 2023", code: "MOC", date: "2023-04-21", text: `Commander
+  { id: "divineconvocation_moc", name: "Kasla, the Broken Halo", commander: "Kasla, the Broken Halo", deck: "Divine Convocation", group: "March of the Machine: 2023", code: "MOC", date: "2023-04-21", art: ["a209bda2-f0bf-4417-94f9-b73eff0b4217"], ci: "WUR", text: `Commander
 1 Kasla, the Broken Halo
 
 Deck
@@ -7986,7 +7986,7 @@ Deck
 1 Whirlwind of Thought
 1 Wildfire Awakener
 1 Wrenn's Resolve` },
-  { id: "cavalrycharge_moc", name: "Sidar Jabari of Zhalfir", commander: "Sidar Jabari of Zhalfir", group: "March of the Machine: 2023", code: "MOC", date: "2023-04-21", text: `Commander
+  { id: "cavalrycharge_moc", name: "Sidar Jabari of Zhalfir", commander: "Sidar Jabari of Zhalfir", deck: "Cavalry Charge", group: "March of the Machine: 2023", code: "MOC", date: "2023-04-21", art: ["5fc707be-9286-4ba1-90f6-475265d19ed2"], ci: "WUB", text: `Commander
 1 Sidar Jabari of Zhalfir
 
 Deck
@@ -8073,7 +8073,7 @@ Deck
 1 Wintermoor Commander
 1 Worthy Knight
 1 Xerex Strobe-Knight` },
-  { id: "corruptinginfluence_onc", name: "Ixhel, Scion of Atraxa", commander: "Ixhel, Scion of Atraxa", group: "Phyrexia – All Will Be One: 2023", code: "ONC", date: "2023-02-10", text: `Commander
+  { id: "corruptinginfluence_onc", name: "Ixhel, Scion of Atraxa", commander: "Ixhel, Scion of Atraxa", deck: "Corrupting Influence", group: "Phyrexia – All Will Be One: 2023", code: "ONC", date: "2023-02-10", art: ["ab866ec4-dcb4-47ef-8de1-a369986609c0"], ci: "WBG", text: `Commander
 1 Ixhel, Scion of Atraxa
 
 Deck
@@ -8159,7 +8159,7 @@ Deck
 1 Vraska's Fall
 1 Windborn Muse
 1 Wurmquake` },
-  { id: "rebellionrising_onc", name: "Neyali, Suns' Vanguard", commander: "Neyali, Suns' Vanguard", group: "Phyrexia – All Will Be One: 2023", code: "ONC", date: "2023-02-10", text: `Commander
+  { id: "rebellionrising_onc", name: "Neyali, Suns' Vanguard", commander: "Neyali, Suns' Vanguard", deck: "Rebellion Rising", group: "Phyrexia – All Will Be One: 2023", code: "ONC", date: "2023-02-10", art: ["2b5df03d-2463-468b-b444-d946eeb1c96d"], ci: "WR", text: `Commander
 1 Neyali, Suns' Vanguard
 
 Deck
@@ -8242,7 +8242,7 @@ Deck
 1 Vulshok Factory
 1 White Sun's Zenith
 1 Windbrisk Heights` },
-  { id: "draconicdestruction_scd", name: "Atarka, World Render", commander: "Atarka, World Render", group: "Starter Commander Decks: 2022", code: "SCD", date: "2022-12-02", text: `Commander
+  { id: "draconicdestruction_scd", name: "Atarka, World Render", commander: "Atarka, World Render", deck: "Draconic Destruction", group: "Starter Commander Decks: 2022", code: "SCD", date: "2022-12-02", art: ["719f172b-f9ad-4960-af66-757eb54147f6"], ci: "RG", text: `Commander
 1 Atarka, World Render
 
 Deck
@@ -8317,7 +8317,7 @@ Deck
 1 Unleash Fury
 1 Vandalblast
 1 Verix Bladewing` },
-  { id: "tokentriumph_scd", name: "Emmara, Soul of the Accord", commander: "Emmara, Soul of the Accord", group: "Starter Commander Decks: 2022", code: "SCD", date: "2022-12-02", text: `Commander
+  { id: "tokentriumph_scd", name: "Emmara, Soul of the Accord", commander: "Emmara, Soul of the Accord", deck: "Token Triumph", group: "Starter Commander Decks: 2022", code: "SCD", date: "2022-12-02", art: ["e8510a1e-62ca-462c-b036-d1312729f27d"], ci: "WG", text: `Commander
 1 Emmara, Soul of the Accord
 
 Deck
@@ -8393,7 +8393,7 @@ Deck
 1 Vitu-Ghazi, the City-Tree
 1 Voice of Many
 1 White Sun's Zenith` },
-  { id: "gravedanger_scd", name: "Gisa and Geralf", commander: "Gisa and Geralf", group: "Starter Commander Decks: 2022", code: "SCD", date: "2022-12-02", text: `Commander
+  { id: "gravedanger_scd", name: "Gisa and Geralf", commander: "Gisa and Geralf", deck: "Grave Danger", group: "Starter Commander Decks: 2022", code: "SCD", date: "2022-12-02", art: ["4d8fd87c-caf7-402e-b543-e35ba3007bcb"], ci: "UB", text: `Commander
 1 Gisa and Geralf
 
 Deck
@@ -8467,7 +8467,7 @@ Deck
 1 Wayfarer's Bauble
 1 Withered Wretch
 1 Zombie Apocalypse` },
-  { id: "firstflight_scd", name: "Isperia, Supreme Judge", commander: "Isperia, Supreme Judge", group: "Starter Commander Decks: 2022", code: "SCD", date: "2022-12-02", text: `Commander
+  { id: "firstflight_scd", name: "Isperia, Supreme Judge", commander: "Isperia, Supreme Judge", deck: "First Flight", group: "Starter Commander Decks: 2022", code: "SCD", date: "2022-12-02", art: ["de3278de-a045-4290-b05f-3b19e7055091"], ci: "WU", text: `Commander
 1 Isperia, Supreme Judge
 
 Deck
@@ -8542,7 +8542,7 @@ Deck
 1 Warden of Evos Isle
 1 Windreader Sphinx
 1 Winged Words` },
-  { id: "chaosincarnate_scd", name: "Kardur, Doomscourge", commander: "Kardur, Doomscourge", group: "Starter Commander Decks: 2022", code: "SCD", date: "2022-12-02", text: `Commander
+  { id: "chaosincarnate_scd", name: "Kardur, Doomscourge", commander: "Kardur, Doomscourge", deck: "Chaos Incarnate", group: "Starter Commander Decks: 2022", code: "SCD", date: "2022-12-02", art: ["19e4d494-e8b3-4ae2-93e3-70c65ab90f15"], ci: "BR", text: `Commander
 1 Kardur, Doomscourge
 
 Deck
@@ -8618,7 +8618,7 @@ Deck
 1 Wild Ricochet
 1 Wildfire Devils
 1 Worn Powerstone` },
-  { id: "mishrasburnishedbanner_brc", name: "Mishra, Eminent One", commander: "Mishra, Eminent One", group: "The Brothers' War: 2022", code: "BRC", date: "2022-11-18", text: `Commander
+  { id: "mishrasburnishedbanner_brc", name: "Mishra, Eminent One", commander: "Mishra, Eminent One", deck: "Mishra's Burnished Banner", group: "The Brothers' War: 2022", code: "BRC", date: "2022-11-18", art: ["7f5b1daa-ec45-48de-9496-6ca5b491a0dc"], ci: "UBR", text: `Commander
 1 Mishra, Eminent One
 
 Deck
@@ -8711,7 +8711,7 @@ Deck
 1 Wayfarer's Bauble
 1 Wondrous Crucible
 1 Workshop Elders` },
-  { id: "urzasironalliance_brc", name: "Urza, Chief Artificer", commander: "Urza, Chief Artificer", group: "The Brothers' War: 2022", code: "BRC", date: "2022-11-18", text: `Commander
+  { id: "urzasironalliance_brc", name: "Urza, Chief Artificer", commander: "Urza, Chief Artificer", deck: "Urza's Iron Alliance", group: "The Brothers' War: 2022", code: "BRC", date: "2022-11-18", art: ["ea409050-4296-4b76-a6cd-2896ce1b88e4"], ci: "WUB", text: `Commander
 1 Urza, Chief Artificer
 
 Deck
@@ -8806,7 +8806,7 @@ Deck
 1 Whirler Rogue
 1 Wire Surgeons
 1 Wreck Hunter` },
-  { id: "theruinouspowers_40k", name: "Abaddon the Despoiler", commander: "Abaddon the Despoiler", group: "Warhammer 40,000: 2022", code: "40K", date: "2022-10-07", text: `Commander
+  { id: "theruinouspowers_40k", name: "Abaddon the Despoiler", commander: "Abaddon the Despoiler", deck: "The Ruinous Powers", group: "Warhammer 40,000: 2022", code: "40K", date: "2022-10-07", art: ["a78ab8fe-4499-4860-87d3-f8707398c00c"], ci: "UBR", text: `Commander
 1 Abaddon the Despoiler
 
 Deck
@@ -8888,7 +8888,7 @@ Deck
 1 Warstorm Surge
 1 Wayfarer's Bauble
 1 Worn Powerstone` },
-  { id: "forcesoftheimperium_40k", name: "Inquisitor Greyfax", commander: "Inquisitor Greyfax", group: "Warhammer 40,000: 2022", code: "40K", date: "2022-10-07", text: `Commander
+  { id: "forcesoftheimperium_40k", name: "Inquisitor Greyfax", commander: "Inquisitor Greyfax", deck: "Forces of the Imperium", group: "Warhammer 40,000: 2022", code: "40K", date: "2022-10-07", art: ["1956cebe-bb71-45cc-b4ff-72ee3bb95c81"], ci: "WUB", text: `Commander
 1 Inquisitor Greyfax
 
 Deck
@@ -8974,7 +8974,7 @@ Deck
 1 Vanguard Suppressor
 1 Vexilus Praetor
 1 Zephyrim` },
-  { id: "necrondynasties_40k", name: "Szarekh, the Silent King", commander: "Szarekh, the Silent King", group: "Warhammer 40,000: 2022", code: "40K", date: "2022-10-07", text: `Commander
+  { id: "necrondynasties_40k", name: "Szarekh, the Silent King", commander: "Szarekh, the Silent King", deck: "Necron Dynasties", group: "Warhammer 40,000: 2022", code: "40K", date: "2022-10-07", art: ["12a3400d-7a8b-4bae-9a4f-c9a1bc741e68"], ci: "B", text: `Commander
 1 Szarekh, the Silent King
 
 Deck
@@ -9048,7 +9048,7 @@ Deck
 1 Unstable Obelisk
 1 Vault of Whispers
 1 Wayfarer's Bauble` },
-  { id: "tyranidswarm_40k", name: "The Swarmlord", commander: "The Swarmlord", group: "Warhammer 40,000: 2022", code: "40K", date: "2022-10-07", text: `Commander
+  { id: "tyranidswarm_40k", name: "The Swarmlord", commander: "The Swarmlord", deck: "Tyranid Swarm", group: "Warhammer 40,000: 2022", code: "40K", date: "2022-10-07", art: ["c9dbba5a-fb9a-422e-87a1-a29d2c17a04e"], ci: "URG", text: `Commander
 1 The Swarmlord
 
 Deck
@@ -9132,7 +9132,7 @@ Deck
 1 Venomthrope
 1 Winged Hive Tyrant
 1 Zoanthrope` },
-  { id: "legendslegacy_dmc", name: "Dihada, Binder of Wills", commander: "Dihada, Binder of Wills", group: "Dominaria United: 2022", code: "DMC", date: "2022-09-09", text: `Commander
+  { id: "legendslegacy_dmc", name: "Dihada, Binder of Wills", commander: "Dihada, Binder of Wills", deck: "Legends' Legacy", group: "Dominaria United: 2022", code: "DMC", date: "2022-09-09", art: ["ddeb54d6-a600-42b9-98df-20f8d58caed8"], ci: "WBR", text: `Commander
 1 Dihada, Binder of Wills
 
 Deck
@@ -9222,7 +9222,7 @@ Deck
 1 Wear // Tear
 1 Zeriam, Golden Wind
 1 Zetalpa, Primal Dawn` },
-  { id: "painbow_dmc", name: "Jared Carthalion", commander: "Jared Carthalion", group: "Dominaria United: 2022", code: "DMC", date: "2022-09-09", text: `Commander
+  { id: "painbow_dmc", name: "Jared Carthalion", commander: "Jared Carthalion", deck: "Painbow", group: "Dominaria United: 2022", code: "DMC", date: "2022-09-09", art: ["5acffa48-9e3f-4ba3-a55f-d459307f46df"], ci: "WUBRG", text: `Commander
 1 Jared Carthalion
 
 Deck
@@ -9319,7 +9319,7 @@ Deck
 1 Unite the Coalition
 1 Xyris, the Writhing Storm
 1 Zaxara, the Exemplary` },
-  { id: "mindflayarrrs_clb", name: "Captain N'ghathrod", commander: "Captain N'ghathrod", group: "Commander Legends – Battle for Baldur's Gate: 2022", code: "CLB", date: "2022-06-10", text: `Commander
+  { id: "mindflayarrrs_clb", name: "Captain N'ghathrod", commander: "Captain N'ghathrod", deck: "Mind Flayarrrs", group: "Commander Legends – Battle for Baldur's Gate: 2022", code: "CLB", date: "2022-06-10", art: ["55c02dc8-0743-400c-b334-ca029caf0463"], ci: "UB", text: `Commander
 1 Captain N'ghathrod
 
 Deck
@@ -9404,7 +9404,7 @@ Deck
 1 Wharf Infiltrator
 1 Woe Strider
 1 Zellix, Sanity Flayer` },
-  { id: "exitfromexile_clb", name: "Faldorn, Dread Wolf Herald", commander: "Faldorn, Dread Wolf Herald", group: "Commander Legends – Battle for Baldur's Gate: 2022", code: "CLB", date: "2022-06-10", text: `Commander
+  { id: "exitfromexile_clb", name: "Faldorn, Dread Wolf Herald", commander: "Faldorn, Dread Wolf Herald", deck: "Exit from Exile", group: "Commander Legends – Battle for Baldur's Gate: 2022", code: "CLB", date: "2022-06-10", art: ["213e530e-33a9-4358-b43b-4a276a7e7190"], ci: "RG", text: `Commander
 1 Faldorn, Dread Wolf Herald
 
 Deck
@@ -9486,7 +9486,7 @@ Deck
 1 Warstorm Surge
 1 Wild-Magic Sorcerer
 1 Xenagos, the Reveler` },
-  { id: "draconicdissent_clb", name: "Firkraag, Cunning Instigator", commander: "Firkraag, Cunning Instigator", group: "Commander Legends – Battle for Baldur's Gate: 2022", code: "CLB", date: "2022-06-10", text: `Commander
+  { id: "draconicdissent_clb", name: "Firkraag, Cunning Instigator", commander: "Firkraag, Cunning Instigator", deck: "Draconic Dissent", group: "Commander Legends – Battle for Baldur's Gate: 2022", code: "CLB", date: "2022-06-10", art: ["b55e624b-6f6a-42ae-89aa-0cc62ee55a31"], ci: "UR", text: `Commander
 1 Firkraag, Cunning Instigator
 
 Deck
@@ -9567,7 +9567,7 @@ Deck
 1 Warmonger Hellkite
 1 Wayfarer's Bauble
 1 Will Kenrith` },
-  { id: "partytime_clb", name: "Nalia de'Arnise", commander: "Nalia de'Arnise", group: "Commander Legends – Battle for Baldur's Gate: 2022", code: "CLB", date: "2022-06-10", text: `Commander
+  { id: "partytime_clb", name: "Nalia de'Arnise", commander: "Nalia de'Arnise", deck: "Party Time", group: "Commander Legends – Battle for Baldur's Gate: 2022", code: "CLB", date: "2022-06-10", art: ["7a1294fd-9885-4dfd-8192-0ca074fc83f7"], ci: "WB", text: `Commander
 1 Nalia de'Arnise
 
 Deck
@@ -9652,7 +9652,7 @@ Deck
 1 War Room
 1 Windbrisk Heights
 1 Zulaport Cutthroat` },
-  { id: "maestrosmassacre_ncc", name: "Anhelo, the Painter", commander: "Anhelo, the Painter", group: "New Capenna: 2022", code: "NCC", date: "2022-04-29", text: `Commander
+  { id: "maestrosmassacre_ncc", name: "Anhelo, the Painter", commander: "Anhelo, the Painter", deck: "Maestros Massacre", group: "New Capenna: 2022", code: "NCC", date: "2022-04-29", art: ["462e887d-6b91-4b31-9487-2780ffe8943f"], ci: "UBR", text: `Commander
 1 Anhelo, the Painter
 
 Deck
@@ -9740,7 +9740,7 @@ Deck
 1 Woe Strider
 1 Xander's Pact
 1 Zndrsplt's Judgment` },
-  { id: "riveteersrampage_ncc", name: "Henzie \"Toolbox\" Torre", commander: "Henzie \"Toolbox\" Torre", group: "New Capenna: 2022", code: "NCC", date: "2022-04-29", text: `Commander
+  { id: "riveteersrampage_ncc", name: "Henzie \"Toolbox\" Torre", commander: "Henzie \"Toolbox\" Torre", deck: "Riveteers Rampage", group: "New Capenna: 2022", code: "NCC", date: "2022-04-29", art: ["ee228dcc-3170-4c24-80bc-28bcee07cb43"], ci: "BRG", text: `Commander
 1 Henzie "Toolbox" Torre
 
 Deck
@@ -9831,7 +9831,7 @@ Deck
 1 Windgrace's Judgment
 1 Woodfall Primus
 1 World Shaper` },
-  { id: "obscuraoperation_ncc", name: "Kamiz, Obscura Oculus", commander: "Kamiz, Obscura Oculus", group: "New Capenna: 2022", code: "NCC", date: "2022-04-29", text: `Commander
+  { id: "obscuraoperation_ncc", name: "Kamiz, Obscura Oculus", commander: "Kamiz, Obscura Oculus", deck: "Obscura Operation", group: "New Capenna: 2022", code: "NCC", date: "2022-04-29", art: ["74b8ae28-e169-46be-8180-ebdaf80efd81"], ci: "WUB", text: `Commander
 1 Kamiz, Obscura Oculus
 
 Deck
@@ -9920,7 +9920,7 @@ Deck
 1 Whirler Rogue
 1 Wrexial, the Risen Deep
 1 Writ of Return` },
-  { id: "cabaretticacophony_ncc", name: "Kitt Kanto, Mayhem Diva", commander: "Kitt Kanto, Mayhem Diva", group: "New Capenna: 2022", code: "NCC", date: "2022-04-29", text: `Commander
+  { id: "cabaretticacophony_ncc", name: "Kitt Kanto, Mayhem Diva", commander: "Kitt Kanto, Mayhem Diva", deck: "Cabaretti Cacophony", group: "New Capenna: 2022", code: "NCC", date: "2022-04-29", art: ["9b9850d6-49d3-45ec-9a45-75aa0fce9ee5"], ci: "WRG", text: `Commander
 1 Kitt Kanto, Mayhem Diva
 
 Deck
@@ -10010,7 +10010,7 @@ Deck
 1 Windbrisk Heights
 1 Wood Elves
 1 Zurzoth, Chaos Rider` },
-  { id: "bedeckedbrokers_ncc", name: "Perrie, the Pulverizer", commander: "Perrie, the Pulverizer", group: "New Capenna: 2022", code: "NCC", date: "2022-04-29", text: `Commander
+  { id: "bedeckedbrokers_ncc", name: "Perrie, the Pulverizer", commander: "Perrie, the Pulverizer", deck: "Bedecked Brokers", group: "New Capenna: 2022", code: "NCC", date: "2022-04-29", art: ["d438237b-c6f7-44d0-a3e6-6ec7d7465d33"], ci: "WUG", text: `Commander
 1 Perrie, the Pulverizer
 
 Deck
@@ -10102,7 +10102,7 @@ Deck
 1 Wall of Roots
 1 Wickerbough Elder
 1 Wingspan Mentor` },
-  { id: "headsiwintailsyoulose_sld", name: "Zndrsplt, Eye of Wisdom + Okaun, Eye of Chaos", commander: "Zndrsplt, Eye of Wisdom + Okaun, Eye of Chaos", group: "Secret Lair: 2022", code: "SLD", date: "2022-04-22", text: `Commander
+  { id: "headsiwintailsyoulose_sld", name: "Zndrsplt, Eye of Wisdom + Okaun, Eye of Chaos", commander: "Zndrsplt, Eye of Wisdom + Okaun, Eye of Chaos", deck: "Heads I Win, Tails You Lose", group: "Secret Lair: 2022", code: "SLD", date: "2022-04-22", art: ["d5dfd236-b1da-4552-b94f-ebf6bb9dafdf", "94eea6e3-20bc-4dab-90ba-3113c120fb90"], ci: "UR", text: `Commander
 1 Zndrsplt, Eye of Wisdom // Zndrsplt, Eye of Wisdom
 1 Okaun, Eye of Chaos // Okaun, Eye of Chaos
 
@@ -10192,7 +10192,7 @@ Deck
 1 Whir of Invention
 1 Whispersilk Cloak
 1 Yusri, Fortune's Flame` },
-  { id: "upgradesunleashed_nec", name: "Chishiro, the Shattered Blade", commander: "Chishiro, the Shattered Blade", group: "Neon Dynasty: 2022", code: "NEC", date: "2022-02-18", text: `Commander
+  { id: "upgradesunleashed_nec", name: "Chishiro, the Shattered Blade", commander: "Chishiro, the Shattered Blade", deck: "Upgrades Unleashed", group: "Neon Dynasty: 2022", code: "NEC", date: "2022-02-18", art: ["bffa36ac-137d-481c-b1b7-76a88ef15d54"], ci: "RG", text: `Commander
 1 Chishiro, the Shattered Blade
 
 Deck
@@ -10270,7 +10270,7 @@ Deck
 1 Vastwood Surge
 1 Walking Skyscraper
 1 Whiptongue Hydra` },
-  { id: "buckleup_nec", name: "Kotori, Pilot Prodigy", commander: "Kotori, Pilot Prodigy", group: "Neon Dynasty: 2022", code: "NEC", date: "2022-02-18", text: `Commander
+  { id: "buckleup_nec", name: "Kotori, Pilot Prodigy", commander: "Kotori, Pilot Prodigy", deck: "Buckle Up", group: "Neon Dynasty: 2022", code: "NEC", date: "2022-02-18", art: ["fea6c1c8-eff9-4b66-b96d-e23016f0bb62"], ci: "WU", text: `Commander
 1 Kotori, Pilot Prodigy
 
 Deck
@@ -10345,7 +10345,7 @@ Deck
 1 Vedalken Engineer
 1 Weatherlight
 1 Whirler Rogue` },
-  { id: "spiritsquadron_voc", name: "Millicent, Restless Revenant", commander: "Millicent, Restless Revenant", group: "Crimson Vow: 2021", code: "VOC", date: "2021-11-19", text: `Commander
+  { id: "spiritsquadron_voc", name: "Millicent, Restless Revenant", commander: "Millicent, Restless Revenant", deck: "Spirit Squadron", group: "Crimson Vow: 2021", code: "VOC", date: "2021-11-19", art: ["2b86b538-0766-440d-a2cd-f5d5bfcfb010"], ci: "WU", text: `Commander
 1 Millicent, Restless Revenant
 
 Deck
@@ -10427,7 +10427,7 @@ Deck
 1 Unclaimed Territory
 1 Verity Circle
 1 Windborn Muse` },
-  { id: "vampiricbloodline_voc", name: "Strefan, Maurer Progenitor", commander: "Strefan, Maurer Progenitor", group: "Crimson Vow: 2021", code: "VOC", date: "2021-11-19", text: `Commander
+  { id: "vampiricbloodline_voc", name: "Strefan, Maurer Progenitor", commander: "Strefan, Maurer Progenitor", deck: "Vampiric Bloodline", group: "Crimson Vow: 2021", code: "VOC", date: "2021-11-19", art: ["8f54c6ce-fde4-47ef-a106-5c68b4397f99"], ci: "BR", text: `Commander
 1 Strefan, Maurer Progenitor
 
 Deck
@@ -10507,7 +10507,7 @@ Deck
 1 Vampire Nighthawk
 1 Vampiric Dragon
 1 Vandalblast` },
-  { id: "covencounters_mic", name: "Leinore, Autumn Sovereign", commander: "Leinore, Autumn Sovereign", group: "Midnight Hunt: 2021", code: "MIC", date: "2021-09-24", text: `Commander
+  { id: "covencounters_mic", name: "Leinore, Autumn Sovereign", commander: "Leinore, Autumn Sovereign", deck: "Coven Counters", group: "Midnight Hunt: 2021", code: "MIC", date: "2021-09-24", art: ["bd7e1645-ea8f-41c4-b3ee-58f44fc5c574"], ci: "WG", text: `Commander
 1 Leinore, Autumn Sovereign
 
 Deck
@@ -10588,7 +10588,7 @@ Deck
 1 Wall of Mourning
 1 Wild Beastmaster
 1 Yavimaya Elder` },
-  { id: "undeadunleashed_mic", name: "Wilhelt, the Rotcleaver", commander: "Wilhelt, the Rotcleaver", group: "Midnight Hunt: 2021", code: "MIC", date: "2021-09-24", text: `Commander
+  { id: "undeadunleashed_mic", name: "Wilhelt, the Rotcleaver", commander: "Wilhelt, the Rotcleaver", deck: "Undead Unleashed", group: "Midnight Hunt: 2021", code: "MIC", date: "2021-09-24", art: ["2501a911-d072-436d-ae3b-a5164e3b30aa"], ci: "UB", text: `Commander
 1 Wilhelt, the Rotcleaver
 
 Deck
@@ -10666,7 +10666,7 @@ Deck
 1 Undead Alchemist
 1 Undead Augur
 1 Zombie Apocalypse` },
-  { id: "auraofcourage_afc", name: "Galea, Kindler of Hope", commander: "Galea, Kindler of Hope", group: "Forgotten Realms: 2021", code: "AFC", date: "2021-07-23", text: `Commander
+  { id: "auraofcourage_afc", name: "Galea, Kindler of Hope", commander: "Galea, Kindler of Hope", deck: "Aura of Courage", group: "Forgotten Realms: 2021", code: "AFC", date: "2021-07-23", art: ["1efbea01-c6a1-4380-a14f-6206c7895e48"], ci: "WUG", text: `Commander
 1 Galea, Kindler of Hope
 
 Deck
@@ -10758,7 +10758,7 @@ Deck
 1 Wild Growth
 1 Winds of Rath
 1 Winged Boots` },
-  { id: "planarportal_afc", name: "Prosper, Tome-Bound", commander: "Prosper, Tome-Bound", group: "Forgotten Realms: 2021", code: "AFC", date: "2021-07-23", text: `Commander
+  { id: "planarportal_afc", name: "Prosper, Tome-Bound", commander: "Prosper, Tome-Bound", deck: "Planar Portal", group: "Forgotten Realms: 2021", code: "AFC", date: "2021-07-23", art: ["d743336e-d5c7-4053-a23d-92ec7581f74e"], ci: "BR", text: `Commander
 1 Prosper, Tome-Bound
 
 Deck
@@ -10836,7 +10836,7 @@ Deck
 1 Wild-Magic Sorcerer
 1 You Find Some Prisoners
 1 Zhalfirin Void` },
-  { id: "dungeonsofdeath_afc", name: "Sefris of the Hidden Ways", commander: "Sefris of the Hidden Ways", group: "Forgotten Realms: 2021", code: "AFC", date: "2021-07-23", text: `Commander
+  { id: "dungeonsofdeath_afc", name: "Sefris of the Hidden Ways", commander: "Sefris of the Hidden Ways", deck: "Dungeons of Death", group: "Forgotten Realms: 2021", code: "AFC", date: "2021-07-23", art: ["d30255f6-e058-476a-b377-2ee4c9178ed1"], ci: "WUB", text: `Commander
 1 Sefris of the Hidden Ways
 
 Deck
@@ -10923,7 +10923,7 @@ Deck
 1 Wall of Omens
 1 Wand of Orcus
 1 Wayfarer's Bauble` },
-  { id: "draconicrage_afc", name: "Vrondiss, Rage of Ancients", commander: "Vrondiss, Rage of Ancients", group: "Forgotten Realms: 2021", code: "AFC", date: "2021-07-23", text: `Commander
+  { id: "draconicrage_afc", name: "Vrondiss, Rage of Ancients", commander: "Vrondiss, Rage of Ancients", deck: "Draconic Rage", group: "Forgotten Realms: 2021", code: "AFC", date: "2021-07-23", art: ["683ca7f0-e9df-459b-a8e3-cf80b39c732d"], ci: "RG", text: `Commander
 1 Vrondiss, Rage of Ancients
 
 Deck
@@ -11001,7 +11001,7 @@ Deck
 1 Warstorm Surge
 1 Wild Endeavor
 1 Wulfgar of Icewind Dale` },
-  { id: "quantumquandrix_c21", name: "Adrix and Nev, Twincasters", commander: "Adrix and Nev, Twincasters", group: "Commander 2021", code: "C21", date: "2021-04-23", text: `Commander
+  { id: "quantumquandrix_c21", name: "Adrix and Nev, Twincasters", commander: "Adrix and Nev, Twincasters", deck: "Quantum Quandrix", group: "Commander 2021", code: "C21", date: "2021-04-23", art: ["d495e084-92ec-4675-b6aa-8ade2775b796"], ci: "UG", text: `Commander
 1 Adrix and Nev, Twincasters
 
 Deck
@@ -11085,7 +11085,7 @@ Deck
 1 Trygon Predator
 1 Yavimaya Coast
 1 Zimone, Quandrix Prodigy` },
-  { id: "silverquillstatement_c21", name: "Breena, the Demagogue", commander: "Breena, the Demagogue", group: "Commander 2021", code: "C21", date: "2021-04-23", text: `Commander
+  { id: "silverquillstatement_c21", name: "Breena, the Demagogue", commander: "Breena, the Demagogue", deck: "Silverquill Statement", group: "Commander 2021", code: "C21", date: "2021-04-23", art: ["6cb82b10-d785-4e20-84ac-0660d49be8ad"], ci: "WB", text: `Commander
 1 Breena, the Demagogue
 
 Deck
@@ -11166,7 +11166,7 @@ Deck
 1 Vow of Duty
 1 Windborn Muse
 1 Zetalpa, Primal Dawn` },
-  { id: "loreholdlegacies_c21", name: "Osgir, the Reconstructor", commander: "Osgir, the Reconstructor", group: "Commander 2021", code: "C21", date: "2021-04-23", text: `Commander
+  { id: "loreholdlegacies_c21", name: "Osgir, the Reconstructor", commander: "Osgir, the Reconstructor", deck: "Lorehold Legacies", group: "Commander 2021", code: "C21", date: "2021-04-23", art: ["5815fe6e-e26b-4918-a090-55d6442722c1"], ci: "WR", text: `Commander
 1 Osgir, the Reconstructor
 
 Deck
@@ -11251,7 +11251,7 @@ Deck
 1 Triplicate Titan
 1 Unstable Obelisk
 1 Wake the Past` },
-  { id: "witherbloomwitchcraft_c21", name: "Willowdusk, Essence Seer", commander: "Willowdusk, Essence Seer", group: "Commander 2021", code: "C21", date: "2021-04-23", text: `Commander
+  { id: "witherbloomwitchcraft_c21", name: "Willowdusk, Essence Seer", commander: "Willowdusk, Essence Seer", deck: "Witherbloom Witchcraft", group: "Commander 2021", code: "C21", date: "2021-04-23", art: ["42a97ec1-f613-49a5-9236-7fded1a81f3b"], ci: "BG", text: `Commander
 1 Willowdusk, Essence Seer
 
 Deck
@@ -11334,7 +11334,7 @@ Deck
 1 Witch's Clinic
 1 Witherbloom Campus
 1 Yedora, Grave Gardener` },
-  { id: "prismariperformance_c21", name: "Zaffai, Thunder Conductor", commander: "Zaffai, Thunder Conductor", group: "Commander 2021", code: "C21", date: "2021-04-23", text: `Commander
+  { id: "prismariperformance_c21", name: "Zaffai, Thunder Conductor", commander: "Zaffai, Thunder Conductor", deck: "Prismari Performance", group: "Commander 2021", code: "C21", date: "2021-04-23", art: ["ea1ab937-8647-4c83-99d5-6a40dffa4c9b"], ci: "UR", text: `Commander
 1 Zaffai, Thunder Conductor
 
 Deck
@@ -11420,7 +11420,7 @@ Deck
 1 Veyran, Voice of Duality
 1 Volcanic Vision
 1 Wildfire Devils` },
-  { id: "elvenempire_khc", name: "Lathril, Blade of the Elves", commander: "Lathril, Blade of the Elves", group: "Kaldheim: 2021", code: "KHC", date: "2021-02-05", text: `Commander
+  { id: "elvenempire_khc", name: "Lathril, Blade of the Elves", commander: "Lathril, Blade of the Elves", deck: "Elven Empire", group: "Kaldheim: 2021", code: "KHC", date: "2021-02-05", art: ["547888c3-a9a6-4413-b29a-6bcd8a9279bf"], ci: "BG", text: `Commander
 1 Lathril, Blade of the Elves
 
 Deck
@@ -11496,7 +11496,7 @@ Deck
 1 Wirewood Channeler
 1 Wolverine Riders
 1 Wood Elves` },
-  { id: "phantompremonition_khc", name: "Ranar the Ever-Watchful", commander: "Ranar the Ever-Watchful", group: "Kaldheim: 2021", code: "KHC", date: "2021-02-05", text: `Commander
+  { id: "phantompremonition_khc", name: "Ranar the Ever-Watchful", commander: "Ranar the Ever-Watchful", deck: "Phantom Premonition", group: "Kaldheim: 2021", code: "KHC", date: "2021-02-05", art: ["1c8c41dd-8551-4ce8-a9be-9b9f65718852"], ci: "WU", text: `Commander
 1 Ranar the Ever-Watchful
 
 Deck
@@ -11576,7 +11576,7 @@ Deck
 1 Warhorn Blast
 1 Whirler Rogue
 1 Windfall` },
-  { id: "reapthetides_cmr", name: "Aesi, Tyrant of Gyre Strait", commander: "Aesi, Tyrant of Gyre Strait", group: "Commander Legends: 2020", code: "CMR", date: "2020-11-20", text: `Commander
+  { id: "reapthetides_cmr", name: "Aesi, Tyrant of Gyre Strait", commander: "Aesi, Tyrant of Gyre Strait", deck: "Reap the Tides", group: "Commander Legends: 2020", code: "CMR", date: "2020-11-20", art: ["d607b003-6b48-429c-a7fd-45b8dd1bb4f9"], ci: "UG", text: `Commander
 1 Aesi, Tyrant of Gyre Strait
 
 Deck
@@ -11651,7 +11651,7 @@ Deck
 1 Wickerbough Elder
 1 Woodland Stream
 1 Yavimaya Elder` },
-  { id: "armforbattle_cmr", name: "Wyleth, Soul of Steel", commander: "Wyleth, Soul of Steel", group: "Commander Legends: 2020", code: "CMR", date: "2020-11-20", text: `Commander
+  { id: "armforbattle_cmr", name: "Wyleth, Soul of Steel", commander: "Wyleth, Soul of Steel", deck: "Arm for Battle", group: "Commander Legends: 2020", code: "CMR", date: "2020-11-20", art: ["7c5ada8c-98f2-4f9c-bcb5-dfa4f804fbe6"], ci: "WR", text: `Commander
 1 Wyleth, Soul of Steel
 
 Deck
@@ -11733,7 +11733,7 @@ Deck
 1 Wind-Scarred Crag
 1 Winds of Rath
 1 Word of Seizing` },
-  { id: "sneakattack_znc", name: "Anowon, the Ruin Thief", commander: "Anowon, the Ruin Thief", group: "Zendikar Rising: 2020", code: "ZNC", date: "2020-09-25", text: `Commander
+  { id: "sneakattack_znc", name: "Anowon, the Ruin Thief", commander: "Anowon, the Ruin Thief", deck: "Sneak Attack", group: "Zendikar Rising: 2020", code: "ZNC", date: "2020-09-25", art: ["bca84fc4-4710-44c8-b90a-73ef888714d8"], ci: "UB", text: `Commander
 1 Anowon, the Ruin Thief
 
 Deck
@@ -11808,7 +11808,7 @@ Deck
 1 Whirler Rogue
 1 Whispersteel Dagger
 1 Zulaport Cutthroat` },
-  { id: "landswrath_znc", name: "Obuun, Mul Daya Ancestor", commander: "Obuun, Mul Daya Ancestor", group: "Zendikar Rising: 2020", code: "ZNC", date: "2020-09-25", text: `Commander
+  { id: "landswrath_znc", name: "Obuun, Mul Daya Ancestor", commander: "Obuun, Mul Daya Ancestor", deck: "Land's Wrath", group: "Zendikar Rising: 2020", code: "ZNC", date: "2020-09-25", art: ["8319b155-0fba-4d30-9481-bf01afbd3457"], ci: "WRG", text: `Commander
 1 Obuun, Mul Daya Ancestor
 
 Deck
@@ -11893,7 +11893,7 @@ Deck
 1 Waker of the Wilds
 1 Yavimaya Elder
 1 Zendikar's Roil` },
-  { id: "timelesswisdom_c20", name: "Gavi, Nest Warden", commander: "Gavi, Nest Warden", group: "Commander 2020", code: "C20", date: "2020-04-17", text: `Commander
+  { id: "timelesswisdom_c20", name: "Gavi, Nest Warden", commander: "Gavi, Nest Warden", deck: "Timeless Wisdom", group: "Commander 2020", code: "C20", date: "2020-04-17", art: ["80bc07d5-bdbb-4a6d-8958-0c172ea80245"], ci: "WUR", text: `Commander
 1 Gavi, Nest Warden
 
 Deck
@@ -11984,7 +11984,7 @@ Deck
 1 Vizier of Tumbling Sands
 1 Windfall
 1 Zenith Flare` },
-  { id: "ruthlessregiment_c20", name: "Jirina Kudro", commander: "Jirina Kudro", group: "Commander 2020", code: "C20", date: "2020-04-17", text: `Commander
+  { id: "ruthlessregiment_c20", name: "Jirina Kudro", commander: "Jirina Kudro", deck: "Ruthless Regiment", group: "Commander 2020", code: "C20", date: "2020-04-17", art: ["6e660d42-f5d3-452a-9662-74e18a1ae9e4"], ci: "WBR", text: `Commander
 1 Jirina Kudro
 
 Deck
@@ -12074,7 +12074,7 @@ Deck
 1 Windbrisk Heights
 1 Xathrid Necromancer
 1 Zulaport Cutthroat` },
-  { id: "arcanemaelstrom_c20", name: "Kalamax, the Stormsire", commander: "Kalamax, the Stormsire", group: "Commander 2020", code: "C20", date: "2020-04-17", text: `Commander
+  { id: "arcanemaelstrom_c20", name: "Kalamax, the Stormsire", commander: "Kalamax, the Stormsire", deck: "Arcane Maelstrom", group: "Commander 2020", code: "C20", date: "2020-04-17", art: ["f990cd78-2165-446f-a116-ae55d7a0f00d"], ci: "URG", text: `Commander
 1 Kalamax, the Stormsire
 
 Deck
@@ -12162,7 +12162,7 @@ Deck
 1 Wort, the Raidmother
 1 Xyris, the Writhing Storm
 1 Yavimaya Coast` },
-  { id: "symbioticswarm_c20", name: "Kathril, Aspect Warper", commander: "Kathril, Aspect Warper", group: "Commander 2020", code: "C20", date: "2020-04-17", text: `Commander
+  { id: "symbioticswarm_c20", name: "Kathril, Aspect Warper", commander: "Kathril, Aspect Warper", deck: "Symbiotic Swarm", group: "Commander 2020", code: "C20", date: "2020-04-17", art: ["ebc57f73-a517-463e-8d55-56aa996d091e"], ci: "WBG", text: `Commander
 1 Kathril, Aspect Warper
 
 Deck
@@ -12250,7 +12250,7 @@ Deck
 1 Void Beckoner
 1 Yannik, Scavenging Sentinel
 1 Zetalpa, Primal Dawn` },
-  { id: "enhancedevolution_c20", name: "Otrimi, the Ever-Playful", commander: "Otrimi, the Ever-Playful", group: "Commander 2020", code: "C20", date: "2020-04-17", text: `Commander
+  { id: "enhancedevolution_c20", name: "Otrimi, the Ever-Playful", commander: "Otrimi, the Ever-Playful", deck: "Enhanced Evolution", group: "Commander 2020", code: "C20", date: "2020-04-17", art: ["639df7bc-b87d-4bf5-8005-8eabc54e955b"], ci: "UBG", text: `Commander
 1 Otrimi, the Ever-Playful
 
 Deck
@@ -12338,7 +12338,7 @@ Deck
 1 Wydwen, the Biting Gale
 1 Yavimaya Dryad
 1 Zaxara, the Exemplary` },
-  { id: "mercilessrage_c19", name: "Anje Falkenrath", commander: "Anje Falkenrath", group: "Commander 2019", code: "C19", date: "2019-08-23", text: `Commander
+  { id: "mercilessrage_c19", name: "Anje Falkenrath", commander: "Anje Falkenrath", deck: "Merciless Rage", group: "Commander 2019", code: "C19", date: "2019-08-23", art: ["913dd06f-ed2f-4128-9c9d-9cd0d8a55425"], ci: "BR", text: `Commander
 1 Anje Falkenrath
 
 Deck
@@ -12423,7 +12423,7 @@ Deck
 1 Warstorm Surge
 1 Wildfire Devils
 1 Zombie Infestation` },
-  { id: "primalgenesis_c19", name: "Ghired, Conclave Exile", commander: "Ghired, Conclave Exile", group: "Commander 2019", code: "C19", date: "2019-08-23", text: `Commander
+  { id: "primalgenesis_c19", name: "Ghired, Conclave Exile", commander: "Ghired, Conclave Exile", deck: "Primal Genesis", group: "Commander 2019", code: "C19", date: "2019-08-23", art: ["d0825bcd-8cf8-498a-a61e-406f136e1f3f"], ci: "WRG", text: `Commander
 1 Ghired, Conclave Exile
 
 Deck
@@ -12510,7 +12510,7 @@ Deck
 1 Voice of Many
 1 Wayfaring Temple
 1 Wingmate Roc` },
-  { id: "facelessmenace_c19", name: "Kadena, Slinking Sorcerer", commander: "Kadena, Slinking Sorcerer", group: "Commander 2019", code: "C19", date: "2019-08-23", text: `Commander
+  { id: "facelessmenace_c19", name: "Kadena, Slinking Sorcerer", commander: "Kadena, Slinking Sorcerer", deck: "Faceless Menace", group: "Commander 2019", code: "C19", date: "2019-08-23", art: ["68a144f1-df18-4dc5-81c3-dff2af27527f"], ci: "UBG", text: `Commander
 1 Kadena, Slinking Sorcerer
 
 Deck
@@ -12601,7 +12601,7 @@ Deck
 1 Willbender
 1 Woodland Stream
 1 Yavimaya Coast` },
-  { id: "mysticintellect_c19", name: "Sevinne, the Chronoclasm", commander: "Sevinne, the Chronoclasm", group: "Commander 2019", code: "C19", date: "2019-08-23", text: `Commander
+  { id: "mysticintellect_c19", name: "Sevinne, the Chronoclasm", commander: "Sevinne, the Chronoclasm", deck: "Mystic Intellect", group: "Commander 2019", code: "C19", date: "2019-08-23", art: ["2c209efe-b4dc-44a3-bd45-d647f5680cbe"], ci: "WUR", text: `Commander
 1 Sevinne, the Chronoclasm
 
 Deck
@@ -12686,7 +12686,7 @@ Deck
 1 Wall of Stolen Identity
 1 Wind-Scarred Crag
 1 Zetalpa, Primal Dawn` },
-  { id: "subjectivereality_c18", name: "Aminatou, the Fateshifter", commander: "Aminatou, the Fateshifter", group: "Commander 2018", code: "C18", date: "2018-08-10", text: `Commander
+  { id: "subjectivereality_c18", name: "Aminatou, the Fateshifter", commander: "Aminatou, the Fateshifter", deck: "Subjective Reality", group: "Commander 2018", code: "C18", date: "2018-08-10", art: ["16b9f43a-9c3f-4bfa-9eb1-734189a4bb1f"], ci: "WUB", text: `Commander
 1 Aminatou, the Fateshifter
 
 Deck
@@ -12776,7 +12776,7 @@ Deck
 1 Varina, Lich Queen
 1 Yennett, Cryptic Sovereign
 1 Yuriko, the Tiger's Shadow` },
-  { id: "adaptiveenchantment_c18", name: "Estrid, the Masked", commander: "Estrid, the Masked", group: "Commander 2018", code: "C18", date: "2018-08-10", text: `Commander
+  { id: "adaptiveenchantment_c18", name: "Estrid, the Masked", commander: "Estrid, the Masked", deck: "Adaptive Enchantment", group: "Commander 2018", code: "C18", date: "2018-08-10", art: ["3340b83e-72dc-42e2-9f93-92f732c047df"], ci: "WUG", text: `Commander
 1 Estrid, the Masked
 
 Deck
@@ -12859,7 +12859,7 @@ Deck
 1 Winds of Rath
 1 Woodland Stream
 1 Yavimaya Enchantress` },
-  { id: "naturesvengeance_c18", name: "Lord Windgrace", commander: "Lord Windgrace", group: "Commander 2018", code: "C18", date: "2018-08-10", text: `Commander
+  { id: "naturesvengeance_c18", name: "Lord Windgrace", commander: "Lord Windgrace", deck: "Nature's Vengeance", group: "Commander 2018", code: "C18", date: "2018-08-10", art: ["213d6fb8-5624-4804-b263-51f339482754"], ci: "BRG", text: `Commander
 1 Lord Windgrace
 
 Deck
@@ -12947,7 +12947,7 @@ Deck
 1 Xantcha, Sleeper Agent
 1 Yavimaya Elder
 1 Zendikar Incarnate` },
-  { id: "exquisiteinvention_c18", name: "Saheeli, the Gifted", commander: "Saheeli, the Gifted", group: "Commander 2018", code: "C18", date: "2018-08-10", text: `Commander
+  { id: "exquisiteinvention_c18", name: "Saheeli, the Gifted", commander: "Saheeli, the Gifted", deck: "Exquisite Invention", group: "Commander 2018", code: "C18", date: "2018-08-10", art: ["ca095559-ac77-4186-8d9b-b75ce0607582"], ci: "UR", text: `Commander
 1 Saheeli, the Gifted
 
 Deck
@@ -13025,7 +13025,7 @@ Deck
 1 Vessel of Endless Rest
 1 Whirler Rogue
 1 Worn Powerstone` },
-  { id: "felineferocity_c17", name: "Arahbo, Roar of the World", commander: "Arahbo, Roar of the World", group: "Commander 2017", code: "C17", date: "2017-08-25", text: `Commander
+  { id: "felineferocity_c17", name: "Arahbo, Roar of the World", commander: "Arahbo, Roar of the World", deck: "Feline Ferocity", group: "Commander 2017", code: "C17", date: "2017-08-25", art: ["81dc3d00-97cd-4549-b5a4-15a1e08767f5"], ci: "WG", text: `Commander
 1 Arahbo, Roar of the World
 
 Deck
@@ -13117,7 +13117,7 @@ Deck
 1 White Sun's Zenith
 1 Wing Shards
 1 Zendikar Resurgent` },
-  { id: "vampiricbloodlust_c17", name: "Edgar Markov", commander: "Edgar Markov", group: "Commander 2017", code: "C17", date: "2017-08-25", text: `Commander
+  { id: "vampiricbloodlust_c17", name: "Edgar Markov", commander: "Edgar Markov", deck: "Vampiric Bloodlust", group: "Commander 2017", code: "C17", date: "2017-08-25", art: ["8d94b8ec-ecda-43c8-a60e-1ba33e6a54a4"], ci: "WBR", text: `Commander
 1 Edgar Markov
 
 Deck
@@ -13208,7 +13208,7 @@ Deck
 1 Well of Lost Dreams
 1 Wind-Scarred Crag
 1 Worn Powerstone` },
-  { id: "arcanewizardry_c17", name: "Inalla, Archmage Ritualist", commander: "Inalla, Archmage Ritualist", group: "Commander 2017", code: "C17", date: "2017-08-25", text: `Commander
+  { id: "arcanewizardry_c17", name: "Inalla, Archmage Ritualist", commander: "Inalla, Archmage Ritualist", deck: "Arcane Wizardry", group: "Commander 2017", code: "C17", date: "2017-08-25", art: ["7c6e803a-451c-4aa6-97a2-400077f32c47"], ci: "UBR", text: `Commander
 1 Inalla, Archmage Ritualist
 
 Deck
@@ -13294,7 +13294,7 @@ Deck
 1 Vivid Creek
 1 Vivid Marsh
 1 Worn Powerstone` },
-  { id: "draconicdomination_c17", name: "The Ur-Dragon", commander: "The Ur-Dragon", group: "Commander 2017", code: "C17", date: "2017-08-25", text: `Commander
+  { id: "draconicdomination_c17", name: "The Ur-Dragon", commander: "The Ur-Dragon", deck: "Draconic Domination", group: "Commander 2017", code: "C17", date: "2017-08-25", art: ["7e78b70b-0c67-4f14-8ad7-c9f8e3f59743"], ci: "WUBRG", text: `Commander
 1 The Ur-Dragon
 
 Deck
@@ -13384,7 +13384,7 @@ Deck
 1 Vivid Meadow
 1 Wasitora, Nekoru Queen
 1 Wayfarer's Bauble` },
-  { id: "breedlethality_c16", name: "Atraxa, Praetors' Voice", commander: "Atraxa, Praetors' Voice", group: "Commander 2016", code: "C16", date: "2016-11-11", text: `Commander
+  { id: "breedlethality_c16", name: "Atraxa, Praetors' Voice", commander: "Atraxa, Praetors' Voice", deck: "Breed Lethality", group: "Commander 2016", code: "C16", date: "2016-11-11", art: ["c34ae834-775e-447a-a330-0270c227c667"], ci: "WUBG", text: `Commander
 1 Atraxa, Praetors' Voice
 
 Deck
@@ -13470,7 +13470,7 @@ Deck
 1 Underground River
 1 Vorel of the Hull Clade
 1 Vulturous Zombie` },
-  { id: "inventsuperiority_c16", name: "Breya, Etherium Shaper", commander: "Breya, Etherium Shaper", group: "Commander 2016", code: "C16", date: "2016-11-11", text: `Commander
+  { id: "inventsuperiority_c16", name: "Breya, Etherium Shaper", commander: "Breya, Etherium Shaper", deck: "Invent Superiority", group: "Commander 2016", code: "C16", date: "2016-11-11", art: ["8b585ce8-77a3-4755-8aa6-aee83724bbab"], ci: "WUBR", text: `Commander
 1 Breya, Etherium Shaper
 
 Deck
@@ -13559,7 +13559,7 @@ Deck
 1 Trinket Mage
 1 Vedalken Engineer
 1 Whipflare` },
-  { id: "stalwartunity_c16", name: "Kynaios and Tiro of Meletis", commander: "Kynaios and Tiro of Meletis", group: "Commander 2016", code: "C16", date: "2016-11-11", text: `Commander
+  { id: "stalwartunity_c16", name: "Kynaios and Tiro of Meletis", commander: "Kynaios and Tiro of Meletis", deck: "Stalwart Unity", group: "Commander 2016", code: "C16", date: "2016-11-11", art: ["97fa8615-2b6c-445a-bcaf-44a7e847bf65"], ci: "WURG", text: `Commander
 1 Kynaios and Tiro of Meletis
 
 Deck
@@ -13646,7 +13646,7 @@ Deck
 1 Wave of Reckoning
 1 Windborn Muse
 1 Zedruu the Greathearted` },
-  { id: "openhostility_c16", name: "Saskia the Unyielding", commander: "Saskia the Unyielding", group: "Commander 2016", code: "C16", date: "2016-11-11", text: `Commander
+  { id: "openhostility_c16", name: "Saskia the Unyielding", commander: "Saskia the Unyielding", deck: "Open Hostility", group: "Commander 2016", code: "C16", date: "2016-11-11", art: ["5b483db6-b614-4af1-820a-42a4ee0c8707"], ci: "WBRG", text: `Commander
 1 Saskia the Unyielding
 
 Deck
@@ -13737,7 +13737,7 @@ Deck
 1 Wilderness Elemental
 1 Windbrisk Heights
 1 Zhur-Taa Druid` },
-  { id: "entropicuprising_c16", name: "Yidris, Maelstrom Wielder", commander: "Yidris, Maelstrom Wielder", group: "Commander 2016", code: "C16", date: "2016-11-11", text: `Commander
+  { id: "entropicuprising_c16", name: "Yidris, Maelstrom Wielder", commander: "Yidris, Maelstrom Wielder", deck: "Entropic Uprising", group: "Commander 2016", code: "C16", date: "2016-11-11", art: ["c219dd22-433c-4f6a-a0c4-fae12239291c"], ci: "UBRG", text: `Commander
 1 Yidris, Maelstrom Wielder
 
 Deck

@@ -44,4 +44,10 @@ assert.deepEqual(Array.from(ff), ['Cloud, Ex-SOLDIER', 'Terra, Herald of Hope', 
 for (const n of ['Inquisitor Greyfax', 'The Swarmlord', 'Abaddon the Despoiler', 'Szarekh, the Silent King', 'Éowyn, Shieldmaiden', 'Sauron, Lord of the Rings', 'Frodo, Adventurous Hobbit + Sam, Loyal Attendant', 'Galadriel, Elven-Queen']) assert.ok(P.some(p => p.name === n), 'missing ' + n);
 // A group label has one colon at most and never repeats the year twice.
 for (const g of groupsSeen) assert.ok((g.match(/:/g) || []).length <= 1 && !/(\d{4}).*\1/.test(g), 'tidy group label: ' + g);
+// Each deck carries its product name, the Scryfall id(s) of its commander artwork (one per commander, two at most) and its color identity.
+for (const p of P) {
+  assert.ok(typeof p.deck === 'string' && p.deck.trim(), 'product name: ' + p.id);
+  assert.ok(Array.isArray(p.art) && p.art.length >= 1 && p.art.length <= 2 && p.art.every(a => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(a)), 'artwork ids: ' + p.id);
+  assert.ok(/^W?U?B?R?G?$/.test(p.ci), 'color identity in WUBRG order: ' + p.id);
+}
 console.log('PASS precons: ' + P.length + ' pre-con decks in ' + groupsSeen.length + ' groups, 2016 or newer, each 100 cards with its commander(s), no duplicate lists or commanders');

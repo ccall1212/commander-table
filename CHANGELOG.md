@@ -6,6 +6,149 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.110.0] - 2026-12-02
+
+### Added
+- **Defeated players give up their space.** When a player concedes (is out of the game), their board is put away so the players still in the game get the room: in Sidebar the remaining opponents' tiles grow to fill the column, in Grid and Stage the remaining tiles spread out. The player who is out stays in the top bar as a small **☠** chip with their name crossed through.
+  - **Click the chip** to look at their board large (for example to check what they had); click it again to go back.
+  - **Right-click** the name on the chip for the usual player menu, including **Restore to game (undo concede)**, which brings their tile back for everyone.
+  - If you are the one who is out, or only one player is left, nothing is hidden.
+  - **Preferences → Table → Hide defeated players** (on by default) turns this off, and the old grayed-out tile stays in place. It works with the normal look and the Beta look, and the choice is kept in the backup.
+
+## [0.109.1] - 2026-12-02
+
+### Fixed
+- **Stage view: a shown hand said "REVEALED SHOWN"** and was so wide that it pushed the Library, Graveyard and Exile numbers off the bar. The words are gone: a hand that is being shown (one card or all of it) just has a gold highlight around its count, and everything fits on the line again. Point at it for the details; click it to look.
+
+## [0.109.0] - 2026-12-02
+
+### Fixed
+- **Stage view: a revealed top card of the Library could not be seen.** With the piles moved into the name bar, an opponent playing with the top card of their Library revealed showed only a number. The revealed card now appears as a small card with a gold ring beside the Library count; point at it to see it full size.
+- **Stage view: cards shown from an opponent's hand.** When an opponent shows their whole hand, a single card, or shares their hand with you, their hand count lights up gold and becomes clickable: click it to open those cards in a window and look through them, like the Graveyard and Exile. A hand that is not being shown is not clickable. Before, the old strip under their board came back for that player; now their tile stays all battlefield and the bar stays on one line.
+- The top card of an opponent's **Graveyard** and **Exile** is shown the same way.
+
+## [0.108.0] - 2026-12-02
+
+### Changed
+- **Stage view: opponents' name bars fit on one line.** The words HAND, LIB, GY, EXILE and CMD are replaced by a small picture and a number for each (point at one to see its name), followed by the commander card, in a rounded strip at the right of the bar. With up to three opponents the bar stays on a single line; a long name is shortened with "…" first. The **TURN** tag is left out of these bars because the gold frame already shows whose turn it is.
+- **Stage view: your own name, life and commander damage moved off the battlefield.** They now sit in the right-hand column, between the game log and your piles, so nothing covers the space for your creatures. The ▾ list opens upward from there, and your life stays visible while you look at another player's board.
+- **Commander damage chips are stacked two high** (Beta look). One or two commanders make a single narrow column, three or four make a 2 × 2 block, so the life total box is much shorter than before in every layout.
+
+## [0.107.0] - 2026-12-02
+
+### Changed
+- **Stage view: opponents' hand and piles moved into their name bar.** Each opponent's bar now shows **HAND**, **LIB**, **GY**, **EXILE** and **CMD** (with their commander) beside their name and life, so their whole tile is battlefield and their cards have more room. Click **GY** or **EXILE** to look through that pile. If an opponent is showing you cards from their hand, the strip under their board comes back for that player so the cards can be seen. Sidebar and Grid are unchanged.
+- In Stage view the **Reminders** button now starts below the opponents' row (it can still be dragged anywhere).
+
+### Added
+- **Commander damage shows every commander (Beta look).** Beside your life total (and each opponent's), every commander that has dealt damage has its own small portrait, ringed in its owner's color, with the amount next to it. It used to show only the single highest number. A commander at 21 or more is shown in red. The ▾ menu with the full list and the + and − buttons is unchanged. The normal look keeps the single highest number.
+
+## [0.106.0] - 2026-12-02
+
+### Added
+- **Stage view: a third layout.** The layout switch in the top bar has a third button (▤). In Stage:
+  - your **opponents sit in a row across the top**, each the same width, however many there are;
+  - **your board fills the space below** them;
+  - the **game log is always open** in a column on the right (no Log button needed);
+  - your **Library, Graveyard, Exile and Command zone sit in a row under the log**, with the commander on the far right. They are the same piles as before, so dragging a card onto one, the hover keys and the right-click menus all work the same.
+  - Click an opponent's tile to see their board large; a **YOU** tile appears in the top row to come back.
+  - It works with the normal look and the Beta look, and in Practice solo. Sidebar and Grid are unchanged, and your choice is remembered.
+- **Commander portraits (Beta look).** A small round portrait of each player's commander, ringed in their player color, sits beside their name on your name bar and on every opponent's tile.
+- **A stronger highlight for the active player (Beta look).** The board of whoever's turn it is has a brighter gold frame with a slow glow, a gold name bar and a glowing portrait. The glow stands still when Animations is Minimal or Off.
+
+## [0.105.0] - 2026-12-02
+
+### Added
+- **The Beta look now reaches the table.** Nothing is moved, so dragging, hover shortcuts and hotkeys work exactly as before; only how things are drawn changes.
+  - **A calmer top bar.** **Log**, **Chat**, **Dice** and **Undo** are small icon buttons (point at one to see its name). "Connected" is a small green dot, and words appear only when something is wrong (Reconnecting…, Offline). The room code, the round and whose turn it is use the engraved gold lettering, and **Pass turn** stands out when it is your turn.
+  - **The Auto-Draw and Auto-Untap switches leave the top bar.** They are still one click away in **☰ → On my turn**, and your starting choices are in **Preferences**.
+  - **The battlefield:** thin gold frames around the zones with engraved labels (Creatures / Planeswalkers, Lands, Artifacts / Enchantments), matching labels for your hand and piles, and gold-edged life totals and name bars.
+  - **Panels:** the game log, chat, menus, notices and the turn banner match the start screen's style.
+- Works in the Sidebar and Grid layouts. The normal look is unchanged.
+
+## [0.104.0] - 2026-12-02
+
+### Removed
+- **The versus intro sound** (and its switch in Preferences). The versus screen is now silent.
+
+### Changed
+- **The result of the dice roll stays up much longer** (Beta look). After the last die lands, everyone now has about two seconds to read every number before the winner is picked out, and the roll stays on screen for about seven more seconds (it used to be under four). The dice themselves tumble exactly as in 0.103.0.
+
+## [0.103.0] - 2026-12-02
+
+### Changed
+- **Notices no longer sit on your hand.** The small pop-up notices (for example "As this land enters, you may reveal a card from your hand…") used to appear at the bottom of the screen over your hand, and could not be closed. They now appear at the top left of the table, just under the top bar, and every notice has a **✕** (or click the notice) to close it at once. The "As … enters" notice also stays for 10 seconds instead of 15. This applies to the normal look and the Beta look.
+- **The versus intro stays longer** (about four seconds instead of two); click or press any key to skip as before.
+
+### Added
+- **Versus intro sound (Beta look).** A short clash of swords with a low thump when the versus screen appears. It is made by the browser itself, so no sound file is downloaded. Switch it off in **Preferences → Animations → Versus intro sound**.
+- **A new roll for first player (Beta look).** Each player has a twenty-sided die in their color over their commander artwork. The dice tumble, slow down and land one after another with a small bounce and a ring; then the winner's tile steps forward with a crown and a gold glow, the others dim, and the title says who goes first. The normal look keeps the existing roll.
+
+## [0.102.0] - 2026-12-02
+
+### Added
+- **Opening-hand window (Beta look).** Until you keep a hand, your cards are shown large in the middle of the screen instead of only in the small bar. **Drag a card left or right to arrange your hand** (that order stays in your hand), point at a card to read it full size, and use the big **Keep** and **Mulligan** buttons. It also shows how many players are ready. **Look at the table** puts the window away so you can see the board; **Open hand window** in the small bar brings it back. Every opening-hand rule works in it, including choosing cards for the bottom.
+- **Hand check hint.** Click **💡 Hand check** in that window for a short, plain opinion on the hand ("Looks healthy: a good number of lands and something to play early", "Risky: very few lands") with the facts behind it: lands, other cards, how many cost three or less, cards that make mana besides lands, and the average cost. It is only a hint and is off until you ask; your choice is remembered.
+- **Versus intro (Beta look).** When the host starts the game, everyone using the Beta look sees a short "The table is set" screen with each player's name, color and commander artwork, then the usual roll for first player. Click, tap or press any key to skip it. It is not shown when **Animations** is Off, and it stands still when Animations is Minimal.
+
+## [0.101.0] - 2026-12-02
+
+### Added
+- **Auto-Draw and Auto Untap All are remembered.** The two boxes on the Host / Join setup window now start the way you left them last time, instead of off every time.
+- **Don't ask again.** Tick it on the setup window and the game stops asking: hosting then only asks for the opening-hand rule (with a one-line summary and a **Change…** button), and joining goes straight to the game with a short note of what is on.
+- **Preferences → When I host or join a game** has the same three switches (Auto-Draw, Auto Untap All, Don't ask each time), so you can change the starting choices or turn the question back on. You can still switch either one inside a game as before.
+- These choices work with the normal look and the Beta look, and are included in the collection backup.
+
+## [0.100.0] - 2026-12-02
+
+### Added
+- **Pre-con decks with pictures (Beta look).** **Browse pre-con decks…** opens a gallery of every pre-con deck as a picture tile with its commander artwork, its real product name ("Landing Party", "Counter Blitz"), its commander and its color identity gems, grouped by set with a search box (deck name, commander or set). Click a tile to add the deck; decks you already have are marked **✓ In your decks**. Pictures load only as you scroll to them. The normal look keeps the dropdown.
+- **Point at a deck to read its commander.** Hovering a pre-con tile in the gallery, or one of your own deck tiles, shows the commander card full size (both cards for two commanders), so you can see what it does before choosing.
+- **A better-looking Host / Join setup window (Beta look).** It opens with a banner of your commander artwork ("Hosting a new room" or "Joining room ABCDE", your name and deck). The three opening-hand rules are picture cards side by side with a little fan of cards showing 7, 3+ or 10, and Auto-Draw and Auto Untap All are on/off switches.
+- **Dialogs match the Beta look:** gold-edged dark windows with engraved titles, and a color picker with larger glowing swatches.
+
+### Changed
+- The pre-con list now also stores each deck's product name, commander artwork id and color identity (`tools/build-precons.py`). The deck lists themselves are unchanged.
+
+## [0.99.0] - 2026-12-02
+
+### Added
+- **Rename a deck from the start screen.** Each deck has a **✎** button (on the tile with the Beta look, on the row with the normal look). Type the new name and press Enter; the cards are not touched.
+- **A richer Beta start screen.** A crest above an engraved gold title with a slow sheen, a tagline, and three small "how it works" steps. The backdrop is now **the play-area background you chose** in Your look (darkened so text stays readable), with a few slow drifting embers. Panels have gold corner flourishes.
+- **"You are playing" banner.** The Play panel shows the deck you are about to play as a wide banner of its commander artwork, with the deck name, card count and color identity gems.
+- **Color identity gems** on every deck tile (white, blue, black, red, green; gray for colorless).
+- The Play panel buttons say what they do ("Open a room and send your friends the code", "Try a deck by yourself, no room needed"), and the room code box and **Join** sit side by side.
+- Embers, the title sheen, the entrance fade and the hover lifts all stop when **Animations** is Minimal or Off, or when your computer asks for reduced motion.
+
+### Fixed
+- **The commander's name no longer shows twice on a deck.** A deck that still has its automatic name (its commander's name) now shows only the card count underneath; once you rename it, the commander is listed under your name for it.
+
+## [0.98.0] - 2026-12-02
+
+### Added
+- **Deck tiles with commander artwork (Beta look).** Your decks on the start screen are now picture tiles showing each deck's commander artwork, with the deck name and commander over a dark fade. Two commanders (partners) share the tile side by side, and the deck you will play is marked **✓ Playing this**. Click a tile to choose it; the ✕ to delete a deck appears when you point at the tile.
+
+### Changed
+- **Your name moved into the Play panel (Beta look).** The separate "Your name" box is gone; the name field is now the first thing in the Play panel, so the steps are just **1 Your deck** and **2 Play**. Switching the Beta look off puts it back where it was.
+
+### Fixed
+- **Your name is saved as you type.** It used to be saved only when you clicked out of the box (or pressed Enter), so closing the tab right after typing could lose it.
+
+## [0.97.0] - 2026-12-02
+
+### Added
+- **Bolder Beta start screen.** With **Preferences → Beta look** on, the start screen becomes a hub: a large gold title over the moonlit ruins artwork, a tab bar (**▶ Play**, **✦ Your look**, **⚙ Preferences**) and frosted-glass panels. **Play** shows your name and deck on the left and a large Play panel on the right with a big **Host a game** button, the room code box with **Join**, and **Practice solo**. **Your look** shows the card backs and play-area backgrounds without the long scroll. The tab you picked is remembered while the page stays open, the arrow keys move between tabs, and it fits phone screens.
+- Nothing else changes: every button keeps working the same way, and with the normal look the start screen is the same single page as before.
+
+## [0.96.0] - 2026-12-02
+
+### Added
+- **Preferences panel.** A new **⚙ Preferences** button on the start screen (and ☰ → **Display & layout → Preferences…** in a game) opens one small window for the settings that only change what you see. Nothing in it is sent to other players.
+- **Beta look (preview).** A switch in Preferences that turns on the new look as it is built: a more finished start screen title, softer panels and a gold accent line under the top bar. This first version is deliberately small; the start screen, opening hand, versus screen and deck builder are restyled behind the same switch in later versions. Switch it off any time to get the normal look back.
+- **Animations: Full, Minimal or Off.** Full keeps everything as it was. Minimal skips cards flying across the table and anything that keeps looping (confetti, bouncing trophy, pulsing tags). Off also removes the short fades. Alert banners such as "In response!" and turn notices still appear on every setting, so they are never missed. Your computer's own "reduce motion" setting is still respected.
+- **Full screen** button in Preferences (the F11 key works too).
+- These choices are saved in this browser and included in the collection backup file.
+
 ## [0.95.2] - 2026-12-02
 
 ### Fixed
@@ -651,7 +794,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.95.2...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.110.0...HEAD
+[0.110.0]: https://github.com/ccall1212/commander-table/compare/v0.109.1...v0.110.0
+[0.109.1]: https://github.com/ccall1212/commander-table/compare/v0.109.0...v0.109.1
+[0.109.0]: https://github.com/ccall1212/commander-table/compare/v0.108.0...v0.109.0
+[0.108.0]: https://github.com/ccall1212/commander-table/compare/v0.107.0...v0.108.0
+[0.107.0]: https://github.com/ccall1212/commander-table/compare/v0.106.0...v0.107.0
+[0.106.0]: https://github.com/ccall1212/commander-table/compare/v0.105.0...v0.106.0
+[0.105.0]: https://github.com/ccall1212/commander-table/compare/v0.104.0...v0.105.0
+[0.104.0]: https://github.com/ccall1212/commander-table/compare/v0.103.0...v0.104.0
+[0.103.0]: https://github.com/ccall1212/commander-table/compare/v0.102.0...v0.103.0
+[0.102.0]: https://github.com/ccall1212/commander-table/compare/v0.101.0...v0.102.0
+[0.101.0]: https://github.com/ccall1212/commander-table/compare/v0.100.0...v0.101.0
+[0.100.0]: https://github.com/ccall1212/commander-table/compare/v0.99.0...v0.100.0
+[0.99.0]: https://github.com/ccall1212/commander-table/compare/v0.98.0...v0.99.0
+[0.98.0]: https://github.com/ccall1212/commander-table/compare/v0.97.0...v0.98.0
+[0.97.0]: https://github.com/ccall1212/commander-table/compare/v0.96.0...v0.97.0
+[0.96.0]: https://github.com/ccall1212/commander-table/compare/v0.95.2...v0.96.0
 [0.95.2]: https://github.com/ccall1212/commander-table/compare/v0.95.1...v0.95.2
 [0.95.1]: https://github.com/ccall1212/commander-table/compare/v0.94.0...v0.95.1
 [0.95.0]: https://github.com/ccall1212/commander-table/compare/ca2ff92f54db2ed1ce270cf73fe67bef3a4dd40e...df8450349cc70af3ab369f33f658a9dd48fc16b7
