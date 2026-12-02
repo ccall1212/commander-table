@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.97.0';
+const APP_VERSION = '0.98.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -7529,6 +7529,7 @@ function showLobby() {
   renderAppearancePickers();
   selDeck = LS.get('ct.selDeck', null);
   renderDeckList();
+  if (window.CTPrefs) CTPrefs.onChange(() => renderDeckList()); // the deck list changes shape with the Beta look
   renderReadyDecks();
   $('#netWarn').classList.toggle('hidden', typeof Peer !== 'undefined');
   const inv = (new URLSearchParams(location.search).get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -7558,10 +7559,30 @@ function showGame() {
   logLen = -1;
   render();
 }
+// A Scryfall card picture address turned into the same card's cropped artwork (the picture without the frame and text).
+function artCropOf(url) {
+  const m = /^https:\/\/cards\.scryfall\.io\/(?:small|normal|large|png|border_crop|art_crop)\/(.+?)\.(?:jpg|png)(\?[\w=&-]*)?$/.exec(String(url || ''));
+  return m ? `https://cards.scryfall.io/art_crop/${m[1]}.jpg${m[2] || ''}` : '';
+}
+// Beta look: each deck is a picture tile showing its commander's artwork (two commanders share the tile side by side).
+function deckTileHTML(d) {
+  const arts = (d.commanderImgs || []).map(artCropOf).filter(Boolean).slice(0, 2);
+  const art = arts.length ? arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>';
+  return `<div class="deck-row deck-tile ${d.id === selDeck ? 'sel' : ''}" data-deck="${esc(d.id)}">
+      <span class="dart" aria-hidden="true">${art}</span>
+      <input type="radio" name="deck" aria-label="${esc(d.name)}" ${d.id === selDeck ? 'checked' : ''}>
+      <span class="dtext"><span class="dn">${esc(d.name)}</span><span class="dc">${esc(d.commanderNames.join(' + ') || 'no commander')} · ${d.count} cards</span></span>
+      <button class="x" data-del="${esc(d.id)}" title="Delete deck">✕</button></div>`;
+}
 function renderDeckList() {
   const decks = Deck.list();
   if (selDeck && !decks.some(d => d.id === selDeck)) selDeck = null;
   if (!selDeck && decks.length) selDeck = decks[0].id;
+  if (window.CTPrefs && CTPrefs.get().beta) {
+    $('#deckList').innerHTML = decks.map(deckTileHTML).join('');
+    renderReadyDecks();
+    return;
+  }
   $('#deckList').innerHTML = decks.map(d => `<div class="deck-row ${d.id === selDeck ? 'sel' : ''}" data-deck="${esc(d.id)}">
       <input type="radio" name="deck" aria-label="${esc(d.name)}" ${d.id === selDeck ? 'checked' : ''}>
       <span class="dn">${esc(d.name)}</span><span class="dc">${esc(d.commanderNames.join(' + ') || 'no commander')} · ${d.count} cards</span>
@@ -7666,6 +7687,8 @@ function bindLobby() {
   $('#loadDeck').onclick = loadDeck;
   $('#readyDeckSelect').addEventListener('change', e => { const id = e.target.value; e.target.value = ''; if (id) addReadyDeck(id); });
   $('#readySurprise').onclick = surpriseReadyDeck;
+  // Saved as you type (not only when you leave the box), so closing the tab right after typing keeps the name.
+  $('#nameIn').addEventListener('input', () => LS.set('ct.name', $('#nameIn').value.trim()));
   $('#nameIn').addEventListener('change', () => LS.set('ct.name', $('#nameIn').value.trim()));
   let hostStartPending = false;
   $('#hostBtn').onclick = async () => {

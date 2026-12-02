@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.98.0] - 2026-12-02
+
+### Added
+- **Deck tiles with commander artwork (Beta look).** Your decks on the start screen are now picture tiles showing each deck's commander artwork, with the deck name and commander over a dark fade. Two commanders (partners) share the tile side by side, and the deck you will play is marked **✓ Playing this**. Click a tile to choose it; the ✕ to delete a deck appears when you point at the tile.
+
+### Changed
+- **Your name moved into the Play panel (Beta look).** The separate "Your name" box is gone; the name field is now the first thing in the Play panel, so the steps are just **1 Your deck** and **2 Play**. Switching the Beta look off puts it back where it was.
+
+### Fixed
+- **Your name is saved as you type.** It used to be saved only when you clicked out of the box (or pressed Enter), so closing the tab right after typing could lose it.
+
 ## [0.97.0] - 2026-12-02
 
 ### Added
@@ -666,7 +677,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.97.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.98.0...HEAD
+[0.98.0]: https://github.com/ccall1212/commander-table/compare/v0.97.0...v0.98.0
 [0.97.0]: https://github.com/ccall1212/commander-table/compare/v0.96.0...v0.97.0
 [0.96.0]: https://github.com/ccall1212/commander-table/compare/v0.95.2...v0.96.0
 [0.95.2]: https://github.com/ccall1212/commander-table/compare/v0.95.1...v0.95.2

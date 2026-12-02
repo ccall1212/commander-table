@@ -764,6 +764,7 @@
         id: d.id,
         name: d.name,
         commanderNames: cmd.map(function (c) { return c.name; }),
+        commanderImgs: cmd.map(function (c) { return c.img || ''; }),
         count: count,
         createdAt: d.createdAt
       };

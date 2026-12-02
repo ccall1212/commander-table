@@ -1752,17 +1752,17 @@ html.look-beta #lobby::before { content: ''; position: fixed; inset: 0; z-index:
     linear-gradient(180deg, rgba(7,9,14,.45), rgba(7,9,14,.9) 75%), url('../assets/backgrounds/haunted-ruins.webp') center / cover no-repeat; }
 html.look-beta .lob-wrap { position: relative; z-index: 1; max-width: 1080px; padding: 18px 20px 48px; display: grid; column-gap: 24px;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-areas: "head head" "nav nav" "resume resume" "invite invite" "name play" "deck play" "look look" "foot foot"; }
+  grid-template-areas: "head head" "nav nav" "resume resume" "invite invite" "deck play" "look look" "foot foot"; }
 html.look-beta .lob-head { grid-area: head; text-align: center; padding: 34px 0 22px; }
 html.look-beta #lobNav { grid-area: nav; }
 html.look-beta #resumeBox { grid-area: resume; }
 html.look-beta #inviteBox { grid-area: invite; }
-html.look-beta #secName { grid-area: name; }
+html.look-beta #secName { display: none; }
 html.look-beta #secDeck { grid-area: deck; }
 html.look-beta #secPlay { grid-area: play; }
 html.look-beta #secLook { grid-area: look; }
 html.look-beta .lob-wrap > .foot { grid-area: foot; }
-html.look-beta #lobby[data-hub="look"] #secName, html.look-beta #lobby[data-hub="look"] #secDeck, html.look-beta #lobby[data-hub="look"] #secPlay,
+html.look-beta #lobby[data-hub="look"] #secDeck, html.look-beta #lobby[data-hub="look"] #secPlay,
 html.look-beta #lobby[data-hub="play"] #secLook { display: none; }
 
 html.look-beta .lob-head h1 { margin: 0; font: 700 clamp(44px, 7vw, 78px)/1.05 Georgia, "Times New Roman", serif; letter-spacing: 2px;
@@ -1809,7 +1809,35 @@ html.look-beta #hostBtn, html.look-beta #joinBtn, html.look-beta #soloBtn { tran
 
 @media (max-width: 860px) {
   html.look-beta .lob-wrap { grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "nav" "resume" "invite" "name" "deck" "play" "look" "foot"; }
+    grid-template-areas: "head" "nav" "resume" "invite" "deck" "play" "look" "foot"; }
   html.look-beta #secPlay { position: static; }
   html.look-beta .lob-nav button { padding: 9px 16px; font-size: 14px; }
 }
+
+/* Your name sits at the top of the Play panel with the Beta look. */
+.hub-label { display: none; }
+html.look-beta .hub-label { display: block; margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+html.look-beta #secPlay #nameField { margin-bottom: 18px; }
+html.look-beta #secPlay #nameIn { width: 100%; max-width: none; height: 50px; font-size: 18px; }
+
+/* Deck tiles: the commander's artwork fills the tile, with the deck name over a dark fade. */
+html.look-beta #deckList { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+html.look-beta #deckList:empty::after { grid-column: 1 / -1; }
+html.look-beta .deck-tile { position: relative; display: block; height: 128px; padding: 0; overflow: hidden; cursor: pointer; border: 1px solid var(--border);
+  border-radius: 14px; background: #0d1119; box-shadow: 0 6px 18px rgba(0,0,0,.35); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+html.look-beta .deck-tile:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 10px 26px rgba(0,0,0,.5); }
+html.look-beta .deck-tile.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 28px rgba(226,181,60,.25); background: #0d1119; }
+html.look-beta .deck-tile .dart { position: absolute; inset: 0; display: flex; }
+html.look-beta .deck-tile .dart i { flex: 1; min-width: 0; background-size: cover; background-position: center 22%; }
+html.look-beta .deck-tile .dart i + i { border-left: 1px solid rgba(0,0,0,.6); }
+html.look-beta .deck-tile .dart i.noart { background: radial-gradient(circle at 30% 30%, #2b3550, #11151f 70%); }
+html.look-beta .deck-tile::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(5,7,12,0) 30%, rgba(5,7,12,.88)); }
+html.look-beta .deck-tile input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+html.look-beta .deck-tile .dtext { position: absolute; left: 12px; right: 12px; bottom: 9px; z-index: 1; display: grid; gap: 1px; min-width: 0; }
+html.look-beta .deck-tile .dn { font: 700 16px/1.2 Georgia, "Times New Roman", serif; color: #fff; text-shadow: 0 2px 8px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.look-beta .deck-tile .dc { flex: none; color: #d6d0bd; font-size: 12px; text-shadow: 0 1px 6px #000; }
+html.look-beta .deck-tile .x { position: absolute; top: 8px; right: 8px; z-index: 2; opacity: 0; background: rgba(8,10,16,.75); border-color: rgba(255,255,255,.2); }
+html.look-beta .deck-tile:hover .x, html.look-beta .deck-tile:focus-within .x { opacity: 1; }
+html.look-beta .deck-tile.sel::before { content: '✓ Playing this'; position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: #1a1405; background: linear-gradient(180deg, #f3d274, #c9972a); border-radius: 999px; padding: 3px 10px; }
+@media (hover: none) { html.look-beta .deck-tile .x { opacity: 1; } }

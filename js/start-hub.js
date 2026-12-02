@@ -21,6 +21,23 @@
     const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
     show(next.dataset.hubTab); next.focus(); e.preventDefault();
   });
+  // With the Beta look, the name box moves into the Play panel (so who you are and how you play are one step) and the
+  // steps are renumbered 1 and 2. Moving the same element keeps its id and its saved-name behavior; switching the Beta
+  // look off puts everything back.
+  const nameField = document.getElementById('nameField'), nameBox = document.getElementById('secName'), playBox = document.getElementById('secPlay');
+  function arrange() {
+    const beta = document.documentElement.classList.contains('look-beta');
+    if (nameField && nameBox && playBox) {
+      if (beta && nameField.parentNode !== playBox) playBox.insertBefore(nameField, playBox.querySelector('h2').nextSibling);
+      else if (!beta && nameField.parentNode !== nameBox) nameBox.appendChild(nameField);
+    }
+    [['secDeck', '1', '2'], ['secPlay', '2', '3']].forEach(([id, betaNo, normalNo]) => {
+      const step = document.querySelector('#' + id + ' .step');
+      if (step) step.textContent = beta ? betaNo : normalNo;
+    });
+  }
+  if (window.CTPrefs) CTPrefs.onChange(arrange);
+  arrange();
   let saved = 'play';
   try { saved = window.sessionStorage.getItem('ct.hubTab') || 'play'; } catch (_) { /* default */ }
   show(saved);
