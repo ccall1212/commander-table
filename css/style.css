@@ -2038,13 +2038,15 @@ html.look-beta .ct-entry-auto-summary { border-radius: 12px; border-color: rgba(
 .open-hand { position: fixed; inset: 46px 0 0 0; z-index: 640; display: grid; place-items: center; padding: 14px; overflow: auto;
   background: radial-gradient(ellipse at 50% 30%, rgba(226,181,60,.1), transparent 60%), rgba(5,7,12,.86); backdrop-filter: blur(4px); }
 .oh-panel { width: min(1240px, 100%); display: grid; gap: 16px; justify-items: center; text-align: center; }
+.oh-rest { display: grid; gap: 16px; justify-items: center; width: 100%; }
 .oh-head small { font-size: 12px; text-transform: uppercase; letter-spacing: .18em; color: var(--accent); }
 .oh-head h2 { margin: 4px 0 2px; font: 700 clamp(26px, 3.4vw, 40px)/1.1 var(--hub-serif, Georgia, serif); letter-spacing: .04em; color: #f6edd0; text-shadow: 0 3px 14px #000; }
 .oh-head p { margin: 0; color: #b9b3a0; font-size: 13px; }
 .oh-cards { display: flex; justify-content: center; gap: clamp(4px, 1vw, 12px); width: 100%; padding: 16px 4px 6px; touch-action: pan-y; }
 .oh-card { position: relative; flex: 0 1 172px; min-width: 0; aspect-ratio: 5 / 7; border-radius: 4.75% / 3.5%; cursor: grab; user-select: none;
   background: linear-gradient(160deg, #2c3656, #121724); box-shadow: 0 10px 24px rgba(0,0,0,.6); transition: transform .16s ease, box-shadow .16s ease, margin .16s ease;
-  animation: oh-deal .42s cubic-bezier(.2,.9,.3,1.1) both; animation-delay: calc(var(--d, 0) * 55ms); }
+}
+.oh-cards.deal .oh-card { animation: oh-deal .42s cubic-bezier(.2,.9,.3,1.1) both; animation-delay: calc(var(--d, 0) * 55ms); } /* only a newly dealt hand flies in */
 .oh-card:nth-child(1) { --d: 0; } .oh-card:nth-child(2) { --d: 1; } .oh-card:nth-child(3) { --d: 2; } .oh-card:nth-child(4) { --d: 3; } .oh-card:nth-child(5) { --d: 4; }
 .oh-card:nth-child(6) { --d: 5; } .oh-card:nth-child(7) { --d: 6; } .oh-card:nth-child(8) { --d: 7; } .oh-card:nth-child(9) { --d: 8; } .oh-card:nth-child(10) { --d: 9; }
 @keyframes oh-deal { from { opacity: 0; transform: translateY(40px) rotate(-6deg) scale(.9); } to { opacity: 1; transform: none; } }
@@ -2052,6 +2054,8 @@ html.look-beta .ct-entry-auto-summary { border-radius: 12px; border-color: rgba(
 .oh-card .oh-name { position: absolute; inset: 0; display: grid; align-content: center; gap: 6px; padding: 10px; border: 2px solid #9a7a2c; border-radius: inherit; font-size: 13px; }
 .oh-card .oh-name small { color: var(--muted); }
 .oh-card:hover { transform: translateY(-10px); box-shadow: 0 18px 34px rgba(0,0,0,.7), 0 0 0 2px var(--accent); z-index: 2; }
+/* animation: none matters: the deal animation keeps its last frame, which would override the position set while dragging. */
+.oh-cards .oh-card.dragging { animation: none; }
 .oh-card.dragging { cursor: grabbing; z-index: 5; transition: none; box-shadow: 0 24px 44px rgba(0,0,0,.8), 0 0 0 2px var(--accent); }
 .oh-card.gap-before { margin-left: 26px; } .oh-card.gap-after { margin-right: 26px; }
 .oh-check { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; min-height: 54px; padding: 8px 14px; border-radius: 12px;
@@ -2361,3 +2365,63 @@ body.view-stage #myBar .pname { flex: 1 1 auto; }
 .outchip .pface { width: 18px; height: 18px; filter: grayscale(.8); }
 .outchip:hover:not(:disabled), .outchip.on { color: var(--text); border-color: var(--pc, var(--accent)); }
 .outchip.on { box-shadow: 0 0 0 1px var(--pc, var(--accent)); }
+
+/* ---------- Random player: a tile for every player with their commander artwork (both looks) ---------- */
+.ct-roll-popup.is-player { max-width: min(94vw, 780px); }
+.ct-roll-popup.is-player .ct-roll-stage { height: auto; min-height: 0; margin: 10px 0 4px; perspective: none; }
+.ct-pick-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; width: 100%; }
+.ct-pick-tile { position: relative; flex: 1 1 0; min-width: 96px; max-width: 170px; height: 118px; overflow: hidden; border-radius: 10px; border: 2px solid color-mix(in srgb, var(--pc) 55%, #10141c);
+  background: #0d1119; transition: transform .2s ease, opacity .35s ease, filter .35s ease, box-shadow .2s ease, border-color .2s ease; }
+.ct-pick-art { position: absolute; inset: 0; display: flex; opacity: .55; }
+.ct-pick-art i { flex: 1; min-width: 0; background-size: cover; background-position: center 20%; }
+.ct-pick-art i.noart { background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--pc) 45%, #1a2032), #0d1119 75%); }
+.ct-pick-tile::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(5,7,12,0) 35%, rgba(5,7,12,.92)); }
+.ct-pick-name { position: absolute; left: 6px; right: 6px; bottom: 6px; z-index: 1; font: 700 14px/1.2 system-ui, sans-serif; color: var(--pc); text-shadow: 0 2px 6px #000, 0 0 2px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-pick-tile.lit { border-color: #f6d981; transform: translateY(-4px) scale(1.05); box-shadow: 0 0 0 2px #f6d981, 0 0 22px rgba(246,217,129,.65); z-index: 2; }
+.ct-pick-tile.lit .ct-pick-art { opacity: .95; }
+.ct-pick-tile.dim { opacity: .35; filter: saturate(.4); transform: scale(.95); }
+.ct-pick-tile.winner { border-color: #f6d981; transform: scale(1.08); box-shadow: 0 0 0 3px #f6d981, 0 0 34px rgba(246,217,129,.7); z-index: 2; }
+.ct-pick-tile.winner .ct-pick-art { opacity: 1; }
+.ct-pick-tile.winner::before { content: '\265B'; position: absolute; top: 4px; left: 0; right: 0; z-index: 2; text-align: center; font-size: 20px; line-height: 1; color: #f6d981; text-shadow: 0 2px 6px #000; animation: roll-crown .5s ease-out both; }
+.ct-roll-popup.is-player.revealed .ct-roll-result { font-size: 26px; color: #f6d981; }
+
+/* ---------- Beta look: dice, coin and the popup itself (the roll menu at the top of the game) ---------- */
+html.look-beta .ct-roll-popup.beta { min-width: 300px; padding: 18px 34px 16px; border-radius: 12px; border: 1px solid rgba(226,181,60,.55);
+  background: linear-gradient(180deg, rgba(226,181,60,.1), rgba(226,181,60,0) 90px), #0f131c;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 22px 60px rgba(0,0,0,.7), 0 0 60px color-mix(in srgb, var(--ct-roll-color, #e0a33a) 40%, transparent); }
+html.look-beta .ct-roll-popup.beta::before { content: ''; position: absolute; left: 14%; right: 14%; top: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--ct-roll-color, #e2b53c), transparent); }
+html.look-beta .ct-roll-popup.beta .ct-roll-who { display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 16px/1.2 var(--hub-serif, Georgia, serif); letter-spacing: .03em; color: #cdbb85; }
+html.look-beta .ct-roll-popup.beta .ct-roll-who .pface { width: 30px; height: 30px; }
+html.look-beta .ct-roll-popup.beta .ct-roll-tag { font-family: var(--hub-serif, Georgia, serif); letter-spacing: .3em; color: #a59c82; }
+/* A die in the shape of the real thing, in the roller's color, with its number engraved in the middle. */
+html.look-beta .ct-roll-popup.beta.is-die .ct-roll-stage { height: 140px; }
+html.look-beta .ct-roll-popup.beta.is-die .ct-roll-face { width: 112px; height: 112px; border: 0; border-radius: 0; position: relative; display: grid; place-items: center; color: #fff;
+  font: 900 40px/1 system-ui, sans-serif; text-shadow: 0 2px 0 rgba(0,0,0,.55), 0 0 10px rgba(0,0,0,.6);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--ct-roll-color, #e2b53c) 55%, white), var(--ct-roll-color, #e2b53c) 45%, color-mix(in srgb, var(--ct-roll-color, #e2b53c) 45%, #05070c));
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); box-shadow: none; }
+html.look-beta .ct-roll-popup.beta.is-die.d4 .ct-roll-face { clip-path: polygon(50% 4%, 97% 92%, 3% 92%); padding-top: 22px; }
+html.look-beta .ct-roll-popup.beta.is-die.d6 .ct-roll-face { clip-path: none; border-radius: 20px; box-shadow: inset 0 3px 8px rgba(255,255,255,.3), inset 0 -6px 10px rgba(0,0,0,.35), 0 6px 14px rgba(0,0,0,.5); }
+html.look-beta .ct-roll-popup.beta.is-die.d8 .ct-roll-face { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+html.look-beta .ct-roll-popup.beta.is-die.d10 .ct-roll-face, html.look-beta .ct-roll-popup.beta.is-die.d100 .ct-roll-face { clip-path: polygon(50% 0, 96% 38%, 50% 100%, 4% 38%); }
+html.look-beta .ct-roll-popup.beta.is-die.d12 .ct-roll-face { clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); }
+html.look-beta .ct-roll-popup.beta.is-die.d100 .ct-roll-face { font-size: 34px; }
+html.look-beta .ct-roll-popup.beta.is-die .ct-roll-face::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255,255,255,.28) 0 30%, transparent 30% 60%, rgba(0,0,0,.2) 60%); mix-blend-mode: soft-light; }
+html.look-beta .ct-roll-popup.beta.is-die.spinning .ct-roll-face { animation: ct-die-tumble .5s linear infinite; }
+html.look-beta .ct-roll-popup.beta.is-die.revealed .ct-roll-face { animation: roll-land .8s cubic-bezier(.2,.9,.3,1.25) both; }
+html.look-beta .ct-roll-popup.beta.revealed::after { content: ''; position: absolute; left: 50%; top: 46%; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; pointer-events: none;
+  border: 3px solid var(--ct-roll-color, #e2b53c); animation: roll-ring .7s ease-out both; }
+html.look-beta .ct-roll-popup.beta.is-player.revealed::after { display: none; }
+/* The coin: a gold coin with a milled edge and a crown (heads) or a star (tails). */
+html.look-beta .ct-roll-popup.beta .ct-coin-face { font-family: var(--hub-serif, Georgia, serif); font-size: 0; border: 4px solid #f6d981;
+  background: radial-gradient(circle at 35% 30%, #fff1b8, #e0a33a 62%, #a9731a);
+  box-shadow: inset 0 0 0 5px rgba(140,95,14,.45), inset 0 0 0 7px rgba(255,236,170,.35), 0 6px 14px rgba(0,0,0,.5); }
+html.look-beta .ct-roll-popup.beta .ct-coin-face::before { font-size: 54px; line-height: 1; color: #6b4608; text-shadow: 0 1px 0 rgba(255,245,200,.6); }
+html.look-beta .ct-roll-popup.beta .ct-coin-heads::before { content: '\265B'; }
+html.look-beta .ct-roll-popup.beta .ct-coin-tails::before { content: '\2726'; }
+html.look-beta .ct-roll-popup.beta.is-coin .ct-roll-result { font: 700 26px var(--hub-serif, Georgia, serif); letter-spacing: .2em; color: #f6d981; }
+html.look-beta .ct-roll-popup.beta.is-player .ct-roll-result { font-family: var(--hub-serif, Georgia, serif); }
+html.anim-minimal .ct-roll-popup .ct-pick-tile.lit, html.anim-off .ct-roll-popup .ct-pick-tile.lit { transform: none; }
+html.anim-minimal .ct-roll-popup.beta.revealed::after, html.anim-off .ct-roll-popup.beta.revealed::after { animation: none !important; display: none; }
+@media (prefers-reduced-motion: reduce) { .ct-pick-tile, .ct-pick-tile.winner::before { transition: none; animation: none !important; } }
+html.look-beta .ct-roll-popup.beta.is-die.d6 .ct-roll-face::before { border-radius: inherit; }

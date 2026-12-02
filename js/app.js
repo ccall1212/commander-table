@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.110.0';
+const APP_VERSION = '0.111.2';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1668,10 +1668,12 @@ function showRollPopup(msg) {
   if (seenRollFx.size > 64) seenRollFx.delete(seenRollFx.values().next().value);
   closeRollPopup();
   const reduceMotion = motionReduced();
+  const beta = !!(window.CTPrefs && CTPrefs.get().beta);
   const box = document.createElement('div');
-  box.id = 'rollPopup'; box.className = 'ct-roll-popup ' + (kind === 'coin' ? 'is-coin' : kind === 'die' ? 'is-die' : 'is-player');
+  box.id = 'rollPopup'; box.className = 'ct-roll-popup ' + (kind === 'coin' ? 'is-coin' : kind === 'die' ? 'is-die' : 'is-player') + (beta ? ' beta' : '') + (kind === 'die' ? ' d' + msg.sides : '');
   box.setAttribute('role', 'status'); box.style.setProperty('--ct-roll-color', colorOf(msg.pid));
   const head = document.createElement('div'); head.className = 'ct-roll-who';
+  head.insertAdjacentHTML('afterbegin', pfaceHTML(msg.pid)); // Beta look: the roller's commander portrait
   const nm = document.createElement('b'); nm.textContent = who; head.append(nm, ' ' + verb);
   const stage = document.createElement('div'); stage.className = 'ct-roll-stage';
   const result = document.createElement('div'); result.className = 'ct-roll-result';
@@ -1681,18 +1683,45 @@ function showRollPopup(msg) {
     stage.innerHTML = '<div class="ct-coin"><div class="ct-coin-face ct-coin-heads">H</div><div class="ct-coin-face ct-coin-tails">T</div></div>';
     face = stage.firstElementChild;
     face.classList.add(msg.value === 'heads' ? 'land-heads' : 'land-tails');
+  } else if (kind === 'player') {
+    // Every player at the table (not those who are out) as a tile with their commander artwork; a highlight runs along them
+    // and slows down onto the chosen player. The pick itself was made by the player who rolled; this only shows it.
+    const seats = S.table.seats.filter(p => !S.table.out[p] || p === msg.value);
+    stage.innerHTML = `<div class="ct-pick-row">${seats.map(pid => {
+      const c = commanderArtOf(pid);
+      return `<div class="ct-pick-tile" data-pid="${esc(pid)}" style="--pc:${esc(colorOf(pid))}"><span class="ct-pick-art">${c.arts.length ? c.arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>'}</span><span class="ct-pick-name">${esc(pname(pid))}</span></div>`;
+    }).join('')}</div>`;
+    box.pickTiles = [...stage.querySelectorAll('.ct-pick-tile')];
+    box.pickTarget = box.pickTiles.findIndex(t => t.dataset.pid === msg.value);
   } else { face = document.createElement('div'); face.className = 'ct-roll-face'; stage.appendChild(face); }
   box.append(head, stage, result, label);
   box.title = 'Click to dismiss';
   box.addEventListener('click', closeRollPopup);
   document.body.appendChild(box);
-  const spinMs = reduceMotion ? 0 : (kind === 'coin' ? 1500 : 1100);
+  const spinMs = reduceMotion ? 0 : (kind === 'coin' ? 1500 : kind === 'player' ? 0 : 1100);
   const reveal = () => {
     box.classList.add('revealed');
     result.textContent = finalText;
-    if (kind !== 'coin') face.textContent = finalText;
-    rollPopupTimers.push(setTimeout(() => { if (box.isConnected) { box.classList.add('is-leaving'); rollPopupTimers.push(setTimeout(closeRollPopup, 240)); } }, 3200));
+    if (kind === 'player') box.pickTiles.forEach((t, i) => { t.classList.remove('lit'); t.classList.toggle('winner', i === box.pickTarget); t.classList.toggle('dim', i !== box.pickTarget); });
+    else if (kind !== 'coin') face.textContent = finalText;
+    rollPopupTimers.push(setTimeout(() => { if (box.isConnected) { box.classList.add('is-leaving'); rollPopupTimers.push(setTimeout(closeRollPopup, 240)); } }, beta || kind === 'player' ? 4200 : 3200));
   };
+  if (kind === 'player') { // the highlight runs round the tiles, slowing down, and stops on the chosen player
+    const tiles = box.pickTiles, n = tiles.length;
+    if (reduceMotion || n < 2 || box.pickTarget < 0) { box.classList.add('no-motion'); reveal(); return; }
+    box.classList.add('spinning');
+    const start = rnd(n), steps = n * 3 + ((box.pickTarget - start + n) % n);
+    let i = 0;
+    const tick = () => {
+      if (!box.isConnected) return;
+      tiles.forEach((t, k) => t.classList.toggle('lit', k === (start + i) % n));
+      if (i >= steps) { box.classList.remove('spinning'); reveal(); return; }
+      const p = i / steps; i++;
+      rollPopupTimers.push(setTimeout(tick, 60 + 330 * p * p * p));
+    };
+    tick();
+    return;
+  }
   if (!spinMs) { box.classList.add('no-motion'); reveal(); return; }
   if (kind === 'coin') box.classList.add('spinning');
   else {
@@ -5715,28 +5744,38 @@ function renderOpenHand(info) {
   if (openHandDrag) return true; // never redraw under a card that is being dragged
   const m = S.me, hand = m.zones.hand, check = handCheckOn();
   const pending = openingPending(S.table), seats = S.table ? S.table.seats.filter(p => !S.table.out[p]) : [];
-  const sig = JSON.stringify([hand.map(c => c.iid), m.mull, info, check, pending, seats.length]);
-  if (box && sig === openHandSig) return true;
-  openHandSig = sig;
+  // Each part of the window is redrawn only when its own content changes. The cards are only dealt in again (with the little deal
+  // animation) when the hand really is a different set of cards: a mulligan or a new game. Another player joining or keeping their
+  // hand only changes the "players ready" line, and moving a card only changes the order.
   if (!box) {
     box = document.createElement('div');
     box.id = 'openHand'; box.className = 'open-hand';
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Opening hand');
+    box.innerHTML = '<div class="oh-panel"><div class="oh-head"></div><div class="oh-cards"></div><div class="oh-rest"></div></div>';
     game.appendChild(box);
     wireOpenHand(box);
+    openHandSig = '';
   }
-  const hc = check ? handCheck(hand, m.defs) : null;
-  const cardHTML = c => {
-    const d = m.defs[c.id] || {};
-    return `<div class="oh-card" data-oh-iid="${esc(c.iid)}" data-pvkeep title="Drag to move">${IMG_OK(d.img)
-      ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="oh-name"><b>${esc(dname(d))}</b><small>${esc(d.type || '')}</small></span>`}</div>`;
-  };
-  const others = seats.length > 1 ? `<span class="oh-roster">${seats.length - pending.length} of ${seats.length} players ready</span>` : '';
-  box.innerHTML = `<div class="oh-panel">
-    <div class="oh-head"><small>Opening hand · ${esc(openingModeName((S.table && S.table.openingMode) || 'london'))}</small><h2>Keep this hand?</h2>
-      <p>Drag cards to arrange them. Point at a card to read it.</p></div>
-    <div class="oh-cards" style="--n:${Math.max(1, hand.length)}">${hand.map(cardHTML).join('')}</div>
-    <div class="oh-check ${hc ? 'on tone-' + hc.tone : ''}">
+  const prev = openHandSig ? JSON.parse(openHandSig) : {};
+  const order = hand.map(c => c.iid).join(','), setKey = hand.map(c => c.iid).sort().join(',') + '|' + m.mull;
+  const mode = openingModeName((S.table && S.table.openingMode) || 'london');
+  const rest = JSON.stringify([m.mull, info, check, pending.length, seats.length, check ? order : '']);
+  if (prev.mode !== mode) box.querySelector('.oh-head').innerHTML = `<small>Opening hand · ${esc(mode)}</small><h2>Keep this hand?</h2><p>Drag cards to arrange them. Point at a card to read it.</p>`;
+  if (prev.order !== order || prev.setKey !== setKey) {
+    const cardHTML = c => {
+      const d = m.defs[c.id] || {};
+      return `<div class="oh-card" data-oh-iid="${esc(c.iid)}" data-pvkeep title="Drag to move">${IMG_OK(d.img)
+        ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="oh-name"><b>${esc(dname(d))}</b><small>${esc(d.type || '')}</small></span>`}</div>`;
+    };
+    const cards = box.querySelector('.oh-cards');
+    cards.classList.toggle('deal', prev.setKey !== setKey); // a new hand is dealt in; a moved card is not
+    cards.style.setProperty('--n', Math.max(1, hand.length));
+    cards.innerHTML = hand.map(cardHTML).join('');
+  }
+  if (prev.rest !== rest) {
+    const hc = check ? handCheck(hand, m.defs) : null;
+    const others = seats.length > 1 ? `<span class="oh-roster">${seats.length - pending.length} of ${seats.length} players ready</span>` : '';
+    box.querySelector('.oh-rest').innerHTML = `<div class="oh-check ${hc ? 'on tone-' + hc.tone : ''}">
       <button type="button" data-a="ohcheck" aria-pressed="${check}">${check ? 'Hide hand check' : '💡 Hand check'}</button>
       ${hc ? `<div class="oh-check-text"><b>${esc(hc.verdict)}</b><span>${esc(hc.facts.join(' · '))}</span><small>A hint only. It is your call.</small></div>` : '<span class="muted small">Not sure? Ask for a hint about this hand.</span>'}
     </div>
@@ -5744,8 +5783,9 @@ function renderOpenHand(info) {
       <button data-a="mull"${info.canMull ? '' : ' disabled'}>Mulligan (${m.mull}/${info.limit})</button>
       <button class="primary" data-a="keep"${info.landBlocked ? ' disabled' : ''}>${esc(info.keepLabel)}</button>
     </div>
-    <div class="oh-foot"><span>${esc(info.next)}</span>${others}<button type="button" class="oh-min" data-a="ohmin">Look at the table</button></div>
-  </div>`;
+    <div class="oh-foot"><span>${esc(info.next)}</span>${others}<button type="button" class="oh-min" data-a="ohmin">Look at the table</button></div>`;
+  }
+  openHandSig = JSON.stringify({ mode, order, setKey, rest });
   return true;
 }
 // Dragging a card left or right moves it; letting go saves the new order of your hand.
@@ -5775,7 +5815,7 @@ function wireOpenHand(box) {
     openHandDrag = null;
     if (!d.moved) return;
     const iid = d.card.dataset.ohIid, before = d.before;
-    openHandSig = ''; // redraw even if the order did not change, to put the card back
+    { const o = openHandSig ? JSON.parse(openHandSig) : {}; o.order = ''; openHandSig = JSON.stringify(o); } // redraw the cards even if the order did not change, to put the dragged card back
     act(() => {
       const hand = S.me.zones.hand, from = hand.findIndex(c => c.iid === iid);
       if (from < 0) return;

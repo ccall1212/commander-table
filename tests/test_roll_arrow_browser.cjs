@@ -99,6 +99,24 @@ const mkDeck = who => ({
     await dad.waitForFunction(() => document.querySelector('#rollPopup.is-player.revealed'), null, { timeout: 5000 });
     const pickLog = await dad.evaluate(() => CT.S.log.filter(e => /picked a random player/.test(e.text)).pop().text);
     await shot(dad, 'player'); assert.ok((await popupText(dad)).text.includes(pickLog.split(': ').pop()));
+    // The random-player pop-up shows a tile for every player at the table, and the chosen one is the highlighted winner (both looks)
+    assert.equal(await dad.locator('#rollPopup .ct-pick-tile').count(), 2, 'a tile for each of the two players');
+    assert.equal((await dad.locator('#rollPopup .ct-pick-tile.winner .ct-pick-name').innerText()).trim(), pickLog.split(': ').pop(), 'the winner tile is the player the log names');
+    assert.equal(await dad.locator('#rollPopup .ct-pick-tile.dim').count(), 1, 'the other player is dimmed');
+    await dad.locator('#rollPopup').click(); await dad.locator('#rollPopup').waitFor({ state: 'detached' });
+
+    // Beta look: a die shaped like the real thing; the normal look keeps the original pop-up
+    await dad.evaluate(() => CTPrefs.set('beta', true));
+    await diceItem(son, 'Roll d20');
+    await dad.locator('#rollPopup.beta.is-die.d20').waitFor();
+    // (The roller's commander portrait only shows for a player whose deck has a commander with artwork; these test decks have none, and test_stage_view_browser covers portraits.)
+    assert.match(await dad.locator('#rollPopup .ct-roll-face').evaluate(e => getComputedStyle(e).clipPath), /polygon/, 'Beta: a d20 is drawn as a many-sided shape');
+    await dad.locator('#rollPopup').click(); await dad.locator('#rollPopup').waitFor({ state: 'detached' });
+    await dad.evaluate(() => CTPrefs.set('beta', false));
+    await diceItem(son, 'Roll d20');
+    await dad.locator('#rollPopup.is-die').waitFor();
+    assert.equal(await dad.locator('#rollPopup.beta').count(), 0, 'normal look: the original pop-up');
+    assert.equal(await dad.locator('#rollPopup .pface').count(), 0);
 
     // The pop-up goes away by itself and on click.
     await dad.locator('#rollPopup').click(); await dad.locator('#rollPopup').waitFor({ state: 'detached' });
