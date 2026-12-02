@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.97.0] - 2026-12-02
+
+### Added
+- **Bolder Beta start screen.** With **Preferences → Beta look** on, the start screen becomes a hub: a large gold title over the moonlit ruins artwork, a tab bar (**▶ Play**, **✦ Your look**, **⚙ Preferences**) and frosted-glass panels. **Play** shows your name and deck on the left and a large Play panel on the right with a big **Host a game** button, the room code box with **Join**, and **Practice solo**. **Your look** shows the card backs and play-area backgrounds without the long scroll. The tab you picked is remembered while the page stays open, the arrow keys move between tabs, and it fits phone screens.
+- Nothing else changes: every button keeps working the same way, and with the normal look the start screen is the same single page as before.
+
 ## [0.96.0] - 2026-12-02
 
 ### Added
@@ -660,7 +666,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.96.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.97.0...HEAD
+[0.97.0]: https://github.com/ccall1212/commander-table/compare/v0.96.0...v0.97.0
 [0.96.0]: https://github.com/ccall1212/commander-table/compare/v0.95.2...v0.96.0
 [0.95.2]: https://github.com/ccall1212/commander-table/compare/v0.95.1...v0.95.2
 [0.95.1]: https://github.com/ccall1212/commander-table/compare/v0.94.0...v0.95.1

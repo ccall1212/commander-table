@@ -64,7 +64,7 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     assert.match(probe.tr, /^0s(, 0s)*$/, 'transitions are removed when animations are Off: ' + probe.tr);
 
     // Beta look is only a look: switch it back off from the panel
-    await page.locator('#prefsBtn').click();
+    await page.locator('.hub-prefs').click(); // with the Beta look the button lives in the new tab bar
     await dialog.waitFor();
     assert.equal(await dialog.locator('#ctPrefBeta').isChecked(), true, 'panel shows the saved Beta setting');
     assert.equal(await dialog.locator('input[name="ctAnim"][value="off"]').isChecked(), true, 'panel shows the saved Animations setting');

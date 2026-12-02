@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.96.0';
+const APP_VERSION = '0.97.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -7676,6 +7676,7 @@ function bindLobby() {
   };
   $('#soloBtn').onclick = () => begin('solo');
   $('#prefsBtn').onclick = openPreferences;
+  document.querySelectorAll('.hub-prefs').forEach(b => { b.onclick = openPreferences; });
   let joinStartPending = false;
   const joinGame = async () => {
     if (joinStartPending) return;
