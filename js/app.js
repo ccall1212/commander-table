@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.103.0';
+const APP_VERSION = '0.104.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1207,43 +1207,6 @@ function commanderArtOf(pid) {
   const arts = names.map(n => { const d = defs.find(x => x && (x.face || x.name) === n); return d ? artCropOf(d.img) : ''; }).filter(Boolean).slice(0, 2);
   return { arts, names };
 }
-// A short clash of swords for the versus intro, made with the browser's own sound generator (no sound file).
-// Two bright metallic "clinks" a moment apart, with a soft low thump underneath. Returns false when it stays silent
-// (switched off in Preferences, or the browser has no sound or has not been clicked yet).
-function playVersusSound() {
-  if (!(window.CTPrefs && CTPrefs.get().introSound)) return false;
-  prepareChatAudio();
-  const ctx = chatAudioContext;
-  if (!ctx || ctx.state !== 'running') return false;
-  try {
-    const now = ctx.currentTime, out = ctx.createGain();
-    out.gain.value = 0.16;
-    out.connect(ctx.destination);
-    const clink = (at, pitch) => {
-      // The strike: a very short burst of hiss through a high filter.
-      const len = Math.floor(ctx.sampleRate * 0.04), buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-      const hiss = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), hg = ctx.createGain();
-      hiss.buffer = buf; hp.type = 'highpass'; hp.frequency.value = 3500; hg.gain.value = 0.9;
-      hiss.connect(hp); hp.connect(hg); hg.connect(out); hiss.start(at);
-      // The ring: several high tones that are not in tune with each other, like struck steel, fading quickly.
-      [2093, 3136, 4410, 5274, 6870].forEach((f, i) => {
-        const osc = ctx.createOscillator(), g = ctx.createGain();
-        osc.type = 'sine'; osc.frequency.value = f * pitch;
-        g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(0.5 / (i + 1), at + 0.004);
-        g.gain.exponentialRampToValueAtTime(0.0001, at + 0.5 - i * 0.05);
-        osc.connect(g); g.connect(out); osc.start(at); osc.stop(at + 0.55);
-      });
-    };
-    clink(now + 0.02, 1); clink(now + 0.15, 1.12);
-    const thump = ctx.createOscillator(), tg = ctx.createGain();
-    thump.type = 'sine'; thump.frequency.setValueAtTime(90, now); thump.frequency.exponentialRampToValueAtTime(38, now + 0.5);
-    tg.gain.setValueAtTime(0.0001, now); tg.gain.exponentialRampToValueAtTime(1.4, now + 0.03); tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
-    thump.connect(tg); tg.connect(out); thump.start(now); thump.stop(now + 0.65);
-    return true;
-  } catch (e) { return false; } // sound is optional; never interrupt the game
-}
 function showVersusIntro(results, then) {
   const previous = $('#firstRollOverlay');
   if (previous) { (previous._ctRollIntervals || []).forEach(clearInterval); (previous._ctRollTimeouts || []).forEach(clearTimeout); previous.remove(); }
@@ -1275,7 +1238,6 @@ function showVersusIntro(results, then) {
   overlay.addEventListener('click', go);
   document.addEventListener('keydown', go, true);
   overlay._ctRollTimeouts.push(setTimeout(go, motionReduced() ? 2600 : 4200));
-  playVersusSound();
 }
 // Beta look: the player's commander artwork behind their die in the roll for first player.
 function rollTileArtHTML(pid) {
@@ -1401,14 +1363,14 @@ function showFirstRoll(msg) {
       if (won) won.classList.add('winner');
       if (name) { overlay.querySelector('.first-roll-title').textContent = `${name} goes first!`; overlay.querySelector('.first-roll-eyebrow').textContent = 'HIGHEST ROLL'; }
     };
-    if (reduceMotion) decide(); else overlay._ctRollTimeouts.push(setTimeout(decide, lastRevealAt + 450));
+    if (reduceMotion) decide(); else overlay._ctRollTimeouts.push(setTimeout(decide, lastRevealAt + 1800)); // everyone gets time to read every number before the winner is picked out
   }
   const dismiss = setTimeout(() => {
     if (!overlay.isConnected) return;
     overlay.classList.add('is-leaving');
     const remove = setTimeout(() => overlay.remove(), 240);
     overlay._ctRollTimeouts.push(remove);
-  }, (reduceMotion ? 0 : lastRevealAt) + (beta ? 3600 : 3000));
+  }, (reduceMotion ? 0 : lastRevealAt) + (beta ? 7200 : 3000));
   overlay._ctRollTimeouts.push(dismiss);
 }
 
@@ -2014,7 +1976,7 @@ function scheduleTurnNotice(pid, key) {
   const reducedMotion = motionReduced();
   const showWhenReady = () => {
     if (token !== turnNoticeToken) return;
-    if (document.querySelector('.first-roll-overlay') && Date.now() - waitStarted < 16000) { // long enough for the versus intro plus the roll
+    if (document.querySelector('.first-roll-overlay') && Date.now() - waitStarted < 24000) { // long enough for the versus intro plus the roll and the time the result stays up
       turnNoticeTimer = setTimeout(showWhenReady, 100);
       return;
     }
@@ -8502,7 +8464,7 @@ function boot() {
   if (sess) resume(sess); else showLobby();
 }
 // Expose a little for debugging from the console.
-window.CT = { S, act, render, dragState: () => drag, hostRecv, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted, playVersusSound };
+window.CT = { S, act, render, dragState: () => drag, hostRecv, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
 // ---- stay on one version -----------------------------------------------------------------------
 // GitHub Pages lets browsers reuse cached files for 10 minutes. index.html links every file with ?v=<version>
 // (tools/bump-version.py), so a new page never pulls old files. If this script and the page that loaded it

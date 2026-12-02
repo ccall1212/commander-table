@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.104.0] - 2026-12-02
+
+### Removed
+- **The versus intro sound** (and its switch in Preferences). The versus screen is now silent.
+
+### Changed
+- **The result of the dice roll stays up much longer** (Beta look). After the last die lands, everyone now has about two seconds to read every number before the winner is picked out, and the roll stays on screen for about seven more seconds (it used to be under four). The dice themselves tumble exactly as in 0.103.0.
+
 ## [0.103.0] - 2026-12-02
 
 ### Changed
@@ -726,7 +734,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.103.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.104.0...HEAD
+[0.104.0]: https://github.com/ccall1212/commander-table/compare/v0.103.0...v0.104.0
 [0.103.0]: https://github.com/ccall1212/commander-table/compare/v0.102.0...v0.103.0
 [0.102.0]: https://github.com/ccall1212/commander-table/compare/v0.101.0...v0.102.0
 [0.101.0]: https://github.com/ccall1212/commander-table/compare/v0.100.0...v0.101.0

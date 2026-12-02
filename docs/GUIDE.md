@@ -119,7 +119,7 @@ With the **Beta look** on, your opening hand is shown large in the middle of the
 - **Keep / Mulligan:** the same rules as the small bar, including choosing cards for the bottom.
 - **Look at the table** puts the window away; **Open hand window** in the small Opening hand bar brings it back.
 
-When the host starts the game, a **versus** screen shows every player's name, color and commander artwork for about four seconds, with a short clash-of-swords sound (switch it off in **Preferences → Animations → Versus intro sound**). Then each player's twenty-sided die rolls for who goes first. Click or press any key to skip the versus screen. It is not shown when **Animations** is Off.
+When the host starts the game, a **versus** screen shows every player's name, color and commander artwork for about four seconds. Then each player's twenty-sided die rolls for who goes first; the result stays up long enough to read every number. Click or press any key to skip the versus screen. It is not shown when **Animations** is Off.
 
 **Notices** (short messages such as a land's "As this enters…" reminder) appear at the top left of the table. Click the **✕** on a notice, or the notice itself, to close it.
 

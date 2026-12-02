@@ -112,9 +112,7 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     assert.equal(await son.locator('.versus-overlay').count(), 0, 'the normal look goes straight to the roll');
     await dad.waitForTimeout(3000);
     assert.equal(await versus.count(), 1, 'the intro stays up for more than three seconds when nobody skips it');
-    // The sword-clash sound follows the Preferences switch (nobody can hear it here; this only checks it runs and can be turned off)
-    const sound = await dad.evaluate(() => { const on = CT.playVersusSound(); CTPrefs.set('introSound', false); const off = CT.playVersusSound(); CTPrefs.set('introSound', true); return [typeof on, off]; });
-    assert.deepEqual(sound, ['boolean', false], 'the intro sound is silent when switched off');
+    assert.equal(await dad.evaluate(() => typeof CT.playVersusSound + typeof CTPrefs.get().introSound), 'undefinedundefined', 'the versus intro has no sound');
     await dad.keyboard.press('Space'); // skips the intro; must not also pass the turn
     await dad.locator('.first-roll-panel').waitFor();
     assert.equal(await dad.locator('.versus-overlay').count(), 0, 'a key press moves on to the roll');
