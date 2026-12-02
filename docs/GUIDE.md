@@ -36,6 +36,8 @@ Before starting a game, use **Your look** on the opening screen to choose from 1
 
 ## Pre-con decks (no deck yet?)
 
+With the **Beta look** on, **Browse pre-con decks…** opens a picture gallery instead of the dropdown: every deck with its commander artwork, grouped by set, with a search box. Point at a deck to see its commander card full size, and click a deck to add it.
+
 Under **Your deck** on the start screen, the **Choose a pre-con deck…** dropdown holds **every Commander pre-con deck from 2016 on** (158 decks), each complete with its 100 cards and commander. They are grouped by set and year, newest first, for example **Final Fantasy: 2025** holds its four decks. Pick one to add it to your saved decks (the game looks the cards up online, which takes a few seconds), or click **🎲 Surprise me** for a random one you haven't added yet. A ✓ marks the ones you already have. Each deck appears only once: Collector's Edition versions and reprints (such as the Commander Anthology decks) are left out because they have the same cards as the original.
 
 The new deck is selected for you, so you can go straight to **Host a game** or **Practice solo**. Picking a deck you already added just selects it, and deleting a pre-con deck lets you add it again later. They are normal saved decks: you can open them in the Deck Builder and change them.

@@ -70,7 +70,9 @@ const slug = s => 'mock-' + s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     await page.waitForSelector('#deckList .deck-row');
     let rows = await page.locator('#deckList .deck-row').allInnerTexts();
     assert.equal(rows.length, 1);
-    assert.match(rows[0].replace(/\s+/g, ' '), /Tidus, Yuna's Guardian.*Tidus, Yuna's Guardian · 100 cards/, 'saved with its commander and 100 cards: ' + rows[0]);
+    // The deck is named after its commander, so the commander's name appears once (not repeated under the title) with the card count.
+    assert.match(rows[0].replace(/\s+/g, ' '), /^Tidus, Yuna's Guardian 100 cards\b/, 'saved with its commander and 100 cards: ' + rows[0]);
+    assert.equal((await page.evaluate(() => Deck.list()[0].commanderNames)).join(), "Tidus, Yuna's Guardian", 'the commander is saved with the deck');
     assert.equal(await page.locator('#deckList .deck-row.sel').count(), 1, 'the new deck is selected');
     assert.ok(asked.includes("Tidus, Yuna's Guardian") && asked.includes('Sol Ring') && asked.includes('Sphere Grid'), 'the whole list is looked up');
     assert.equal(await have(), 1, 'a check mark on the added deck');
@@ -98,7 +100,8 @@ const slug = s => 'mock-' + s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     await pick('Frodo, Adventurous Hobbit + Sam, Loyal Attendant');
     await page.waitForFunction(n => document.querySelectorAll('#deckList .deck-row').length === n || /already in your decks/.test(document.body.innerText), K + 1).catch(() => {});
     const pair = (await page.locator('#deckList .deck-row', { hasText: 'Frodo' }).allInnerTexts())[0].replace(/\s+/g, ' ');
-    assert.match(pair, /Frodo, Adventurous Hobbit \+ Sam, Loyal Attendant · 100 cards/, 'a two-commander deck keeps both: ' + pair);
+    assert.match(pair, /^Frodo, Adventurous Hobbit \+ Sam, Loyal Attendant 100 cards\b/, 'a two-commander deck keeps both: ' + pair);
+    assert.equal(await page.evaluate(() => Deck.list().find(d => /Frodo/.test(d.name)).commanderNames.length), 2, 'both commanders are saved with the deck');
     const added = await page.locator('#deckList .deck-row').count();
     assert.equal(await have(), added, 'every saved pre-con is marked in the dropdown');
     // ---- Deleting a deck clears its check mark so it can be added again. ----

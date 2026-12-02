@@ -1936,3 +1936,90 @@ html.anim-minimal.look-beta #hostBtn:hover, html.anim-off.look-beta #hostBtn:hov
 }
 .dct { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 860px) { html.look-beta #secDeck, html.look-beta #secPlay, html.look-beta #secLook { padding-bottom: 34px; } }
+
+/* ---------- Beta look: dialogs, the Host / Join setup window, the color picker and the pre-con gallery ---------- */
+#readyBrowse, .ct-opening-art { display: none; }
+html.look-beta #readyBrowse { display: inline-block; }
+html.look-beta #readyDeckSelect { display: none; }
+
+html.look-beta .w-backdrop { background: rgba(4,6,10,.74); backdrop-filter: blur(5px); }
+html.look-beta .w-dialog { border-radius: 8px; border: 1px solid rgba(226,181,60,.45);
+  background: linear-gradient(180deg, rgba(226,181,60,.07), rgba(226,181,60,0) 90px), #0f131c;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 24px 70px rgba(0,0,0,.7), 0 0 90px rgba(226,181,60,.08); }
+html.look-beta .w-modal-head { border-bottom: 1px solid rgba(226,181,60,.28); }
+html.look-beta .w-modal-title { font: 700 19px/1.2 var(--hub-serif); letter-spacing: .04em; color: #f2ead2; }
+
+/* Host / Join setup */
+html.look-beta .w-dialog.ct-host-opening-dialog { width: min(700px, calc(100vw - 32px)); }
+html.look-beta .ct-host-opening-dialog .w-modal-body { padding: 20px 22px 22px; }
+html.look-beta .ct-host-opening-form { gap: 16px; }
+html.look-beta .entry-banner { height: 118px; margin: 0; }
+html.look-beta .ct-host-opening-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+html.look-beta .ct-host-opening-option { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+  padding: 20px 12px 14px; border-radius: 12px; border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.03);
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease, background .15s ease; }
+html.look-beta .ct-host-opening-option:hover { transform: translateY(-2px); border-color: rgba(226,181,60,.6); }
+html.look-beta .ct-host-opening-option input { position: absolute; opacity: 0; pointer-events: none; }
+html.look-beta .ct-host-opening-option:has(input:checked) { border-color: var(--accent); background: rgba(226,181,60,.1); box-shadow: 0 0 0 1px var(--accent), 0 0 26px rgba(226,181,60,.22); }
+html.look-beta .ct-host-opening-option:has(input:checked)::after { content: '✓'; position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #1a1405; background: var(--hub-gold); }
+html.look-beta .ct-host-opening-copy b { font: 700 15px/1.25 var(--hub-serif); letter-spacing: .02em; color: #f2ead2; }
+html.look-beta .ct-host-opening-copy span { line-height: 1.4; }
+/* A little fan of cards with the number of cards you start with. */
+html.look-beta .ct-opening-art { display: grid; place-items: center; position: relative; isolation: isolate; width: 46px; height: 62px; margin: 2px 0 4px; border-radius: 6px;
+  font: 700 20px/1 var(--hub-serif); color: #f6d981; border: 2px solid #d9a736; background: linear-gradient(160deg, #2c3656, #121724); box-shadow: 0 4px 12px rgba(0,0,0,.5); }
+html.look-beta .ct-opening-art::before, html.look-beta .ct-opening-art::after { content: ''; position: absolute; inset: -2px; z-index: -1; border-radius: 6px;
+  border: 2px solid #9a7a2c; background: linear-gradient(160deg, #222a44, #0e121c); transform-origin: 50% 110%; }
+html.look-beta .ct-opening-art::before { transform: rotate(-14deg); }
+html.look-beta .ct-opening-art::after { transform: rotate(14deg); }
+
+html.look-beta .ct-entry-auto-actions { gap: 10px; }
+html.look-beta .ct-entry-auto-actions legend { font: 700 16px/1.2 var(--hub-serif); letter-spacing: .03em; color: #f2ead2; margin-bottom: 10px; }
+html.look-beta .ct-entry-auto-actions label { flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 14px;
+  border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: rgba(255,255,255,.03); transition: border-color .15s ease, background .15s ease; }
+html.look-beta .ct-entry-auto-actions label:has(input:checked) { border-color: rgba(63,185,80,.65); background: rgba(63,185,80,.08); }
+html.look-beta .ct-entry-auto-actions input[type="checkbox"] { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 46px; height: 26px; margin: 0;
+  border-radius: 13px; background: #3a4150; cursor: pointer; transition: background .15s ease; }
+html.look-beta .ct-entry-auto-actions input[type="checkbox"]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #cfd5e0; transition: transform .15s ease; }
+html.look-beta .ct-entry-auto-actions input[type="checkbox"]:checked { background: var(--good); }
+html.look-beta .ct-entry-auto-actions input[type="checkbox"]:checked::after { transform: translateX(20px); background: #fff; }
+html.look-beta .ct-entry-auto-actions input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html.look-beta .ct-host-opening-actions button { min-height: 46px; padding: 0 22px; border-radius: 10px; }
+html.look-beta .ct-host-opening-actions button.primary { padding: 0 34px; font: 700 17px var(--hub-serif); letter-spacing: .05em; box-shadow: 0 6px 20px rgba(226,181,60,.28), inset 0 1px 0 rgba(255,255,255,.5); }
+@media (max-width: 620px) {
+  html.look-beta .ct-host-opening-options { grid-template-columns: minmax(0, 1fr); }
+  html.look-beta .ct-host-opening-option { flex-direction: row; text-align: left; padding: 12px 40px 12px 14px; }
+}
+
+/* Player color picker */
+html.look-beta .ct-player-color-option { border-radius: 12px; padding: 12px 14px; column-gap: 14px; background: rgba(255,255,255,.03); border-color: rgba(255,255,255,.12);
+  transition: transform .15s ease, border-color .15s ease; }
+html.look-beta .ct-player-color-option:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--accent); }
+html.look-beta .ct-player-color-swatch { width: 30px; height: 30px; box-shadow: 0 0 0 2px rgba(255,255,255,.22), 0 0 18px var(--pc), inset 0 2px 3px rgba(255,255,255,.45); }
+html.look-beta .ct-player-color-name { font-family: var(--hub-serif); font-size: 16px; letter-spacing: .03em; }
+
+/* Pre-con gallery */
+.w-dialog.w-precon-dialog { width: min(1120px, calc(100vw - 24px)); height: min(860px, calc(100vh - 24px)); }
+.precon-gallery { display: grid; gap: 14px; }
+.precon-tools { position: sticky; top: -16px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 0; background: #0f131c; }
+.precon-tools input { flex: 1 1 260px; min-width: 0; padding: 10px 12px; font-size: 15px; border-radius: 10px; }
+.precon-group h3 { margin: 6px 0 10px; font: 700 14px/1.2 var(--hub-serif, Georgia, serif); letter-spacing: .12em; text-transform: uppercase; color: #cdbb85;
+  display: flex; align-items: center; gap: 12px; }
+.precon-group h3::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(226,181,60,.4), transparent); }
+.precon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 8px; }
+.precon-tile { position: relative; display: block; height: 136px; padding: 0; overflow: hidden; text-align: left; white-space: normal; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.12); background: #0d1119; box-shadow: 0 6px 16px rgba(0,0,0,.4); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.precon-tile:hover:not(:disabled), .precon-tile:focus-visible { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 12px 26px rgba(0,0,0,.55); }
+.precon-tile .dart { position: absolute; inset: 0; display: flex; background: radial-gradient(circle at 30% 25%, #2f3a58, #10141e 72%); }
+.precon-tile .dart img { flex: 1; min-width: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+.precon-tile .dart img + img { border-left: 1px solid rgba(0,0,0,.6); }
+.precon-tile .dart img.failed { visibility: hidden; }
+.precon-tile::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(5,7,12,0) 26%, rgba(5,7,12,.92)); }
+.precon-tile .dtext { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 1; display: grid; gap: 2px; min-width: 0; }
+.precon-tile .dn { font: 700 16px/1.2 var(--hub-serif, Georgia, serif); color: #fff; text-shadow: 0 2px 8px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.precon-tile .dc { display: flex; align-items: center; gap: 8px; color: #d6d0bd; font-size: 12px; text-shadow: 0 1px 6px #000; min-width: 0; }
+.precon-have { position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #06210d;
+  background: linear-gradient(180deg, #7be495, #3fb950); border-radius: 999px; padding: 3px 10px; }
+html.anim-minimal .precon-tile:hover, html.anim-off .precon-tile:hover, html.anim-minimal .ct-host-opening-option:hover, html.anim-off .ct-host-opening-option:hover,
+html.anim-minimal .ct-player-color-option:hover, html.anim-off .ct-player-color-option:hover { transform: none !important; }

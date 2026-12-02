@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.99.0';
+const APP_VERSION = '0.100.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -6161,7 +6161,7 @@ function bindGame() {
   document.addEventListener('pointermove', e => {
     pvMouse = { x: e.clientX, y: e.clientY };
     // anything that isn't a card (board, hand, log reference, zone viewer tile) hides the preview
-    if (!(e.target.closest && e.target.closest('.card, .cref, [data-pvid], [data-iid]'))) hidePreview(); else placePv();
+    if (!(e.target.closest && e.target.closest('.card, .cref, [data-pvid], [data-iid], [data-pvkeep]'))) hidePreview(); else placePv(); // data-pvkeep: start screen deck tiles
   }, { passive: true });
   document.addEventListener('pointerdown', e => {
     if (S.touchMode && e.target.closest && e.target.closest('#pv')) return;
@@ -7578,7 +7578,7 @@ function artCropOf(url) {
 function deckTileHTML(d) {
   const arts = (d.commanderImgs || []).map(artCropOf).filter(Boolean).slice(0, 2);
   const art = arts.length ? arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>';
-  return `<div class="deck-row deck-tile ${d.id === selDeck ? 'sel' : ''}" data-deck="${esc(d.id)}">
+  return `<div class="deck-row deck-tile ${d.id === selDeck ? 'sel' : ''}" data-pvkeep data-deck="${esc(d.id)}">
       <span class="dart" aria-hidden="true">${art}</span>
       <input type="radio" name="deck" aria-label="${esc(d.name)}" ${d.id === selDeck ? 'checked' : ''}>
       <span class="dtext"><span class="dn">${esc(d.name)}</span><span class="dc"><span class="dct">${esc(deckSubtitle(d))}</span>${deckPipsHTML(d)}</span></span>
@@ -7643,6 +7643,63 @@ function renderReadyDecks() {
     `<optgroup label="${esc(g)}">${items.map(p => `<option value="${esc(p.id)}">${have.has(readySource(p)) ? '✓ ' : ''}${esc(p.name)}</option>`).join('')}</optgroup>`).join('');
   pick.value = '';
   box.querySelectorAll('button, select').forEach(b => { b.disabled = readyBusy; });
+}
+// The artwork address for a Scryfall card id (the pre-con list stores each commander's id).
+function artById(id) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(id || '')) ? `https://cards.scryfall.io/art_crop/front/${id[0]}/${id[1]}/${id}.jpg` : '';
+}
+// The full card picture address for a Scryfall card id.
+function cardImgById(id) { return artById(id).replace('/art_crop/', '/normal/'); }
+// Beta look: a picture gallery of every pre-con deck, grouped by set, with a search box. Pictures load only as they scroll into view.
+function showPreconGallery() {
+  const list = readyDecks(), have = savedReadySources(), groups = new Map();
+  list.forEach(p => { const g = p.group || 'More decks'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); });
+  const tile = p => {
+    const arts = (p.art || []).map(artById).filter(Boolean).slice(0, 2);
+    const gems = deckPipsHTML({ commanderNames: [p.name], ci: String(p.ci || '').split('') });
+    return `<button type="button" class="precon-tile" data-pvkeep data-precon="${esc(p.id)}" data-find="${esc(`${p.deck || ''} ${p.name} ${p.group || ''}`.toLowerCase())}">
+      <span class="dart" aria-hidden="true">${arts.length ? arts.map(u => `<img loading="lazy" decoding="async" alt="" src="${esc(u)}">`).join('') : '<i class="noart"></i>'}</span>
+      ${have.has(readySource(p)) ? '<span class="precon-have">✓ In your decks</span>' : ''}
+      <span class="dtext"><span class="dn">${esc(p.deck || p.name)}</span><span class="dc"><span class="dct">${esc(p.name)}</span>${gems}</span></span></button>`;
+  };
+  const m = UI.modal({ title: 'Pre-con decks', wide: true, className: 'w-precon-dialog', onClose: hidePreview, html: `<div class="precon-gallery">
+      <div class="precon-tools"><input type="search" id="preconFind" placeholder="Search by deck name, commander or set…" aria-label="Search pre-con decks" autocomplete="off">
+        <span class="muted small">${list.length} decks · click one to add it to your decks</span></div>
+      <div class="precon-groups">${[...groups].map(([g, items]) => `<section class="precon-group"><h3>${esc(g)}</h3><div class="precon-grid">${items.map(tile).join('')}</div></section>`).join('')}</div>
+      <p class="precon-none muted hidden">No pre-con deck matches that search.</p></div>` });
+  const el = m.el, find = el.querySelector('#preconFind');
+  find.addEventListener('input', () => {
+    const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    el.querySelectorAll('.precon-group').forEach(sec => {
+      let any = false;
+      sec.querySelectorAll('.precon-tile').forEach(t => { const ok = words.every(w => t.dataset.find.includes(w)); t.classList.toggle('hidden', !ok); if (ok) { any = true; shown++; } });
+      sec.classList.toggle('hidden', !any);
+    });
+    el.querySelector('.precon-none').classList.toggle('hidden', shown > 0);
+  });
+  el.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.classList.add('failed'); }, true); // a picture that will not load leaves a plain tile
+  // Pointing at a deck shows its commander card full size (both cards for two commanders), so you can read what it does.
+  el.addEventListener('mouseover', e => {
+    const t = e.target.closest('[data-precon]'); if (!t) return;
+    const p = list.find(x => x.id === t.dataset.precon), cards = ((p && p.art) || []).map(cardImgById).filter(Boolean);
+    if (cards.length) preview({ name: p.name, img: cards[0], imgBack: cards[1] || null });
+  });
+  el.addEventListener('mouseout', e => { const t = e.target.closest('[data-precon]'); if (t && !t.contains(e.relatedTarget)) hidePreview(); });
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-precon]'); if (!t) return;
+    hidePreview(); m.close(); addReadyDeck(t.dataset.precon);
+  });
+  find.focus();
+}
+// Beta look: a banner at the top of the Host / Join setup window showing who is sitting down with which deck.
+function entryBannerHTML(role) {
+  if (!(window.CTPrefs && CTPrefs.get().beta)) return '';
+  const d = Deck.list().find(x => x.id === selDeck); if (!d) return '';
+  const arts = (d.commanderImgs || []).map(artCropOf).filter(Boolean).slice(0, 2);
+  const line = role === 'host' ? 'Hosting a new room' : `Joining room ${$('#joinIn').value.trim().toUpperCase()}`;
+  return `<div class="hub-banner entry-banner"><div class="hub-banner-art" aria-hidden="true">${arts.length ? arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>'}</div>
+    <div class="hub-banner-text"><small>${esc(line)}</small><b>${esc($('#nameIn').value.trim())}</b><span><span class="dct">${esc(d.name)}</span>${deckPipsHTML(d)}</span></div></div>`;
 }
 async function addReadyDeck(id) {
   const p = readyDecks().find(x => x.id === id);
@@ -7710,6 +7767,7 @@ function bindLobby() {
       }
       return;
     }
+    hidePreview();
     const ren = e.target.closest('[data-rename]');
     if (ren) { e.stopPropagation(); renameDeck(ren.dataset.rename); return; }
     const row = e.target.closest('[data-deck]');
@@ -7718,11 +7776,19 @@ function bindLobby() {
       selDeck = row.dataset.deck; LS.set('ct.selDeck', selDeck); renderDeckList();
     }
   });
+  // Beta look: pointing at one of your deck tiles shows its commander card full size (both cards for two commanders).
+  $('#deckList').addEventListener('mouseover', e => {
+    const t = e.target.closest('.deck-tile'); if (!t || e.target.closest('.dtools')) return;
+    const d = Deck.get(t.dataset.deck), cards = ((d && d.commanders) || []).map(c => c.img).filter(IMG_OK);
+    if (cards.length) preview({ name: d.name, img: cards[0], imgBack: cards[1] || null });
+  });
+  $('#deckList').addEventListener('mouseout', e => { const t = e.target.closest('.deck-tile'); if (t && !t.contains(e.relatedTarget)) hidePreview(); });
   $('#importBtn').onclick = () => { $('#importBox').classList.remove('hidden'); $('#importBtn').classList.add('hidden'); $('#deckText').focus(); };
   $('#cancelImport').onclick = closeImport;
   $('#loadDeck').onclick = loadDeck;
   $('#readyDeckSelect').addEventListener('change', e => { const id = e.target.value; e.target.value = ''; if (id) addReadyDeck(id); });
   $('#readySurprise').onclick = surpriseReadyDeck;
+  $('#readyBrowse').onclick = showPreconGallery;
   // Saved as you type (not only when you leave the box), so closing the tab right after typing keeps the name.
   $('#nameIn').addEventListener('input', () => LS.set('ct.name', $('#nameIn').value.trim()));
   $('#nameIn').addEventListener('change', () => LS.set('ct.name', $('#nameIn').value.trim()));
@@ -7775,9 +7841,9 @@ function chooseHostOpeningMode() {
   if (hostOpeningPromptOpen) return Promise.resolve(null);
   hostOpeningPromptOpen = true;
   const options = [
-    ['london', 'London (7; first free)', 'Draw 7. First mulligan free; later mulligans cost one card each.'],
-    ['three-lands', 'At least 3 lands', 'Deal 7 with 3 lands if available. One mulligan.'],
-    ['ten-bottom-three', 'Draw 10, bottom 3', 'Draw 10 and bottom 3. One mulligan.']
+    ['london', 'London (7; first free)', 'Draw 7. First mulligan free; later mulligans cost one card each.', '7'],
+    ['three-lands', 'At least 3 lands', 'Deal 7 with 3 lands if available. One mulligan.', '3+'],
+    ['ten-bottom-three', 'Draw 10, bottom 3', 'Draw 10 and bottom 3. One mulligan.', '10']
   ];
   let done = false;
   let modal;
@@ -7788,10 +7854,11 @@ function chooseHostOpeningMode() {
     modal.close();
   };
   const saved = CTMulligan.normalizeMode(LS.get('ct.openingMode', 'london'));
-  const html = `<form class="ct-host-opening-form">
+  const html = `<form class="ct-host-opening-form">${entryBannerHTML('host')}
     <fieldset class="ct-host-opening-options" aria-label="Opening-hand rule">
-      ${options.map(([mode, label, hint]) => `<label class="ct-host-opening-option">
+      ${options.map(([mode, label, hint, art]) => `<label class="ct-host-opening-option">
         <input type="radio" name="host-opening-mode" value="${mode}"${mode === saved ? ' checked' : ''}>
+        <span class="ct-opening-art" aria-hidden="true">${art}</span>
         <span class="ct-host-opening-copy"><b>${label}</b><span>${hint}</span></span>
       </label>`).join('')}
     </fieldset>
@@ -7833,7 +7900,7 @@ function chooseJoinAutoActions() {
     modal = UI.modal({
       title: 'Choose your turn options',
       className: 'ct-host-opening-dialog',
-      html: `<form class="ct-host-opening-form">${autoActionChoices()}<div class="row ct-host-opening-actions"><button type="button" data-entry-cancel>Cancel</button><button type="submit" class="primary">Join game</button></div></form>`,
+      html: `<form class="ct-host-opening-form">${entryBannerHTML('client')}${autoActionChoices()}<div class="row ct-host-opening-actions"><button type="button" data-entry-cancel>Cancel</button><button type="submit" class="primary">Join game</button></div></form>`,
       onClose() { if (!done) { done = true; resolve(null); } }
     });
     const form = modal.el.querySelector('form');

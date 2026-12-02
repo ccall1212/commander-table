@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.100.0] - 2026-12-02
+
+### Added
+- **Pre-con decks with pictures (Beta look).** **Browse pre-con decks…** opens a gallery of every pre-con deck as a picture tile with its commander artwork, its real product name ("Landing Party", "Counter Blitz"), its commander and its color identity gems, grouped by set with a search box (deck name, commander or set). Click a tile to add the deck; decks you already have are marked **✓ In your decks**. Pictures load only as you scroll to them. The normal look keeps the dropdown.
+- **Point at a deck to read its commander.** Hovering a pre-con tile in the gallery, or one of your own deck tiles, shows the commander card full size (both cards for two commanders), so you can see what it does before choosing.
+- **A better-looking Host / Join setup window (Beta look).** It opens with a banner of your commander artwork ("Hosting a new room" or "Joining room ABCDE", your name and deck). The three opening-hand rules are picture cards side by side with a little fan of cards showing 7, 3+ or 10, and Auto-Draw and Auto Untap All are on/off switches.
+- **Dialogs match the Beta look:** gold-edged dark windows with engraved titles, and a color picker with larger glowing swatches.
+
+### Changed
+- The pre-con list now also stores each deck's product name, commander artwork id and color identity (`tools/build-precons.py`). The deck lists themselves are unchanged.
+
 ## [0.99.0] - 2026-12-02
 
 ### Added
@@ -690,7 +701,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.99.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.100.0...HEAD
+[0.100.0]: https://github.com/ccall1212/commander-table/compare/v0.99.0...v0.100.0
 [0.99.0]: https://github.com/ccall1212/commander-table/compare/v0.98.0...v0.99.0
 [0.98.0]: https://github.com/ccall1212/commander-table/compare/v0.97.0...v0.98.0
 [0.97.0]: https://github.com/ccall1212/commander-table/compare/v0.96.0...v0.97.0

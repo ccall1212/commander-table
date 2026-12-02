@@ -88,6 +88,36 @@ const deck = { id: 'd1', name: 'Hub deck', commanders: [
       assert.equal((await first.locator('.dct').textContent()).trim(), 'Partner One + Partner Two · 42 cards', tag + ': a renamed deck lists its commanders under the name');
       assert.equal((await page.locator('#hubDeckBanner b').textContent()).trim(), 'My Partner Pile');
 
+      // Pre-con gallery: every deck as a picture tile grouped by set, searchable; the plain dropdown is only for the normal look
+      assert.equal(await page.locator('#readyDeckSelect').isVisible(), false, tag + ': the dropdown gives way to the gallery button');
+      await page.locator('#readyBrowse').click();
+      const gallery = page.locator('.w-precon-dialog');
+      await gallery.waitFor();
+      const total = await page.evaluate(() => CTPrecons.length);
+      assert.equal(await gallery.locator('.precon-tile').count(), total, tag + ': one tile per pre-con deck');
+      assert.ok(await gallery.locator('.precon-tile img[loading="lazy"][src*="/art_crop/front/"]').count() >= total, tag + ': tiles use lazily loaded commander artwork');
+      if (size.width > 800) { // pointing at a deck shows its commander card full size (a mouse is needed, so desktop only)
+        await gallery.locator('.precon-tile').first().hover();
+        await page.locator('#pv:not(.hidden) img[src*="/normal/front/"]').waitFor();
+        const pv = await page.locator('#pv').boundingBox();
+        assert.ok(pv.width > 200 && pv.x >= 0 && pv.y >= 0 && pv.x + pv.width <= size.width + 1, tag + ': the commander card preview is on screen: ' + JSON.stringify(pv));
+        await page.mouse.move(5, 5);
+        await page.locator('#pv.hidden').waitFor({ state: 'attached' });
+      }
+      await gallery.locator('#preconFind').fill('final fantasy');
+      assert.equal(await gallery.locator('.precon-tile:not(.hidden)').count(), 4, tag + ': searching a set name narrows the list');
+      assert.equal(await gallery.locator('.precon-group:not(.hidden)').count(), 1);
+      await gallery.locator('#preconFind').fill('zzzz no such deck');
+      assert.equal(await gallery.locator('.precon-none').isVisible(), true, tag + ': an empty search says so');
+      await page.keyboard.press('Escape');
+      await gallery.waitFor({ state: 'detached' });
+
+      if (size.width > 800) { // the same for your own deck tiles
+        await page.locator('.deck-tile[data-deck="d1"]').hover({ position: { x: 30, y: 100 } });
+        assert.equal(await page.locator('#pv:not(.hidden) img').count(), 2, tag + ': a two-commander deck shows both commander cards');
+        await page.mouse.move(5, 5);
+      }
+
       // Nothing sideways on a phone
       const overflow = await page.evaluate(() => { const l = document.getElementById('lobby'); return l.scrollWidth - l.clientWidth; });
       assert.ok(overflow <= 1, `${tag}: start screen does not scroll sideways (${overflow}px)`);

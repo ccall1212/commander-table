@@ -1,23 +1,28 @@
-# Beta start screen redesign, deck rename (v0.99.0 test copy)
+# Pre-con gallery and the Host / Join setup window (v0.100.0 test copy)
 
-To check this copy, extract the ZIP and double-click **index.html**. It includes everything from v0.96.0 to v0.98.0. Nothing here needs a second player.
+To check this copy, extract the ZIP and double-click **index.html**. It includes everything from v0.96.0 to v0.99.0. Turn the new look on first: **⚙ Preferences → Beta look**.
 
-Turn the new look on first: **⚙ Preferences → Beta look**.
+## Pre-con decks with pictures
+1. On the **Play** tab, under your decks, click **Browse pre-con decks…**.
+2. A gallery opens: every pre-con as a picture tile (commander artwork, product name, commander, color gems), grouped by set, newest first.
+3. Type in the search box: a set ("final fantasy"), a commander ("atraxa") or a deck name. The list narrows as you type.
+   - **Point at a tile** (mouse): the commander card appears full size next to the pointer so you can read it; two commanders show both cards. Move away and it disappears. Your own deck tiles on the Play tab do the same.
+4. Click a tile: the window closes and the deck is added and selected (it needs the internet for a few seconds, as before). Open the gallery again: that deck now says **✓ In your decks**.
+5. Scroll the whole gallery once and tell me if any picture is missing or wrong.
+6. **🎲 Surprise me** still works. With the Beta look off, the old dropdown is still there.
 
-## What to look at
-1. **Top of the page:** a crest, the engraved gold title with a slow sheen, a tagline, and three small steps. A few embers drift slowly upward.
-2. **Backdrop:** it is the play-area background you chose. Go to **✦ Your look**, pick another background, and the start screen backdrop changes with it. Check that text is still easy to read on a bright one (Celestial Realm, Tranquil Shores).
-3. **Deck tiles:** commander artwork, deck name, color identity gems. **The commander's name should no longer appear twice.** A deck with its automatic name shows only "100 cards" under it.
-4. **Rename:** point at a tile and click **✎** (it is always visible on a touch screen). Type a name, press Enter. The tile and the banner update, and now the commander's name is listed under your new name. Reload: the name is kept. The normal look (Beta off) has the ✎ button on each deck row too.
-5. **Play panel:** a wide "You are playing" banner with the selected deck's commander art; click another tile and it changes. Then your name, **Host a game**, the room code with **Join** beside it, and **Practice solo**. Try all three.
-6. **Animations:** set Preferences → Animations to **Minimal** or **Off**: embers, sheen and hover lifts stop.
-7. Narrow window or phone: one column, no sideways scrolling.
-8. Beta look off: the original start screen is back.
-
-Tell me what you would change: too much or too little decoration, the crest, the tagline wording, colors, sizes.
+## Host / Join setup window
+1. Click **Host a game**. The window shows a banner with your commander art, "Hosting a new room", your name and deck.
+2. The three opening-hand rules are cards side by side; click each one (the gold check mark moves). Your last choice is remembered next time.
+3. **Auto-Draw** and **Auto Untap All** are switches. Turn one on, press **Continue**, and check in the game that it is on.
+4. The **player color** window that follows has bigger glowing swatches.
+5. From a second browser or private window, **Join** with the room code: the window says "Joining room ABCDE" with that player's deck art and the two switches.
+6. Other windows (Preferences, rename, confirmations) now have the same gold-edged style. Tell me if any window in the game looks wrong with it.
 
 ## Assistant verification
-- Browser test `test_start_hub_browser` (desktop and phone width): normal look unchanged plus rename button; Beta tabs; name box in the Play panel and saved as typed; deck tiles with cropped commander art (two for partners); an automatically named deck does not repeat the commander names; rename from the tile saves, trims spaces and then lists the commanders; the banner names the selected deck; gems; Preferences; Practice solo; no sideways scrolling; no page errors.
-- `test_prefs_browser`, all automatic unit checks, and a real two-player host / join / Start test with the Beta look on pass.
-- I looked at screenshots with real commander artwork (Atraxa, Lathril, Isshin, Rograkh + Silas Renn) at 1440 and 390 pixels wide, on a dark and a bright background.
-- **Not tested by an assistant:** your real screen and taste, iPad touch, real full-screen mode, a custom uploaded background as the backdrop.
+- `test_start_hub_browser` (desktop and phone): gallery has one tile per pre-con (158) with lazily loaded cropped artwork, search by set narrows to that set's four decks, an empty search says so; plus everything from v0.99.0.
+- Hovering a pre-con tile shows the full commander card on screen and hides again when the pointer leaves; a two-commander deck tile shows both cards (desktop width, real pointer movement in the test browser).
+- `test_precons` now also checks every pre-con has a product name, valid artwork id(s) and color identity; the 158 deck lists are byte-for-byte the same as before.
+- `test_host_opening_prompt_browser` (Host and Join windows, cancel, the four auto-action combinations, three opening rules, Sidebar and Grid) passes; a real two-player host / join / Start test with the Beta look on passes; `test_precons_browser`, `test_prefs_browser`, all unit checks pass.
+- I looked at screenshots of the Host window, the color picker and the gallery (first 22 decks with real artwork).
+- **Not tested by an assistant:** all 158 pictures (only the first 22 were looked at; the first deck's address was checked against Scryfall), adding a pre-con from the gallery against the real Scryfall service, iPad touch, in-game windows with the new dialog style (card viewer, token picker and so on).
