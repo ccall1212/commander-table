@@ -2038,13 +2038,15 @@ html.look-beta .ct-entry-auto-summary { border-radius: 12px; border-color: rgba(
 .open-hand { position: fixed; inset: 46px 0 0 0; z-index: 640; display: grid; place-items: center; padding: 14px; overflow: auto;
   background: radial-gradient(ellipse at 50% 30%, rgba(226,181,60,.1), transparent 60%), rgba(5,7,12,.86); backdrop-filter: blur(4px); }
 .oh-panel { width: min(1240px, 100%); display: grid; gap: 16px; justify-items: center; text-align: center; }
+.oh-rest { display: grid; gap: 16px; justify-items: center; width: 100%; }
 .oh-head small { font-size: 12px; text-transform: uppercase; letter-spacing: .18em; color: var(--accent); }
 .oh-head h2 { margin: 4px 0 2px; font: 700 clamp(26px, 3.4vw, 40px)/1.1 var(--hub-serif, Georgia, serif); letter-spacing: .04em; color: #f6edd0; text-shadow: 0 3px 14px #000; }
 .oh-head p { margin: 0; color: #b9b3a0; font-size: 13px; }
 .oh-cards { display: flex; justify-content: center; gap: clamp(4px, 1vw, 12px); width: 100%; padding: 16px 4px 6px; touch-action: pan-y; }
 .oh-card { position: relative; flex: 0 1 172px; min-width: 0; aspect-ratio: 5 / 7; border-radius: 4.75% / 3.5%; cursor: grab; user-select: none;
   background: linear-gradient(160deg, #2c3656, #121724); box-shadow: 0 10px 24px rgba(0,0,0,.6); transition: transform .16s ease, box-shadow .16s ease, margin .16s ease;
-  animation: oh-deal .42s cubic-bezier(.2,.9,.3,1.1) both; animation-delay: calc(var(--d, 0) * 55ms); }
+}
+.oh-cards.deal .oh-card { animation: oh-deal .42s cubic-bezier(.2,.9,.3,1.1) both; animation-delay: calc(var(--d, 0) * 55ms); } /* only a newly dealt hand flies in */
 .oh-card:nth-child(1) { --d: 0; } .oh-card:nth-child(2) { --d: 1; } .oh-card:nth-child(3) { --d: 2; } .oh-card:nth-child(4) { --d: 3; } .oh-card:nth-child(5) { --d: 4; }
 .oh-card:nth-child(6) { --d: 5; } .oh-card:nth-child(7) { --d: 6; } .oh-card:nth-child(8) { --d: 7; } .oh-card:nth-child(9) { --d: 8; } .oh-card:nth-child(10) { --d: 9; }
 @keyframes oh-deal { from { opacity: 0; transform: translateY(40px) rotate(-6deg) scale(.9); } to { opacity: 1; transform: none; } }

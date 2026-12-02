@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.111.0';
+const APP_VERSION = '0.111.1';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -5744,28 +5744,38 @@ function renderOpenHand(info) {
   if (openHandDrag) return true; // never redraw under a card that is being dragged
   const m = S.me, hand = m.zones.hand, check = handCheckOn();
   const pending = openingPending(S.table), seats = S.table ? S.table.seats.filter(p => !S.table.out[p]) : [];
-  const sig = JSON.stringify([hand.map(c => c.iid), m.mull, info, check, pending, seats.length]);
-  if (box && sig === openHandSig) return true;
-  openHandSig = sig;
+  // Each part of the window is redrawn only when its own content changes. The cards are only dealt in again (with the little deal
+  // animation) when the hand really is a different set of cards: a mulligan or a new game. Another player joining or keeping their
+  // hand only changes the "players ready" line, and moving a card only changes the order.
   if (!box) {
     box = document.createElement('div');
     box.id = 'openHand'; box.className = 'open-hand';
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Opening hand');
+    box.innerHTML = '<div class="oh-panel"><div class="oh-head"></div><div class="oh-cards"></div><div class="oh-rest"></div></div>';
     game.appendChild(box);
     wireOpenHand(box);
+    openHandSig = '';
   }
-  const hc = check ? handCheck(hand, m.defs) : null;
-  const cardHTML = c => {
-    const d = m.defs[c.id] || {};
-    return `<div class="oh-card" data-oh-iid="${esc(c.iid)}" data-pvkeep title="Drag to move">${IMG_OK(d.img)
-      ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="oh-name"><b>${esc(dname(d))}</b><small>${esc(d.type || '')}</small></span>`}</div>`;
-  };
-  const others = seats.length > 1 ? `<span class="oh-roster">${seats.length - pending.length} of ${seats.length} players ready</span>` : '';
-  box.innerHTML = `<div class="oh-panel">
-    <div class="oh-head"><small>Opening hand · ${esc(openingModeName((S.table && S.table.openingMode) || 'london'))}</small><h2>Keep this hand?</h2>
-      <p>Drag cards to arrange them. Point at a card to read it.</p></div>
-    <div class="oh-cards" style="--n:${Math.max(1, hand.length)}">${hand.map(cardHTML).join('')}</div>
-    <div class="oh-check ${hc ? 'on tone-' + hc.tone : ''}">
+  const prev = openHandSig ? JSON.parse(openHandSig) : {};
+  const order = hand.map(c => c.iid).join(','), setKey = hand.map(c => c.iid).sort().join(',') + '|' + m.mull;
+  const mode = openingModeName((S.table && S.table.openingMode) || 'london');
+  const rest = JSON.stringify([m.mull, info, check, pending.length, seats.length, check ? order : '']);
+  if (prev.mode !== mode) box.querySelector('.oh-head').innerHTML = `<small>Opening hand · ${esc(mode)}</small><h2>Keep this hand?</h2><p>Drag cards to arrange them. Point at a card to read it.</p>`;
+  if (prev.order !== order || prev.setKey !== setKey) {
+    const cardHTML = c => {
+      const d = m.defs[c.id] || {};
+      return `<div class="oh-card" data-oh-iid="${esc(c.iid)}" data-pvkeep title="Drag to move">${IMG_OK(d.img)
+        ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="oh-name"><b>${esc(dname(d))}</b><small>${esc(d.type || '')}</small></span>`}</div>`;
+    };
+    const cards = box.querySelector('.oh-cards');
+    cards.classList.toggle('deal', prev.setKey !== setKey); // a new hand is dealt in; a moved card is not
+    cards.style.setProperty('--n', Math.max(1, hand.length));
+    cards.innerHTML = hand.map(cardHTML).join('');
+  }
+  if (prev.rest !== rest) {
+    const hc = check ? handCheck(hand, m.defs) : null;
+    const others = seats.length > 1 ? `<span class="oh-roster">${seats.length - pending.length} of ${seats.length} players ready</span>` : '';
+    box.querySelector('.oh-rest').innerHTML = `<div class="oh-check ${hc ? 'on tone-' + hc.tone : ''}">
       <button type="button" data-a="ohcheck" aria-pressed="${check}">${check ? 'Hide hand check' : '💡 Hand check'}</button>
       ${hc ? `<div class="oh-check-text"><b>${esc(hc.verdict)}</b><span>${esc(hc.facts.join(' · '))}</span><small>A hint only. It is your call.</small></div>` : '<span class="muted small">Not sure? Ask for a hint about this hand.</span>'}
     </div>
@@ -5773,8 +5783,9 @@ function renderOpenHand(info) {
       <button data-a="mull"${info.canMull ? '' : ' disabled'}>Mulligan (${m.mull}/${info.limit})</button>
       <button class="primary" data-a="keep"${info.landBlocked ? ' disabled' : ''}>${esc(info.keepLabel)}</button>
     </div>
-    <div class="oh-foot"><span>${esc(info.next)}</span>${others}<button type="button" class="oh-min" data-a="ohmin">Look at the table</button></div>
-  </div>`;
+    <div class="oh-foot"><span>${esc(info.next)}</span>${others}<button type="button" class="oh-min" data-a="ohmin">Look at the table</button></div>`;
+  }
+  openHandSig = JSON.stringify({ mode, order, setKey, rest });
   return true;
 }
 // Dragging a card left or right moves it; letting go saves the new order of your hand.
@@ -5804,7 +5815,7 @@ function wireOpenHand(box) {
     openHandDrag = null;
     if (!d.moved) return;
     const iid = d.card.dataset.ohIid, before = d.before;
-    openHandSig = ''; // redraw even if the order did not change, to put the card back
+    { const o = openHandSig ? JSON.parse(openHandSig) : {}; o.order = ''; openHandSig = JSON.stringify(o); } // redraw the cards even if the order did not change, to put the dragged card back
     act(() => {
       const hand = S.me.zones.hand, from = hand.findIndex(c => c.iid === iid);
       if (from < 0) return;

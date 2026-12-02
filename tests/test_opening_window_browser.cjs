@@ -37,6 +37,9 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     const dad = await player('Dad', true);
     await dad.locator('#hostBtn').click(); await dad.getByRole('button', { name: 'Continue', exact: true }).click(); await pick(dad, 'gold');
     await dad.waitForFunction(() => CT.S.role === 'host' && CT.S.room && CT.S.table.colors[CT.S.pid]);
+    // Mark Dad's first card before anyone else arrives: the same card elements must still be there after Son joins (the hand is not dealt in again)
+    await dad.locator('#openHand .oh-card').first().waitFor();
+    await dad.evaluate(() => { document.querySelectorAll('#openHand .oh-card').forEach(c => { c.dataset.mark = 'same'; }); });
     const son = await player('Son', false);
     await son.locator('#joinIn').fill(await dad.evaluate(() => CT.S.room)); await son.locator('#joinBtn').click(); await pick(son, 'red');
     await son.waitForFunction(() => CT.S.table && CT.S.table.seats.includes(CT.S.pid));
@@ -49,6 +52,8 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     assert.equal(await dad.locator('#mullBar').isVisible(), false, 'the small bar is hidden while the window is open');
     assert.equal(await son.locator('#openHand').count(), 0, 'the normal look has no window');
     assert.equal(await son.locator('#mullBar').isVisible(), true, 'the normal look keeps the small bar');
+    await dad.waitForFunction(() => /of 2 players ready/.test(((document.querySelector('#openHand .oh-roster')) || {}).textContent || ''));
+    assert.equal(await dad.locator('#openHand .oh-card[data-mark="same"]').count(), 7, 'another player joining does not redraw or re-deal my hand; only the players-ready line changes');
     await dad.waitForFunction(() => /1 of 2|0 of 2/.test(((document.querySelector('#openHand .oh-roster')) || {}).textContent || ''));
 
     // Hand check: off until asked, then facts + opinion, remembered
@@ -81,6 +86,7 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     assert.deepEqual(await handIds(dad), [...before.slice(1), before[0]], 'the hand is in the new order');
     await dad.waitForFunction(id => { const c = document.querySelectorAll('#openHand .oh-card'); return c.length === 7 && c[6].dataset.ohIid === id && !c[6].classList.contains('dragging'); }, before[0]);
     assert.deepEqual(await win.locator('.oh-card').evaluateAll(els => els.map(e => e.dataset.ohIid)), [...before.slice(1), before[0]], 'the window shows the new order');
+    assert.equal(await dad.locator('#openHand .oh-cards.deal').count(), 0, 'moving a card does not replay the deal animation');
     assert.equal(await son.evaluate(() => Object.values(CT.S.players).find(p => p.name === 'Dad').hand), 7, 'the other player still only sees a hand of 7');
 
     // Look at the table, then reopen
@@ -93,6 +99,7 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     // Mulligan deals a new hand in the window; Keep closes it
     await win.locator('[data-a="mull"]').click();
     await dad.waitForFunction(() => CT.S.me.mull === 1);
+    await dad.locator('#openHand .oh-cards.deal').waitFor(); // a mulligan is a new hand, so it is dealt in
     await dad.waitForFunction(() => /Mulligan \(1\/7\)/.test(document.querySelector('#openHand [data-a="mull"]').textContent));
     assert.equal(await win.locator('.oh-card').count(), 7);
     await win.locator('[data-a="keep"]').click();

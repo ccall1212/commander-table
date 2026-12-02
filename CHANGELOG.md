@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.111.1] - 2026-12-02
+
+### Fixed
+- **Your opening hand no longer "reloads" when another player joins** (Beta look). The cards were never re-dealt, but the opening-hand window was redrawn from scratch, with its deal animation, every time someone joined or kept their hand, which looked like a new hand arriving. Now only the "players ready" line changes; your cards stay put. Moving a card no longer replays the deal animation either. A real new hand (a mulligan or a new game) is still dealt in.
+
 ## [0.111.0] - 2026-12-02
 
 ### Added
@@ -800,7 +805,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.111.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.111.1...HEAD
+[0.111.1]: https://github.com/ccall1212/commander-table/compare/v0.111.0...v0.111.1
 [0.111.0]: https://github.com/ccall1212/commander-table/compare/v0.110.0...v0.111.0
 [0.110.0]: https://github.com/ccall1212/commander-table/compare/v0.109.1...v0.110.0
 [0.109.1]: https://github.com/ccall1212/commander-table/compare/v0.109.0...v0.109.1
