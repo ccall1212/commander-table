@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.109.1';
+const APP_VERSION = '0.110.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -5319,6 +5319,7 @@ function renderTop() {
     const dnChip = dn ? ` <span class="ct-daynight ${dn.night ? 'night' : 'day'}" title="${esc(dn.mine ? 'You keep the Day / Night marker: click the sun or the moon on it to change it.' : pname(dn.pid) + ' keeps the Day / Night marker.')}">${dn.night ? '☾ Night' : '☀ Day'}</span>` : '';
     html = `${ruleControl}<span>Round <b>${T.turn}</b> · <b style="color:${colorOf(T.active)}">${esc(mine ? 'Your' : pname(T.active) + "'s")}</b> turn</span>${dnChip}`;
   }
+  if (T && T.started) html += defeatedChipsHTML();
   $('#turnBox').innerHTML = html;
   renderStartPrompt();
   refreshOpeningRoster();
@@ -5361,9 +5362,29 @@ function oppPids() {
   const rot = i >= 0 ? base.slice(i + 1).concat(base.slice(0, i)) : base;
   return rot.filter(p => p !== S.pid && S.players[p]);
 }
+// Opponents who are out of the game (conceded) give their space to the players still in it: their tile is left out of the table
+// and they appear as a small chip in the top bar instead. Clicking the chip shows their board large (they are then drawn again);
+// "Restore to game" in their right-click menu brings the tile back. Nothing is hidden when the Preferences switch is off, while
+// I am looking at that player's board, when nobody else is left (the game is over), or for a spectator.
+function hideDefeatedOn() { return !(window.CTPrefs && CTPrefs.get().hideOut === false); }
+function defeatedOppPids() {
+  const T = S.table, all = oppPids();
+  if (!T || !T.started || S.role === 'spectator' || !hideDefeatedOn()) return [];
+  const out = all.filter(p => T.out && T.out[p]);
+  return out.length && out.length < all.length ? out : [];
+}
+function shownOppPids() {
+  const gone = defeatedOppPids();
+  return gone.length ? oppPids().filter(p => !gone.includes(p) || p === S.focus) : oppPids();
+}
+function defeatedChipsHTML() {
+  const gone = defeatedOppPids();
+  if (!gone.length) return '';
+  return `<span class="outchips" aria-label="Players who are out">${gone.map(pid => `<button type="button" class="outchip${S.focus === pid ? ' on' : ''}" data-a="peekout" data-pid="${esc(pid)}" style="--pc:${esc(colorOf(pid))}" title="${esc(pname(pid))} is out of the game. Click to ${S.focus === pid ? 'go back to your board' : 'look at their board'}; right-click the name for options."><span class="outskull" aria-hidden="true">☠</span>${pfaceHTML(pid)}<span class="pname" data-phead="${esc(pid)}">${esc(pname(pid))}</span></button>`).join('')}</span>`;
+}
 function renderOpps(idx) {
   const box = $('#opps');
-  const pids = oppPids();
+  const pids = shownOppPids();
   const view = curView();
   if (S.focus && !pids.includes(S.focus)) S.focus = null;
   box.className = 'n' + pids.length;
@@ -6985,6 +7006,7 @@ function onButton(a, btn, e) {
     case 'keep': keepHand(); break;
     case 'mull': mulligan(); break;
     case 'viewrevhand': viewRevealedHand(btn.dataset.pid); break;
+    case 'peekout': toggleFocus(btn.dataset.pid); break;
     case 'ohmin': openHandMin = true; render(); break;
     case 'ohopen': openHandMin = false; render(); break;
     case 'ohcheck': LS.set('ct.handCheck', !handCheckOn()); render(); break;
@@ -7818,6 +7840,7 @@ function showLobby() {
   selDeck = LS.get('ct.selDeck', null);
   renderDeckList();
   if (window.CTPrefs) CTPrefs.onChange(() => renderDeckList()); // the deck list changes shape with the Beta look
+  if (window.CTPrefs) CTPrefs.onChange(() => { if (S.me && !$('#game').classList.contains('hidden')) render(); }); // a Preferences change shows on the table at once
   renderReadyDecks();
   $('#netWarn').classList.toggle('hidden', typeof Peer !== 'undefined');
   const inv = (new URLSearchParams(location.search).get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');

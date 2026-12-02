@@ -1,17 +1,23 @@
-# Stage view: revealed cards in the name bar (v0.109.1 test copy)
+# Defeated players collapse (v0.110.0 test copy)
 
-To check this copy, extract the ZIP and double-click **index.html**. It includes everything from v0.96.0 to v0.108.0. You need a second player (another browser or a private window), and both in the **Stage** layout helps.
+To check this copy, extract the ZIP and double-click **index.html**. It includes everything from v0.96.0 to v0.109.1. You need three players (three browsers or private windows) to see it properly.
 
-1. **Revealed top of Library.** As the second player, right-click your Library and choose to play with the top card revealed (or reveal the top card once). On the first player's screen, that opponent's bar now shows a **small card with a gold ring** beside the Library number. Point at it: the card shows full size. Stop revealing: the small card goes away.
-2. **Whole hand revealed.** As the second player: ☰ → My hand → **Reveal my hand to everyone**. On the first player's screen that opponent's hand count gets a gold highlight (no words). Click it: a window opens with every card of the hand; point at a card to read it. Close it with ✕ or Esc.
-3. **One card revealed.** Reveal a single card from your hand. The hand count gets the same gold highlight, and clicking it opens just that card.
-4. **Hand shared with one player.** ☰ → My hand → Share my hand with one player…: only that player's screen lights up and can open the hand.
-   - When nothing is being shown, the hand count is plain and clicking it does nothing.
-5. **Graveyard and Exile.** Put a card in each: their top card shows as a small card beside the number; clicking the number or picture still opens the pile.
-6. Sidebar and Grid: unchanged (they still use the strip under each board).
+1. Host a game with three players, keep hands, Start.
+2. One player opens **☰ → Concede game…** and confirms.
+3. On the other two screens:
+   - The conceded player's board disappears, and the remaining opponent's tile **grows** to fill the space (Sidebar column, Grid and Stage rows).
+   - A small **☠** chip with their name crossed through appears in the top bar, after "Round 1 · Alex's turn".
+4. Click the chip: their board shows large. Click it again: back to your board and their tile is put away again.
+5. Right-click the **name** on the chip: the usual player menu opens. Choose **Restore to game (undo concede)**: their tile comes back for everyone and the chip goes.
+6. **⚙ Preferences → Table → Hide defeated players**: switch it off and the old grayed-out tile returns (no chip); on again: it collapses.
+7. As the player who conceded: nothing is hidden on your own screen (you keep your board as before).
+8. With only two players, when one concedes the game is over: nothing is hidden (the victory screen still shows).
+9. Check Sidebar, Grid and Stage, and both looks (Beta look on and off).
+
+Not built: a "Mark X as out?" prompt when life reaches 0 or a commander deals 21. You have not said whether you want it, so conceding is still the only way a player goes out.
 
 ## Assistant verification
-- `test_stage_view_browser` (two players, real relay, both looks) now also checks: no card is shown while the Library top is hidden; when the opponent reveals it, a small card marked as revealed appears and it is the real top card; it disappears when hidden again. A hidden hand is not clickable; when the opponent reveals their hand the hand count is marked as revealed, clicking it opens a window titled as their revealed hand holding every card of that hand, it does not switch boards, no strip comes back, the bar is still one line, and it goes back to plain when they stop.
-- All unit checks and the opening-hand, Preferences, start screen and life-in-name-bar browser tests pass.
-- I looked at screenshots of a revealed Library top (with the full-size card on hover), a shown hand in the bar, and the window it opens. The first screenshot showed the hand chip reading "REVEALED SHOWN" and pushing the other numbers off the bar; Chris asked for no words at all, only the highlight; v0.109.1 does that and the test checks that the chip shows only the count and that every chip stays inside the bar.
-- **Not tested by an assistant:** a single revealed card and a privately shared hand in Stage (same code as the whole hand, but not run), the window updating if the hand changes while it is open (it shows the cards as they were when you clicked), and readability on your screen.
+- New three-player test `test_defeated_collapse_browser` (real relay): before anyone is out both opponents have tiles and there are no chips; after a concede both other players see only the remaining opponent's tile (about twice as tall) plus the chip for the conceded player, in Sidebar, Grid and Stage; clicking the chip shows that board large and clicking again returns; the Preferences switch off brings back a grayed-out tile and no chip, and is saved and accepted by the backup; Restore to game brings a normal tile back for everyone. No page errors.
+- I looked at screenshots of a four-player game after one concede in Sidebar and Stage.
+- All unit checks and the Stage, Preferences, victory and concede-clear browser tests pass.
+- **Not tested by an assistant:** four-player Grid after a concede, a spectator, the table with several people out, and the iPad.

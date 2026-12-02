@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.110.0] - 2026-12-02
+
+### Added
+- **Defeated players give up their space.** When a player concedes (is out of the game), their board is put away so the players still in the game get the room: in Sidebar the remaining opponents' tiles grow to fill the column, in Grid and Stage the remaining tiles spread out. The player who is out stays in the top bar as a small **☠** chip with their name crossed through.
+  - **Click the chip** to look at their board large (for example to check what they had); click it again to go back.
+  - **Right-click** the name on the chip for the usual player menu, including **Restore to game (undo concede)**, which brings their tile back for everyone.
+  - If you are the one who is out, or only one player is left, nothing is hidden.
+  - **Preferences → Table → Hide defeated players** (on by default) turns this off, and the old grayed-out tile stays in place. It works with the normal look and the Beta look, and the choice is kept in the backup.
+
 ## [0.109.1] - 2026-12-02
 
 ### Fixed
@@ -785,7 +794,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.109.1...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.110.0...HEAD
+[0.110.0]: https://github.com/ccall1212/commander-table/compare/v0.109.1...v0.110.0
 [0.109.1]: https://github.com/ccall1212/commander-table/compare/v0.109.0...v0.109.1
 [0.109.0]: https://github.com/ccall1212/commander-table/compare/v0.108.0...v0.109.0
 [0.108.0]: https://github.com/ccall1212/commander-table/compare/v0.107.0...v0.108.0

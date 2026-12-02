@@ -2351,3 +2351,13 @@ body.view-stage #myBar .pname { flex: 1 1 auto; }
 #table.view-stage .opp.tile .hzones .oz { font-size: 12px; gap: 2px; }
 #table.view-stage .opp.tile .hzones .zic { width: 13px; height: 13px; }
 #table.view-stage .opp.tile .ohead { padding: 4px 6px; }
+
+/* Players who are out of the game: small chips in the top bar (their tiles are put away so the others get the room). */
+.outchips { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; }
+.outchip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 7px; border-radius: 999px; font: 600 12px/1.3 system-ui, sans-serif; letter-spacing: 0;
+  color: var(--muted); background: rgba(0,0,0,.35); border: 1px solid color-mix(in srgb, var(--pc, #888) 45%, var(--border)); }
+.outchip .pname { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.35); font-weight: 600; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+.outchip .outskull { color: #c9c2ae; }
+.outchip .pface { width: 18px; height: 18px; filter: grayscale(.8); }
+.outchip:hover:not(:disabled), .outchip.on { color: var(--text); border-color: var(--pc, var(--accent)); }
+.outchip.on { box-shadow: 0 0 0 1px var(--pc, var(--accent)); }

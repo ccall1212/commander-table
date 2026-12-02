@@ -11,6 +11,7 @@
   'use strict';
   const BETA_KEY = 'ct.betaLook';
   const ANIM_KEY = 'ct.animations';
+  const HIDEOUT_KEY = 'ct.hideOut'; // collapse players who are out of the game (on unless switched off)
   const ENTRY_KEY = 'ct.entryAuto'; // what to do with Auto-Draw / Auto Untap All when hosting or joining, and whether to ask
   const ANIMATIONS = [
     { id: 'full', name: 'Full', note: 'All the movement: cards flying to your hand, shuffles, dice, coins and celebrations.' },
@@ -18,7 +19,7 @@
     { id: 'off', name: 'Off', note: 'Nothing moves. Changes happen instantly. Good for slower computers.' }
   ];
   const ANIMATION_IDS = ANIMATIONS.map(a => a.id);
-  const state = { beta: false, animations: 'full', entry: { autoDraw: false, autoUntap: false, skip: false } };
+  const state = { beta: false, animations: 'full', hideOut: true, entry: { autoDraw: false, autoUntap: false, skip: false } };
   const listeners = [];
 
   function read(key, fallback) {
@@ -37,6 +38,7 @@
     state.beta = read(BETA_KEY, false) === true;
     state.animations = cleanAnimations(read(ANIM_KEY, 'full'));
     state.entry = cleanEntry(read(ENTRY_KEY, null));
+    state.hideOut = read(HIDEOUT_KEY, true) !== false;
   }
 
   // Puts the saved choices on the page as classes the style sheet understands.
@@ -48,10 +50,11 @@
     listeners.forEach(fn => { try { fn(get()); } catch (_) { /* a broken listener must not stop the others */ } });
   }
 
-  function get() { return { beta: state.beta, animations: state.animations, entry: { ...state.entry } }; }
+  function get() { return { beta: state.beta, animations: state.animations, hideOut: state.hideOut, entry: { ...state.entry } }; }
   function set(key, value) {
     if (key === 'beta') { state.beta = value === true; write(BETA_KEY, state.beta); }
     else if (key === 'animations') { state.animations = cleanAnimations(value); write(ANIM_KEY, state.animations); }
+    else if (key === 'hideOut') { state.hideOut = value !== false; write(HIDEOUT_KEY, state.hideOut); }
     else if (key === 'entry') { state.entry = cleanEntry({ ...state.entry, ...value }); write(ENTRY_KEY, state.entry); }
     else return false;
     apply();
@@ -101,6 +104,11 @@
           <p class="pref-note">Your computer's own "reduce motion" setting is always respected, even on Full.</p>
         </section>
         <section class="pref-group">
+          <h3>Table</h3>
+          <label class="pref-row"><span><b>Hide defeated players</b><small>When a player is out of the game, their board is put away so the players still in get the room. They stay as a small ☠ chip in the top bar; click it to look at their board.</small></span>
+            <span class="tgl"><input type="checkbox" id="ctPrefHideOut"${cur.hideOut ? ' checked' : ''} aria-label="Hide defeated players"><span></span></span></label>
+        </section>
+        <section class="pref-group">
           <h3>When I host or join a game</h3>
           <label class="pref-row"><span><b>Auto-Draw</b><small>Draw a card at the start of your turn.</small></span>
             <span class="tgl"><input type="checkbox" data-pref-entry="autoDraw"${cur.entry.autoDraw ? ' checked' : ''} aria-label="Auto-Draw"><span></span></span></label>
@@ -121,6 +129,7 @@
 
     const el = m.el;
     el.querySelector('#ctPrefBeta').addEventListener('change', e => set('beta', e.target.checked));
+    el.querySelector('#ctPrefHideOut').addEventListener('change', e => set('hideOut', e.target.checked));
     el.querySelectorAll('[data-pref-entry]').forEach(box => box.addEventListener('change', () => set('entry', { [box.dataset.prefEntry]: box.checked })));
     el.querySelectorAll('input[name="ctAnim"]').forEach(r => r.addEventListener('change', e => { if (e.target.checked) set('animations', e.target.value); }));
     el.querySelectorAll('[data-pref-extra]').forEach(b => b.addEventListener('click', () => {

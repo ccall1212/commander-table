@@ -125,6 +125,10 @@ When the host starts the game, a **versus** screen shows every player's name, co
 
 **Notices** (short messages such as a land's "As this enters…" reminder) appear at the top left of the table. Click the **✕** on a notice, or the notice itself, to close it.
 
+### Players who are out of the game
+
+When a player concedes, their board is put away so the players still in the game get the room, and they stay in the top bar as a small ☠ chip with their name crossed through. Click the chip to look at their board (click it again to go back); right-click the name for the player menu, including **Restore to game (undo concede)**. If you are the one who is out, or only one player is left, nothing is hidden. Turn this off in **Preferences → Table → Hide defeated players** to keep the old grayed-out tile.
+
 ### The table with the Beta look
 
 Inside a game the Beta look keeps everything where it is and changes how it is drawn. The top bar is simpler: **Log**, **Chat**, **Dice** and **Undo** are icon buttons (point at one to see its name), "Connected" is a green dot, and the **Auto-Draw / Auto-Untap** switches are in **☰ → On my turn** instead of the top bar. Zones, piles, life totals, the log and menus use the same gold lettering and frames as the start screen. Each player's name has a small portrait of their commander, and the board of the player whose turn it is glows gold. Commander damage is shown beside a life total as one small commander portrait per commander with the amount next to it.

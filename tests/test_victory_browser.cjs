@@ -104,6 +104,7 @@ const mkDeck = who => ({
     assert.ok(dim.length >= 1 && dim.every(f => f === 'none'), 'other players\' boards are not dimmed for the player who conceded: ' + dim);
     assert.notEqual(await son.evaluate(() => getComputedStyle(document.querySelector('#myBf .board')).filter), 'none', 'but their own board is dark');
     for (const pg of [dad, mom]) {
+      await pg.evaluate(() => CTPrefs.set('hideOut', false)); // v0.110.0 puts a defeated player's tile away by default; this checks the older grayed-out tile that the switch keeps
       await pg.waitForFunction(p => document.querySelector(`.opp.tile[data-opp="${p}"].out`), sonPid);
       assert.equal(await skull(pg, `.opp.tile[data-opp="${sonPid}"].out .obf`), true, 'the others see a skull over the board of the player who conceded');
     }
