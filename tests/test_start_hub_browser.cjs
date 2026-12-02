@@ -29,6 +29,7 @@ const deck = { id: 'd1', name: 'Hub deck', commanders: [
       for (const id of ['secName', 'secDeck', 'secPlay', 'secLook']) assert.equal(await shown(id), true, `${tag} normal look shows ${id}`);
       assert.equal(await shown('lobNav'), false, tag + ': no tab bar in the normal look');
       assert.equal(await page.locator('#prefsBtn').isVisible(), true);
+      assert.equal(await page.locator('.deck-row [data-rename]').first().isVisible(), true, tag + ': the normal look has a rename button on each deck too');
 
       // Beta look: tabs
       await page.evaluate(() => CTPrefs.set('beta', true));
@@ -66,6 +67,26 @@ const deck = { id: 'd1', name: 'Hub deck', commanders: [
       assert.equal(await page.locator('.deck-tile.sel').count(), 1, tag + ': one deck is marked as the one you will play');
       await page.locator('.deck-tile').nth(1).click();
       assert.equal(await page.evaluate(() => CT.S && document.querySelector('.deck-tile.sel').dataset.deck), await page.evaluate(() => localStorage.getItem('ct.selDeck').replace(/"/g, '')), tag + ': clicking a tile selects that deck');
+
+      // A deck still named after its commanders does not repeat their names under the title; the Play panel shows the deck you will play
+      await page.evaluate(() => { const all = JSON.parse(localStorage.getItem('ct.decks.v1')); all[0].name = 'Partner One + Partner Two'; localStorage.setItem('ct.decks.v1', JSON.stringify(all)); localStorage.setItem('ct.selDeck', '"d1"'); });
+      await page.reload();
+      const first = page.locator('.deck-tile[data-deck="d1"]');
+      assert.equal((await first.locator('.dn').textContent()).trim(), 'Partner One + Partner Two');
+      assert.equal((await first.locator('.dct').textContent()).trim(), '42 cards', tag + ': the commander names are not shown a second time');
+      assert.equal(await first.locator('.ci-gem').count(), 1, tag + ': a colorless commander pair shows one gray gem');
+      assert.equal((await page.locator('#hubDeckBanner b').textContent()).trim(), 'Partner One + Partner Two', tag + ': the Play panel names the deck you will play');
+
+      // Rename from the tile: the new name is saved and now the commanders are listed under it
+      await first.hover();
+      await first.locator('[data-rename]').click({ force: true });
+      const box = page.locator('.w-dialog input').last();
+      await box.fill('  My   Partner Pile  ');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => { const t = document.querySelector('.deck-tile[data-deck="d1"] .dn'); return t && t.textContent.trim() === 'My Partner Pile'; });
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('ct.decks.v1')).find(d => d.id === 'd1').name), 'My Partner Pile', tag + ': the new deck name is saved');
+      assert.equal((await first.locator('.dct').textContent()).trim(), 'Partner One + Partner Two · 42 cards', tag + ': a renamed deck lists its commanders under the name');
+      assert.equal((await page.locator('#hubDeckBanner b').textContent()).trim(), 'My Partner Pile');
 
       // Nothing sideways on a phone
       const overflow = await page.evaluate(() => { const l = document.getElementById('lobby'); return l.scrollWidth - l.clientWidth; });

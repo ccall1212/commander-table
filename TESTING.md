@@ -1,26 +1,23 @@
-# Beta start screen, deck tiles + Preferences (v0.98.0 test copy)
+# Beta start screen redesign, deck rename (v0.99.0 test copy)
 
-To check this copy, extract the ZIP and double-click **index.html**. This copy includes everything from v0.96.0 and v0.97.0 as well. Nothing here needs a second player.
+To check this copy, extract the ZIP and double-click **index.html**. It includes everything from v0.96.0 to v0.98.0. Nothing here needs a second player.
 
-## The new start screen
-1. On the start screen click **⚙ Preferences**, switch **Beta look** on, and close the window.
-2. You should see a large gold title over the moonlit ruins, and a tab bar: **▶ Play**, **✦ Your look**, **⚙ Preferences**.
-3. **Play** tab: your decks on the left as picture tiles showing each commander's artwork (two commanders share a tile; the deck you will play says **✓ Playing this**; click a tile to pick it; point at it to see the ✕ to delete). On the right is the Play panel: your name first, then **Host a game**, the room code box with **Join**, and **Practice solo**. Check they all still work (try Practice solo, then leave the game and come back).
-   - **Name:** type your name, then close the tab without clicking anywhere and reopen the game: it should still be there.
-   - A deck with no commander picked shows a plain dark tile; add a commander in the Deck Builder and the artwork appears.
-   - The artwork comes from Scryfall (it needs the internet); with no connection the tile just stays plain.
-4. **Your look** tab: card backs and play-area backgrounds. Pick one; it works as before.
-5. Reload the page: the tab you were on is remembered. Use the left/right arrow keys on the tab bar to switch.
-6. Make the window narrow (or open it on a phone/iPad): everything stacks in one column with no sideways scrolling.
-7. Switch Beta look off: the original single-page start screen comes back.
+Turn the new look on first: **⚙ Preferences → Beta look**.
 
-Tell me what you would change: bolder or calmer, different colors, different background artwork, tab names, which things should be bigger.
+## What to look at
+1. **Top of the page:** a crest, the engraved gold title with a slow sheen, a tagline, and three small steps. A few embers drift slowly upward.
+2. **Backdrop:** it is the play-area background you chose. Go to **✦ Your look**, pick another background, and the start screen backdrop changes with it. Check that text is still easy to read on a bright one (Celestial Realm, Tranquil Shores).
+3. **Deck tiles:** commander artwork, deck name, color identity gems. **The commander's name should no longer appear twice.** A deck with its automatic name shows only "100 cards" under it.
+4. **Rename:** point at a tile and click **✎** (it is always visible on a touch screen). Type a name, press Enter. The tile and the banner update, and now the commander's name is listed under your new name. Reload: the name is kept. The normal look (Beta off) has the ✎ button on each deck row too.
+5. **Play panel:** a wide "You are playing" banner with the selected deck's commander art; click another tile and it changes. Then your name, **Host a game**, the room code with **Join** beside it, and **Practice solo**. Try all three.
+6. **Animations:** set Preferences → Animations to **Minimal** or **Off**: embers, sheen and hover lifts stop.
+7. Narrow window or phone: one column, no sideways scrolling.
+8. Beta look off: the original start screen is back.
 
-## Preferences (from v0.96.0)
-Animations Full / Minimal / Off, Full screen, and the Beta look switch (see the guide). In a game: ☰ → Display & layout → Preferences….
+Tell me what you would change: too much or too little decoration, the crest, the tagline wording, colors, sizes.
 
 ## Assistant verification
-- Browser tests `test_start_hub_browser` (normal look unchanged; Beta tabs show and hide the right sections; name box inside the Play panel and saved as typed, still there after reload; deck tiles use the commander's cropped artwork, two for partners, clicking selects; tab remembered after reload; arrow keys; Preferences opens; Practice solo starts a game; desktop and phone width, no sideways scrolling) and `test_prefs_browser` pass; no page errors.
-- All automatic unit checks pass.
-- I looked at screenshots at 1366 and 390 pixels wide (artwork in the screenshot was stand-in colored pictures, because the test browser cannot show real Scryfall art; real artwork on the live-style page is for you to judge).
-- **Not tested by an assistant:** how it looks on your real screen and your taste; hosting and joining a real game with the Beta look on (Host and Join use the same buttons as before, only restyled); iPad touch.
+- Browser test `test_start_hub_browser` (desktop and phone width): normal look unchanged plus rename button; Beta tabs; name box in the Play panel and saved as typed; deck tiles with cropped commander art (two for partners); an automatically named deck does not repeat the commander names; rename from the tile saves, trims spaces and then lists the commanders; the banner names the selected deck; gems; Preferences; Practice solo; no sideways scrolling; no page errors.
+- `test_prefs_browser`, all automatic unit checks, and a real two-player host / join / Start test with the Beta look on pass.
+- I looked at screenshots with real commander artwork (Atraxa, Lathril, Isshin, Rograkh + Silas Renn) at 1440 and 390 pixels wide, on a dark and a bright background.
+- **Not tested by an assistant:** your real screen and taste, iPad touch, real full-screen mode, a custom uploaded background as the backdrop.

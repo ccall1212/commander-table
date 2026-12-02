@@ -44,6 +44,8 @@ Want something else? The links under Your deck go to **[Moxfield](https://moxfie
 
 ## Importing your deck
 
+To **rename a deck**, click the **✎** button on it on the start screen, type the new name and press Enter.
+
 1. Export your deck:
    - **Moxfield:** More, then Export, then "Copy Plain Text" (or "Copy for MTGA")
    - **Archidekt:** Export, then "Copy to clipboard"
@@ -99,7 +101,7 @@ On an iPad or phone, open the top-right **☰** menu → **Display & layout** an
 
 Click **⚙ Preferences** on the start screen, or open ☰ → **Display & layout → Preferences…** in a game. These settings only change what you see, are saved in this browser, and are never sent to other players.
 
-- **Beta look:** turns on the new look while it is being built. More screens get it in later versions. Switch it off to go back to the normal look. On the start screen it adds a tab bar: **Play** (your decks shown as tiles with their commander artwork, and a Play panel with your name and the big Host / Join / Practice buttons) and **Your look** (card backs and backgrounds), plus a **Preferences** button.
+- **Beta look:** turns on the new look while it is being built. More screens get it in later versions. Switch it off to go back to the normal look. On the start screen it adds a tab bar: **Play** (your decks shown as tiles with their commander artwork, and a Play panel with your name and the big Host / Join / Practice buttons) and **Your look** (card backs and backgrounds), plus a **Preferences** button. The backdrop is the play-area background you chose, and the Play panel shows the deck you are about to play.
 - **Animations:** **Full** (everything moves), **Minimal** (no cards flying across the table and nothing that keeps looping) or **Off** (nothing moves; changes are instant, good for slower computers). Alert banners such as "In response!" still appear on every setting.
 - **Full screen:** hides the browser bars to leave more room for the table. Press **Esc** (or use the button again) to leave. The **F11** key does the same in most browsers.
 - In a game, the panel also has a button to the **Display settings** (magnifier and hand size).

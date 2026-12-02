@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.99.0] - 2026-12-02
+
+### Added
+- **Rename a deck from the start screen.** Each deck has a **✎** button (on the tile with the Beta look, on the row with the normal look). Type the new name and press Enter; the cards are not touched.
+- **A richer Beta start screen.** A crest above an engraved gold title with a slow sheen, a tagline, and three small "how it works" steps. The backdrop is now **the play-area background you chose** in Your look (darkened so text stays readable), with a few slow drifting embers. Panels have gold corner flourishes.
+- **"You are playing" banner.** The Play panel shows the deck you are about to play as a wide banner of its commander artwork, with the deck name, card count and color identity gems.
+- **Color identity gems** on every deck tile (white, blue, black, red, green; gray for colorless).
+- The Play panel buttons say what they do ("Open a room and send your friends the code", "Try a deck by yourself, no room needed"), and the room code box and **Join** sit side by side.
+- Embers, the title sheen, the entrance fade and the hover lifts all stop when **Animations** is Minimal or Off, or when your computer asks for reduced motion.
+
+### Fixed
+- **The commander's name no longer shows twice on a deck.** A deck that still has its automatic name (its commander's name) now shows only the card count underneath; once you rename it, the commander is listed under your name for it.
+
 ## [0.98.0] - 2026-12-02
 
 ### Added
@@ -677,7 +690,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.98.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.99.0...HEAD
+[0.99.0]: https://github.com/ccall1212/commander-table/compare/v0.98.0...v0.99.0
 [0.98.0]: https://github.com/ccall1212/commander-table/compare/v0.97.0...v0.98.0
 [0.97.0]: https://github.com/ccall1212/commander-table/compare/v0.96.0...v0.97.0
 [0.96.0]: https://github.com/ccall1212/commander-table/compare/v0.95.2...v0.96.0

@@ -1738,22 +1738,46 @@ html.anim-off .victory-overlay, html.anim-off .victory-panel, html.anim-off .ct-
 html.anim-off *, html.anim-off *::before, html.anim-off *::after { transition: none !important; }
 
 /* ---------- Beta look ----------
-   Applied with <html class="look-beta"> (Preferences → Beta look). It restyles the start screen into a hub with two tabs
-   (Play and Your look) and softens panels in the game. Each later version restyles more screens here. */
-html.look-beta { --accent: #e2b53c; --radius: 12px; --panel: #151a26; --panel2: #1d2434; }
+   Applied with <html class="look-beta"> (Preferences → Beta look). It turns the start screen into a hub: a crest and
+   gold title over the background you chose, a tab bar (Play / Your look / Preferences), deck tiles with commander
+   artwork and a large Play panel. In the game it only softens the top bar for now. Everything decorative that moves
+   stops when Animations is Minimal or Off, or when the computer asks for reduced motion. */
+html.look-beta { --accent: #e2b53c; --radius: 12px; --panel: #151a26; --panel2: #1d2434;
+  --hub-serif: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --hub-gold: linear-gradient(180deg, #f6d981, #c9972a);
+  --hub-corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cg transform=''%3E%3Cg fill='none' stroke='%23d9a736'%3E%3Cpath d='M1.5 46V17Q1.5 1.5 17 1.5H46' stroke-width='1.6'/%3E%3Cpath d='M7.5 46V21Q7.5 7.5 21 7.5H46' stroke-width='.8' opacity='.5'/%3E%3C/g%3E%3Cpath d='M16.5 11.5l5 5-5 5-5-5z' fill='%23e2b53c'/%3E%3C/g%3E%3C/svg%3E");
+  --hub-corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cg transform='translate(46 0) scale(-1 1)'%3E%3Cg fill='none' stroke='%23d9a736'%3E%3Cpath d='M1.5 46V17Q1.5 1.5 17 1.5H46' stroke-width='1.6'/%3E%3Cpath d='M7.5 46V21Q7.5 7.5 21 7.5H46' stroke-width='.8' opacity='.5'/%3E%3C/g%3E%3Cpath d='M16.5 11.5l5 5-5 5-5-5z' fill='%23e2b53c'/%3E%3C/g%3E%3C/svg%3E");
+  --hub-corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cg transform='translate(0 46) scale(1 -1)'%3E%3Cg fill='none' stroke='%23d9a736'%3E%3Cpath d='M1.5 46V17Q1.5 1.5 17 1.5H46' stroke-width='1.6'/%3E%3Cpath d='M7.5 46V21Q7.5 7.5 21 7.5H46' stroke-width='.8' opacity='.5'/%3E%3C/g%3E%3Cpath d='M16.5 11.5l5 5-5 5-5-5z' fill='%23e2b53c'/%3E%3C/g%3E%3C/svg%3E");
+  --hub-corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46'%3E%3Cg transform='translate(46 46) scale(-1 -1)'%3E%3Cg fill='none' stroke='%23d9a736'%3E%3Cpath d='M1.5 46V17Q1.5 1.5 17 1.5H46' stroke-width='1.6'/%3E%3Cpath d='M7.5 46V21Q7.5 7.5 21 7.5H46' stroke-width='.8' opacity='.5'/%3E%3C/g%3E%3Cpath d='M16.5 11.5l5 5-5 5-5-5z' fill='%23e2b53c'/%3E%3C/g%3E%3C/svg%3E"); }
 html.look-beta #topbar { border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); }
-html.look-beta .brand { font-family: Georgia, "Times New Roman", serif; letter-spacing: .06em; color: var(--accent); }
+html.look-beta .brand { font-family: var(--hub-serif); letter-spacing: .06em; color: var(--accent); }
 
-#lobNav { display: none; }
-html.look-beta .lob-prefs { display: none !important; }
+/* Pieces that only exist for the Beta start screen stay hidden in the normal look. */
+#lobNav, #hubBackdrop, .hub-crest, .hub-tagline, .hub-steps, .hub-banner, .hub-foot, .hub-label { display: none; }
+html.look-beta .lob-prefs, html.look-beta .lob-sub { display: none !important; }
+
+/* Backdrop: the play-area background you chose, darkened, with a warm glow behind the title. */
 html.look-beta #lobby { position: relative; background: #07090e; }
-html.look-beta #lobby::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 0%, rgba(226,181,60,.12), transparent 60%),
-    linear-gradient(180deg, rgba(7,9,14,.45), rgba(7,9,14,.9) 75%), url('../assets/backgrounds/haunted-ruins.webp') center / cover no-repeat; }
-html.look-beta .lob-wrap { position: relative; z-index: 1; max-width: 1080px; padding: 18px 20px 48px; display: grid; column-gap: 24px;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-areas: "head head" "nav nav" "resume resume" "invite invite" "deck play" "look look" "foot foot"; }
-html.look-beta .lob-head { grid-area: head; text-align: center; padding: 34px 0 22px; }
+html.look-beta #hubBackdrop { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  background: #07090e center / cover no-repeat; }
+html.look-beta #hubBackdrop::before { content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 46% at 50% 4%, rgba(226,181,60,.2), transparent 70%),
+    radial-gradient(ellipse at 50% 120%, rgba(7,9,14,.96) 30%, transparent 75%),
+    linear-gradient(180deg, rgba(7,9,14,.5), rgba(7,9,14,.72) 38%, rgba(7,9,14,.93) 78%); }
+html.look-beta #hubBackdrop::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 220px rgba(0,0,0,.85); }
+html.look-beta .hub-ember { position: absolute; bottom: -12px; width: var(--size, 3px); height: var(--size, 3px); border-radius: 50%; opacity: 0;
+  background: #ffd98a; box-shadow: 0 0 8px 2px rgba(255,190,90,.55); animation: hub-ember 16s linear infinite; }
+@keyframes hub-ember {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: .85; }
+  70% { opacity: .5; }
+  100% { transform: translate(var(--drift, 20px), -92vh); opacity: 0; }
+}
+
+html.look-beta .lob-wrap { position: relative; z-index: 1; max-width: 1120px; padding: 14px 20px 40px; display: grid; column-gap: 26px;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  grid-template-areas: "head head" "nav nav" "resume resume" "invite invite" "deck play" "look look" "foot foot" "hubfoot hubfoot"; }
+html.look-beta .lob-head { grid-area: head; text-align: center; padding: 22px 0 20px; }
 html.look-beta #lobNav { grid-area: nav; }
 html.look-beta #resumeBox { grid-area: resume; }
 html.look-beta #inviteBox { grid-area: invite; }
@@ -1761,83 +1785,154 @@ html.look-beta #secName { display: none; }
 html.look-beta #secDeck { grid-area: deck; }
 html.look-beta #secPlay { grid-area: play; }
 html.look-beta #secLook { grid-area: look; }
-html.look-beta .lob-wrap > .foot { grid-area: foot; }
+html.look-beta .lob-wrap > .foot { grid-area: foot; margin-top: 10px; }
+html.look-beta .hub-foot { display: block; grid-area: hubfoot; margin: 6px 0 0; text-align: center; font-size: 12px; color: #8f8a7a; letter-spacing: .03em; }
 html.look-beta #lobby[data-hub="look"] #secDeck, html.look-beta #lobby[data-hub="look"] #secPlay,
 html.look-beta #lobby[data-hub="play"] #secLook { display: none; }
 
-html.look-beta .lob-head h1 { margin: 0; font: 700 clamp(44px, 7vw, 78px)/1.05 Georgia, "Times New Roman", serif; letter-spacing: 2px;
-  background: linear-gradient(180deg, #fbe7a0, #d9a736 58%, #9a6f1c); -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 4px 18px rgba(0,0,0,.65)); }
-html.look-beta .lob-sub { margin: 10px auto 0; max-width: 34em; font-size: 16px; color: #c9c2ae; }
-html.look-beta .lob-head::after { content: ''; display: block; width: min(320px, 60%); height: 2px; margin: 22px auto 0;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+/* Title block */
+html.look-beta .hub-crest { display: block; width: clamp(120px, 15vw, 176px); height: auto; margin: 0 auto 2px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.7)); }
+html.look-beta .lob-head h1 { margin: 0; font: 700 clamp(44px, 7.2vw, 84px)/1.04 var(--hub-serif); font-variant: small-caps; letter-spacing: .05em;
+  background: linear-gradient(100deg, #b3832a 0%, #f3d27a 20%, #d9a736 42%, #fff6cf 50%, #d9a736 58%, #f0cf6a 80%, #9a6f1c 100%);
+  background-size: 240% 100%; background-position: 50% 0; -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 2px rgba(0,0,0,.8)) drop-shadow(0 8px 26px rgba(0,0,0,.6)); animation: hub-sheen 9s ease-in-out infinite; }
+@keyframes hub-sheen { 0%, 55% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+html.look-beta .hub-tagline { display: block; margin: 8px 0 0; font: italic 400 clamp(15px, 1.7vw, 19px)/1.4 var(--hub-serif); color: #d9d0b4; letter-spacing: .04em; text-shadow: 0 2px 10px #000; }
+html.look-beta .lob-head::after { content: ''; display: block; width: min(420px, 70%); height: 9px; margin: 18px auto 0;
+  background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--accent) 70%, transparent) center / 100% 1px no-repeat,
+    radial-gradient(circle, #f6d981 0 3px, transparent 3.5px) center / 9px 9px no-repeat; }
+html.look-beta .hub-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; list-style: none; margin: 16px 0 0; padding: 0; }
+html.look-beta .hub-steps li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; font-size: 13px; color: #d6d0bd;
+  background: rgba(12,15,22,.62); border: 1px solid rgba(226,181,60,.28); backdrop-filter: blur(4px); }
+html.look-beta .hub-steps b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; color: #1a1405; background: var(--hub-gold); }
 
+/* Tab bar */
 html.look-beta #lobNav { display: flex; justify-self: center; gap: 6px; margin: 0 auto 22px; padding: 6px; width: fit-content; max-width: 100%;
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); border-radius: 999px;
-  background: rgba(12,15,22,.78); backdrop-filter: blur(8px); box-shadow: 0 8px 28px rgba(0,0,0,.45);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 999px;
+  background: rgba(10,13,20,.82); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
   position: sticky; top: 8px; z-index: 5; overflow-x: auto; }
-html.look-beta .lob-nav button { border-radius: 999px; border-color: transparent; background: transparent; color: #b9b3a0; padding: 10px 24px; font-size: 15px; font-weight: 600; letter-spacing: .02em; }
+html.look-beta .lob-nav button { border-radius: 999px; border-color: transparent; background: transparent; color: #b9b3a0; padding: 10px 26px; font: 600 15px/1.2 var(--hub-serif); letter-spacing: .05em; }
 html.look-beta .lob-nav button:hover:not(:disabled) { color: #fff; border-color: transparent; background: rgba(255,255,255,.07); }
-html.look-beta .lob-nav button[aria-selected="true"] { background: linear-gradient(180deg, #f3d274, #c9972a); color: #1a1405; box-shadow: 0 2px 10px rgba(226,181,60,.35); }
+html.look-beta .lob-nav button[aria-selected="true"], html.look-beta .lob-nav button[aria-selected="true"]:hover:not(:disabled) { background: var(--hub-gold); color: #1a1405; box-shadow: 0 2px 12px rgba(226,181,60,.4), inset 0 1px 0 rgba(255,255,255,.5); }
 html.look-beta .lob-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-html.look-beta .box { margin: 0 0 20px; padding: 20px 22px; border-radius: 16px;
-  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0) 45%), rgba(16,20,29,.8); backdrop-filter: blur(6px);
-  border-color: color-mix(in srgb, var(--accent) 28%, var(--border)); box-shadow: 0 10px 34px rgba(0,0,0,.4); }
-html.look-beta .box h2 { font: 700 20px/1.2 Georgia, "Times New Roman", serif; letter-spacing: .02em; margin-bottom: 14px; }
-html.look-beta .step { width: 28px; height: 28px; font: 700 15px/28px system-ui, sans-serif; text-align: center; border-radius: 50%; color: #1a1405;
-  background: linear-gradient(180deg, #f3d274, #c9972a); }
+/* Panels: frosted glass with a gold flourish in each corner */
+html.look-beta .box { margin: 0 0 20px; padding: 22px 24px; border-radius: 16px; backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0) 42%), rgba(13,17,25,.82);
+  border-color: color-mix(in srgb, var(--accent) 22%, var(--border)); box-shadow: 0 14px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05); }
+html.look-beta #secDeck, html.look-beta #secPlay, html.look-beta #secLook { border-radius: 4px; border-color: rgba(226,181,60,.16);
+  background: var(--hub-corner-tl) left 5px top 5px no-repeat, var(--hub-corner-tr) right 5px top 5px no-repeat,
+    var(--hub-corner-bl) left 5px bottom 5px no-repeat, var(--hub-corner-br) right 5px bottom 5px no-repeat,
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0) 42%), rgba(13,17,25,.84); padding: 26px 28px; }
+html.look-beta .box h2 { font: 700 21px/1.2 var(--hub-serif); letter-spacing: .04em; margin-bottom: 16px; color: #f2ead2; }
+html.look-beta .box h3 { font-family: var(--hub-serif); letter-spacing: .1em; color: #cdbb85; }
+html.look-beta .step { width: 30px; height: 30px; font: 700 15px/30px system-ui, sans-serif; text-align: center; border-radius: 50%; color: #1a1405;
+  background: var(--hub-gold); box-shadow: 0 0 0 3px rgba(226,181,60,.18), inset 0 1px 0 rgba(255,255,255,.55); }
 html.look-beta input, html.look-beta select { border-radius: 10px; }
-html.look-beta .box input { padding: 10px 12px; font-size: 15px; }
-html.look-beta #resumeBox, html.look-beta #inviteBox { margin-bottom: 20px; }
-
-html.look-beta .deck-row { padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.03); }
-html.look-beta .deck-row.sel { background: rgba(226,181,60,.1); }
-html.look-beta button.primary { background: linear-gradient(180deg, #f3d274, #c9972a); border-color: #e2b53c; color: #1a1405; font-weight: 700; }
+html.look-beta .box input, html.look-beta .box select { padding: 10px 12px; font-size: 15px; background: rgba(5,7,11,.72); }
+html.look-beta #resumeBox, html.look-beta #inviteBox { margin-bottom: 20px; border-color: var(--accent); }
+html.look-beta button.primary { background: var(--hub-gold); border-color: #e2b53c; color: #1a1405; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
 html.look-beta .box button { border-radius: 10px; }
 
-/* The Play panel: big buttons, stays in view beside the name and deck. */
-html.look-beta #secPlay { position: sticky; top: 76px; align-self: start; padding: 24px; border-color: var(--accent);
-  box-shadow: 0 0 0 1px rgba(226,181,60,.25), 0 14px 44px rgba(0,0,0,.55), 0 0 70px rgba(226,181,60,.1); }
-html.look-beta #secPlay .row { display: grid; gap: 12px; }
-html.look-beta #secPlay .or { text-align: center; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; }
-html.look-beta #hostBtn { min-height: 66px; font: 700 22px Georgia, "Times New Roman", serif; letter-spacing: .03em; box-shadow: 0 6px 22px rgba(226,181,60,.28); }
-html.look-beta #hostBtn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(226,181,60,.4); }
-html.look-beta #joinIn { width: 100%; height: 54px; font-size: 22px; }
-html.look-beta #joinBtn, html.look-beta #soloBtn { min-height: 50px; font-size: 16px; font-weight: 600; }
-html.look-beta #hostBtn, html.look-beta #joinBtn, html.look-beta #soloBtn { transition: transform .15s ease, box-shadow .15s ease; }
-
-@media (max-width: 860px) {
-  html.look-beta .lob-wrap { grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "nav" "resume" "invite" "deck" "play" "look" "foot"; }
-  html.look-beta #secPlay { position: static; }
-  html.look-beta .lob-nav button { padding: 9px 16px; font-size: 14px; }
-}
-
-/* Your name sits at the top of the Play panel with the Beta look. */
-.hub-label { display: none; }
-html.look-beta .hub-label { display: block; margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+/* Play panel */
+html.look-beta #secPlay { position: sticky; top: 78px; align-self: start; border-color: rgba(226,181,60,.5);
+  box-shadow: 0 0 0 1px rgba(226,181,60,.18), 0 18px 50px rgba(0,0,0,.6), 0 0 80px rgba(226,181,60,.1); }
+html.look-beta .hub-label { display: block; margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #a59c82; }
 html.look-beta #secPlay #nameField { margin-bottom: 18px; }
 html.look-beta #secPlay #nameIn { width: 100%; max-width: none; height: 50px; font-size: 18px; }
+html.look-beta #secPlay .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+html.look-beta #secPlay .row > * { grid-column: 1 / -1; }
+html.look-beta #secPlay .or { display: flex; align-items: center; gap: 12px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: #8f8a7a; }
+html.look-beta #secPlay .or::before, html.look-beta #secPlay .or::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(226,181,60,.35), transparent); }
+html.look-beta #hostBtn { min-height: 74px; padding: 10px 16px; font: 700 23px/1.15 var(--hub-serif); letter-spacing: .05em; white-space: normal;
+  box-shadow: 0 8px 26px rgba(226,181,60,.3), inset 0 1px 0 rgba(255,255,255,.55); }
+html.look-beta #hostBtn::after { content: 'Open a room and send your friends the code'; display: block; margin-top: 3px; font: 500 12px/1.3 system-ui, sans-serif; letter-spacing: .02em; opacity: .78; }
+html.look-beta #hostBtn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(226,181,60,.45), inset 0 1px 0 rgba(255,255,255,.55); }
+html.look-beta #secPlay #joinIn { grid-column: 1; width: 100%; height: 54px; font-size: 22px; }
+html.look-beta #secPlay #joinBtn { grid-column: 2; min-width: 112px; height: 54px; font: 700 17px var(--hub-serif); letter-spacing: .05em; border-color: rgba(226,181,60,.5); }
+html.look-beta #soloBtn { min-height: 58px; white-space: normal; font: 700 17px/1.15 var(--hub-serif); letter-spacing: .05em; background: rgba(255,255,255,.035); }
+html.look-beta #soloBtn::after { content: 'Try a deck by yourself, no room needed'; display: block; margin-top: 2px; font: 500 12px/1.3 system-ui, sans-serif; letter-spacing: .02em; color: #a59c82; }
+html.look-beta #hostBtn, html.look-beta #joinBtn, html.look-beta #soloBtn { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+html.look-beta #joinBtn:hover:not(:disabled), html.look-beta #soloBtn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent); }
+
+/* "You are playing" banner at the top of the Play panel */
+html.look-beta .hub-banner { display: block; position: relative; height: 150px; margin: 0 0 18px; border-radius: 12px; overflow: hidden; background: #0d1119;
+  border: 1px solid rgba(226,181,60,.45); box-shadow: 0 8px 24px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.6); }
+html.look-beta .hub-banner-art { position: absolute; inset: 0; display: flex; }
+html.look-beta .hub-banner-art i { flex: 1; min-width: 0; background-size: cover; background-position: center 24%; }
+html.look-beta .hub-banner-art i + i { border-left: 1px solid rgba(0,0,0,.7); }
+html.look-beta .hub-banner-art i.noart, html.look-beta .deck-tile .dart i.noart { background: radial-gradient(circle at 30% 25%, #2f3a58, #10141e 72%); }
+html.look-beta .hub-banner::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5,7,12,.05) 25%, rgba(5,7,12,.92)), linear-gradient(90deg, rgba(5,7,12,.55), transparent 55%); }
+html.look-beta .hub-banner-text { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 1; display: grid; gap: 2px; min-width: 0; }
+html.look-beta .hub-banner-text small { font-size: 11px; text-transform: uppercase; letter-spacing: .16em; color: var(--accent); text-shadow: 0 1px 6px #000; }
+html.look-beta .hub-banner-text b { font: 700 24px/1.15 var(--hub-serif); color: #fff; text-shadow: 0 2px 10px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.look-beta .hub-banner-text span { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #d6d0bd; text-shadow: 0 1px 6px #000; min-width: 0; }
+html.look-beta .hub-banner-empty { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; padding: 16px; text-align: center; color: #b9b3a0;
+  background: repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 12px, transparent 12px 24px); }
+html.look-beta .hub-banner-empty b { font: 700 18px var(--hub-serif); color: #f2ead2; }
+
+/* Color identity gems */
+.ci-gems { display: inline-flex; gap: 4px; flex: none; }
+.ci-gem { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,.65); box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 0 0 1px rgba(255,255,255,.12); background: #9aa0a8; }
+.ci-gem.gW { background: #f4ecd0; } .ci-gem.gU { background: #3b8fd9; } .ci-gem.gB { background: #7d6c96; } .ci-gem.gR { background: #d9483b; } .ci-gem.gG { background: #3fa35c; }
 
 /* Deck tiles: the commander's artwork fills the tile, with the deck name over a dark fade. */
-html.look-beta #deckList { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
-html.look-beta #deckList:empty::after { grid-column: 1 / -1; }
-html.look-beta .deck-tile { position: relative; display: block; height: 128px; padding: 0; overflow: hidden; cursor: pointer; border: 1px solid var(--border);
-  border-radius: 14px; background: #0d1119; box-shadow: 0 6px 18px rgba(0,0,0,.35); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
-html.look-beta .deck-tile:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 10px 26px rgba(0,0,0,.5); }
-html.look-beta .deck-tile.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 28px rgba(226,181,60,.25); background: #0d1119; }
-html.look-beta .deck-tile .dart { position: absolute; inset: 0; display: flex; }
+html.look-beta #deckList { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; margin-bottom: 16px; }
+html.look-beta #deckList:empty::after { grid-column: 1 / -1; padding: 26px 16px; text-align: center; border: 1px dashed rgba(226,181,60,.35); border-radius: 12px; margin: 0; }
+html.look-beta .deck-tile { position: relative; display: block; height: 142px; padding: 0; overflow: hidden; cursor: pointer; border: 1px solid rgba(255,255,255,.12);
+  border-radius: 12px; background: #0d1119; box-shadow: 0 8px 20px rgba(0,0,0,.4); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+html.look-beta .deck-tile .dart { position: absolute; inset: 0; display: flex; transition: transform .5s ease; }
 html.look-beta .deck-tile .dart i { flex: 1; min-width: 0; background-size: cover; background-position: center 22%; }
 html.look-beta .deck-tile .dart i + i { border-left: 1px solid rgba(0,0,0,.6); }
-html.look-beta .deck-tile .dart i.noart { background: radial-gradient(circle at 30% 30%, #2b3550, #11151f 70%); }
-html.look-beta .deck-tile::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(5,7,12,0) 30%, rgba(5,7,12,.88)); }
+html.look-beta .deck-tile:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 14px 30px rgba(0,0,0,.55); }
+html.look-beta .deck-tile:hover .dart { transform: scale(1.06); }
+html.look-beta .deck-tile.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 30px rgba(226,181,60,.3); background: #0d1119; }
+html.look-beta .deck-tile::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(5,7,12,0) 28%, rgba(5,7,12,.9)); }
 html.look-beta .deck-tile input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
-html.look-beta .deck-tile .dtext { position: absolute; left: 12px; right: 12px; bottom: 9px; z-index: 1; display: grid; gap: 1px; min-width: 0; }
-html.look-beta .deck-tile .dn { font: 700 16px/1.2 Georgia, "Times New Roman", serif; color: #fff; text-shadow: 0 2px 8px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html.look-beta .deck-tile .dc { flex: none; color: #d6d0bd; font-size: 12px; text-shadow: 0 1px 6px #000; }
-html.look-beta .deck-tile .x { position: absolute; top: 8px; right: 8px; z-index: 2; opacity: 0; background: rgba(8,10,16,.75); border-color: rgba(255,255,255,.2); }
-html.look-beta .deck-tile:hover .x, html.look-beta .deck-tile:focus-within .x { opacity: 1; }
-html.look-beta .deck-tile.sel::before { content: '✓ Playing this'; position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 11px; font-weight: 700; letter-spacing: .04em;
-  text-transform: uppercase; color: #1a1405; background: linear-gradient(180deg, #f3d274, #c9972a); border-radius: 999px; padding: 3px 10px; }
-@media (hover: none) { html.look-beta .deck-tile .x { opacity: 1; } }
+html.look-beta .deck-tile .dtext { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 1; display: grid; gap: 2px; min-width: 0; }
+html.look-beta .deck-tile .dn { font: 700 16px/1.2 var(--hub-serif); color: #fff; text-shadow: 0 2px 8px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.look-beta .deck-tile .dc { display: flex; align-items: center; gap: 8px; flex: none; color: #d6d0bd; font-size: 12px; text-shadow: 0 1px 6px #000; overflow: hidden; white-space: nowrap; }
+html.look-beta .deck-tile .dtools { position: absolute; top: 8px; right: 8px; z-index: 2; display: flex; gap: 6px; opacity: 0; transition: opacity .15s ease; }
+html.look-beta .deck-tile .dtools .x { padding: 3px 9px; border-radius: 8px; background: rgba(8,10,16,.8); border-color: rgba(255,255,255,.25); }
+html.look-beta .deck-tile:hover .dtools, html.look-beta .deck-tile:focus-within .dtools { opacity: 1; }
+html.look-beta .deck-tile.sel::before { content: '✓ Playing this'; position: absolute; top: 8px; left: 8px; z-index: 2; font-size: 11px; font-weight: 700; letter-spacing: .05em;
+  text-transform: uppercase; color: #1a1405; background: var(--hub-gold); border-radius: 999px; padding: 3px 10px; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+@media (hover: none) { html.look-beta .deck-tile .dtools { opacity: 1; } }
+html.look-beta .deck-lobby-actions button { padding: 9px 16px; font-weight: 600; }
+
+/* Your look tab */
+html.look-beta .appearance-choice { border-radius: 10px; transition: transform .15s ease, border-color .15s ease; }
+html.look-beta .appearance-choice:hover { transform: translateY(-2px); }
+
+/* A gentle entrance for the panels */
+@keyframes hub-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+html.look-beta .lob-head, html.look-beta #lobNav, html.look-beta #secDeck, html.look-beta #secPlay, html.look-beta #secLook { animation: hub-rise .55s ease-out both; }
+html.look-beta .lob-head h1 { animation: hub-sheen 9s ease-in-out infinite; }
+html.look-beta #lobNav { animation-delay: .08s; }
+html.look-beta #secDeck, html.look-beta #secLook { animation-delay: .16s; }
+html.look-beta #secPlay { animation-delay: .24s; }
+
+/* Animations Minimal / Off, or the computer asks for less motion: no embers, sheen, entrance or hover lifts. */
+html.anim-minimal .hub-ember, html.anim-off .hub-ember { display: none; }
+html.anim-minimal.look-beta .lob-head h1, html.anim-off.look-beta .lob-head h1,
+html.anim-minimal.look-beta .lob-head, html.anim-off.look-beta .lob-head, html.anim-minimal.look-beta #lobNav, html.anim-off.look-beta #lobNav,
+html.anim-minimal.look-beta .box, html.anim-off.look-beta .box { animation: none !important; }
+html.anim-minimal.look-beta .deck-tile:hover, html.anim-off.look-beta .deck-tile:hover, html.anim-minimal.look-beta .deck-tile:hover .dart, html.anim-off.look-beta .deck-tile:hover .dart,
+html.anim-minimal.look-beta #hostBtn:hover, html.anim-off.look-beta #hostBtn:hover { transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html.look-beta .hub-ember { display: none; }
+  html.look-beta .lob-head, html.look-beta .lob-head h1, html.look-beta #lobNav, html.look-beta .box { animation: none !important; }
+  html.look-beta .deck-tile, html.look-beta .deck-tile .dart, html.look-beta #hostBtn, html.look-beta #joinBtn, html.look-beta #soloBtn { transition: none; }
+}
+
+@media (max-width: 860px) {
+  html.look-beta .lob-wrap { grid-template-columns: minmax(0, 1fr); padding-inline: 14px;
+    grid-template-areas: "head" "nav" "resume" "invite" "deck" "play" "look" "foot" "hubfoot"; }
+  html.look-beta #secPlay { position: static; }
+  html.look-beta #secDeck, html.look-beta #secPlay, html.look-beta #secLook { padding: 22px 18px; }
+  html.look-beta .lob-nav button { padding: 9px 16px; font-size: 14px; }
+  html.look-beta .hub-steps li { font-size: 12px; }
+}
+.dct { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 860px) { html.look-beta #secDeck, html.look-beta #secPlay, html.look-beta #secLook { padding-bottom: 34px; } }

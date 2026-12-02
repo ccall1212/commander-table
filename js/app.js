@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.98.0';
+const APP_VERSION = '0.99.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -7559,6 +7559,16 @@ function showGame() {
   logLen = -1;
   render();
 }
+// Asks for a new name for a saved deck (start screen ✎ button). The cards are not touched.
+async function renameDeck(id) {
+  const d = Deck.get(id); if (!d) return;
+  const name = await UI.prompt({ title: 'Rename deck', label: 'Deck name', value: d.name, okLabel: 'Rename' });
+  const clean = typeof name === 'string' ? name.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+  if (!clean || clean === d.name) return;
+  Deck.rename(id, clean);
+  renderDeckList();
+  UI.toast(`Deck renamed to “${clean}”.`);
+}
 // A Scryfall card picture address turned into the same card's cropped artwork (the picture without the frame and text).
 function artCropOf(url) {
   const m = /^https:\/\/cards\.scryfall\.io\/(?:small|normal|large|png|border_crop|art_crop)\/(.+?)\.(?:jpg|png)(\?[\w=&-]*)?$/.exec(String(url || ''));
@@ -7571,8 +7581,30 @@ function deckTileHTML(d) {
   return `<div class="deck-row deck-tile ${d.id === selDeck ? 'sel' : ''}" data-deck="${esc(d.id)}">
       <span class="dart" aria-hidden="true">${art}</span>
       <input type="radio" name="deck" aria-label="${esc(d.name)}" ${d.id === selDeck ? 'checked' : ''}>
-      <span class="dtext"><span class="dn">${esc(d.name)}</span><span class="dc">${esc(d.commanderNames.join(' + ') || 'no commander')} · ${d.count} cards</span></span>
-      <button class="x" data-del="${esc(d.id)}" title="Delete deck">✕</button></div>`;
+      <span class="dtext"><span class="dn">${esc(d.name)}</span><span class="dc"><span class="dct">${esc(deckSubtitle(d))}</span>${deckPipsHTML(d)}</span></span>
+      <span class="dtools"><button class="x" data-rename="${esc(d.id)}" title="Rename deck" aria-label="Rename ${esc(d.name)}">✎</button><button class="x" data-del="${esc(d.id)}" title="Delete deck" aria-label="Delete ${esc(d.name)}">✕</button></span></div>`;
+}
+// The small line under a deck's name. A deck still named after its commander does not repeat the commander's name.
+function deckSubtitle(d) {
+  const cards = `${d.count} cards`;
+  if (!d.commanderNames.length) return 'no commander · ' + cards;
+  return d.autoNamed ? cards : `${d.commanderNames.join(' + ')} · ${cards}`;
+}
+// Colored gems for the commanders' color identity (white, blue, black, red, green); a gray one for colorless.
+function deckPipsHTML(d) {
+  if (!d.commanderNames.length) return '';
+  const names = { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' };
+  const ci = d.ci && d.ci.length ? d.ci : ['C'];
+  return `<span class="ci-gems" title="Color identity: ${ci.map(k => names[k] || 'colorless').join(', ')}">${ci.map(k => `<i class="ci-gem g${k}"></i>`).join('')}</span>`;
+}
+// Beta look: the Play panel shows the deck you are about to play, with its commander artwork.
+function renderDeckBanner(decks) {
+  const box = $('#hubDeckBanner'); if (!box) return;
+  const d = decks.find(x => x.id === selDeck);
+  if (!d) { box.innerHTML = '<div class="hub-banner-empty"><b>No deck yet</b><span>Choose a pre-con deck or import one on the left to begin.</span></div>'; return; }
+  const arts = (d.commanderImgs || []).map(artCropOf).filter(Boolean).slice(0, 2);
+  box.innerHTML = `<div class="hub-banner-art" aria-hidden="true">${arts.length ? arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>'}</div>
+    <div class="hub-banner-text"><small>You are playing</small><b>${esc(d.name)}</b><span><span class="dct">${esc(deckSubtitle(d))}</span>${deckPipsHTML(d)}</span></div>`;
 }
 function renderDeckList() {
   const decks = Deck.list();
@@ -7580,12 +7612,14 @@ function renderDeckList() {
   if (!selDeck && decks.length) selDeck = decks[0].id;
   if (window.CTPrefs && CTPrefs.get().beta) {
     $('#deckList').innerHTML = decks.map(deckTileHTML).join('');
+    renderDeckBanner(decks);
     renderReadyDecks();
     return;
   }
   $('#deckList').innerHTML = decks.map(d => `<div class="deck-row ${d.id === selDeck ? 'sel' : ''}" data-deck="${esc(d.id)}">
       <input type="radio" name="deck" aria-label="${esc(d.name)}" ${d.id === selDeck ? 'checked' : ''}>
-      <span class="dn">${esc(d.name)}</span><span class="dc">${esc(d.commanderNames.join(' + ') || 'no commander')} · ${d.count} cards</span>
+      <span class="dn">${esc(d.name)}</span><span class="dc">${esc(deckSubtitle(d))}</span>
+      <button class="x" data-rename="${esc(d.id)}" title="Rename deck" aria-label="Rename ${esc(d.name)}">✎</button>
       <button class="x" data-del="${esc(d.id)}" title="Delete deck">✕</button></div>`).join('');
   renderReadyDecks(); // the ✓ marks follow what is saved
 }
@@ -7676,6 +7710,8 @@ function bindLobby() {
       }
       return;
     }
+    const ren = e.target.closest('[data-rename]');
+    if (ren) { e.stopPropagation(); renameDeck(ren.dataset.rename); return; }
     const row = e.target.closest('[data-deck]');
     if (row) {
       if (selDeck !== row.dataset.deck) CTDeckEditor.close();
@@ -7818,6 +7854,7 @@ function chooseJoinAutoActions() {
 }
 
 function renderAppearancePickers(preserveBackground = false) {
+  if (window.CTStartHub) CTStartHub.refreshArt(); // the Beta start screen uses your chosen background as its backdrop
   const prefs = CTAppearance.getPrefs(), custom = CTAppearance.getCustom();
   $('#cardBackPicker').innerHTML = CTAppearance.renderCardBacks(custom.cardBack && custom.cardBackActive ? 'custom-local' : prefs.cardBack);
   const background = custom.background && custom.backgroundActive ? 'custom-local' : prefs.background;
