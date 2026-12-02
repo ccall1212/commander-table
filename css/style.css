@@ -2245,7 +2245,7 @@ html.anim-minimal.look-beta #mine.active::after, html.anim-off.look-beta #mine.a
    open in a column on the right, with your Library, Graveyard, Exile and Command zone in a row underneath it.
    It is drawn by the Sidebar code (#table has view-side too), so tiles, viewing another player and every rule are the
    same; only the placement below differs. --stage-n (set by the game) is the number of tiles in the top row. */
-body.view-stage { --stage-w: clamp(270px, 21vw, 380px); --stage-piles: calc((var(--stage-w) - 44px) / 4 * 1.4 + 58px); }
+body.view-stage { --stage-w: clamp(300px, 23vw, 400px); --stage-piles: calc((var(--stage-w) - 44px) / 4 * 1.4 + 58px); }
 body.view-stage #table { margin-right: var(--stage-w); }
 #table.view-stage.view-side { grid-template-columns: repeat(var(--stage-n, 1), minmax(0, 1fr)); grid-template-rows: minmax(0, 30fr) minmax(0, 70fr); gap: 4px; padding: 4px 4px 0; }
 #table.view-stage.view-side .opp { grid-column: auto; grid-row: 1; margin: 0; }
@@ -2272,21 +2272,66 @@ body.view-stage #myZones .zbox { min-width: 0; }
 body.view-stage #myZones .cmdcards { display: flex; }
 body.view-stage #myZones .cmdcards .card + .card { margin-left: calc(var(--cw) * -0.62); } /* two commanders overlap so the row still fits */
 
-/* Stage view: an opponent's hand count and piles live in their name bar, so their tile is all battlefield. */
+/* Stage view: an opponent's hand count and piles live in their name bar, so their tile is all battlefield.
+   One line: portrait, name, life on the left; a small picture and a number for Hand, Library, Graveyard, Exile, then the
+   commander card, on the right. The bar only wraps when a tile is too narrow to hold it. */
 .opp.nostrip .tstrip { display: none; }
-.hzones { display: inline-flex; align-items: center; gap: 4px; flex-wrap: nowrap; margin-left: 2px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; }
-.hzones .oz { white-space: nowrap; }
-.hzones .oz.ohhand { padding: 1px 7px; border-radius: 10px; }
-.hzones .cmdz { display: inline-flex; align-items: center; gap: 4px; cursor: default; }
-.hzones .ocmd { --cw: 20px; }
-.hzones .ocmd .card:hover { z-index: 30; }
-#table.view-stage .opp.tile .ohead { flex-wrap: wrap; row-gap: 3px; }
-html.look-beta .hzones .oz { background: rgba(8,10,16,.7); border-color: rgba(226,181,60,.28); color: #b9b3a0; }
-html.look-beta .hzones .oz b { color: #f6edd0; }
+#table.view-stage .opp.tile .ohead { flex-wrap: wrap; justify-content: flex-start; gap: 4px 8px; padding: 4px 8px; }
+#table.view-stage .opp.tile .ohead .pname { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hzones { display: inline-flex; align-items: center; flex: none; flex-wrap: nowrap; gap: 9px; margin-left: auto; padding: 2px 5px 2px 9px; border-radius: 999px;
+  background: rgba(0,0,0,.42); border: 1px solid rgba(255,255,255,.1); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; }
+.hzones .oz { display: inline-flex; align-items: center; gap: 3px; padding: 0; margin: 0; border: 0; border-radius: 0;
+  background: none; font-size: 13px; line-height: 20px; white-space: nowrap; color: #b9b3a0; }
+.hzones .oz b { color: #f6edd0; font-weight: 700; min-width: 1ch; text-align: right; }
+.hzones .oz[data-pile="graveyard"], .hzones .oz[data-pile="exile"] { cursor: pointer; }
+.hzones .oz[data-pile="graveyard"]:hover b, .hzones .oz[data-pile="exile"]:hover b { color: var(--accent); }
+.hzones .oz.cmdz { cursor: default; }
+.hzones .zic { width: 15px; height: 15px; flex: none; background: center / contain no-repeat; }
+.hzones .zic-hand { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cdbb85' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9l7-2 3 12-7 2z'/%3E%3Cpath d='M12 6l7 2-3 12-3-1'/%3E%3C/svg%3E"); } .hzones .zic-library { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cdbb85' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 6h11v14H5z'/%3E%3Cpath d='M8 6V3h11v14h-3'/%3E%3C/svg%3E"); } .hzones .zic-graveyard { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cdbb85' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 20V10a5 5 0 0 1 10 0v10z'/%3E%3Cpath d='M4 20h16'/%3E%3Cpath d='M10 12h4'/%3E%3Cpath d='M12 10v5'/%3E%3C/svg%3E"); } .hzones .zic-exile { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cdbb85' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16z'/%3E%3Cpath d='M6.4 6.4l11.2 11.2'/%3E%3C/svg%3E"); } .hzones .zic-cmd { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cdbb85' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l4 4 4-7 4 7 4-4-2 11H6z'/%3E%3C/svg%3E"); }
+.hzones .ocmd { --cw: 17px; gap: 2px; }
+.hzones .ocmd .card { border-radius: 2px; box-shadow: 0 0 0 1px rgba(226,181,60,.6); }
+.hzones .ocmd .card .badges, .hzones .ocmd .card .ctrs, .hzones .ocmd .card .pips { display: none; }
+html.look-beta .hzones { background: rgba(6,8,13,.6); border-color: rgba(226,181,60,.28); }
 
 /* Commander damage chips (Beta look): each commander's portrait with the damage it has dealt. */
-.cdfaces { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; }
+/* Stacked two high: one or two commanders make a single narrow column, three or four make a 2 x 2 block, and so on. */
+.cdfaces { display: inline-grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; align-content: center; gap: 2px 7px; vertical-align: middle; }
+.cdfaces:has(.cdface:only-child) { grid-template-rows: auto; }
 .cdface { display: inline-flex; align-items: center; gap: 2px; font: 700 12px/1 system-ui, sans-serif; color: #f6edd0; }
-.cdface i { width: 18px; height: 18px; border-radius: 50%; background: #2a3350 center 18% / cover no-repeat; border: 2px solid var(--pc, #e2b53c); box-shadow: 0 0 0 1px rgba(0,0,0,.7); }
+.cdface i { width: 16px; height: 16px; border-radius: 50%; background: #2a3350 center 18% / cover no-repeat; border: 2px solid var(--pc, #e2b53c); box-shadow: 0 0 0 1px rgba(0,0,0,.7); }
 .cdface.lethal { color: #ff8f86; }
 .cdface.lethal i { box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 0 8px rgba(229,83,75,.9); }
+
+/* The lifebox button that holds the commander damage chips: chips and the ▾ sit in a row, centered. */
+.lifebox button.more:has(.cdfaces) { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Stage view: my own name, life and commander damage leave the battlefield. They sit in the right-hand column, between the
+   game log and my piles, so nothing covers the space for cards. The ▾ list opens upward from there. */
+body.view-stage { --stage-me: 62px; }
+body.view-stage #side { bottom: calc(var(--stage-piles) + var(--stage-me)); }
+body.view-stage #myBar { position: fixed; top: auto; right: 0; bottom: var(--stage-piles); z-index: 62; width: var(--stage-w); height: var(--stage-me); max-width: none; box-sizing: border-box;
+  flex-wrap: nowrap; justify-content: flex-start; gap: 8px; padding: 6px 10px; border-radius: 0; border: 0; border-top: 1px solid var(--border); border-left: 1px solid var(--border);
+  background: var(--panel); box-shadow: none; }
+body.view-stage #myBar .pname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.view-stage #myBar .lifebox { margin-left: auto; flex: none; }
+body.view-stage #myBar .ctrpanel { top: auto; bottom: calc(100% + 6px); right: 6px; left: auto; max-height: min(70vh, 520px); }
+html.look-beta body.view-stage #myBar { background: linear-gradient(180deg, #151a26, #0f131c); border-color: rgba(226,181,60,.35); border-radius: 0; box-shadow: none; }
+html.look-beta body.view-stage #mine.active #myBar { border-color: #f6d981; box-shadow: inset 0 0 18px rgba(246,217,129,.22); }
+#table.view-side.view-stage.has-focus #myBar { display: flex; } /* my life stays in the column while I look at someone else's board */
+body.view-stage #myBar { pointer-events: auto; }
+
+/* Stage tiles: everything in the name bar is a little smaller so it fits on one line, and the TURN tag is left out
+   (the gold frame around the tile already shows whose turn it is). */
+#table.view-stage .opp.tile .ohead .pface { width: 22px; height: 22px; }
+#table.view-stage .opp.tile .ohead .tag:not(.off) { display: none; }
+#table.view-stage .opp.tile .hlife .lifebox button.life-adjust { flex-basis: 20px; width: 20px; min-width: 20px; }
+#table.view-stage .opp.tile .hlife .cdface i { width: 13px; height: 13px; border-width: 1px; }
+#table.view-stage .opp.tile .hlife .cdface { font-size: 11px; }
+body.view-stage #myBar .pname { flex: 1 1 auto; }
+/* One line whenever there are up to three opponents: the name shortens with "…" before anything wraps. With four or five
+   opponents the tiles are narrow, so the bar may use a second line. */
+#table.view-stage .opp.tile .ohead { flex-wrap: nowrap; gap: 4px 6px; }
+#table.view-stage[data-n="4"] .opp.tile .ohead, #table.view-stage[data-n="5"] .opp.tile .ohead { flex-wrap: wrap; }
+#table.view-stage .opp.tile .ohead .pname { min-width: 1.6em; }
+#table.view-stage .opp.tile .ohead .hlife { flex: none; }
+#table.view-stage .opp.tile .hzones { gap: 7px; padding: 2px 4px 2px 7px; }

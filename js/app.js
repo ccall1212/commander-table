@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.107.0';
+const APP_VERSION = '0.108.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -5170,10 +5170,13 @@ function cdFacesHTML(cd) {
 // animation finds the hand (.ohhand) and the Library ([data-pile="library"]) here when the strip under the board is not shown.
 function stageHeadZonesHTML(pid) {
   const p = viewOf(pid), defs = p.defs || {}, pi = pileInfo(pid);
-  const oz = (k, label) => `<span class="oz" data-pile="${k}" data-pid="${esc(pid)}" title="${esc(pi[k].tip)}${k === 'library' ? '' : ' (click to look)'}">${label} <b class="${k === 'library' && pi[k].n === 0 ? 'lib-empty' : ''}">${pi[k].n}</b></span>`;
+  // Each one is a small picture and a number (the name is in the tooltip and read out by screen readers), so the bar stays on one line.
+  const names = { library: 'Library', graveyard: 'Graveyard', exile: 'Exile' };
+  const oz = k => `<span class="oz zi" data-pile="${k}" data-pid="${esc(pid)}" title="${names[k]}: ${esc(pi[k].tip)}${k === 'library' ? '' : ' (click to look)'}" aria-label="${names[k]} ${pi[k].n}"><i class="zic zic-${k}" aria-hidden="true"></i><b class="${k === 'library' && pi[k].n === 0 ? 'lib-empty' : ''}">${pi[k].n}</b></span>`;
   const cmd = (p.zones.command || []).map(c => cardHTML(c, c.id && defs[c.id], { mine: false, pid, ctrl: pid, zone: 'command' })).join('');
-  return `<span class="hzones"><span class="oz hand ohhand" title="Cards in hand">HAND <b class="ohn">${Math.max(0, Math.floor(num(p.hand)))}</b></span>${oz('library', 'LIB')}${oz('graveyard', 'GY')}${oz('exile', 'EXILE')}` +
-    `<span class="oz cmdz" title="Command zone">CMD${cmd ? `<span class="ocmd">${cmd}</span>` : ' <b>0</b>'}</span></span>`;
+  const handN = Math.max(0, Math.floor(num(p.hand)));
+  return `<span class="hzones"><span class="oz zi hand ohhand" title="Cards in hand: ${handN}" aria-label="Hand ${handN}"><i class="zic zic-hand" aria-hidden="true"></i><b class="ohn">${handN}</b></span>${oz('library')}${oz('graveyard')}${oz('exile')}` +
+    `<span class="oz zi cmdz" title="Command zone${cmd ? '' : ': empty'}" aria-label="Command zone">${cmd ? `<span class="ocmd">${cmd}</span>` : '<i class="zic zic-cmd" aria-hidden="true"></i><b>0</b>'}</span></span>`;
 }
 function lifeBoxHTML(pid, noPanel) {
   const mine = pid === S.pid;

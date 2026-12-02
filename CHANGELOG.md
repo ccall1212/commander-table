@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.108.0] - 2026-12-02
+
+### Changed
+- **Stage view: opponents' name bars fit on one line.** The words HAND, LIB, GY, EXILE and CMD are replaced by a small picture and a number for each (point at one to see its name), followed by the commander card, in a rounded strip at the right of the bar. With up to three opponents the bar stays on a single line; a long name is shortened with "…" first. The **TURN** tag is left out of these bars because the gold frame already shows whose turn it is.
+- **Stage view: your own name, life and commander damage moved off the battlefield.** They now sit in the right-hand column, between the game log and your piles, so nothing covers the space for your creatures. The ▾ list opens upward from there, and your life stays visible while you look at another player's board.
+- **Commander damage chips are stacked two high** (Beta look). One or two commanders make a single narrow column, three or four make a 2 × 2 block, so the life total box is much shorter than before in every layout.
+
 ## [0.107.0] - 2026-12-02
 
 ### Changed
@@ -766,7 +773,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.107.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.108.0...HEAD
+[0.108.0]: https://github.com/ccall1212/commander-table/compare/v0.107.0...v0.108.0
 [0.107.0]: https://github.com/ccall1212/commander-table/compare/v0.106.0...v0.107.0
 [0.106.0]: https://github.com/ccall1212/commander-table/compare/v0.105.0...v0.106.0
 [0.105.0]: https://github.com/ccall1212/commander-table/compare/v0.104.0...v0.105.0

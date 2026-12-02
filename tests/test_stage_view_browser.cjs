@@ -31,7 +31,7 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     return page;
   }
   const pick = (p, c) => p.locator(`.ct-player-color-option[data-color="${c}"]`).click();
-  const box = (p, sel) => p.locator(sel).first().boundingBox();
+  const box = async (p, sel) => { await p.locator(sel).first().waitFor(); return p.locator(sel).first().boundingBox(); };
   try {
     const dad = await player('Dad', true);
     await dad.locator('#hostBtn').click(); await dad.getByRole('button', { name: 'Continue', exact: true }).click(); await pick(dad, 'gold');
@@ -67,7 +67,15 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
 
       // The opponent's hand count and piles are in their name bar, and their tile is all battlefield (no strip under it)
       const head = p.locator('#opps .opp.tile:not(.youtile) .ohead');
-      assert.match((await head.locator('.hzones').innerText()).replace(/\s+/g, ' '), /HAND \d+ LIB \d+ GY \d+ EXILE 0 CMD/, who + ': hand, Library, Graveyard, Exile and Command in the name bar');
+      const labels = await head.locator('.hzones .oz').evaluateAll(els => els.map(e => e.getAttribute('aria-label')));
+      assert.match(labels.join(' | '), /^Hand \d+ \| Library \d+ \| Graveyard \d+ \| Exile 0 \| Command zone$/, who + ': hand, Library, Graveyard, Exile and Command in the name bar: ' + labels.join(' | '));
+      assert.equal(await head.locator('.hzones .zic').evaluateAll(els => els.every(e => /^url\(/.test(getComputedStyle(e).backgroundImage))), true, who + ': each number has its small picture');
+      const bar = await head.boundingBox();
+      assert.ok(bar.height <= 40, `${who}: the opponent's name bar is one line (${Math.round(bar.height)}px tall)`);
+      // My own name and life are out of the battlefield: in the right-hand column between the log and the piles
+      const me = await box(p, '#myBar');
+      assert.ok(me.x >= log.x - 1 && me.y >= log.y + log.height - 2 && me.y + me.height <= piles.y + 2, `${who}: my name and life sit between the log and my piles`);
+      assert.ok(me.x >= mine.x + mine.width - 2, who + ': nothing of my name bar covers my battlefield');
       assert.equal(await p.locator('#opps .opp.tile:not(.youtile) .tstrip').isVisible(), false, who + ': no hand / pile strip under the opponent\'s board');
       assert.equal(await head.locator('.hzones .ocmd .card').count(), 1, who + ': their commander is shown in the bar');
       await head.locator('.hzones [data-pile="graveyard"]').click();
@@ -90,6 +98,7 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
       assert.equal(await p.locator('#opps .opp.youtile').isVisible(), false);
       await p.locator('#opps .opp:not(.youtile) .obody').click();
       await p.waitForFunction(() => document.querySelector('#table').classList.contains('has-focus'));
+      await p.locator('#opps .opp.youtile').waitFor(); await p.locator('#opps .opp.focus').waitFor(); // the page redraws a moment after the click
       const big = await box(p, '#opps .opp.focus'), you = await box(p, '#opps .opp.youtile');
       assert.ok(big.y > you.y + you.height - 2 && big.height > you.height * 1.6, `${who}: the viewed board is big, with a YOU tile above it`);
       await p.locator('#opps .opp.youtile .obody').click();
