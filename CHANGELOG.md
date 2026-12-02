@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.109.0] - 2026-12-02
+
+### Fixed
+- **Stage view: a revealed top card of the Library could not be seen.** With the piles moved into the name bar, an opponent playing with the top card of their Library revealed showed only a number. The revealed card now appears as a small card with a gold ring beside the Library count; point at it to see it full size.
+- **Stage view: cards shown from an opponent's hand.** When an opponent shows their whole hand, a single card, or shares their hand with you, their hand count lights up gold with **shown** beside it and becomes clickable: click it to open those cards in a window and look through them, like the Graveyard and Exile. A hand that is not being shown is not clickable. Before, the old strip under their board came back for that player; now their tile stays all battlefield and the bar stays on one line.
+- The top card of an opponent's **Graveyard** and **Exile** is shown the same way.
+
 ## [0.108.0] - 2026-12-02
 
 ### Changed
@@ -773,7 +780,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.108.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.109.0...HEAD
+[0.109.0]: https://github.com/ccall1212/commander-table/compare/v0.108.0...v0.109.0
 [0.108.0]: https://github.com/ccall1212/commander-table/compare/v0.107.0...v0.108.0
 [0.107.0]: https://github.com/ccall1212/commander-table/compare/v0.106.0...v0.107.0
 [0.106.0]: https://github.com/ccall1212/commander-table/compare/v0.105.0...v0.106.0

@@ -84,6 +84,37 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
       await p.locator('.w-dialog').waitFor({ state: 'detached' });
       assert.equal(await p.evaluate(() => CT.S.focus), null, who + ': clicking a pile chip does not switch to that player\'s board');
 
+      // A revealed Library top card shows as a small card in the bar; hidden again when it is no longer revealed
+      const other = p === dad ? son : dad;
+      assert.equal(await head.locator('[data-pile="library"] .ztop').count(), 0, who + ': no card shown while the opponent\'s Library top is hidden');
+      await other.evaluate(() => CT.act(() => { CT.S.me.revealTop = true; }));
+      await head.locator('[data-pile="library"] .ztop.revealed').waitFor();
+      assert.match(await head.locator('[data-pile="library"]').getAttribute('aria-label'), /top card revealed/);
+      const topName = await other.evaluate(() => CT.S.me.defs[CT.S.me.zones.library[0].id].name);
+      assert.equal((await head.locator('[data-pile="library"] .ztop .ph').evaluate(e => e.textContent)).trim(), topName, who + ': it is the real top card');
+      await other.evaluate(() => CT.act(() => { CT.S.me.revealTop = false; }));
+      await head.locator('[data-pile="library"] .ztop').waitFor({ state: 'detached' });
+
+      // A hand that is being shown lights up and opens the shown cards when clicked (like the Graveyard and Exile); otherwise it is not a button
+      assert.equal(await head.locator('.ohhand.revealed').count(), 0);
+      assert.equal(await head.locator('.ohhand').getAttribute('data-a'), null, who + ': a hidden hand is not clickable');
+      await other.evaluate(() => CT.act(() => { CT.S.me.revealHand = true; }));
+      await head.locator('.ohhand.revealed').waitFor();
+      assert.match(await head.locator('.ohhand').getAttribute('aria-label'), /revealed/);
+      const handSize = await other.evaluate(() => CT.S.me.zones.hand.length);
+      await head.locator('.ohhand.revealed').click();
+      const viewer = p.locator('.w-dialog').last();
+      await viewer.waitFor();
+      assert.match(await viewer.locator('.w-modal-title').innerText(), /hand \(revealed\)/i);
+      await p.waitForFunction(n => document.querySelectorAll('.w-dialog [data-iid]').length === n, handSize); // every card of the revealed hand is in the window
+      await p.keyboard.press('Escape');
+      await viewer.waitFor({ state: 'detached' });
+      assert.equal(await p.evaluate(() => CT.S.focus), null, who + ': opening the hand does not switch boards');
+      assert.equal(await p.locator('#opps .opp.tile:not(.youtile) .tstrip').isVisible(), false, who + ': still no strip under their board');
+      assert.ok((await head.boundingBox()).height <= 40, who + ': the bar is still one line while a hand is shown');
+      await other.evaluate(() => CT.act(() => { CT.S.me.revealHand = false; }));
+      await head.locator('.ohhand.revealed').waitFor({ state: 'detached' });
+
       // Drag a hand card onto the docked Graveyard pile
       const card = await box(p, '#myHand .card'), gy = await box(p, '#myZones [data-pile="graveyard"]');
       await p.mouse.move(card.x + card.width / 2, card.y + 20);

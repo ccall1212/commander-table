@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.108.0';
+const APP_VERSION = '0.109.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -5168,14 +5168,41 @@ function cdFacesHTML(cd) {
 // Stage view: an opponent's hand count, Library, Graveyard, Exile and Command zone in their name bar, so their whole tile is battlefield.
 // The same classes and data attributes as the other pile chips are used on purpose: clicking Graveyard / Exile opens it, and the draw
 // animation finds the hand (.ohhand) and the Library ([data-pile="library"]) here when the strip under the board is not shown.
+// The cards a player is currently showing from their hand, as this browser knows them.
+function revealedHandOf(pid) {
+  const p = viewOf(pid) || {};
+  const whole = !!(p.revHand && p.revHand.length);
+  return { whole, shared: !!p.privateReveal, cards: whole ? p.revHand : (Array.isArray(p.revCards) ? p.revCards : []), defs: p.defs || {} };
+}
+// Opens the cards a player is showing from their hand (Stage view: click their lit-up hand count).
+function viewRevealedHand(pid) {
+  const rev = revealedHandOf(pid);
+  if (!rev.cards.length) { UI.toast(`${pname(pid)} is not showing any cards from their hand now.`); return; }
+  UI.viewer({
+    title: rev.whole ? `${pname(pid)}'s hand (${rev.shared ? 'shared with you' : 'revealed'})` : `Cards ${pname(pid)} is showing from their hand (${rev.cards.length})`,
+    cards: rev.cards.map(c => ({ iid: c.iid, def: (c.id && rev.defs[c.id]) || { name: 'Unknown card', img: '' } })),
+    actions: [],
+    onHover: d => preview(d)
+  });
+}
 function stageHeadZonesHTML(pid) {
   const p = viewOf(pid), defs = p.defs || {}, pi = pileInfo(pid);
   // Each one is a small picture and a number (the name is in the tooltip and read out by screen readers), so the bar stays on one line.
   const names = { library: 'Library', graveyard: 'Graveyard', exile: 'Exile' };
-  const oz = k => `<span class="oz zi" data-pile="${k}" data-pid="${esc(pid)}" title="${names[k]}: ${esc(pi[k].tip)}${k === 'library' ? '' : ' (click to look)'}" aria-label="${names[k]} ${pi[k].n}"><i class="zic zic-${k}" aria-hidden="true"></i><b class="${k === 'library' && pi[k].n === 0 ? 'lib-empty' : ''}">${pi[k].n}</b></span>`;
+  // A card everyone may see is shown as a small card beside its number: the revealed top card of the Library, and the top card of the
+  // Graveyard and Exile. Pointing at it shows it full size (the same hover preview the piles use: an image inside [data-pile][data-pid]).
+  const top = k => (pi[k].top ? `<span class="ztop${k === 'library' ? ' revealed' : ''}" title="${k === 'library' ? 'Top card of the Library (revealed)' : 'Top card of the ' + names[k]}">${pi[k].face}</span>` : '');
+  const oz = k => `<span class="oz zi${pi[k].top ? ' has-top' : ''}" data-pile="${k}" data-pid="${esc(pid)}" title="${names[k]}: ${esc(pi[k].tip)}${k === 'library' ? '' : ' (click to look)'}" aria-label="${names[k]} ${pi[k].n}${k === 'library' && pi[k].top ? ', top card revealed' : ''}"><i class="zic zic-${k}" aria-hidden="true"></i><b class="${k === 'library' && pi[k].n === 0 ? 'lib-empty' : ''}">${pi[k].n}</b>${top(k)}</span>`;
   const cmd = (p.zones.command || []).map(c => cardHTML(c, c.id && defs[c.id], { mine: false, pid, ctrl: pid, zone: 'command' })).join('');
   const handN = Math.max(0, Math.floor(num(p.hand)));
-  return `<span class="hzones"><span class="oz zi hand ohhand" title="Cards in hand: ${handN}" aria-label="Hand ${handN}"><i class="zic zic-hand" aria-hidden="true"></i><b class="ohn">${handN}</b></span>${oz('library')}${oz('graveyard')}${oz('exile')}` +
+  // When this player is showing cards from their hand (the whole hand, some cards, or a hand shared with me), the hand count lights
+  // up and becomes a button: clicking it opens those cards to look through, like the Graveyard and Exile.
+  const rev = revealedHandOf(pid);
+  const handNote = rev.cards.length ? (rev.whole ? (rev.shared ? ', shared with you' : ', revealed') : `, ${rev.cards.length} revealed`) : '';
+  const handChip = rev.cards.length
+    ? `<span class="oz zi hand ohhand revealed" role="button" tabindex="0" data-a="viewrevhand" data-pid="${esc(pid)}" title="Cards in hand: ${handN}${handNote} (click to look)" aria-label="Hand ${handN}${handNote}"><i class="zic zic-hand" aria-hidden="true"></i><b class="ohn">${handN}</b><span class="hrevn">${rev.whole ? 'shown' : rev.cards.length + ' shown'}</span></span>`
+    : `<span class="oz zi hand ohhand" title="Cards in hand: ${handN}" aria-label="Hand ${handN}"><i class="zic zic-hand" aria-hidden="true"></i><b class="ohn">${handN}</b></span>`;
+  return `<span class="hzones">${handChip}${oz('library')}${oz('graveyard')}${oz('exile')}` +
     `<span class="oz zi cmdz" title="Command zone${cmd ? '' : ': empty'}" aria-label="Command zone">${cmd ? `<span class="ocmd">${cmd}</span>` : '<i class="zic zic-cmd" aria-hidden="true"></i><b>0</b>'}</span></span>`;
 }
 function lifeBoxHTML(pid, noPanel) {
@@ -5528,8 +5555,8 @@ function renderOpp(el, pid, idx) {
   el.classList.toggle('focus', S.focus === pid);
   const tile = S.focus !== pid;
   el.classList.toggle('tile', tile);
-  // Stage view: the hand and piles move into the name bar, unless this player is showing cards from their hand (those need the strip).
-  const noStrip = tile && S.view === 'stage' && !((p.revHand && p.revHand.length) || (Array.isArray(p.revCards) && p.revCards.length) || p.privateReveal);
+  // Stage view: the hand and piles move into the name bar (revealed cards are shown there too, as small cards).
+  const noStrip = tile && S.view === 'stage';
   el.classList.toggle('nostrip', !!noStrip);
   if (tile) {
     setHTML(el.querySelector('.ohead'), `<span class="dot" style="--pc:${colorOf(pid)}"></span>${pfaceHTML(pid)}<span class="pname" data-phead="${esc(pid)}" title="Right-click for options">${esc(p.name)}</span>
@@ -6957,6 +6984,7 @@ function onButton(a, btn, e) {
     case 'tokens': tokensMenu(r.left, r.bottom + 4); break;
     case 'keep': keepHand(); break;
     case 'mull': mulligan(); break;
+    case 'viewrevhand': viewRevealedHand(btn.dataset.pid); break;
     case 'ohmin': openHandMin = true; render(); break;
     case 'ohopen': openHandMin = false; render(); break;
     case 'ohcheck': LS.set('ct.handCheck', !handCheckOn()); render(); break;

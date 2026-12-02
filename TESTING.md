@@ -1,27 +1,17 @@
-# Stage view: one-line name bars, life off the battlefield, stacked commander damage (v0.108.0 test copy)
+# Stage view: revealed cards in the name bar (v0.109.0 test copy)
 
-To check this copy, extract the ZIP and double-click **index.html**. It includes everything from v0.96.0 to v0.107.0. You need a second player (another browser or a private window) to see an opponent.
+To check this copy, extract the ZIP and double-click **index.html**. It includes everything from v0.96.0 to v0.108.0. You need a second player (another browser or a private window), and both in the **Stage** layout helps.
 
-## Opponents' name bars in Stage
-1. Choose the **Stage** layout (third button, ▤) in a game with one to three opponents.
-2. Each opponent's bar is now **one line**: portrait, name, life, then a rounded strip with a small picture and number for **hand**, **library**, **graveyard**, **exile**, and their **commander card**.
-3. Point at each small picture: it says what it is. Click the graveyard or exile to look through it.
-4. Their tile below is all battlefield. Compare with v0.107.0: the board should be bigger.
-5. Tell me if the small pictures are clear enough to read at a glance, or if you would like letters (H / L / G / E) instead.
-6. With four or five opponents the tiles are narrow, so the bar is allowed a second line.
-
-## Your life in Stage
-1. Your name, life total and commander damage are no longer on your battlefield. They are in the right-hand column, between the game log and your piles.
-2. Click **▾**: the list (commander damage, poison and so on) opens upward.
-3. Click an opponent's tile to view their board: your life stays visible in the column.
-4. Sidebar and Grid: your life is where it was (top right of your board), but narrower when you have commander damage.
-
-## Commander damage stacked (Beta look on)
-1. Take damage from one, two, three and four commanders (▾ → + buttons).
-2. One or two: a single narrow column. Three or four: a 2 × 2 block. The life box should be much shorter than in v0.107.0.
+1. **Revealed top of Library.** As the second player, right-click your Library and choose to play with the top card revealed (or reveal the top card once). On the first player's screen, that opponent's bar now shows a **small card with a gold ring** beside the Library number. Point at it: the card shows full size. Stop revealing: the small card goes away.
+2. **Whole hand revealed.** As the second player: ☰ → My hand → **Reveal my hand to everyone**. On the first player's screen that opponent's hand count lights up gold and says **shown**. Click it: a window opens with every card of the hand; point at a card to read it. Close it with ✕ or Esc.
+3. **One card revealed.** Reveal a single card from your hand. The hand count says **1 shown**, and clicking it opens just that card.
+4. **Hand shared with one player.** ☰ → My hand → Share my hand with one player…: only that player's screen lights up and can open the hand.
+   - When nothing is being shown, the hand count is plain and clicking it does nothing.
+5. **Graveyard and Exile.** Put a card in each: their top card shows as a small card beside the number; clicking the number or picture still opens the pile.
+6. Sidebar and Grid: unchanged (they still use the strip under each board).
 
 ## Assistant verification
-- `test_stage_view_browser` (two players, real relay, both looks) now checks: the opponent's bar lists Hand, Library, Graveyard, Exile and Command zone (by their screen-reader names), each with its small picture; the bar is one line (40 pixels tall or less); my name bar sits in the right-hand column between the log and the piles and covers none of my battlefield; plus everything from v0.107.0 (click graveyard, no strip, commander damage chip).
-- All unit checks and the opening-hand, Preferences, start screen, life-in-name-bar, pass turn and victory browser tests pass.
-- I looked at screenshots of Stage with three opponents (one with two commanders) and four commanders' damage, and of Sidebar with the stacked chips.
-- **Not tested by an assistant:** how readable the small pictures are on your screen, four or five opponents, the draw animation flying to the hand picture, small laptop screens.
+- `test_stage_view_browser` (two players, real relay, both looks) now also checks: no card is shown while the Library top is hidden; when the opponent reveals it, a small card marked as revealed appears and it is the real top card; it disappears when hidden again. A hidden hand is not clickable; when the opponent reveals their hand the hand count is marked as revealed, clicking it opens a window titled as their revealed hand holding every card of that hand, it does not switch boards, no strip comes back, the bar is still one line, and it goes back to plain when they stop.
+- All unit checks and the opening-hand, Preferences, start screen and life-in-name-bar browser tests pass.
+- I looked at a screenshot of a revealed Library top with the full-size card on hover.
+- **Not tested by an assistant:** a single revealed card and a privately shared hand in Stage (same code as the whole hand, but not run), the window updating if the hand changes while it is open (it shows the cards as they were when you clicked), and readability on your screen.
