@@ -4,7 +4,7 @@
   const FORMAT = 'commander-table-collection', VERSION = 1, MAX_BYTES = 20 * 1024 * 1024;
   const DECK_KEY = 'ct.decks.v1';
   const PREF_KEYS = ['ct.name', 'ct.appearance', 'ct.appearance.custom', 'ct.layout2', 'ct.view',
-    'ct.handCw', 'ct.split3', 'ct.touchMode', 'ct.chatSound', 'ct.chatPanel', 'ct.openingMode', 'ct.lensRadius', 'ct.betaLook', 'ct.animations'];
+    'ct.handCw', 'ct.split3', 'ct.touchMode', 'ct.chatSound', 'ct.chatPanel', 'ct.openingMode', 'ct.lensRadius', 'ct.betaLook', 'ct.animations', 'ct.entryAuto'];
   const obj = v => v && typeof v === 'object' && !Array.isArray(v);
   const fail = text => { throw new Error(text); };
   function string(v, max, label, empty) {
@@ -79,6 +79,9 @@
       case 'ct.openingMode': if (['london', 'three-lands', 'ten-bottom-three'].includes(value)) return value; break;
       case 'ct.touchMode': case 'ct.chatSound': case 'ct.betaLook': if (typeof value === 'boolean') return value; break;
       case 'ct.animations': if (['full', 'minimal', 'off'].includes(value)) return value; break;
+      case 'ct.entryAuto':
+        if (obj(value) && ['autoDraw', 'autoUntap', 'skip'].every(k => typeof value[k] === 'boolean')) return { autoDraw: value.autoDraw, autoUntap: value.autoUntap, skip: value.skip };
+        break;
       case 'ct.chatPanel': {
         if (!obj(value)) fail('Invalid chat panel preference in backup.');
         for (const key of ['floating', 'transparent']) {

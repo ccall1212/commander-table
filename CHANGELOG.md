@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.101.0] - 2026-12-02
+
+### Added
+- **Auto-Draw and Auto Untap All are remembered.** The two boxes on the Host / Join setup window now start the way you left them last time, instead of off every time.
+- **Don't ask again.** Tick it on the setup window and the game stops asking: hosting then only asks for the opening-hand rule (with a one-line summary and a **Change…** button), and joining goes straight to the game with a short note of what is on.
+- **Preferences → When I host or join a game** has the same three switches (Auto-Draw, Auto Untap All, Don't ask each time), so you can change the starting choices or turn the question back on. You can still switch either one inside a game as before.
+- These choices work with the normal look and the Beta look, and are included in the collection backup.
+
 ## [0.100.0] - 2026-12-02
 
 ### Added
@@ -701,7 +709,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.100.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.101.0...HEAD
+[0.101.0]: https://github.com/ccall1212/commander-table/compare/v0.100.0...v0.101.0
 [0.100.0]: https://github.com/ccall1212/commander-table/compare/v0.99.0...v0.100.0
 [0.99.0]: https://github.com/ccall1212/commander-table/compare/v0.98.0...v0.99.0
 [0.98.0]: https://github.com/ccall1212/commander-table/compare/v0.97.0...v0.98.0

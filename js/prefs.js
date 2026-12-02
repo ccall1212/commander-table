@@ -11,13 +11,14 @@
   'use strict';
   const BETA_KEY = 'ct.betaLook';
   const ANIM_KEY = 'ct.animations';
+  const ENTRY_KEY = 'ct.entryAuto'; // what to do with Auto-Draw / Auto Untap All when hosting or joining, and whether to ask
   const ANIMATIONS = [
     { id: 'full', name: 'Full', note: 'All the movement: cards flying to your hand, shuffles, dice, coins and celebrations.' },
     { id: 'minimal', name: 'Minimal', note: 'Quick, quiet changes only. Cards do not fly across the table and nothing keeps looping.' },
     { id: 'off', name: 'Off', note: 'Nothing moves. Changes happen instantly. Good for slower computers.' }
   ];
   const ANIMATION_IDS = ANIMATIONS.map(a => a.id);
-  const state = { beta: false, animations: 'full' };
+  const state = { beta: false, animations: 'full', entry: { autoDraw: false, autoUntap: false, skip: false } };
   const listeners = [];
 
   function read(key, fallback) {
@@ -30,10 +31,12 @@
     try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (_) { /* storage is optional */ }
   }
   const cleanAnimations = v => (ANIMATION_IDS.includes(v) ? v : 'full');
+  const cleanEntry = v => { v = v && typeof v === 'object' ? v : {}; return { autoDraw: v.autoDraw === true, autoUntap: v.autoUntap === true, skip: v.skip === true }; };
 
   function load() {
     state.beta = read(BETA_KEY, false) === true;
     state.animations = cleanAnimations(read(ANIM_KEY, 'full'));
+    state.entry = cleanEntry(read(ENTRY_KEY, null));
   }
 
   // Puts the saved choices on the page as classes the style sheet understands.
@@ -45,10 +48,11 @@
     listeners.forEach(fn => { try { fn(get()); } catch (_) { /* a broken listener must not stop the others */ } });
   }
 
-  function get() { return { beta: state.beta, animations: state.animations }; }
+  function get() { return { beta: state.beta, animations: state.animations, entry: { ...state.entry } }; }
   function set(key, value) {
     if (key === 'beta') { state.beta = value === true; write(BETA_KEY, state.beta); }
     else if (key === 'animations') { state.animations = cleanAnimations(value); write(ANIM_KEY, state.animations); }
+    else if (key === 'entry') { state.entry = cleanEntry({ ...state.entry, ...value }); write(ENTRY_KEY, state.entry); }
     else return false;
     apply();
     return true;
@@ -97,6 +101,16 @@
           <p class="pref-note">Your computer's own "reduce motion" setting is always respected, even on Full.</p>
         </section>
         <section class="pref-group">
+          <h3>When I host or join a game</h3>
+          <label class="pref-row"><span><b>Auto-Draw</b><small>Draw a card at the start of your turn.</small></span>
+            <span class="tgl"><input type="checkbox" data-pref-entry="autoDraw"${cur.entry.autoDraw ? ' checked' : ''} aria-label="Auto-Draw"><span></span></span></label>
+          <label class="pref-row"><span><b>Auto Untap All</b><small>Untap your cards at the start of your turn.</small></span>
+            <span class="tgl"><input type="checkbox" data-pref-entry="autoUntap"${cur.entry.autoUntap ? ' checked' : ''} aria-label="Auto Untap All"><span></span></span></label>
+          <label class="pref-row"><span><b>Don't ask each time</b><small>Use the two choices above without asking. Hosting then only asks for the opening-hand rule, and joining goes straight to the game.</small></span>
+            <span class="tgl"><input type="checkbox" data-pref-entry="skip"${cur.entry.skip ? ' checked' : ''} aria-label="Don't ask each time"><span></span></span></label>
+          <p class="pref-note">These are the starting choices for a new game. You can still switch either one inside a game.</p>
+        </section>
+        <section class="pref-group">
           <h3>Screen</h3>
           <div class="pref-row"><span><b>Full screen</b><small id="ctPrefFsNote"></small></span>
             <button type="button" id="ctPrefFs"></button></div>
@@ -107,6 +121,7 @@
 
     const el = m.el;
     el.querySelector('#ctPrefBeta').addEventListener('change', e => set('beta', e.target.checked));
+    el.querySelectorAll('[data-pref-entry]').forEach(box => box.addEventListener('change', () => set('entry', { [box.dataset.prefEntry]: box.checked })));
     el.querySelectorAll('input[name="ctAnim"]').forEach(r => r.addEventListener('change', e => { if (e.target.checked) set('animations', e.target.value); }));
     el.querySelectorAll('[data-pref-extra]').forEach(b => b.addEventListener('click', () => {
       const item = (options.extra || [])[+b.dataset.prefExtra];
@@ -134,5 +149,5 @@
 
   load();
   if (document.documentElement) apply();
-  window.CTPrefs = { ANIMATIONS, BETA_KEY, ANIM_KEY, get, set, apply, onChange, motionReduced, open, toggleFullscreen, fullscreenSupported, isFullscreen };
+  window.CTPrefs = { ANIMATIONS, BETA_KEY, ANIM_KEY, ENTRY_KEY, get, set, apply, onChange, motionReduced, open, toggleFullscreen, fullscreenSupported, isFullscreen };
 })();

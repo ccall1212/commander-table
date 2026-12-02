@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.100.0';
+const APP_VERSION = '0.101.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -7827,15 +7827,34 @@ function trackAdminEntry(e) {
 }
 
 let hostOpeningPromptOpen = false;
+// The Auto-Draw / Auto Untap All choices are remembered (Preferences keeps them), so the boxes start the way you left them.
+// "Don't ask again" skips the question next time: hosting then only asks for the opening-hand rule and joining goes straight in.
+const entryAutoPrefs = () => (window.CTPrefs ? CTPrefs.get().entry : { autoDraw: false, autoUntap: false, skip: false });
 function autoActionChoices() {
+  const saved = entryAutoPrefs();
   return `<fieldset class="ct-entry-auto-actions">
     <legend>Would you like to turn on auto-actions?</legend>
-    <label><input type="checkbox" name="entry-auto-draw"><span><b>Auto-Draw</b><small>Draw a card at the start of your turn.</small></span></label>
-    <label><input type="checkbox" name="entry-auto-untap"><span><b>Auto Untap All</b><small>Untap your cards at the start of your turn.</small></span></label>
-  </fieldset><p class="muted small ct-entry-auto-note">These apply only to your board. You can change either setting in-game.</p>`;
+    <label><input type="checkbox" name="entry-auto-draw"${saved.autoDraw ? ' checked' : ''}><span><b>Auto-Draw</b><small>Draw a card at the start of your turn.</small></span></label>
+    <label><input type="checkbox" name="entry-auto-untap"${saved.autoUntap ? ' checked' : ''}><span><b>Auto Untap All</b><small>Untap your cards at the start of your turn.</small></span></label>
+  </fieldset><p class="muted small ct-entry-auto-note">These apply only to your board. You can change either setting in-game. Your choices are remembered for next time.</p>
+  <label class="ct-entry-skip"><input type="checkbox" name="entry-skip"><span><b>Don't ask again</b><small>Use these choices every time. Turn the question back on in Preferences.</small></span></label>`;
+}
+// Shown instead of the question when "Don't ask again" is on (host window only; joining skips the window).
+function autoActionSummary() {
+  const saved = entryAutoPrefs(), word = on => (on ? 'On' : 'Off');
+  return `<div class="ct-entry-auto-summary" data-entry-auto-summary><span>Auto-Draw <b>${word(saved.autoDraw)}</b> · Auto Untap All <b>${word(saved.autoUntap)}</b></span>
+    <button type="button" data-entry-ask>Change…</button></div>`;
+}
+function wireAutoActionSummary(form) {
+  const btn = form.querySelector('[data-entry-ask]'); if (!btn) return;
+  btn.addEventListener('click', () => { form.querySelector('[data-entry-auto-summary]').outerHTML = autoActionChoices(); });
 }
 function selectedAutoActions(form) {
-  return { autoDraw: form.elements['entry-auto-draw'].checked, autoUntap: form.elements['entry-auto-untap'].checked };
+  const draw = form.elements['entry-auto-draw'];
+  if (!draw) { const saved = entryAutoPrefs(); return { autoDraw: saved.autoDraw, autoUntap: saved.autoUntap }; } // the question was skipped
+  const out = { autoDraw: draw.checked, autoUntap: form.elements['entry-auto-untap'].checked };
+  if (window.CTPrefs) CTPrefs.set('entry', { ...out, skip: form.elements['entry-skip'].checked });
+  return out;
 }
 function chooseHostOpeningMode() {
   if (hostOpeningPromptOpen) return Promise.resolve(null);
@@ -7863,7 +7882,7 @@ function chooseHostOpeningMode() {
       </label>`).join('')}
     </fieldset>
     <p class="muted small ct-host-opening-note">You can change this after joining the game. The host can grant extra mulligans.</p>
-    ${autoActionChoices()}
+    ${entryAutoPrefs().skip ? autoActionSummary() : autoActionChoices()}
     <div class="row ct-host-opening-actions"><button type="button" data-host-opening-cancel>Cancel</button><button type="submit" class="primary">Continue</button></div>
   </form>`;
   const promise = new Promise(resolve => {
@@ -7876,6 +7895,7 @@ function chooseHostOpeningMode() {
       }
     });
     const form = modal.el.querySelector('form');
+    wireAutoActionSummary(form);
     form.addEventListener('submit', event => {
       event.preventDefault();
       const input = form.querySelector('input[name="host-opening-mode"]:checked');
@@ -7894,6 +7914,11 @@ function chooseHostOpeningMode() {
 }
 
 function chooseJoinAutoActions() {
+  const saved = entryAutoPrefs();
+  if (saved.skip) { // "Don't ask again": go straight to the game with the remembered choices
+    UI.toast(`Joining with Auto-Draw ${saved.autoDraw ? 'on' : 'off'} and Auto Untap All ${saved.autoUntap ? 'on' : 'off'}. Change this in Preferences.`, { ms: 5000 });
+    return Promise.resolve({ autoDraw: saved.autoDraw, autoUntap: saved.autoUntap });
+  }
   let done = false;
   let modal;
   const promise = new Promise(resolve => {

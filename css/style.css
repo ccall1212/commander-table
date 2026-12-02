@@ -2023,3 +2023,13 @@ html.look-beta .ct-player-color-name { font-family: var(--hub-serif); font-size:
   background: linear-gradient(180deg, #7be495, #3fb950); border-radius: 999px; padding: 3px 10px; }
 html.anim-minimal .precon-tile:hover, html.anim-off .precon-tile:hover, html.anim-minimal .ct-host-opening-option:hover, html.anim-off .ct-host-opening-option:hover,
 html.anim-minimal .ct-player-color-option:hover, html.anim-off .ct-player-color-option:hover { transform: none !important; }
+
+/* "Don't ask again" on the Host / Join setup window, and the short summary shown once it is on. */
+.ct-entry-skip { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding-top: 10px; border-top: 1px solid var(--border); }
+.ct-entry-skip input { margin: 3px 0 0; accent-color: var(--accent); }
+.ct-entry-skip span { display: grid; gap: 2px; }
+.ct-entry-skip small { color: var(--muted); }
+.ct-entry-auto-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 8px; color: var(--muted); }
+.ct-entry-auto-summary b { color: var(--text); }
+html.look-beta .ct-entry-auto-summary { border-radius: 12px; border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.03); padding: 12px 14px; }

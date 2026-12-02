@@ -1,6 +1,13 @@
-# Pre-con gallery and the Host / Join setup window (v0.100.0 test copy)
+# Don't ask again, pre-con gallery and the Host / Join setup window (v0.101.0 test copy)
 
-To check this copy, extract the ZIP and double-click **index.html**. It includes everything from v0.96.0 to v0.99.0. Turn the new look on first: **⚙ Preferences → Beta look**.
+To check this copy, extract the ZIP and double-click **index.html**. It includes everything from v0.96.0 to v0.100.0. Turn the new look on first: **⚙ Preferences → Beta look**.
+
+## Remembered auto-options and "Don't ask again" (works with either look)
+1. Click **Host a game**. Turn **Auto-Draw** on and press **Continue**. Leave the game, click **Host a game** again: Auto-Draw is already on.
+2. This time tick **Don't ask again** and continue. Leave and host again: the window now only shows the opening-hand rules, with one line "Auto-Draw On · Auto Untap All Off" and a **Change…** button (which brings the question back).
+3. With Don't ask again on, **Join** a room from this browser: there is no setup window; you go straight to the color choice and the game, with a short note saying what is on.
+4. **⚙ Preferences → When I host or join a game:** the same three switches. Turn **Don't ask each time** off and the question comes back.
+5. Inside a game the Auto-Draw / Auto-Untap switches work as before (they do not change your saved starting choice).
 
 ## Pre-con decks with pictures
 1. On the **Play** tab, under your decks, click **Browse pre-con decks…**.
@@ -22,6 +29,7 @@ To check this copy, extract the ZIP and double-click **index.html**. It includes
 ## Assistant verification
 - `test_start_hub_browser` (desktop and phone): gallery has one tile per pre-con (158) with lazily loaded cropped artwork, search by set narrows to that set's four decks, an empty search says so; plus everything from v0.99.0.
 - Hovering a pre-con tile shows the full commander card on screen and hides again when the pointer leaves; a two-commander deck tile shows both cards (desktop width, real pointer movement in the test browser).
+- New two-player test `test_entry_auto_browser` (real relay): choices applied and saved; a player with Don't ask again joins straight in with the remembered choices; hosting again shows only the opening rules and the summary; Change… restores the question; Preferences switches; backup accepts the setting and refuses a bad one.
 - `test_precons` now also checks every pre-con has a product name, valid artwork id(s) and color identity; the 158 deck lists are byte-for-byte the same as before.
 - `test_host_opening_prompt_browser` (Host and Join windows, cancel, the four auto-action combinations, three opening rules, Sidebar and Grid) passes; a real two-player host / join / Start test with the Beta look on passes; `test_precons_browser`, `test_prefs_browser`, all unit checks pass.
 - I looked at screenshots of the Host window, the color picker and the gallery (first 22 decks with real artwork).
