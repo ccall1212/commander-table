@@ -14,7 +14,7 @@ Handoff folder between ChatGPT, Chris, and (as backup) Claude Code. It holds **o
 
 - **Version:** the newest entry in `CHANGELOG.md` (do not write a version number here; it goes stale).
 - **Paused at Chris's request (2026-10-20):** draft [PR #11](https://github.com/ccall1212/commander-table/pull/11), website import/random deck picker. Preserve the branch and recovery checkpoint. Do not resume implementation, deploy its test Worker, merge, or publish until Chris asks to resume; see the investigation note.
-- **Layouts:** Sidebar and Grid only.
+- **Layouts:** Sidebar, Grid and Stage (Stage is in the open Beta pull request until Chris publishes it).
 - **1.0 plan:** Objective #67 lists what Chris and the assistant agreed is needed for version 1.0. Touch support is labelled Beta in the README and guide until #18 passes a real-device retest.
 - **Next up (Chris, 2026-11-04):** #73 temporary effects, then #74 Victory screen and #75 trigger reminders list (#72 group hotkeys shipped in v0.63.0). Also open: #18 (touch support; [PR #69](https://github.com/ccall1212/commander-table/pull/69) is the iPhone table-height fix, still awaiting Chris's iPhone retest).
 - **Back burner / not planned:** #45 hotkey reminder (maybe on the title screen later), #69 several uploaded images, #5 slam sound refinements (do on a separate branch and leave the published behaviour alone until Chris approves).

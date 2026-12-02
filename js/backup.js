@@ -75,7 +75,7 @@
   function pref(key, value) {
     switch (key) {
       case 'ct.name': return string(value, 24, 'player name', true);
-      case 'ct.view': if (['side', 'grid'].includes(value)) return value; break;
+      case 'ct.view': if (['side', 'grid', 'stage'].includes(value)) return value; break;
       case 'ct.openingMode': if (['london', 'three-lands', 'ten-bottom-three'].includes(value)) return value; break;
       case 'ct.touchMode': case 'ct.chatSound': case 'ct.betaLook': case 'ct.handCheck': if (typeof value === 'boolean') return value; break;
       case 'ct.animations': if (['full', 'minimal', 'off'].includes(value)) return value; break;

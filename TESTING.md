@@ -1,24 +1,25 @@
-# In-game Beta look (v0.105.0 test copy)
+# Stage view, commander portraits, stronger turn highlight (v0.106.0 test copy)
 
-To check this copy, extract the ZIP and double-click **index.html**. It includes everything from v0.96.0 to v0.104.0. Turn the new look on first: **⚙ Preferences → Beta look**. Practice solo is enough for most of this; a second player shows the opponent tiles.
+To check this copy, extract the ZIP and double-click **index.html**. It includes everything from v0.96.0 to v0.105.0. The Stage view needs at least one other player to show the top row (a second browser or private window); Practice solo shows the docked log and piles.
 
-## Top bar
-1. Start a game. The top bar should be much quieter: room code, a green dot (connected), "Round 1 · Your turn", **Untap All**, **Pass turn**, then on the right the layout switch, four icon buttons, **In response!**, Undo and ☰.
-2. Point at each icon: **Log**, **Chat**, **Dice**, **Undo** show their names. Click each one: they do what they did before.
-3. The **Auto-Draw / Auto-Untap** switches are no longer in the top bar. Open **☰ → On my turn** and switch them there. Tell me if you miss them in the top bar; I can put one compact switch back.
-4. Shrink the window: nothing in the top bar should overlap.
+## Stage view (either look)
+1. In a game, click the third layout button (**▤**) at the top right.
+2. **Opponents** are in a row across the top, all the same width. Try it with 1, 2 and 3 opponents if you can.
+3. **Your board** fills the space below. Your hand is along the bottom as before.
+4. **Right column:** the game log is always open. Under it are your **Library, Graveyard, Exile and Command zone** in a row, commander on the far right.
+5. Use the piles as usual: click the Library to draw, drag a hand card onto the Graveyard or Exile, right-click a pile, hover + S / X on the Library, cast your commander from the Command zone.
+6. Click an opponent's tile: their board shows large, and a **YOU** tile appears in the top row. Click it to come back.
+7. Make the window bigger and smaller: the row, your board and the right column should all resize together with nothing overlapping.
+8. Switch to **Sidebar** and **Grid** and back: each looks as it did.
+9. Tell me what should change: how tall the opponents' row is, how wide the right column is, where your life total sits, anything Moxgate does that you still miss.
 
-## The table
-1. Zones have thin gold frames and engraved labels; your hand and pile labels match.
-2. Your life total (top right of your board) and the opponents' name bars have the new style.
-3. Open the **Log**, the **Chat** and the **☰ menu**: gold-edged dark panels.
-4. Pass the turn: the turn banner uses the engraved lettering.
-5. Switch between **Sidebar** and **Grid**.
-6. Play as usual for a few turns (drag, tap, hover hotkeys, right-click menus). Nothing should behave differently. Tell me anything that is harder to read than before.
-7. Beta look off: the table looks exactly as it did.
+## Portraits and turn highlight (Beta look on)
+1. Each player's name has a small round **commander portrait** ringed in their color (your name bar and every opponent's tile).
+2. The player whose turn it is has a brighter **gold frame with a slow glow**, a gold name bar and a glowing portrait. Pass the turn and watch it move.
+3. Preferences → Animations → Minimal or Off: the glow stands still.
 
 ## Assistant verification
-- `test_opening_window_browser` (two players, real relay; one Beta, one normal look) now also checks in the game: the Auto switches are hidden in the Beta top bar and still shown in the normal look; "Connected" is a dot; Log, Chat, Dice and Undo are icon-sized, keep their tooltips and show an icon; Log opens the panel; Auto-draw can be switched from ☰ → On my turn; Pass turn and Untap All are still there.
-- All unit checks and the Preferences, start screen, auto-action, Host/Join, victory and dice pop-up browser tests pass.
-- I looked at screenshots of a four-player game in Sidebar and Grid, with the log and the menu open.
-- **Not tested by an assistant:** real play with a mouse (hover hotkeys, dragging), readability on your screen, an iPad, and very narrow windows.
+- New two-player test `test_stage_view_browser` (real relay; one Beta player, one normal look), run for both players: three layout buttons; in Stage the opponent is above my board, my board gets most of the height, the log is open in a right-hand column, the piles are under the log and reach the bottom, each pile fits inside the column with the Command zone last; a hand card dragged onto the docked Graveyard goes to the graveyard; clicking the opponent's tile shows their board big with a YOU tile to return; Grid and Sidebar work again afterwards; the choice is remembered and accepted by the backup. Beta shows commander portraits (cropped art), the normal look shows none.
+- I looked at screenshots of Stage with 2 and 3 opponents at 1920×1000 and 1440×860, viewing another player, and in Practice solo.
+- All unit checks and the other browser tests listed in the pull request pass.
+- **Not tested by an assistant:** real play in Stage with a mouse (hover keys over the docked Library), 4 or 5 opponents, small laptop screens below about 1280 pixels wide, an iPad, and how the glow looks in motion.

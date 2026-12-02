@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.105.0';
+const APP_VERSION = '0.106.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -270,8 +270,8 @@ function fittedLayout() {
   let W = wrap && wrap.clientWidth, H = wrap && wrap.clientHeight;
   if (!W || !H) { // not laid out yet (e.g. resuming): estimate from the window and the chosen layout
     const v = LS.get('ct.view', 'side');
-    W = innerWidth * (v === 'side' ? 0.8 : 1);
-    H = v === 'top' ? innerHeight * 0.55 : innerHeight - 50;
+    W = innerWidth * (v === 'side' || v === 'stage' ? 0.8 : 1);
+    H = v === 'top' ? innerHeight * 0.55 : v === 'stage' ? (innerHeight - 50) * 0.64 : innerHeight - 50;
   }
   const fit = clamp(Math.round(Math.min(BW * H / W, 800)), BH, BH_MAX), f = fit / BH;
   return cloneLayout(DEFAULT_LAYOUT).map(r => Object.assign(r, { y: Math.round(r.y * f), h: Math.round(r.h * f) }));
@@ -1206,6 +1206,18 @@ function commanderArtOf(pid) {
   const names = (p.cmdrs || []).map(c => c.name), defs = Object.values(p.defs || {});
   const arts = names.map(n => { const d = defs.find(x => x && (x.face || x.name) === n); return d ? artCropOf(d.img) : ''; }).filter(Boolean).slice(0, 2);
   return { arts, names };
+}
+// Beta look: a small round commander portrait beside a player's name (name bars and tiles). Looked up once per player and commander.
+const pfaceCache = new Map();
+function pfaceHTML(pid) {
+  if (!(window.CTPrefs && CTPrefs.get().beta)) return '';
+  const p = pid === S.pid ? S.me : S.players[pid];
+  if (!p) return '';
+  const key = pid + '|' + (p.cmdrs || []).map(c => c.name).join('|');
+  if (!pfaceCache.has(key)) { if (pfaceCache.size > 40) pfaceCache.clear(); pfaceCache.set(key, commanderArtOf(pid).arts[0] || ''); }
+  const art = pfaceCache.get(key);
+  if (!art && Object.keys(p.defs || {}).length) pfaceCache.delete(key); // no picture found yet (cards still arriving): look again next time
+  return art ? `<span class="pface" style="--pc:${esc(colorOf(pid))};background-image:url('${esc(art)}')" aria-hidden="true"></span>` : '';
 }
 function showVersusIntro(results, then) {
   const previous = $('#firstRollOverlay');
@@ -3849,7 +3861,7 @@ function showShareDialog() {
     <div class="share-dialog">
       <fieldset class="share-group"><legend>Share with</legend>
         <label class="share-row"><input type="radio" name="ctShareWho" value=""><span>Nobody</span></label>
-        ${others.map(p => `<label class="share-row"><input type="radio" name="ctShareWho" value="${esc(p)}"><span><span class="dot" style="--pc:${colorOf(p)}"></span> ${esc(pname(p))}</span></label>`).join('')}
+        ${others.map(p => `<label class="share-row"><input type="radio" name="ctShareWho" value="${esc(p)}"><span><span class="dot" style="--pc:${colorOf(p)}"></span>${pfaceHTML(p)} ${esc(pname(p))}</span></label>`).join('')}
       </fieldset>
       <fieldset class="share-group"><legend>What they see</legend>
         <label class="share-row"><input type="radio" name="ctShareWhat" value="all"><span><b>My whole hand</b><small>It updates as I draw and play cards.</small></span></label>
@@ -4760,8 +4772,9 @@ function displaySettings() {
 // Current view mode; with no opponents there's only one sensible layout.
 function curView() {
   if (!S.view) S.view = LS.get('ct.view', 'side');
-  if (!['side', 'grid'].includes(S.view)) S.view = 'side'; // the old Top and Focus layouts are gone
-  return oppPids().length ? S.view : 'top'; // 'top' is only the internal layout for a table with nobody else at it (solo)
+  if (!['side', 'grid', 'stage'].includes(S.view)) S.view = 'side'; // the old Top and Focus layouts are gone
+  // Stage is drawn by the Sidebar code (same tiles, same rules); only where things sit differs (see body.view-stage in the style sheet).
+  return oppPids().length ? (S.view === 'stage' ? 'side' : S.view) : 'top'; // 'top' is only the internal layout for a table with nobody else at it (solo)
 }
 
 // =====================================================================
@@ -5297,6 +5310,11 @@ function renderOpps(idx) {
   ['top', 'side', 'grid'].forEach(v => tbl.classList.toggle('view-' + v, v === view));
   document.body.classList.toggle('view-side', view === 'side');
   document.body.classList.toggle('view-grid', view === 'grid');
+  // Stage view: opponents in a row across the top, my board below, the log and my piles docked on the right.
+  const stage = S.view === 'stage' && S.role !== 'spectator';
+  tbl.classList.toggle('view-stage', stage);
+  document.body.classList.toggle('view-stage', stage);
+  tbl.style.setProperty('--stage-n', Math.max(1, pids.length)); // tiles in the top row (the one being viewed big is swapped for the YOU tile)
   tbl.dataset.n = pids.length;
   tbl.classList.toggle('has-focus', !!S.focus);
   document.querySelectorAll('.viewsw [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === (S.view || 'side')));
@@ -5340,7 +5358,7 @@ function renderYouTile(el, idx) {
   el.classList.toggle('viewing', viewingMe && !spectator);
   el.classList.toggle('tile', spectator || !viewingMe);
   el.classList.toggle('active', T.active === S.pid);
-  el.querySelector('.ohead').innerHTML = `<span class="dot" style="--pc:${colorOf(S.pid)}"></span><span class="pname">${esc(S.me.name)}</span>${spectator ? '' : '<span class="tag you">YOU</span>'}
+  el.querySelector('.ohead').innerHTML = `<span class="dot" style="--pc:${colorOf(S.pid)}"></span>${pfaceHTML(S.pid)}<span class="pname">${esc(S.me.name)}</span>${spectator ? '' : '<span class="tag you">YOU</span>'}
     ${T.active === S.pid ? '<span class="tag">TURN</span>' : ''}<span class="life-ro">♥ <b>${S.me.life}</b></span>`;
   if (spectator) {
     el.querySelector('.obf').removeAttribute('style');
@@ -5436,7 +5454,7 @@ function renderMyTile(el, idx) {
   const T = S.table || {}, m = S.me;
   el.classList.toggle('active', T.active === S.pid);
   el.classList.toggle('out', !!(T.started && T.out && T.out[S.pid] && !m.keepBoard));
-  setHTML(el.querySelector('.ohead'), `<span class="dot" style="--pc:${colorOf(S.pid)}"></span><span class="pname" data-phead="${esc(S.pid)}" title="Right-click for options">${esc(m.name)}</span>${S.role === 'spectator' ? '' : '<span class="tag you">YOU</span>'}
+  setHTML(el.querySelector('.ohead'), `<span class="dot" style="--pc:${colorOf(S.pid)}"></span>${pfaceHTML(S.pid)}<span class="pname" data-phead="${esc(S.pid)}" title="Right-click for options">${esc(m.name)}</span>${S.role === 'spectator' ? '' : '<span class="tag you">YOU</span>'}
     ${T.active === S.pid ? '<span class="tag">TURN</span>' : ''}${T.monarch === S.pid ? '<span title="Monarch">👑</span>' : ''}${T.initiative === S.pid ? '<span title="Initiative">🏰</span>' : ''}<span class="hlife">${lifeBoxHTML(S.pid, true)}</span>`);
   el.querySelector('.obf').removeAttribute('style');
   setHTML(el.querySelector('.obf'), `<div class="boardwrap tile" data-board="${esc(S.pid)}" style="${esc(appearanceBoardStyleFor(S.pid))}">${boardHTML(S.pid, idx, 'tile')}</div>`);
@@ -5475,7 +5493,7 @@ function renderOpp(el, pid, idx) {
   const tile = S.focus !== pid;
   el.classList.toggle('tile', tile);
   if (tile) {
-    setHTML(el.querySelector('.ohead'), `<span class="dot" style="--pc:${colorOf(pid)}"></span><span class="pname" data-phead="${esc(pid)}" title="Right-click for options">${esc(p.name)}</span>
+    setHTML(el.querySelector('.ohead'), `<span class="dot" style="--pc:${colorOf(pid)}"></span>${pfaceHTML(pid)}<span class="pname" data-phead="${esc(pid)}" title="Right-click for options">${esc(p.name)}</span>
       ${off ? '<span class="tag off">RECONNECTING</span>' : ''}${T.out && T.out[pid] ? '<span class="tag off">OUT</span>' : ''}${T.active === pid ? '<span class="tag">TURN</span>' : ''}${T.monarch === pid ? '<span title="Monarch">👑</span>' : ''}${T.initiative === pid ? '<span title="Initiative">🏰</span>' : ''}<span class="hlife">${lifeBoxHTML(pid, true)}</span>`);
     el.querySelector('.obf').removeAttribute('style');
     setHTML(el.querySelector('.obf'), `<div class="boardwrap tile" data-board="${esc(pid)}" style="${esc(appearanceBoardStyleFor(pid))}">${boardHTML(pid, idx, 'tile')}</div>`);
@@ -5503,7 +5521,7 @@ function renderOpp(el, pid, idx) {
       : Array.from({ length: shown }, (_, i) => backAt(i)).join('');
   const handTitle = p.privateReveal ? ' (shared with you — only you can see this)' : revealed ? ' (revealed — hover to read)' : revCards.length ? ` (${revCards.length} card${revCards.length === 1 ? '' : 's'} revealed — hover to read)` : '';
   const handHTML = `<span class="ohhand${revealed ? ' revealed' : revCards.length ? ' partial-reveal' : ''}${p.privateReveal ? ' private-reveal' : ''}${handN ? '' : ' empty'}" title="${esc(p.name)} has ${plural(handN, 'card')} in hand${handTitle}">${handCards}<b class="ohn">${handN}</b></span>`;
-  setHTML(el.querySelector('.ohead'), `${curView() === 'grid' ? `<button data-a="viewme" title="Back to my board">← My board${S.role !== 'spectator' ? ` · <span class="pname" data-phead="${esc(S.pid)}">${esc(S.me.name)}</span>` : ''}</button>` : ''}<span class="dot" style="--pc:${colorOf(pid)}"></span>
+  setHTML(el.querySelector('.ohead'), `${curView() === 'grid' ? `<button data-a="viewme" title="Back to my board">← My board${S.role !== 'spectator' ? ` · <span class="pname" data-phead="${esc(S.pid)}">${esc(S.me.name)}</span>` : ''}</button>` : ''}<span class="dot" style="--pc:${colorOf(pid)}"></span>${pfaceHTML(pid)}
     <span class="pname" data-phead="${esc(pid)}" title="Right-click for options">${esc(p.name)}</span>
     ${off ? '<span class="tag off">RECONNECTING</span>' : ''}${T.out && T.out[pid] ? '<span class="tag off">OUT</span>' : ''}
     ${T.active === pid ? '<span class="tag">TURN</span>' : ''}${T.monarch === pid ? '<span title="Monarch">👑</span>' : ''}${T.initiative === pid ? '<span title="Initiative">🏰</span>' : ''}
@@ -5522,7 +5540,7 @@ function renderMine(idx) {
   const o = { mine: true, pid: S.pid };
   $('#mine').classList.toggle('active', T.active === S.pid);
   // --- bar: name, life box (+ counters panel), colored commander-damage tags, actions
-  $('#myBar').innerHTML = `<span class="dot" style="--pc:${colorOf(S.pid)}"></span><span class="pname" data-phead="${esc(S.pid)}" title="Right-click for options">${esc(m.name)}</span>
+  $('#myBar').innerHTML = `<span class="dot" style="--pc:${colorOf(S.pid)}"></span>${pfaceHTML(S.pid)}<span class="pname" data-phead="${esc(S.pid)}" title="Right-click for options">${esc(m.name)}</span>
     ${T.monarch === S.pid ? '<span title="Monarch">👑</span>' : ''}${T.initiative === S.pid ? '<span title="Initiative">🏰</span>' : ''}
     ${lifeBoxHTML(S.pid)}
     ${S.arrange ? `<span class="mb-actions"><button data-a="tidy" title="Put every card back into its zone">Tidy cards</button><button data-a="resetzones">Reset zones</button>

@@ -2218,3 +2218,56 @@ html.look-beta .ct-response-notice { color: var(--ct-response-color, #e0a33a); }
 html.look-beta #mullBar { font-family: var(--hub-serif); border-radius: 12px; border-color: rgba(226,181,60,.4); }
 html.look-beta .start-prompt-card { border-radius: 14px; border-color: rgba(226,181,60,.5); }
 html.look-beta .start-big { font-family: var(--hub-serif); letter-spacing: .06em; }
+
+/* ---------- Beta look: commander portraits and a stronger active-player highlight ---------- */
+.pface { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #10141d center 18% / cover no-repeat;
+  border: 2px solid var(--pc, #e2b53c); box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 2px 6px rgba(0,0,0,.6); }
+#myBar .pface { width: 36px; height: 36px; }
+.dot:has(+ .pface) { display: none; } /* the portrait's ring already shows the player's color */
+html.look-beta .opp.active::after, html.look-beta #mine.active::after { border: 3px solid #f6d981;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.65), inset 0 0 46px rgba(246,217,129,.22), 0 0 30px rgba(246,217,129,.5);
+  animation: active-glow 2.6s ease-in-out infinite; }
+@keyframes active-glow {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(0,0,0,.65), inset 0 0 34px rgba(246,217,129,.16), 0 0 18px rgba(246,217,129,.35); }
+  50% { box-shadow: inset 0 0 0 1px rgba(0,0,0,.65), inset 0 0 60px rgba(246,217,129,.3), 0 0 40px rgba(246,217,129,.65); }
+}
+html.look-beta .opp.active .ohead { background: linear-gradient(180deg, rgba(226,181,60,.34), rgba(226,181,60,.1)); border-bottom-color: rgba(246,217,129,.7); }
+html.look-beta .opp.active .ohead .pname { color: #fff3c4; }
+html.look-beta .opp.active .pface, html.look-beta #mine.active #myBar .pface { box-shadow: 0 0 0 2px #f6d981, 0 0 14px rgba(246,217,129,.8); }
+html.look-beta #mine.active #myBar { border-color: #f6d981; box-shadow: 0 0 22px rgba(246,217,129,.45), 0 8px 22px rgba(0,0,0,.5); }
+html.look-beta .tag.turn { font-family: var(--hub-serif, Georgia, serif); letter-spacing: .1em; background: linear-gradient(180deg, #f6d981, #c9972a); color: #1a1405; }
+html.anim-minimal.look-beta .opp.active::after, html.anim-off.look-beta .opp.active::after,
+html.anim-minimal.look-beta #mine.active::after, html.anim-off.look-beta #mine.active::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { html.look-beta .opp.active::after, html.look-beta #mine.active::after { animation: none; } }
+
+/* ---------- Stage view (the third layout) ----------
+   Opponents sit in a row across the top, each the same width; your board fills the space below; the game log is always
+   open in a column on the right, with your Library, Graveyard, Exile and Command zone in a row underneath it.
+   It is drawn by the Sidebar code (#table has view-side too), so tiles, viewing another player and every rule are the
+   same; only the placement below differs. --stage-n (set by the game) is the number of tiles in the top row. */
+body.view-stage { --stage-w: clamp(270px, 21vw, 380px); --stage-piles: calc((var(--stage-w) - 44px) / 4 * 1.4 + 58px); }
+body.view-stage #table { margin-right: var(--stage-w); }
+#table.view-stage.view-side { grid-template-columns: repeat(var(--stage-n, 1), minmax(0, 1fr)); grid-template-rows: minmax(0, 30fr) minmax(0, 70fr); gap: 4px; padding: 4px 4px 0; }
+#table.view-stage.view-side .opp { grid-column: auto; grid-row: 1; margin: 0; }
+#table.view-stage.view-side #mine { grid-column: 1 / -1; grid-row: 2; }
+#table.view-stage.view-side .opp.youtile { display: none; }
+#table.view-stage.view-side.has-focus .opp.youtile { display: grid; }
+#table.view-stage.view-side.has-focus .opp.focus { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+#table.view-stage.view-side.has-focus #mine { margin: 0; }
+/* The log: always open, docked on the right above the piles. */
+body.view-stage #side { display: grid; top: 46px; bottom: var(--stage-piles); width: var(--stage-w); z-index: 60; box-shadow: none; grid-template-rows: minmax(0, 1fr); }
+body.view-stage #side #help { display: none; }
+body.view-stage #sideBtn { display: none; }
+/* The piles: a row under the log. Same elements as before (so dragging a card onto a pile, the hover keys and the
+   right-click menus work the same); only their place and size change. */
+body.view-stage #myZones { position: fixed; right: 0; bottom: 0; z-index: 61; width: var(--stage-w); height: var(--stage-piles); box-sizing: border-box;
+  --cw: calc((var(--stage-w) - 44px) / 4); gap: 8px; padding: 10px 10px 8px; justify-content: space-between; align-items: flex-start;
+  background: var(--panel); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+body.view-stage #myRow { grid-template-columns: minmax(0, 1fr); }
+body.view-stage #myZones .zlabel { font-size: 10px; letter-spacing: .04em; }
+body.view-stage #myZones .cmdbox .cmdhead { gap: 3px; }
+html.look-beta body.view-stage #myZones { background: linear-gradient(180deg, #121722, #0c1018); border-color: rgba(226,181,60,.35); }
+body.view-stage #myZones { overflow: hidden; }
+body.view-stage #myZones .zbox { min-width: 0; }
+body.view-stage #myZones .cmdcards { display: flex; }
+body.view-stage #myZones .cmdcards .card + .card { margin-left: calc(var(--cw) * -0.62); } /* two commanders overlap so the row still fits */

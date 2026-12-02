@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.106.0] - 2026-12-02
+
+### Added
+- **Stage view: a third layout.** The layout switch in the top bar has a third button (▤). In Stage:
+  - your **opponents sit in a row across the top**, each the same width, however many there are;
+  - **your board fills the space below** them;
+  - the **game log is always open** in a column on the right (no Log button needed);
+  - your **Library, Graveyard, Exile and Command zone sit in a row under the log**, with the commander on the far right. They are the same piles as before, so dragging a card onto one, the hover keys and the right-click menus all work the same.
+  - Click an opponent's tile to see their board large; a **YOU** tile appears in the top row to come back.
+  - It works with the normal look and the Beta look, and in Practice solo. Sidebar and Grid are unchanged, and your choice is remembered.
+- **Commander portraits (Beta look).** A small round portrait of each player's commander, ringed in their player color, sits beside their name on your name bar and on every opponent's tile.
+- **A stronger highlight for the active player (Beta look).** The board of whoever's turn it is has a brighter gold frame with a slow glow, a gold name bar and a glowing portrait. The glow stands still when Animations is Minimal or Off.
+
 ## [0.105.0] - 2026-12-02
 
 ### Added
@@ -744,7 +757,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.105.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.106.0...HEAD
+[0.106.0]: https://github.com/ccall1212/commander-table/compare/v0.105.0...v0.106.0
 [0.105.0]: https://github.com/ccall1212/commander-table/compare/v0.104.0...v0.105.0
 [0.104.0]: https://github.com/ccall1212/commander-table/compare/v0.103.0...v0.104.0
 [0.103.0]: https://github.com/ccall1212/commander-table/compare/v0.102.0...v0.103.0
