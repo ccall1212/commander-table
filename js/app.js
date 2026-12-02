@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.101.0';
+const APP_VERSION = '0.102.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1193,6 +1193,52 @@ function cleanLog(msg, from) {
 }
 
 // ----- everyone -----
+// ---- Beta look: the versus intro ----------------------------------------------------------------------------------------
+// When the host starts the game, everyone sees who is playing (name, player color and commander artwork) for a couple of
+// seconds, then the roll for first player. Click, tap or press a key to skip. It is not shown when Animations is Off.
+// It uses the roll overlay's id and class on purpose: the turn notice and the first auto-draw already wait for that overlay.
+function versusIntroWanted(results) {
+  return !!(window.CTPrefs && CTPrefs.get().beta && CTPrefs.get().animations !== 'off' && results.length >= 2);
+}
+function commanderArtOf(pid) {
+  const p = pid === S.pid ? S.me : S.players[pid];
+  if (!p) return { arts: [], names: [] };
+  const names = (p.cmdrs || []).map(c => c.name), defs = Object.values(p.defs || {});
+  const arts = names.map(n => { const d = defs.find(x => x && (x.face || x.name) === n); return d ? artCropOf(d.img) : ''; }).filter(Boolean).slice(0, 2);
+  return { arts, names };
+}
+function showVersusIntro(results, then) {
+  const previous = $('#firstRollOverlay');
+  if (previous) { (previous._ctRollIntervals || []).forEach(clearInterval); (previous._ctRollTimeouts || []).forEach(clearTimeout); previous.remove(); }
+  const overlay = document.createElement('div');
+  overlay.id = 'firstRollOverlay';
+  overlay.className = 'first-roll-overlay versus-overlay' + (motionReduced() ? ' still' : '');
+  overlay.setAttribute('role', 'group');
+  overlay.setAttribute('aria-label', 'Players in this game: ' + results.map(r => r.name).join(' versus '));
+  overlay._ctRollIntervals = []; overlay._ctRollTimeouts = [];
+  const tile = (r, i) => {
+    const c = commanderArtOf(r.pid);
+    return `<div class="versus-tile" style="--pc:${esc(colorOf(r.pid))};--i:${i}">
+      <span class="versus-art">${c.arts.length ? c.arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>'}</span>
+      <span class="versus-text"><b>${esc(r.name)}</b><small>${esc(c.names.join(' + ') || 'No commander')}</small></span></div>`;
+  };
+  overlay.innerHTML = `<section class="versus-panel versus-n${results.length}">
+      <div class="versus-eyebrow">The table is set</div>
+      <div class="versus-row">${results.map((r, i) => (i ? '<span class="versus-vs" aria-hidden="true">VS</span>' : '') + tile(r, i)).join('')}</div>
+      <div class="versus-skip">Click or press any key to continue</div>
+    </section>`;
+  document.body.appendChild(overlay);
+  let done = false;
+  const go = e => {
+    if (e && e.type === 'keydown') { e.stopPropagation(); e.preventDefault(); } // the key only skips the intro; it must not also pass the turn
+    if (done) return; done = true;
+    document.removeEventListener('keydown', go, true);
+    if (overlay.isConnected) then(); // the roll replaces this overlay
+  };
+  overlay.addEventListener('click', go);
+  document.addEventListener('keydown', go, true);
+  overlay._ctRollTimeouts.push(setTimeout(go, motionReduced() ? 1600 : 2300));
+}
 function showFirstRoll(msg) {
   const raw = Array.isArray(msg.rolls) ? msg.rolls.slice(0, 6) : [];
   const seen = new Set();
@@ -1208,6 +1254,8 @@ function showFirstRoll(msg) {
     value: +item.value
   }));
   if (!results.length) return;
+  // Beta look: a short "versus" screen first, then the roll (see showVersusIntro).
+  if (!msg.afterVersus && versusIntroWanted(results)) { showVersusIntro(results, () => showFirstRoll({ ...msg, afterVersus: true })); return; }
 
   const previous = $('#firstRollOverlay');
   if (previous) {
@@ -5482,11 +5530,131 @@ function renderMine(idx) {
       ? (m.mull === 0 ? 'first mulligan is free' : `bottom ${Math.max(0, m.mull - 1)} after keeping`)
       : mode === 'three-lands' ? `${lands}/3 lands${possibleLands < 3 ? ' · fewer than 3 in deck' : m.mull >= limit && lands < 3 ? ' · limit reached, keep allowed' : ''}`
         : `bottom ${Math.min(3, Math.max(0, z.hand.length - 1))} after keeping`;
+    const canMull = CTMulligan.canMulligan(m.mull, mode, grants);
+    // Beta look: the same choices in a large window; the small bar is only shown while that window is put away.
+    const windowOpen = renderOpenHand({ keepLabel, landBlocked, canMull, limit, next });
+    const reopen = window.CTPrefs && CTPrefs.get().beta && openHandMin ? ' <button data-a="ohopen">Open hand window</button>' : '';
     mb.innerHTML = `<b>Opening hand</b> <button class="primary" data-a="keep"${landBlocked ? ' disabled' : ''}>${keepLabel}</button>
-      <button data-a="mull"${!CTMulligan.canMulligan(m.mull, mode, grants) ? ' disabled' : ''}>Mulligan (${m.mull}/${limit})</button><span class="muted small">${next}</span>`;
-    mb.classList.remove('hidden');
+      <button data-a="mull"${!canMull ? ' disabled' : ''}>Mulligan (${m.mull}/${limit})</button><span class="muted small">${next}</span>${reopen}`;
+    mb.classList.toggle('hidden', windowOpen);
     positionMulliganBar();
-  } else mb.classList.add('hidden');
+  } else { mb.classList.add('hidden'); openHandMin = false; renderOpenHand(null); }
+}
+// ---- Beta look: the opening-hand window ---------------------------------------------------------------------------------
+// While you have not kept a hand, your cards are shown large in the middle of the screen. You can drag them into any order
+// (that is the order they stay in your hand), point at one to read it, ask for a "Hand check" hint, and Keep or Mulligan.
+// "Look at the table" hides the window (the small Opening hand bar stays) until you reopen it. Nothing here is sent to other
+// players beyond what the normal Keep / Mulligan already tell them.
+let openHandMin = false, openHandSig = '', openHandDrag = null;
+const handCheckOn = () => !!LS.get('ct.handCheck', false);
+function openHandWanted() {
+  return !!(window.CTPrefs && CTPrefs.get().beta && S.me && !S.me.kept && S.role !== 'spectator' && !viewedOpp() && !openHandMin);
+}
+// Plain facts about the hand plus a gentle opinion. It is only a hint: the game never keeps or mulligans for you.
+function handCheck(hand, defs) {
+  const cards = hand.map(c => defs[c.id]).filter(Boolean);
+  const lands = cards.filter(d => /\bLand\b/.test(d.type || ''));
+  const spells = cards.filter(d => !/\bLand\b/.test(d.type || ''));
+  const makers = spells.filter(d => /\{T\}[^.\n]*: Add |: Add \{/.test(String(d.oracle || '').split(/\n—\n/)[0])); // mana rocks and mana creatures
+  const cheap = spells.filter(d => num(d.cmc) <= 3);
+  const avg = spells.length ? spells.reduce((n, d) => n + num(d.cmc), 0) / spells.length : 0;
+  const facts = [plural(lands.length, 'land'), `${plural(spells.length, 'other card')}${spells.length ? ` (${cheap.length} cost three or less)` : ''}`];
+  if (makers.length) facts.push(`${plural(makers.length, 'card')} that make${makers.length === 1 ? 's' : ''} mana besides lands`);
+  if (spells.length) facts.push(`average cost ${avg.toFixed(1)}`);
+  let tone = 'ok', verdict;
+  const n = lands.length, early = cheap.length + makers.length;
+  if (hand.length !== 7) { tone = 'info'; verdict = 'Most seven-card Commander hands want 3 or 4 lands.'; }
+  else if (n <= 1) { tone = 'bad'; verdict = 'Risky: very few lands. Most players would mulligan this.'; }
+  else if (n === 2) { tone = 'warn'; verdict = early >= 3 ? 'Only 2 lands, but cheap plays help. Keepable if you are comfortable.' : 'Risky: only 2 lands and little to do early.'; }
+  else if (n <= 4) { verdict = cheap.length ? 'Looks healthy: a good number of lands and something to play early.' : 'A good number of lands, but nothing cheap to play early.'; if (!cheap.length) tone = 'warn'; }
+  else if (n === 5) { verdict = 'Fine, a little land-heavy.'; }
+  else { tone = 'bad'; verdict = 'Risky: almost all lands. Most players would mulligan this.'; }
+  return { facts, verdict, tone };
+}
+function renderOpenHand(info) {
+  const game = $('#game');
+  let box = $('#openHand');
+  if (!openHandWanted() || !info) { if (box) { box.remove(); hidePreview(); } openHandSig = ''; return false; }
+  if (openHandDrag) return true; // never redraw under a card that is being dragged
+  const m = S.me, hand = m.zones.hand, check = handCheckOn();
+  const pending = openingPending(S.table), seats = S.table ? S.table.seats.filter(p => !S.table.out[p]) : [];
+  const sig = JSON.stringify([hand.map(c => c.iid), m.mull, info, check, pending, seats.length]);
+  if (box && sig === openHandSig) return true;
+  openHandSig = sig;
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'openHand'; box.className = 'open-hand';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Opening hand');
+    game.appendChild(box);
+    wireOpenHand(box);
+  }
+  const hc = check ? handCheck(hand, m.defs) : null;
+  const cardHTML = c => {
+    const d = m.defs[c.id] || {};
+    return `<div class="oh-card" data-oh-iid="${esc(c.iid)}" data-pvkeep title="Drag to move">${IMG_OK(d.img)
+      ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="oh-name"><b>${esc(dname(d))}</b><small>${esc(d.type || '')}</small></span>`}</div>`;
+  };
+  const others = seats.length > 1 ? `<span class="oh-roster">${seats.length - pending.length} of ${seats.length} players ready</span>` : '';
+  box.innerHTML = `<div class="oh-panel">
+    <div class="oh-head"><small>Opening hand · ${esc(openingModeName((S.table && S.table.openingMode) || 'london'))}</small><h2>Keep this hand?</h2>
+      <p>Drag cards to arrange them. Point at a card to read it.</p></div>
+    <div class="oh-cards" style="--n:${Math.max(1, hand.length)}">${hand.map(cardHTML).join('')}</div>
+    <div class="oh-check ${hc ? 'on tone-' + hc.tone : ''}">
+      <button type="button" data-a="ohcheck" aria-pressed="${check}">${check ? 'Hide hand check' : '💡 Hand check'}</button>
+      ${hc ? `<div class="oh-check-text"><b>${esc(hc.verdict)}</b><span>${esc(hc.facts.join(' · '))}</span><small>A hint only. It is your call.</small></div>` : '<span class="muted small">Not sure? Ask for a hint about this hand.</span>'}
+    </div>
+    <div class="oh-actions">
+      <button data-a="mull"${info.canMull ? '' : ' disabled'}>Mulligan (${m.mull}/${info.limit})</button>
+      <button class="primary" data-a="keep"${info.landBlocked ? ' disabled' : ''}>${esc(info.keepLabel)}</button>
+    </div>
+    <div class="oh-foot"><span>${esc(info.next)}</span>${others}<button type="button" class="oh-min" data-a="ohmin">Look at the table</button></div>
+  </div>`;
+  return true;
+}
+// Dragging a card left or right moves it; letting go saves the new order of your hand.
+function wireOpenHand(box) {
+  box.addEventListener('pointerdown', e => {
+    const card = e.target.closest('.oh-card');
+    if (!card || e.button > 0) return;
+    openHandDrag = { card, x0: e.clientX, moved: false, id: e.pointerId };
+  });
+  box.addEventListener('pointermove', e => {
+    const d = openHandDrag;
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x0;
+    if (!d.moved && Math.abs(dx) < 8) return;
+    if (!d.moved) { d.moved = true; d.card.classList.add('dragging'); hidePreview(); try { d.card.setPointerCapture(d.id); } catch (_) { /* optional */ } }
+    d.card.style.transform = `translate(${dx}px, -14px) scale(1.04)`;
+    // The card lands before the first other card whose middle is right of the pointer.
+    const rest = [...box.querySelectorAll('.oh-card')].filter(c => c !== d.card);
+    rest.forEach(c => c.classList.remove('gap-before', 'gap-after'));
+    const before = rest.find(c => { const r = c.getBoundingClientRect(); return e.clientX < r.left + r.width / 2; });
+    d.before = before ? before.dataset.ohIid : null;
+    if (before) before.classList.add('gap-before'); else if (rest.length) rest[rest.length - 1].classList.add('gap-after');
+  });
+  const finish = e => {
+    const d = openHandDrag;
+    if (!d || (e && e.pointerId !== d.id)) return;
+    openHandDrag = null;
+    if (!d.moved) return;
+    const iid = d.card.dataset.ohIid, before = d.before;
+    openHandSig = ''; // redraw even if the order did not change, to put the card back
+    act(() => {
+      const hand = S.me.zones.hand, from = hand.findIndex(c => c.iid === iid);
+      if (from < 0) return;
+      const [c] = hand.splice(from, 1);
+      const to = before ? hand.findIndex(x => x.iid === before) : hand.length;
+      hand.splice(to < 0 ? hand.length : to, 0, c);
+    }, { noUndo: true });
+  };
+  box.addEventListener('pointerup', finish);
+  box.addEventListener('pointercancel', finish);
+  box.addEventListener('mouseover', e => {
+    const card = e.target.closest('.oh-card'); if (!card || openHandDrag && openHandDrag.moved) return;
+    const c = S.me.zones.hand.find(x => x.iid === card.dataset.ohIid);
+    if (c) preview(defOf(c));
+  });
+  box.addEventListener('mouseout', e => { const card = e.target.closest('.oh-card'); if (card && !card.contains(e.relatedTarget)) hidePreview(); });
 }
 function positionMulliganBar() {
   const mb = $('#mullBar'), hand = $('#handWrap');
@@ -6700,6 +6868,9 @@ function onButton(a, btn, e) {
     case 'tokens': tokensMenu(r.left, r.bottom + 4); break;
     case 'keep': keepHand(); break;
     case 'mull': mulligan(); break;
+    case 'ohmin': openHandMin = true; render(); break;
+    case 'ohopen': openHandMin = false; render(); break;
+    case 'ohcheck': LS.set('ct.handCheck', !handCheckOn()); render(); break;
     case 'start': toHost({ t: 'op', op: { k: 'start' } }); break;
     case 'pass': passTurn(); break;
     case 'passmenu': UI.menu(r.left, r.bottom + 4, [{ label: 'Take an extra turn', onClick: () => passTurn({ extra: true }) }]); break;
@@ -8261,7 +8432,7 @@ function boot() {
   if (sess) resume(sess); else showLobby();
 }
 // Expose a little for debugging from the console.
-window.CT = { S, act, render, dragState: () => drag, hostRecv, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl };
+window.CT = { S, act, render, dragState: () => drag, hostRecv, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
 // ---- stay on one version -----------------------------------------------------------------------
 // GitHub Pages lets browsers reuse cached files for 10 minutes. index.html links every file with ?v=<version>
 // (tools/bump-version.py), so a new page never pulls old files. If this script and the page that loaded it

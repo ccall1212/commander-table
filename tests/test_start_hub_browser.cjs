@@ -130,7 +130,7 @@ const deck = { id: 'd1', name: 'Hub deck', commanders: [
 
       // Practice solo from the hub
       await page.locator('#soloBtn').click();
-      await page.locator('[data-a="keep"]').waitFor();
+      await page.locator('#openHand [data-a="keep"]').waitFor(); // with the Beta look the opening hand is shown in its window
       assert.equal(await shown('game'), true, tag + ': a practice game starts from the hub');
       await ctx.close();
     }

@@ -1,0 +1,122 @@
+/* Real-browser check of the Beta opening-hand window and versus intro (two real players and a local relay).
+ * Needs the page on 8107 and the relay on 8112. Dad uses the Beta look; Son uses the normal look.
+ *  - Dad sees the opening-hand window (7 large cards) instead of the small bar; Son sees only the small bar as before.
+ *  - Hand check is off until asked for, shows facts and an opinion, and is remembered.
+ *  - Dragging a card to the far right moves it to the end of the hand (the real hand order changes).
+ *  - Look at the table puts the window away (small bar with "Open hand window"); it can be reopened.
+ *  - Mulligan deals a new hand in the window; Keep closes it.
+ *  - On Start, Dad sees the versus intro with both players, a key press skips to the roll and does not pass the turn;
+ *    Son (normal look) goes straight to the roll. With Animations Off the intro is not used. */
+'use strict';
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html?relay=http%3A%2F%2F127.0.0.1%3A8112&net=relay';
+const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], createdAt: '2026-11-02', source: '',
+  commanders: [{ id: who + '-cmd', name: who + ' Commander', type: 'Legendary Creature', cmc: 4, img: null, ci: [] }],
+  cards: Array.from({ length: 60 }, (_, i) => ({ def: i % 2 ? { id: who + '-l' + i, name: 'Forest ' + i, type: 'Basic Land — Forest', cmc: 0, img: null }
+    : { id: who + '-s' + i, name: 'Spell ' + i, type: 'Creature — Elf', cmc: 1 + (i % 6), oracle: '', img: null }, qty: 1 })) });
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CT_CHROMIUM || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+  const errors = [];
+  async function player(name, beta) {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(30000);
+    page.on('pageerror', e => errors.push(`${name}: ${e.message}`));
+    await page.addInitScript(({ deck, name, beta }) => {
+      localStorage.setItem('ct.decks.v1', JSON.stringify([deck])); localStorage.setItem('ct.name', JSON.stringify(name));
+      localStorage.setItem('ct.entryAuto', JSON.stringify({ autoDraw: false, autoUntap: false, skip: true }));
+      if (beta) localStorage.setItem('ct.betaLook', 'true');
+    }, { deck: mkDeck(name), name, beta });
+    await page.goto(BASE);
+    return page;
+  }
+  const pick = (p, c) => p.locator(`.ct-player-color-option[data-color="${c}"]`).click();
+  const handIds = p => p.evaluate(() => CT.S.me.zones.hand.map(c => c.iid));
+  try {
+    const dad = await player('Dad', true);
+    await dad.locator('#hostBtn').click(); await dad.getByRole('button', { name: 'Continue', exact: true }).click(); await pick(dad, 'gold');
+    await dad.waitForFunction(() => CT.S.role === 'host' && CT.S.room && CT.S.table.colors[CT.S.pid]);
+    const son = await player('Son', false);
+    await son.locator('#joinIn').fill(await dad.evaluate(() => CT.S.room)); await son.locator('#joinBtn').click(); await pick(son, 'red');
+    await son.waitForFunction(() => CT.S.table && CT.S.table.seats.includes(CT.S.pid));
+    await dad.waitForFunction(() => CT.S.table.seats.length === 2);
+
+    // The window (Beta) and the small bar (normal look)
+    const win = dad.locator('#openHand');
+    await win.waitFor();
+    assert.equal(await win.locator('.oh-card').count(), 7, 'seven large cards');
+    assert.equal(await dad.locator('#mullBar').isVisible(), false, 'the small bar is hidden while the window is open');
+    assert.equal(await son.locator('#openHand').count(), 0, 'the normal look has no window');
+    assert.equal(await son.locator('#mullBar').isVisible(), true, 'the normal look keeps the small bar');
+    await dad.waitForFunction(() => /1 of 2|0 of 2/.test(document.querySelector('#openHand .oh-roster').textContent));
+
+    // Hand check: off until asked, then facts + opinion, remembered
+    assert.equal(await win.locator('.oh-check-text').count(), 0, 'no hint until asked');
+    await win.locator('[data-a="ohcheck"]').click();
+    await win.locator('.oh-check-text').waitFor();
+    const lands = await dad.evaluate(() => CT.S.me.zones.hand.filter(c => /Land/.test(CT.S.me.defs[c.id].type)).length);
+    const hint = (await win.locator('.oh-check-text').innerText()).replace(/\s+/g, ' ');
+    assert.match(hint, new RegExp(`\\b${lands} lands?\\b`), 'the hint counts the lands in the hand: ' + hint);
+    assert.match(hint, /A hint only/);
+    assert.equal(await dad.evaluate(() => localStorage.getItem('ct.handCheck')), 'true', 'the Hand check choice is remembered');
+    const verdicts = await dad.evaluate(() => {
+      const defs = { l: { type: 'Basic Land — Forest', cmc: 0 }, s: { type: 'Creature', cmc: 2 }, b: { type: 'Creature', cmc: 6 }, r: { type: 'Artifact', cmc: 2, oracle: '{T}: Add {C}{C}.' } };
+      const hand = ids => ids.split('').map(id => ({ id }));
+      return ['lssssss', 'llsrbbb', 'lllssbb', 'llllllb', 'lllbbbb', 'lls'].map(h => CT.handCheck(hand(h), defs)).map(x => x.tone + ': ' + x.verdict);
+    });
+    assert.match(verdicts[0], /^bad: .*very few lands/); assert.match(verdicts[1], /^warn: Only 2 lands, but cheap plays help/);
+    assert.match(verdicts[2], /^ok: Looks healthy/); assert.match(verdicts[3], /^bad: .*almost all lands/);
+    assert.match(verdicts[4], /^warn: .*nothing cheap/); assert.match(verdicts[5], /^info: /);
+
+    // Drag the first card to the far right: it becomes the last card of the real hand
+    const before = await handIds(dad);
+    const first = await win.locator('.oh-card').first().boundingBox(), last = await win.locator('.oh-card').last().boundingBox();
+    await dad.mouse.move(first.x + first.width / 2, first.y + first.height / 2);
+    await dad.mouse.down();
+    await dad.mouse.move(first.x + first.width / 2 + 40, first.y + first.height / 2, { steps: 4 });
+    await dad.mouse.move(last.x + last.width + 30, last.y + last.height / 2, { steps: 12 });
+    await dad.mouse.up();
+    await dad.waitForFunction(id => CT.S.me.zones.hand[CT.S.me.zones.hand.length - 1].iid === id, before[0]);
+    assert.deepEqual(await handIds(dad), [...before.slice(1), before[0]], 'the hand is in the new order');
+    await dad.waitForFunction(id => { const c = document.querySelectorAll('#openHand .oh-card'); return c.length === 7 && c[6].dataset.ohIid === id && !c[6].classList.contains('dragging'); }, before[0]);
+    assert.deepEqual(await win.locator('.oh-card').evaluateAll(els => els.map(e => e.dataset.ohIid)), [...before.slice(1), before[0]], 'the window shows the new order');
+    assert.equal(await son.evaluate(() => Object.values(CT.S.players).find(p => p.name === 'Dad').hand), 7, 'the other player still only sees a hand of 7');
+
+    // Look at the table, then reopen
+    await win.locator('[data-a="ohmin"]').click();
+    await win.waitFor({ state: 'detached' }); // the window is put away
+    assert.equal(await dad.locator('#mullBar').isVisible(), true, 'the small bar is back');
+    await dad.locator('#mullBar [data-a="ohopen"]').click();
+    await win.waitFor();
+
+    // Mulligan deals a new hand in the window; Keep closes it
+    await win.locator('[data-a="mull"]').click();
+    await dad.waitForFunction(() => CT.S.me.mull === 1);
+    await dad.waitForFunction(() => /Mulligan \(1\/7\)/.test(document.querySelector('#openHand [data-a="mull"]').textContent));
+    assert.equal(await win.locator('.oh-card').count(), 7);
+    await win.locator('[data-a="keep"]').click();
+    await dad.waitForFunction(() => CT.S.me.kept);
+    await win.waitFor({ state: 'detached' }); // keeping closes the window
+    await son.locator('#mullBar [data-a="keep"]').click();
+
+    // Versus intro on Start (Beta), straight to the roll in the normal look
+    assert.equal((await dad.evaluate(() => { CTPrefs.set('animations', 'off'); const off = CT.versusIntroWanted([1, 2]); CTPrefs.set('animations', 'full'); return [off, CT.versusIntroWanted([1, 2]), CT.versusIntroWanted([1])]; })).join(), 'false,true,false', 'no intro with Animations Off or a single player');
+    await dad.locator('#startPrompt button.start-big').click();
+    const versus = dad.locator('.versus-overlay');
+    await versus.waitFor();
+    assert.equal(await versus.locator('.versus-tile').count(), 2);
+    assert.deepEqual((await versus.locator('.versus-text b').allInnerTexts()).sort(), ['Dad', 'Son']);
+    assert.match((await versus.locator('.versus-text small').allInnerTexts()).join('|'), /Dad Commander/, 'each tile names the commander');
+    await son.locator('.first-roll-panel').waitFor();
+    assert.equal(await son.locator('.versus-overlay').count(), 0, 'the normal look goes straight to the roll');
+    await dad.keyboard.press('Space'); // skips the intro; must not also pass the turn
+    await dad.locator('.first-roll-panel').waitFor();
+    assert.equal(await dad.locator('.versus-overlay').count(), 0, 'a key press moves on to the roll');
+    await dad.waitForTimeout(600);
+    assert.equal(await dad.evaluate(() => CT.S.table.turnSeq), 1, 'skipping with Space did not pass the turn');
+
+    assert.deepEqual(errors, [], 'no page errors: ' + errors.join(' | '));
+    console.log('PASS Beta opening-hand window (cards, Hand check, drag to reorder, put away / reopen, mulligan, keep) and versus intro (shown, skippable, not in the normal look)');
+  } finally { await browser.close(); }
+})().catch(e => { console.error('FAIL', e.message); process.exit(1); });

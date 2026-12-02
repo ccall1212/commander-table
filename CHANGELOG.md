@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.102.0] - 2026-12-02
+
+### Added
+- **Opening-hand window (Beta look).** Until you keep a hand, your cards are shown large in the middle of the screen instead of only in the small bar. **Drag a card left or right to arrange your hand** (that order stays in your hand), point at a card to read it full size, and use the big **Keep** and **Mulligan** buttons. It also shows how many players are ready. **Look at the table** puts the window away so you can see the board; **Open hand window** in the small bar brings it back. Every opening-hand rule works in it, including choosing cards for the bottom.
+- **Hand check hint.** Click **💡 Hand check** in that window for a short, plain opinion on the hand ("Looks healthy: a good number of lands and something to play early", "Risky: very few lands") with the facts behind it: lands, other cards, how many cost three or less, cards that make mana besides lands, and the average cost. It is only a hint and is off until you ask; your choice is remembered.
+- **Versus intro (Beta look).** When the host starts the game, everyone using the Beta look sees a short "The table is set" screen with each player's name, color and commander artwork, then the usual roll for first player. Click, tap or press any key to skip it. It is not shown when **Animations** is Off, and it stands still when Animations is Minimal.
+
 ## [0.101.0] - 2026-12-02
 
 ### Added
@@ -709,7 +716,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.101.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.102.0...HEAD
+[0.102.0]: https://github.com/ccall1212/commander-table/compare/v0.101.0...v0.102.0
 [0.101.0]: https://github.com/ccall1212/commander-table/compare/v0.100.0...v0.101.0
 [0.100.0]: https://github.com/ccall1212/commander-table/compare/v0.99.0...v0.100.0
 [0.99.0]: https://github.com/ccall1212/commander-table/compare/v0.98.0...v0.99.0

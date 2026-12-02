@@ -109,6 +109,18 @@ Click **⚙ Preferences** on the start screen, or open ☰ → **Display & layou
 - **When I host or join a game:** the starting choices for **Auto-Draw** and **Auto Untap All**, and **Don't ask each time**. The setup window remembers your last choices; with Don't ask each time on, hosting only asks for the opening-hand rule and joining goes straight to the game.
 - In a game, the panel also has a button to the **Display settings** (magnifier and hand size).
 
+### Opening-hand window and versus intro (Beta look)
+
+With the **Beta look** on, your opening hand is shown large in the middle of the screen until you keep it:
+
+- **Arrange:** drag a card left or right. The order you leave is the order of your hand.
+- **Read:** point at a card to see it full size.
+- **Hand check:** click **💡 Hand check** for a short opinion on the hand and the numbers behind it (lands, cheap cards, cards that make mana). It is only a hint; the game never keeps or mulligans for you.
+- **Keep / Mulligan:** the same rules as the small bar, including choosing cards for the bottom.
+- **Look at the table** puts the window away; **Open hand window** in the small Opening hand bar brings it back.
+
+When the host starts the game, a short **versus** screen shows every player's name, color and commander artwork before the roll for first player. Click or press any key to skip it. It is not shown when **Animations** is Off.
+
 ## Display settings
 
 Open ☰ → **Display & layout → Display settings…** to adjust how things look on your screen:
