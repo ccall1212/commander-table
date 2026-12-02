@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.110.0';
+const APP_VERSION = '0.111.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1668,10 +1668,12 @@ function showRollPopup(msg) {
   if (seenRollFx.size > 64) seenRollFx.delete(seenRollFx.values().next().value);
   closeRollPopup();
   const reduceMotion = motionReduced();
+  const beta = !!(window.CTPrefs && CTPrefs.get().beta);
   const box = document.createElement('div');
-  box.id = 'rollPopup'; box.className = 'ct-roll-popup ' + (kind === 'coin' ? 'is-coin' : kind === 'die' ? 'is-die' : 'is-player');
+  box.id = 'rollPopup'; box.className = 'ct-roll-popup ' + (kind === 'coin' ? 'is-coin' : kind === 'die' ? 'is-die' : 'is-player') + (beta ? ' beta' : '') + (kind === 'die' ? ' d' + msg.sides : '');
   box.setAttribute('role', 'status'); box.style.setProperty('--ct-roll-color', colorOf(msg.pid));
   const head = document.createElement('div'); head.className = 'ct-roll-who';
+  head.insertAdjacentHTML('afterbegin', pfaceHTML(msg.pid)); // Beta look: the roller's commander portrait
   const nm = document.createElement('b'); nm.textContent = who; head.append(nm, ' ' + verb);
   const stage = document.createElement('div'); stage.className = 'ct-roll-stage';
   const result = document.createElement('div'); result.className = 'ct-roll-result';
@@ -1681,18 +1683,45 @@ function showRollPopup(msg) {
     stage.innerHTML = '<div class="ct-coin"><div class="ct-coin-face ct-coin-heads">H</div><div class="ct-coin-face ct-coin-tails">T</div></div>';
     face = stage.firstElementChild;
     face.classList.add(msg.value === 'heads' ? 'land-heads' : 'land-tails');
+  } else if (kind === 'player') {
+    // Every player at the table (not those who are out) as a tile with their commander artwork; a highlight runs along them
+    // and slows down onto the chosen player. The pick itself was made by the player who rolled; this only shows it.
+    const seats = S.table.seats.filter(p => !S.table.out[p] || p === msg.value);
+    stage.innerHTML = `<div class="ct-pick-row">${seats.map(pid => {
+      const c = commanderArtOf(pid);
+      return `<div class="ct-pick-tile" data-pid="${esc(pid)}" style="--pc:${esc(colorOf(pid))}"><span class="ct-pick-art">${c.arts.length ? c.arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>'}</span><span class="ct-pick-name">${esc(pname(pid))}</span></div>`;
+    }).join('')}</div>`;
+    box.pickTiles = [...stage.querySelectorAll('.ct-pick-tile')];
+    box.pickTarget = box.pickTiles.findIndex(t => t.dataset.pid === msg.value);
   } else { face = document.createElement('div'); face.className = 'ct-roll-face'; stage.appendChild(face); }
   box.append(head, stage, result, label);
   box.title = 'Click to dismiss';
   box.addEventListener('click', closeRollPopup);
   document.body.appendChild(box);
-  const spinMs = reduceMotion ? 0 : (kind === 'coin' ? 1500 : 1100);
+  const spinMs = reduceMotion ? 0 : (kind === 'coin' ? 1500 : kind === 'player' ? 0 : 1100);
   const reveal = () => {
     box.classList.add('revealed');
     result.textContent = finalText;
-    if (kind !== 'coin') face.textContent = finalText;
-    rollPopupTimers.push(setTimeout(() => { if (box.isConnected) { box.classList.add('is-leaving'); rollPopupTimers.push(setTimeout(closeRollPopup, 240)); } }, 3200));
+    if (kind === 'player') box.pickTiles.forEach((t, i) => { t.classList.remove('lit'); t.classList.toggle('winner', i === box.pickTarget); t.classList.toggle('dim', i !== box.pickTarget); });
+    else if (kind !== 'coin') face.textContent = finalText;
+    rollPopupTimers.push(setTimeout(() => { if (box.isConnected) { box.classList.add('is-leaving'); rollPopupTimers.push(setTimeout(closeRollPopup, 240)); } }, beta || kind === 'player' ? 4200 : 3200));
   };
+  if (kind === 'player') { // the highlight runs round the tiles, slowing down, and stops on the chosen player
+    const tiles = box.pickTiles, n = tiles.length;
+    if (reduceMotion || n < 2 || box.pickTarget < 0) { box.classList.add('no-motion'); reveal(); return; }
+    box.classList.add('spinning');
+    const start = rnd(n), steps = n * 3 + ((box.pickTarget - start + n) % n);
+    let i = 0;
+    const tick = () => {
+      if (!box.isConnected) return;
+      tiles.forEach((t, k) => t.classList.toggle('lit', k === (start + i) % n));
+      if (i >= steps) { box.classList.remove('spinning'); reveal(); return; }
+      const p = i / steps; i++;
+      rollPopupTimers.push(setTimeout(tick, 60 + 330 * p * p * p));
+    };
+    tick();
+    return;
+  }
   if (!spinMs) { box.classList.add('no-motion'); reveal(); return; }
   if (kind === 'coin') box.classList.add('spinning');
   else {

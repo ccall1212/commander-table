@@ -49,7 +49,7 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     assert.equal(await dad.locator('#mullBar').isVisible(), false, 'the small bar is hidden while the window is open');
     assert.equal(await son.locator('#openHand').count(), 0, 'the normal look has no window');
     assert.equal(await son.locator('#mullBar').isVisible(), true, 'the normal look keeps the small bar');
-    await dad.waitForFunction(() => /1 of 2|0 of 2/.test(document.querySelector('#openHand .oh-roster').textContent));
+    await dad.waitForFunction(() => /1 of 2|0 of 2/.test(((document.querySelector('#openHand .oh-roster')) || {}).textContent || ''));
 
     // Hand check: off until asked, then facts + opinion, remembered
     assert.equal(await win.locator('.oh-check-text').count(), 0, 'no hint until asked');

@@ -123,6 +123,8 @@ With the **Beta look** on, your opening hand is shown large in the middle of the
 
 When the host starts the game, a **versus** screen shows every player's name, color and commander artwork for about four seconds. Then each player's twenty-sided die rolls for who goes first; the result stays up long enough to read every number. Click or press any key to skip the versus screen. It is not shown when **Animations** is Off.
 
+**Dice, coin and random player** (🎲 Dice in the top bar): the result pops up for everyone. With the Beta look the dice are drawn in the shape of the real thing in the roller's color, and the coin is gold with a crown (heads) or a star (tails). **Pick a random player** shows a tile for every player with their commander artwork; a highlight runs along them and lands on the chosen player.
+
 **Notices** (short messages such as a land's "As this enters…" reminder) appear at the top left of the table. Click the **✕** on a notice, or the notice itself, to close it.
 
 ### Players who are out of the game

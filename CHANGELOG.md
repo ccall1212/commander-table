@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.111.0] - 2026-12-02
+
+### Added
+- **Choose a random player shows the commanders.** The pop-up now has a tile for every player at the table with their commander artwork and name in their color. A gold highlight runs along the tiles, slows down and lands on the chosen player: that tile steps forward with a crown, the others dim, and the name is shown below. It stays up a little longer so everyone can read it. Works with the normal look and the Beta look.
+- **A fancier dice, coin and pop-up (Beta look).** The pop-up from **🎲 Dice** has the gold-edged style and the roller's commander portrait. Each die is drawn in the shape of the real thing (a triangle for d4, a square for d6, a diamond for d8, a kite for d10 and d100, a pentagon for d12, a many-sided shape for d20) in the roller's color; it tumbles, lands with a bounce and a ring, and the number is engraved on its face. The coin is a gold coin with a crown for heads and a star for tails. It stays up about a second longer. The normal look keeps the original pop-up.
+
 ## [0.110.0] - 2026-12-02
 
 ### Added
@@ -794,7 +800,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.110.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.111.0...HEAD
+[0.111.0]: https://github.com/ccall1212/commander-table/compare/v0.110.0...v0.111.0
 [0.110.0]: https://github.com/ccall1212/commander-table/compare/v0.109.1...v0.110.0
 [0.109.1]: https://github.com/ccall1212/commander-table/compare/v0.109.0...v0.109.1
 [0.109.0]: https://github.com/ccall1212/commander-table/compare/v0.108.0...v0.109.0
