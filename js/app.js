@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.95.2';
+const APP_VERSION = '0.96.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -29,6 +29,13 @@ function makeStore(getArea) {
   };
 }
 const LS = makeStore(() => window.localStorage);
+// True when moving effects should be skipped (the computer asks for less motion, or the player chose Minimal / Off in Preferences).
+function motionReduced() { return window.CTPrefs ? CTPrefs.motionReduced() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+// Opens the Preferences panel. Inside a game it also links to the in-game display settings.
+function openPreferences() {
+  const inGame = !!(S.me && $('#game') && !$('#game').classList.contains('hidden'));
+  CTPrefs.open({ extra: inGame ? [{ label: 'Display settings…', hint: 'Magnifier size and hand size.', onClick: displaySettings }] : [] });
+}
 const SS = makeStore(() => window.sessionStorage);
 const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
 function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = rnd(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
@@ -1240,7 +1247,7 @@ function showFirstRoll(msg) {
   document.body.appendChild(overlay);
 
   const tiles = [...overlay.querySelectorAll('.first-roll-tile')];
-  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reduceMotion = motionReduced();
   let lastRevealAt = 0;
 
   tiles.forEach((tile, index) => {
@@ -1568,7 +1575,7 @@ function showRollPopup(msg) {
   seenRollFx.add(msg.id);
   if (seenRollFx.size > 64) seenRollFx.delete(seenRollFx.values().next().value);
   closeRollPopup();
-  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reduceMotion = motionReduced();
   const box = document.createElement('div');
   box.id = 'rollPopup'; box.className = 'ct-roll-popup ' + (kind === 'coin' ? 'is-coin' : kind === 'die' ? 'is-die' : 'is-player');
   box.setAttribute('role', 'status'); box.style.setProperty('--ct-roll-color', colorOf(msg.pid));
@@ -1628,7 +1635,7 @@ function victoryKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImm
 function showVictory(pid) {
   if (!S.me || S.role === 'spectator') return;
   closeVictory();
-  const me = pid === S.pid, color = colorOf(pid), reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const me = pid === S.pid, color = colorOf(pid), reduce = motionReduced();
   const o = document.createElement('div');
   o.id = 'victoryOverlay'; o.className = 'victory-overlay'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Victory');
   o.style.setProperty('--vc', color);
@@ -1886,7 +1893,7 @@ function seedTurnNotice(t) {
 function scheduleTurnNotice(pid, key) {
   cancelTurnNotice();
   const token = turnNoticeToken, waitStarted = Date.now();
-  const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reducedMotion = motionReduced();
   const showWhenReady = () => {
     if (token !== turnNoticeToken) return;
     if (document.querySelector('.first-roll-overlay') && Date.now() - waitStarted < 9000) {
@@ -2462,7 +2469,7 @@ function animateDrawCard(pid, count) {
   const pendingIds = pid === S.pid ? takePendingDraw(requested) : [];
   const release = () => finishPendingDraw(pendingIds);
   if (!pid || $('#game').classList.contains('hidden') || !document.body) { release(); return; }
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { release(); return; }
+  if (motionReduced()) { release(); return; }
 
   let started = false;
   const startAnimation = () => {
@@ -2603,7 +2610,7 @@ function emitCommanderSlam(iid, ci) {
 
 function animateCommanderSlam(pid, iid, ci) {
   if (!pid || !iid) return;
-  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reduceMotion = motionReduced();
   // The player who cast it already heard the gesture-triggered sound in emitCommanderSlam.
   if (pid !== S.pid) playCommanderSlamSound();
   const palette = { W: '#f2e4b5', U: '#62c5f2', B: '#a38bd2', R: '#ff705f', G: '#76cf91' };
@@ -2623,7 +2630,7 @@ function animateCommanderSlam(pid, iid, ci) {
   let attempts = 0;
 
   const start = () => {
-    if (!reduceMotion && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!reduceMotion && motionReduced()) return;
     const candidates = [...document.querySelectorAll('.card[data-iid][data-zone="battlefield"]')]
       .filter(el => el.dataset.iid === iid && (!el.dataset.pid || el.dataset.pid === pid) && drawAnimationVisible(el))
       .map(el => ({ el, rect: el.getBoundingClientRect() }))
@@ -4539,6 +4546,7 @@ function mainMenu(x, y) {
       { label: 'Discard at random', onClick: discardRandom }
     ] },
     { label: 'Display & layout', sub: [
+      { label: 'Preferences…', onClick: openPreferences },
       { label: 'Display settings…', onClick: displaySettings },
       { label: S.arrange ? 'Done arranging zones' : 'Arrange my zones', onClick: toggleArrange },
       { label: 'Tidy up my cards', onClick: () => act(() => { tidyBoard(); return ['tidied up their battlefield']; }) },
@@ -7667,6 +7675,7 @@ function bindLobby() {
     finally { hostStartPending = false; }
   };
   $('#soloBtn').onclick = () => begin('solo');
+  $('#prefsBtn').onclick = openPreferences;
   let joinStartPending = false;
   const joinGame = async () => {
     if (joinStartPending) return;

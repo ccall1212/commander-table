@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.96.0] - 2026-12-02
+
+### Added
+- **Preferences panel.** A new **⚙ Preferences** button on the start screen (and ☰ → **Display & layout → Preferences…** in a game) opens one small window for the settings that only change what you see. Nothing in it is sent to other players.
+- **Beta look (preview).** A switch in Preferences that turns on the new look as it is built: a more finished start screen title, softer panels and a gold accent line under the top bar. This first version is deliberately small; the start screen, opening hand, versus screen and deck builder are restyled behind the same switch in later versions. Switch it off any time to get the normal look back.
+- **Animations: Full, Minimal or Off.** Full keeps everything as it was. Minimal skips cards flying across the table and anything that keeps looping (confetti, bouncing trophy, pulsing tags). Off also removes the short fades. Alert banners such as "In response!" and turn notices still appear on every setting, so they are never missed. Your computer's own "reduce motion" setting is still respected.
+- **Full screen** button in Preferences (the F11 key works too).
+- These choices are saved in this browser and included in the collection backup file.
+
 ## [0.95.2] - 2026-12-02
 
 ### Fixed
@@ -651,7 +660,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.95.2...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.96.0...HEAD
+[0.96.0]: https://github.com/ccall1212/commander-table/compare/v0.95.2...v0.96.0
 [0.95.2]: https://github.com/ccall1212/commander-table/compare/v0.95.1...v0.95.2
 [0.95.1]: https://github.com/ccall1212/commander-table/compare/v0.94.0...v0.95.1
 [0.95.0]: https://github.com/ccall1212/commander-table/compare/ca2ff92f54db2ed1ce270cf73fe67bef3a4dd40e...df8450349cc70af3ab369f33f658a9dd48fc16b7

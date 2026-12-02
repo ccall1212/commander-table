@@ -95,6 +95,15 @@ To keep the same decks on more than one computer without exporting and importing
 
 On an iPad or phone, open the top-right **☰** menu → **Display & layout** and turn on **Touch mode (Beta)**. On narrow screens the menu button stays pinned to the visible top-right corner, including in landscape. The setting is saved only in that browser on that device, and does not change what other players see. Touch mode keeps the page fixed while dragging cards, including near the bottom edge of your hand, and uses the visible mobile screen height. Card menus, the game log, and dialogs can still scroll internally. On a phone in portrait, a reminder recommends rotating to landscape for more room; you can dismiss it and keep playing upright. Turn Touch mode off from the same menu to restore standard page behavior.
 
+## Preferences
+
+Click **⚙ Preferences** on the start screen, or open ☰ → **Display & layout → Preferences…** in a game. These settings only change what you see, are saved in this browser, and are never sent to other players.
+
+- **Beta look:** turns on the new look while it is being built. More screens get it in later versions. Switch it off to go back to the normal look.
+- **Animations:** **Full** (everything moves), **Minimal** (no cards flying across the table and nothing that keeps looping) or **Off** (nothing moves; changes are instant, good for slower computers). Alert banners such as "In response!" still appear on every setting.
+- **Full screen:** hides the browser bars to leave more room for the table. Press **Esc** (or use the button again) to leave. The **F11** key does the same in most browsers.
+- In a game, the panel also has a button to the **Display settings** (magnifier and hand size).
+
 ## Display settings
 
 Open ☰ → **Display & layout → Display settings…** to adjust how things look on your screen:
@@ -107,7 +116,7 @@ Open ☰ → **Display & layout → Display settings…** to adjust how things l
 
 - **Keyboard:** the start screen, the top bar, menus and dialogs work with the keyboard. Use **Tab** to move, **Enter** or **Space** to press a button, the arrow keys to choose a deck, and **Esc** to close a dialog. A dialog keeps keyboard focus inside it and puts it back where it was when you close it. Every dialog and button has a name for screen readers, and the page can be zoomed.
 - **Hotkeys:** every game shortcut can be reassigned from ☰ → **Hotkeys**.
-- **Motion:** if your device is set to reduce motion, the game's animations are toned down or replaced with a brief static flash.
+- **Motion:** if your device is set to reduce motion, the game's animations are toned down or replaced with a brief static flash. You can also choose **Minimal** or **Off** yourself in **Preferences → Animations**.
 - **Not supported yet:** cards on the table can't be moved or acted on from the keyboard alone, because dragging, right-clicking and hover shortcuts need a mouse or touch. Playing the table with only a keyboard or a screen reader isn't possible yet. The Deck Builder's card list has small buttons inside list items, which some screen readers announce awkwardly.
 - If something gets in your way, please [report it](https://github.com/ccall1212/commander-table/issues).
 

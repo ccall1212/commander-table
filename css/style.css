@@ -1698,3 +1698,51 @@ body.me-out #myBf .board { filter: grayscale(.9) brightness(.45); }
 .w-choice .choice-color.choice-W { background: #f2eed7; color: #222; } .w-choice .choice-color.choice-U { background: #5b8fd6; color: #fff; } .w-choice .choice-color.choice-B { background: #3b3540; color: #fff; }
 .w-choice .choice-color.choice-R { background: #d4573f; color: #fff; } .w-choice .choice-color.choice-G { background: #4f9a5a; color: #fff; }
 .w-choice .choice-type { display: grid; gap: 6px; } .w-choice .choice-type input { padding: 8px 10px; font-size: 1.05rem; }
+
+/* ---------- Preferences panel (Beta look, Animations, Full screen) ---------- */
+.lob-prefs:not(.hidden) { position: absolute; top: 0; right: 0; font-size: 13px; }
+#adminEntry:not(.hidden) { top: 38px; }
+.prefs { display: grid; gap: 14px; min-width: 0; max-width: 32em; }
+.pref-group { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px 12px; display: grid; gap: 10px; min-width: 0; }
+.pref-group h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.pref-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; cursor: pointer; }
+.pref-row small, .pref-choice small, .pref-link small { display: block; color: var(--muted); line-height: 1.35; margin-top: 2px; font-weight: 400; }
+.pref-tag { font-style: normal; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #1a1405; background: var(--accent); border-radius: 4px; padding: 1px 5px; margin-left: 4px; }
+.pref-choices { display: grid; gap: 8px; }
+.pref-choice { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.pref-choice input { margin-top: 3px; }
+.pref-links { display: grid; gap: 8px; }
+.pref-link { text-align: left; white-space: normal; }
+.pref-note { margin: 0; color: var(--muted); font-size: 12px; }
+.prefs .tgl { width: 38px; height: 20px; }
+.prefs .tgl span { border-radius: 10px; }
+.prefs .tgl span::after { width: 14px; height: 14px; top: 3px; left: 3px; }
+.prefs .tgl input:checked + span::after { transform: translateX(18px); }
+
+/* Animations: Minimal stops looping and showy motion; Off also removes short fades. Alert banners are untouched
+   (the game removes them itself), so "In response!" and turn notices are never missed. */
+html.anim-minimal .victory-confetti, html.anim-off .victory-confetti { display: none; }
+html.anim-minimal .victory-trophy, html.anim-off .victory-trophy,
+html.anim-minimal .cdtag.lethal, html.anim-off .cdtag.lethal,
+html.anim-minimal .first-roll-tile .first-roll-die, html.anim-off .first-roll-tile .first-roll-die,
+html.anim-minimal .ct-roll-popup .ct-roll-face, html.anim-off .ct-roll-popup .ct-roll-face,
+html.anim-minimal .ct-roll-popup .ct-coin, html.anim-off .ct-roll-popup .ct-coin,
+html.anim-minimal .tpile .tpcard, html.anim-off .tpile .tpcard,
+html.anim-minimal .ct-draw-flight, html.anim-off .ct-draw-flight,
+html.anim-minimal .ct-draw-flip, html.anim-off .ct-draw-flip,
+html.anim-minimal #chatBtn.ct-chat-pulse, html.anim-off #chatBtn.ct-chat-pulse,
+html.anim-minimal .ct-chat-panel.ct-chat-new-message, html.anim-off .ct-chat-panel.ct-chat-new-message,
+html.anim-minimal .ct-chat-entry.is-new, html.anim-off .ct-chat-entry.is-new { animation: none !important; }
+html.anim-off .w-menu, html.anim-off .w-toast, html.anim-off .w-backdrop, html.anim-off .w-dialog,
+html.anim-off .victory-overlay, html.anim-off .victory-panel, html.anim-off .ct-chat-popup { animation: none !important; }
+html.anim-off *, html.anim-off *::before, html.anim-off *::after { transition: none !important; }
+
+/* Beta look, first taste: a more finished lobby and softer panels. Later versions restyle more screens here. */
+html.look-beta { --accent: #e2b53c; --radius: 12px; --panel: #151a26; --panel2: #1d2434; }
+html.look-beta .lob-head h1 { font: 700 40px/1.1 Georgia, "Times New Roman", serif; letter-spacing: 1.5px;
+  background: linear-gradient(180deg, #f6dd8a, #c9972a 62%, #9a6f1c); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+html.look-beta .box { background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0) 40%), var(--panel);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); box-shadow: 0 6px 22px rgba(0,0,0,.35); }
+html.look-beta .box h2 { letter-spacing: .02em; }
+html.look-beta #topbar { border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); }
+html.look-beta .brand { font-family: Georgia, "Times New Roman", serif; letter-spacing: .06em; color: var(--accent); }
