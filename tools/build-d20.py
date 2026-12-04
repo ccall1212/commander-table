@@ -88,6 +88,14 @@ def redraw_numbers(image, uv, lighten=0.0):
     fill_lum = float(np.median(luminance[int(centre0[1]) - 6:int(centre0[1]) + 6, int(centre0[0]) - 6:int(centre0[0]) + 6]))
     dark_ink = fill_lum > 158
     ink, edge = ((32, 23, 10), (250, 244, 225)) if dark_ink else ((252, 247, 232), (24, 20, 14))
+    # The painted edges have pale highlight lines that stand out on strong colors (most on red). Pull them most of the way back toward the
+    # face color so they read as a soft edge, not as white lines across the die.
+    fill_color = np.median(pixels[int(centre0[1]) - 6:int(centre0[1]) + 6, int(centre0[0]) - 6:int(centre0[0]) + 6].reshape(-1, 3), axis=0)
+    pale = (luminance > fill_lum + 28) & (luminance > 60)
+    softened = np.where(pale[..., None], fill_color + (pixels - fill_color) * 0.3, pixels)
+    base = Image.fromarray(softened.clip(0, 255).astype('uint8'))
+    pixels = softened
+    luminance = 0.299 * pixels[..., 0] + 0.587 * pixels[..., 1] + 0.114 * pixels[..., 2]
     font_cache = {}
     out = base.copy()
     draw = ImageDraw.Draw(out)
