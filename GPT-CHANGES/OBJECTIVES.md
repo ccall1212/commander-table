@@ -315,3 +315,5 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 132. Chris (2026-12-04): after v0.117.0 was published: after "Start a new game" the Reminders panel appeared on top of the "Keep this hand?" window; the Hand check should always be shown (no hide button); remove the "switch to Legacy view?" notice. Built in v0.117.1 (test copy).
 
 133. Chris (2026-12-04): joining his own game from a second browser meant typing the code; make the Join box accept the pasted invite link (copied from the room code button) and pick the code out of it. Built in v0.118.0 (test copy).
+
+134. Chris (2026-12-04): Dion, Bahamut's Dominant, when flipped, did not work as a Saga; make every card with a Saga on its flip side work, and chapters I and II give all creatures flying until end of turn. Built in v0.119.0 (test copy): the step tracker, first lore counter and chapter reminders follow the face that is showing; "each other creature you control gains <ability> until end of turn" chapters are carried out as temporary markers. The chapter's +1/+1 counters stay manual.

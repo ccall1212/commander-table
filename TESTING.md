@@ -1,13 +1,15 @@
-# Paste the invite link into Join (v0.118.0 test copy)
+# Sagas on the back of a card, e.g. Dion (v0.119.0 test copy)
 
 To check this copy, extract the ZIP and double-click **index.html**.
 
 ## What to look at
-1. Host a game in one window. Click the room code at the top left (it copies the invite link).
-2. In a second window open the start screen, choose a name and deck, click the **Join** box and **paste** (Ctrl+V). Only the 5-character code should appear.
-3. Press **Join**: you should be in the game.
-4. Typing the code by hand still works, and the box still holds at most five characters.
-5. Try pasting just the code, or the code with a space after it.
+1. Start a game (alone is fine), put **Dion, Bahamut's Dominant** on the battlefield, plus one or two other creatures.
+2. Flip Dion (**F**, or the card menu). Bahamut, Warden of Light should show **chapter dots (I II III)** at the bottom with **I lit**, a **Lore counter**, and the chapter text in **Reminders**.
+3. **Bahamut himself** should show a **flying** marker (printed at the bottom of the card); flipping back to Dion removes it.
+3b. Your **other creatures** should get a **flying** marker (temporary). Dion himself should not.
+4. Click chapter **II**: flying again. Click chapter **III**: nothing. Pass the turn: the temporary flying goes away.
+5. With a second window, the other player should see the dots on the flipped Dion too.
+6. Try another card with a Saga on its back (any double-faced Saga card): dots, lore counter and Reminders should work the same.
 
 ## What was checked by the assistant
-A browser test pastes several kinds of text into the Join box (the copied link, a link with more after the code, a plain code with spaces, a link with no code, typing, too many characters) and the right code appears each time. I did not try the real copy button and a real second browser by hand.
+Automated: new unit checks for the face-aware tracker and an extended two-browser test (flip Dion, dots and lore counter, flying given on chapters I and II but not III and not to Dion, the other player sees the dots). The +1/+1 counters on the chapter are not added automatically. Other cards' chapters were only checked through Dion's text; their wording may differ.

@@ -21,10 +21,20 @@
   const chapterLines = (oracle, lore) => chapters(oracle).filter(c => c.nums.includes(lore)).map(c => c.nums.map(n => Object.keys(ROMAN).find(k => ROMAN[k] === n)).join(', ') + ' — ' + c.text);
   const romanOf = n => Object.keys(ROMAN).find(k => ROMAN[k] === n) || String(n);
   // { kind: 'saga'|'class'|'room', labels: [...] } or null. A Class has Level 1 from the start, so its tracker starts at 1.
-  function describe(def) {
+  // A double-faced card keeps both faces' rules text in one string, split by a line holding only "—". The step tracker belongs to the face that is
+  // showing: Dion, Bahamut's Dominant is a plain creature on the front but a Saga on its back.
+  const faceParts = oracle => String(oracle == null ? '' : oracle).split(/\n—\n/);
+  const showingBack = (def, flipped) => !!(def && flipped && def.backName);
+  const faceOracle = (def, flipped) => (def ? faceParts(def.oracle)[showingBack(def, flipped) ? 1 : 0] || '' : '');
+  function describe(def, flipped) {
     if (!def) return null;
-    if (def.trk && typeof def.trk === 'object') return clean(def.trk);
-    const type = String(def.type || ''), oracle = String(def.oracle || '');
+    const back = showingBack(def, flipped);
+    if (back) {
+      if (def.trkBack && typeof def.trkBack === 'object') return clean(def.trkBack); // other players' screens get the back face's tracker ready-made
+      if (def.trk && def.trk.kind === 'daynight') return clean(def.trk);
+    } else if (def.trk && typeof def.trk === 'object') return clean(def.trk);
+    const type = String((back ? def.backType : def.type) || ''), oracle = faceOracle(def, flipped);
+    if (back) def = Object.assign({}, def, { pt: def.backPt, name: def.backName });
     if (/\bSaga\b/.test(type)) {
       const top = chapters(oracle).reduce((n, c) => Math.max(n, ...c.nums), 0);
       return top ? { kind: 'saga', labels: Array.from({ length: Math.min(top, MAX_STEPS) }, (_, i) => romanOf(i + 1)) } : null;
@@ -74,5 +84,5 @@
   const DAYNIGHT_DEF = { id: 'ct-daynight', name: 'Day // Night', face: 'Day', backName: 'Night', type: 'Card', backType: 'Card', mana: '', cmc: 0, pt: null,
     oracle: '(If it becomes day or night or if a daybound permanent enters the battlefield, track day/night for the rest of the game.)\nAs it becomes day, transform all nightbound permanents.\nIf a player casts no spells during their own turn, it becomes night next turn.\n—\nAs it becomes night, transform all daybound permanents.\nPermanents enter the battlefield nightbound.\nIf a player casts at least two spells during their own turn, it becomes day next turn.',
     img: FRONT, imgBack: BACK, tokens: [], ci: [], trk: { kind: 'daynight', labels: ['☀', '☾'] } };
-  window.CTTracks = { chapters, chapterLines, describe, state, DAYNIGHT_DEF, MAX_STEPS };
+  window.CTTracks = { chapters, chapterLines, describe, faceOracle, state, DAYNIGHT_DEF, MAX_STEPS };
 }());
