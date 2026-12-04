@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.114.0';
+const APP_VERSION = '0.115.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -333,7 +333,7 @@ function colorOf(pid) {
 // =====================================================================
 function newPlayer(deck, name, prev, mode = 'london', dealId = null) {
   const m = {
-    pid: S.pid, name, appearance: CTAppearance.getPrefs(), life: 40, poison: 0, ctr: {}, cmdDmg: {}, casts: {}, mull: 0, kept: false,
+    pid: S.pid, name, appearance: CTAppearance.getPrefs(), life: 40, poison: 0, ctr: {}, cmdDmg: {}, casts: {}, played: {}, mull: 0, kept: false,
     openingDeal: dealId,
     revealHand: false, revealTop: false, revealTopOnce: null, seq: 0, lastTurn: 0, lastTurnSeq: 0,
     autoUntap: !!(prev && prev.autoUntap), autoDraw: !!(prev && prev.autoDraw),
@@ -635,7 +635,7 @@ function publicView() {
   });
   return {
     pid: m.pid, bw: BW, name: m.name, openingDeal: m.openingDeal, appearance: CTAppearance.normalizePrefs(m.appearance), life: m.life, poison: m.poison, ctr: m.ctr, cmdDmg: m.cmdDmg, cmdrs: m.cmdrs,
-    casts: m.casts, hand: z.hand.length, lib: z.library.length, kept: m.kept, mullCount: m.mull, layout: m.layout, bh: myBH(),
+    casts: m.casts, played: m.played, hand: z.hand.length, lib: z.library.length, kept: m.kept, mullCount: m.mull, layout: m.layout, bh: myBH(),
     zones: { battlefield: take(z.battlefield), graveyard: take(z.graveyard), exile: take(z.exile), command: take(z.command) },
     revHand: m.revealHand ? take(z.hand) : null,
     // An individually revealed card is public only while it remains in its owner's hand.
@@ -1166,7 +1166,7 @@ function cleanPub(p, from) {
   }
   return {
     pid: from, name: String(p.name || 'Player').slice(0, 24), appearance: CTAppearance.normalizePrefs(p.appearance), life: num(p.life, 40), poison: num(p.poison),
-    ctr: numMap(p.ctr), cmdDmg: numMap(p.cmdDmg), casts: numMap(p.casts),
+    ctr: numMap(p.ctr), cmdDmg: numMap(p.cmdDmg), casts: numMap(p.casts), played: numMap(p.played),
     cmdrs: Array.isArray(p.cmdrs) ? p.cmdrs.slice(0, 3).filter(isObj).map(c => ({ iid: String(c.iid).slice(0, 40), name: String(c.name || '').slice(0, 80) })) : [],
     hand: num(p.hand), lib: num(p.lib), openingDeal: typeof p.openingDeal === 'string' ? p.openingDeal.slice(0, 40) : null,
     kept: !!p.kept, mullCount: clamp(num(p.mullCount), 0, CTMulligan.MAX_LIMIT),
@@ -1753,6 +1753,31 @@ function closeVictory() {
   if (o) { o.remove(); document.removeEventListener('keydown', victoryKey, true); }
 }
 function victoryKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeVictory(); } }
+// The statistics block: how long the game ran, and for each player their commander damage and the cards they played.
+function victoryStatsEl(winner) {
+  const T = S.table, box = document.createElement('div'); box.className = 'victory-stats';
+  const players = {};
+  T.seats.forEach(p => { players[p] = p === S.pid ? S.me : S.players[p]; });
+  const rows = CTVictoryStats.buildRows(T.seats.filter(p => players[p]), players);
+  const rounds = Math.max(1, num(T.turn, 1));
+  const head = document.createElement('div'); head.className = 'victory-rounds';
+  head.textContent = `The game lasted ${rounds} turn${rounds === 1 ? '' : 's'}`;
+  box.appendChild(head);
+  const list = document.createElement('div'); list.className = 'victory-rows';
+  rows.sort((a, b) => (a.pid === winner ? -1 : b.pid === winner ? 1 : 0)).forEach(r => {
+    const line = document.createElement('div'); line.className = 'victory-row' + (r.pid === winner ? ' winner' : '');
+    line.style.setProperty('--pc', colorOf(r.pid));
+    const name = document.createElement('b'); name.textContent = pname(r.pid);
+    const dmg = document.createElement('span'); dmg.textContent = `Commander damage dealt: ${r.commanderDamage}`;
+    const kinds = Object.keys(r.kinds);
+    const played = document.createElement('span');
+    played.textContent = r.total ? `Cards played: ${r.total} (${kinds.map(k => `${r.kinds[k]} ${CTVictoryStats.KIND_LABELS[k].toLowerCase()}`).join(', ')})` : 'Cards played: none counted';
+    line.append(name, dmg, played);
+    list.appendChild(line);
+  });
+  box.appendChild(list);
+  return box;
+}
 function showVictory(pid) {
   if (!S.me || S.role === 'spectator') return;
   closeVictory();
@@ -1776,7 +1801,13 @@ function showVictory(pid) {
     again.addEventListener('click', async () => { if (await UI.confirm('Start a new game? Everyone reshuffles and receives a new opening hand.', { okLabel: 'New game' })) { closeVictory(); toHost({ t: 'op', op: { k: 'newgame' } }); } });
     row.appendChild(again);
   }
-  panel.append(trophy, title, who, sub, row);
+  const art = commanderArtOf(pid).arts[0];
+  const portrait = document.createElement('div'); portrait.className = 'victory-portrait';
+  if (art) portrait.style.backgroundImage = `url('${art.replace(/'/g, '%27')}')`; else portrait.hidden = true;
+  const cmdName = (S.me && pid === S.pid ? S.me : S.players[pid] || {}).cmdrs;
+  const cmdLine = document.createElement('div'); cmdLine.className = 'victory-commander';
+  cmdLine.textContent = cmdName && cmdName.length ? cmdName.map(c => c.name).join(' & ') : '';
+  panel.append(trophy, title, portrait, who, cmdLine, sub, victoryStatsEl(pid), row);
   o.appendChild(panel);
   if (!reduce) {
     const palette = [color, '#ffd36b', '#ffffff', '#7fd3ff', '#ff8fb1', '#9be28f'];
@@ -2276,8 +2307,15 @@ function moveCard(iid, to, opts = {}) {
     return { def, from, gone: 'owner', card, orphans };
   }
   insertCard(card, to, opts);
+  noteCardPlayed(card, def, from, to);
   if (to === 'battlefield' && (from === 'graveyard' || from === 'exile') && opts.x == null) centerSpot(card); // coming back from a pile: show it in the middle of the board
   return { def, from, card, orphans };
+}
+// Counts a card for the victory screen's statistics (see js/victory-stats.js for what counts as a play).
+function noteCardPlayed(card, def, from, to) {
+  if (typeof CTVictoryStats === 'undefined' || card.tok || card.cp || card.fd || card.own !== S.pid) return; // (the statistics script is missing only in the small unit-test setups)
+  const kind = CTVictoryStats.playKind(def && def.type);
+  if (CTVictoryStats.countsAsPlay(from, to, kind)) S.me.played = CTVictoryStats.addPlay(S.me.played, kind);
 }
 function moveText(r, to, opts) {
   const { from, card, gone } = r;
@@ -7660,7 +7698,7 @@ function cleanPrivateBoard(raw, source, target) {
   m.cmdrs = Array.isArray(m.cmdrs) ? m.cmdrs.slice(0, 3).filter(c => isObj(c) && typeof c.iid === 'string').map(c => ({ iid: c.iid, name: String(c.name || '').slice(0, 80) })) : [];
   m.tokens = Array.isArray(m.tokens) ? m.tokens.filter(id => typeof id === 'string' && m.defs[id]).slice(0, 100) : [];
   m.seq = Math.max(num(m.seq), ids.size); m.mull = Math.max(0, num(m.mull));
-  m.life = num(m.life, 40); m.poison = num(m.poison); m.ctr = numMap(m.ctr); m.casts = numMap(m.casts); m.cmdDmg = numMap(m.cmdDmg);
+  m.life = num(m.life, 40); m.poison = num(m.poison); m.ctr = numMap(m.ctr); m.casts = numMap(m.casts); m.played = numMap(m.played); m.cmdDmg = numMap(m.cmdDmg);
   m.defs = Object.fromEntries(Object.entries(m.defs).filter(([id, d]) => isObj(d) && d.id === id).map(([id, d]) => [id, Deck.slimDef(d)]));
   if ([...ids].some(iid => !iid)) return null;
   remapBoardReferences(m, source, target);

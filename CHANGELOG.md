@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.115.0] - 2026-12-04
+
+### Added
+- **The Victory screen shows the winner's commander and game statistics:** the commander's picture and name, how many turns the game lasted, and for each player their commander damage dealt and the cards they played by type (creatures, artifacts, enchantments, planeswalkers, instants, sorceries, lands).
+
+### Changed
+- The Victory screen is more compact so it fits a laptop screen with the statistics showing.
+
 ## [0.114.0] - 2026-12-04
 
 ### Changed
@@ -847,7 +855,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.114.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.115.0...HEAD
+[0.115.0]: https://github.com/ccall1212/commander-table/compare/v0.114.0...v0.115.0
 [0.114.0]: https://github.com/ccall1212/commander-table/compare/v0.113.2...v0.114.0
 [0.113.2]: https://github.com/ccall1212/commander-table/compare/v0.113.1...v0.113.2
 [0.113.1]: https://github.com/ccall1212/commander-table/compare/v0.113.0...v0.113.1

@@ -1,14 +1,14 @@
-# New look is the main look (v0.114.0 test copy)
+# Victory screen statistics (v0.115.0 test copy)
 
 To check this copy, extract the ZIP and double-click **index.html**.
 
 ## What to look at
-1. **Fresh start.** Open `index.html` in a browser window that has never used the game (a private/incognito window works). You should see the new look right away: the logo, the tab bar (Play / Your look), no flash of the old page first.
-2. **Preferences → Legacy view.** Click **Preferences** and turn on **Legacy view**. The start screen and table go back to the original look at once. Reload the page: it stays in the Legacy view. Turn the switch off and the new look returns.
-3. **A game in each look.** Host a game (or Practice solo) in the new look, keep your opening hand, and play a few cards. Then switch to Legacy view from ☰ → Display & layout → Preferences… in the middle of the game: everything on the table should still be there.
-4. **One-time note.** In a browser that already has your name and decks saved but never chose a look, the first visit shows a short note about the new look, with a **Use Legacy view** button. It should not come back after that.
-5. **Two players.** Join from a second window; one can use the new look while the other uses the Legacy view, and nothing breaks.
-6. **iPad / phone:** please try the new look there too. Touch has not been tested by the assistant.
+1. **Two or more players.** Host a game, join from a second window, keep hands and start.
+2. **Play some cards** as one player: a creature, an artifact, a land, and an instant or sorcery (drag it to the graveyard). Cast your commander from the command zone.
+3. **Commander damage:** give the other player some commander damage from your commander (the commander damage box on their life total).
+4. **Concede** with the other player (☰ → Concede game). Everyone now sees the **Victory** screen. It should show the winner's commander picture and name, "The game lasted N turns", and a row per player with **Commander damage dealt** and **Cards played** by type.
+5. **What should NOT count:** discarding a creature to the graveyard, and moving a card from the graveyard onto the battlefield. **Ctrl+Z** takes a play back.
+6. **Fit:** on a laptop screen the whole Victory panel should be visible without scrolling. Try with 3 and 4 players too.
 
 ## What was checked by the assistant
-Automated checks pass (unit tests, the new default-look browser test, and the Preferences browser test). A few older browser tests fail in this work environment (ports or menu timing) and fail the same way on the previous release; they are not caused by this change.
+Automated checks (unit tests for the counting rules; a two-browser test that plays cards, gives commander damage, concedes and reads the screen). Not tested by the assistant: 3-4 player layouts of the panel, touch devices.

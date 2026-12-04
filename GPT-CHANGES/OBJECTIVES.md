@@ -302,4 +302,4 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 
 126. Chris (2026-12-04): make the new (Beta) look the main look, with a Preferences switch back to the "Legacy view". Built in v0.114.0 (test copy): new look by default, Legacy view switch, one-time notice for returning players, no flash on load.
 
-127. Chris (2026-12-04): make the victory page show the commander and some stats. Not built yet; needs a quick look at what stats he wants.
+127. Chris (2026-12-04): make the victory page show the commander and some stats (turns played, commander damage, cards played by type). Built in v0.115.0 (test copy).

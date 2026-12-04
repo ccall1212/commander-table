@@ -1551,11 +1551,19 @@ body.touch-mode #myBar .ctrpanel {
 /* ---- Victory screen ---- */
 .victory-overlay { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 20px; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--vc, #e0a33a) 22%, rgba(5,7,12,.86)), rgba(5,7,12,.9) 70%); animation: victory-in .5s ease-out both; overflow: hidden; }
 .victory-panel { position: relative; z-index: 2; text-align: center; padding: clamp(22px, 4vw, 44px) clamp(26px, 6vw, 70px); border-radius: 20px; background: linear-gradient(160deg, rgba(30,36,48,.96), rgba(14,18,26,.96)); border: 2px solid var(--vc, #e0a33a);
-  box-shadow: 0 0 60px color-mix(in srgb, var(--vc, #e0a33a) 55%, transparent), 0 22px 70px rgba(0,0,0,.6); max-width: min(92vw, 620px); animation: victory-pop .7s cubic-bezier(.2,1.4,.4,1) both; }
-.victory-trophy { font-size: clamp(60px, 11vw, 110px); line-height: 1; animation: victory-bounce 1.4s ease-in-out infinite; filter: drop-shadow(0 6px 14px rgba(0,0,0,.6)); }
-.victory-title { margin: 6px 0 2px; font-size: clamp(38px, 8vw, 78px); font-weight: 900; letter-spacing: .14em; background: linear-gradient(180deg, #fff6d0, var(--vc, #e0a33a) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
-.victory-name { font-size: clamp(20px, 3.4vw, 32px); font-weight: 800; color: #fff; overflow-wrap: anywhere; }
+  box-shadow: 0 0 60px color-mix(in srgb, var(--vc, #e0a33a) 55%, transparent), 0 22px 70px rgba(0,0,0,.6); max-width: min(92vw, 620px); max-height: calc(100vh - 40px); overflow-y: auto; animation: victory-pop .7s cubic-bezier(.2,1.4,.4,1) both; }
+.victory-trophy { font-size: clamp(44px, 7vw, 72px); line-height: 1; animation: victory-bounce 1.4s ease-in-out infinite; filter: drop-shadow(0 6px 14px rgba(0,0,0,.6)); }
+.victory-title { margin: 2px 0 2px; font-size: clamp(32px, 6vw, 58px); font-weight: 900; letter-spacing: .14em; background: linear-gradient(180deg, #fff6d0, var(--vc, #e0a33a) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.victory-name { font-size: clamp(18px, 2.8vw, 26px); font-weight: 800; color: #fff; overflow-wrap: anywhere; }
 .victory-sub { margin-top: 8px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.victory-portrait { width: clamp(110px, 18vw, 170px); aspect-ratio: 4 / 3; margin: 6px auto 8px; border-radius: 12px; background: center / cover no-repeat; border: 2px solid var(--vc, #e0a33a); box-shadow: 0 0 22px color-mix(in srgb, var(--vc, #e0a33a) 50%, transparent); }
+.victory-commander { color: var(--muted); font-size: 14px; margin-top: 2px; overflow-wrap: anywhere; }
+.victory-stats { margin-top: 14px; text-align: left; max-width: 520px; margin-inline: auto; }
+.victory-rounds { text-align: center; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.victory-rows { display: grid; gap: 6px; }
+.victory-row { display: grid; gap: 1px; padding: 7px 12px; border-radius: 8px; background: rgba(255,255,255,.06); border-left: 4px solid var(--pc, #888); font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.victory-row b { color: #fff; font-size: 14px; }
+.victory-row.winner { background: rgba(255,255,255,.11); }
 .victory-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
 .victory-actions button { min-height: 40px; padding: 0 18px; }
 .victory-confetti { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
