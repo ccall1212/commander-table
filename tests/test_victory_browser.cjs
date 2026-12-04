@@ -129,12 +129,26 @@ const mkDeck = who => ({
     assert.match(await overlay(dad).innerText(), /Everyone else conceded: (Son, Mom|Mom, Son)/);
     assert.equal(await overlay(dad).locator('button', { hasText: 'Start a new game' }).count(), 1, 'the host can start a new game from it');
     assert.equal(await overlay(son).locator('button', { hasText: 'Start a new game' }).count(), 0, 'guests cannot');
+    assert.equal(await overlay(dad).locator('button').allInnerTexts().then(x => x.join('|')), 'Start a new game|Leave game', 'the host has exactly Start a new game and Leave game');
+    assert.equal(await overlay(son).locator('button').allInnerTexts().then(x => x.join('|')), 'Leave game', 'guests only have Leave game');
+    assert.match(await overlay(son).innerText(), /Waiting for the host to start a new game/, 'guests are told the host starts the next game');
+    assert.equal(await overlay(dad).locator('.victory-stats, .victory-trophy').count(), 0, 'no statistics and no trophy');
+    assert.match(await overlay(dad).locator('.victory-commander').innerText(), /^$|\w/, 'the commander line exists');
+    assert.equal(await overlay(dad).locator('.victory-tile').isVisible(), true, 'the winner\'s commander tile is in the middle');
+    const tileBox = await overlay(dad).locator('.victory-tile').boundingBox(), panelBox = await overlay(dad).locator('.victory-panel').boundingBox();
+    assert.ok(tileBox.height >= 190 && Math.abs((tileBox.x + tileBox.width / 2) - (panelBox.x + panelBox.width / 2)) < 12, 'the tile is large and centred: ' + JSON.stringify(tileBox));
+    for (const [w, h] of [[1366, 768], [1100, 560], [800, 500], [420, 800]]) { // no scroll bar in either direction, from a laptop down to a phone
+      await dad.setViewportSize({ width: w, height: h }); await dad.waitForTimeout(250);
+      const sizes = await overlay(dad).locator('.victory-panel').evaluate(el => ({ sh: el.scrollHeight, ch: el.clientHeight, sw: el.scrollWidth, cw: el.clientWidth, doc: document.documentElement.scrollWidth <= window.innerWidth || getComputedStyle(document.documentElement).overflowX === 'hidden' }));
+      assert.ok(sizes.sh <= sizes.ch + 1 && sizes.sw <= sizes.cw + 1 && sizes.doc, `no scroll bar at ${w}x${h}: ${JSON.stringify(sizes)}`);
+    }
+    await dad.setViewportSize({ width: 1366, height: 768 });
     assert.ok(await overlay(dad).locator('.victory-confetti i').count() > 20, 'there is confetti');
     assert.ok((await dad.evaluate(() => CT.S.log.some(e => /Dad wins the game/.test(e.text)))), 'the log records the win');
     if (process.env.CT_SHOTS) await dad.screenshot({ path: process.env.CT_SHOTS + '/victory.png' });
     // Closing: the Close button and Escape.
-    await overlay(dad).locator('button', { hasText: 'Close' }).click();
-    assert.equal(await overlay(dad).count(), 0, 'Close works');
+    await dad.keyboard.press('Escape');
+    assert.equal(await overlay(dad).count(), 0, 'Escape closes it for the host too');
     await son.keyboard.press('Escape');
     assert.equal(await overlay(son).count(), 0, 'Escape closes it');
     assert.equal(await overlay(mom).count(), 1, 'closing is per player');
@@ -144,6 +158,13 @@ const mkDeck = who => ({
     await mom.waitForFunction(() => !document.body.classList.contains('me-out') && !document.querySelector('#myBf.defeated'));
     await dad.evaluate(pid => CT.hostRecv({ t: 'op', op: { k: 'concede' } }, pid), momPid);
     await mom.locator('#victoryOverlay').waitFor();
+    // Leave game from the victory screen: no question, straight back to the start screen, and the table is not told anyone conceded again.
+    const outBefore = await dad.evaluate(() => Object.keys(CT.S.table.out).length);
+    await mom.locator('#victoryOverlay [data-a="victory-leave"]').click();
+    await mom.locator('#lobby').waitFor({ state: 'visible' });
+    assert.equal(await mom.locator('.w-confirm-dialog, .w-modal').count(), 0, 'no "are you sure" question after a win');
+    await dad.waitForTimeout(600);
+    assert.equal(await dad.evaluate(() => Object.keys(CT.S.table.out).length), outBefore, 'leaving after the game does not change who is out');
     assert.deepEqual(errors, [], 'no page errors in any browser');
     console.log('PASS victory screen (three real browsers): none while two remain, shown to everyone when the others have conceded with the winner named, host-only new game, Close/Escape, taken back when a concession is undone');
   } finally {

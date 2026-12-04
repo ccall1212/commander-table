@@ -1,13 +1,15 @@
-# Changing view no longer changes your board for others (v0.114.1 test copy)
+# New Victory screen (v0.115.1 test copy)
 
 To check this copy, extract the ZIP and double-click **index.html**.
 
 ## What to look at
-1. Host a game and join with two other browser windows (3 players). Keep hands and start.
-2. Put a few cards on the battlefield in each window.
-3. In one window, look closely at how the other two see that player's board (the zone rows: Creatures, Lands, Artifacts).
-4. In that player's window, click the three view buttons at the top right (Sidebar, Grid, then the third, Stage) and back.
-5. The other two windows should look **exactly the same** the whole time: nothing resizes or shifts on their side.
+1. Host a game and join with a second window (3 players is better). Keep hands and start.
+2. Have every player except one concede (☰ → Concede game).
+3. Everyone now sees the new **Victory** screen: gold **VICTORY**, the winner's commander artwork large in the middle (use decks with commanders to see real artwork), the winner's name and "Everyone else conceded".
+4. **Host:** buttons **Start a new game** and **Leave game**. **Guests:** only **Leave game**, plus "Waiting for the host to start a new game".
+5. **Leave game** goes straight to the start screen with no question. **Start a new game** asks once, then everyone gets a new hand.
+6. **Esc** hides the screen so you can look at the table.
+7. Make the window smaller (even phone-narrow): there should be **no scroll bar** anywhere on the Victory screen.
 
 ## What was checked by the assistant
-A two-browser automated test records what the second player sees of the first player's board (height, zone rows, card positions) and switches the first player's view Sidebar, Stage, Grid, Sidebar, Stage, Sidebar. It failed before the fix (Stage changed the height) and passes now. Not covered: a window that was first opened in Stage and then switched to Sidebar may adjust once, because its screen shape was never measured in Sidebar.
+The existing three-browser Victory test was updated and passes (buttons for host and guests, no stats, tile centered and large, fits without scrolling, Leave game returns to the start screen and does not change who is out). The test decks have no commander artwork, so the real picture was not seen by the assistant. Not tested: touch devices, 4 players.

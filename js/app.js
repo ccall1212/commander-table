@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.114.1';
+const APP_VERSION = '0.115.1';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1750,6 +1750,7 @@ function handleVictoryUpdate(T) {
 }
 function closeVictory() {
   const o = $('#victoryOverlay');
+  document.documentElement.classList.remove('victory-open');
   if (o) { o.remove(); document.removeEventListener('keydown', victoryKey, true); }
 }
 function victoryKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeVictory(); } }
@@ -1761,22 +1762,32 @@ function showVictory(pid) {
   o.id = 'victoryOverlay'; o.className = 'victory-overlay'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Victory');
   o.style.setProperty('--vc', color);
   const panel = document.createElement('div'); panel.className = 'victory-panel';
-  const trophy = document.createElement('div'); trophy.className = 'victory-trophy'; trophy.textContent = '🏆'; trophy.setAttribute('aria-hidden', 'true');
   const title = document.createElement('h2'); title.className = 'victory-title'; title.textContent = 'VICTORY';
+  // The winner's commander, large in the middle (two commanders sit side by side). Without any artwork a plain colored tile is shown.
+  const winner = pid === S.pid ? S.me : S.players[pid] || {}, cmdrs = winner.cmdrs || [];
+  const tile = document.createElement('div'); tile.className = 'victory-tile';
+  const arts = commanderArtOf(pid).arts;
+  const art = document.createElement('div'); art.className = 'victory-art'; art.setAttribute('aria-hidden', 'true');
+  (arts.length ? arts : ['']).forEach(url => { const i = document.createElement('i'); if (url) i.style.backgroundImage = `url('${url.replace(/'/g, '%27')}')`; else i.className = 'noart'; art.appendChild(i); });
+  tile.appendChild(art);
   const who = document.createElement('div'); who.className = 'victory-name'; who.textContent = me ? 'You are the last one standing!' : pname(pid) + ' wins!';
+  const cmdLine = document.createElement('div'); cmdLine.className = 'victory-commander'; cmdLine.textContent = cmdrs.map(c => c.name).join(' & ');
   const sub = document.createElement('div'); sub.className = 'victory-sub';
   const others = S.table.seats.filter(p => p !== pid).map(pname);
   sub.textContent = others.length ? 'Everyone else conceded: ' + others.join(', ') : '';
   const row = document.createElement('div'); row.className = 'victory-actions';
-  const close = document.createElement('button'); close.type = 'button'; close.className = 'primary'; close.textContent = 'Close';
-  close.addEventListener('click', closeVictory);
-  row.appendChild(close);
-  if (S.role === 'host' || S.role === 'solo') {
-    const again = document.createElement('button'); again.type = 'button'; again.textContent = 'Start a new game';
+  const host = S.role === 'host' || S.role === 'solo';
+  if (host) {
+    const again = document.createElement('button'); again.type = 'button'; again.className = 'primary'; again.textContent = 'Start a new game'; again.dataset.a = 'victory-new';
     again.addEventListener('click', async () => { if (await UI.confirm('Start a new game? Everyone reshuffles and receives a new opening hand.', { okLabel: 'New game' })) { closeVictory(); toHost({ t: 'op', op: { k: 'newgame' } }); } });
     row.appendChild(again);
   }
-  panel.append(trophy, title, who, sub, row);
+  const leave = document.createElement('button'); leave.type = 'button'; leave.textContent = 'Leave game'; leave.dataset.a = 'victory-leave';
+  leave.addEventListener('click', () => { closeVictory(); leaveGame({ gameOver: true }); });
+  row.appendChild(leave);
+  const note = document.createElement('div'); note.className = 'victory-note';
+  note.textContent = host ? 'Leave game takes you back to the start screen, where you can pick a different deck. Esc lets you look at the table.' : 'Waiting for the host to start a new game. Esc lets you look at the table.';
+  panel.append(title, tile, who, cmdLine, sub, row, note);
   o.appendChild(panel);
   if (!reduce) {
     const palette = [color, '#ffd36b', '#ffffff', '#7fd3ff', '#ff8fb1', '#9be28f'];
@@ -1789,8 +1800,9 @@ function showVictory(pid) {
     o.appendChild(box);
   }
   document.body.appendChild(o);
+  document.documentElement.classList.add('victory-open'); // hides the page's own scroll bars behind the screen
   document.addEventListener('keydown', victoryKey, true);
-  close.focus();
+  (host ? row.firstChild : leave).focus();
 }
 // =====================================================================
 //  Trigger reminders panel: your own list (saved with the deck) and, from the table, the repeating triggers of the cards in play
@@ -7861,10 +7873,11 @@ function resume(sess) {
   else showColorPicker();
   UI.toast(S.role === 'solo' ? 'Practice game restored.' : `Rejoined room ${S.room} — your game was restored.`);
 }
-function leaveGame() {
-  UI.confirm('Leave this game? Your seat will be marked as out.', { danger: true, okLabel: 'Leave' }).then(ok => {
+// After a win the game is over, so Leave game skips the question and does not mark anyone as out.
+function leaveGame(opts = {}) {
+  (opts.gameOver ? Promise.resolve(true) : UI.confirm('Leave this game? Your seat will be marked as out.', { danger: true, okLabel: 'Leave' })).then(ok => {
     if (!ok) return;
-    if (S.table && S.table.started) toHost({ t: 'op', op: { k: 'concede' } });
+    if (S.table && S.table.started && !opts.gameOver) toHost({ t: 'op', op: { k: 'concede' } });
     setTimeout(() => {
       try { Net.stop(); } catch (e) { /* ignore */ }
       LS.del('ct.sess.' + S.pid); LS.del('ct.last');
