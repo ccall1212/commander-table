@@ -79,7 +79,7 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     for (const p of [dad, son]) { await p.locator('#openHand [data-a="keep"]').click(); await p.locator('#openHand').waitFor({ state: 'detached' }); }
     await dad.locator('#startPrompt button.start-big').click();
     await dad.locator('.versus-overlay').waitFor(); await dad.keyboard.press('Space');
-    for (const p of [dad, son]) await p.locator('.first-roll-overlay').waitFor({ state: 'detached', timeout: 30000 });
+    for (const p of [dad, son]) await p.waitForFunction(() => !document.querySelector('.first-roll-overlay'), null, { timeout: 40000 });
     const first = await dad.evaluate(() => CT.S.table.active), mine = await dad.evaluate(() => CT.S.pid);
     const actor = first === mine ? dad : son, other = actor === dad ? son : dad;
     await actor.evaluate(() => { const land = CT.S.me.zones.hand.find(c => /Land/.test(CT.S.me.defs[c.id].type)); CT.doMove(land.iid, 'battlefield'); });

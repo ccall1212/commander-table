@@ -2112,6 +2112,8 @@ html.anim-minimal .oh-card:hover, html.anim-off .oh-card:hover { transform: none
   background: linear-gradient(180deg, #fff3c4, #d9a736 60%, #9a6f1c); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 4px 10px rgba(0,0,0,.8)); animation: versus-pop .5s ease-out both; animation-delay: .45s; }
 .versus-skip { color: #8f8a7a; font-size: 12px; letter-spacing: .08em; animation: versus-fade .6s ease-out 1s both; }
+.versus-overlay.merging { cursor: default; pointer-events: none; }
+.versus-overlay.merging .versus-text, .versus-overlay.merging .versus-vs, .versus-overlay.merging .versus-eyebrow, .versus-overlay.merging .versus-skip { opacity: 0; animation: none; transition: opacity .25s ease; }
 .versus-overlay.still .versus-tile, .versus-overlay.still .versus-vs, .versus-overlay.still .versus-eyebrow, .versus-overlay.still .versus-skip { animation: none; }
 @media (max-width: 700px) {
   .versus-row { flex-wrap: wrap; } .versus-tile { flex: 1 1 40%; height: clamp(130px, 26vh, 220px); } .versus-vs { display: none; }

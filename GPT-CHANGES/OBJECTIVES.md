@@ -307,3 +307,5 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 128. Chris (2026-12-04): changing my view on one browser slightly changed how opponents' boards looked on the other browsers. Fixed in v0.114.1 (test copy): Stage no longer re-measures and publishes a different board height.
 
 129. Chris (2026-12-04): redesign the Victory screen to match the start screen, no statistics (the earlier stats idea, objective 127, is dropped), big commander portrait in the middle, host-only Start a new game plus Leave game. Built in v0.115.0 (test copy). Later idea: let players choose a different deck when starting a new game.
+
+130. Chris (2026-12-04): turn the versus screen into the dice roll screen: portraits move together, then the dice roll. Built in v0.116.0 (test copy; builds on v0.115.0).
