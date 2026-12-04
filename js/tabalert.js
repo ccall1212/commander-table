@@ -28,16 +28,20 @@
   }
 
   // ---- the tab icon: the normal icon with a red dot -----------------------------------------------------------------------------------------------------
-  // Every tab-icon link on the page is swapped (the page now has more than one: .ico and SVG), so whichever one the browser uses shows the dot.
+  // Every tab-icon link on the page is swapped (there is more than one: .ico and PNGs), so whichever one the browser uses shows the dot.
+  // The alert pictures are the normal tab icons with a red dot in the corner (assets/favicon-alert-16.png and -32.png).
   function iconLinks() { return Array.prototype.slice.call(document.querySelectorAll('link[rel~="icon"]')); }
-  var DOT = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='-7.5' y='-16.0' width='15' height='32' rx='2' fill='%231c5fd0' stroke='%23e6b43c' stroke-width='2' transform='translate(14.8 36.3) rotate(-22)'/%3E%3Crect x='-7.5' y='-16.0' width='15' height='32' rx='2' fill='%23e9e3d3' stroke='%23e6b43c' stroke-width='2' transform='translate(23.2 33.8) rotate(-11)'/%3E%3Crect x='-7.5' y='-16.0' width='15' height='32' rx='2' fill='%2325a031' stroke='%23e6b43c' stroke-width='2' transform='translate(40.8 33.8) rotate(11)'/%3E%3Crect x='-7.5' y='-16.0' width='15' height='32' rx='2' fill='%2326282d' stroke='%23e6b43c' stroke-width='2' transform='translate(49.2 36.3) rotate(22)'/%3E%3Crect x='-9.0' y='-19.0' width='18' height='38' rx='2' fill='%23d4231a' stroke='%23e6b43c' stroke-width='2' transform='translate(32.0 31.0) rotate(0)'/%3E%3Ccircle cx='50' cy='15' r='12' fill='%23e5322d' stroke='white' stroke-width='3'/%3E%3C/svg%3E";
+  function alertHref(link) { return /(^|\s)16x16$/.test(link.getAttribute('sizes') || '') ? 'assets/favicon-alert-16.png' : 'assets/favicon-alert-32.png'; }
   function showIcon(alerting) {
     var links = iconLinks(); if (!links.length) return;
     if (alerting) {
-      if (!state.icon) state.icon = links.map(function (l) { return { el: l, href: l.getAttribute('href') || '', type: l.getAttribute('type') }; });
-      links.forEach(function (l) { l.setAttribute('href', DOT); l.setAttribute('type', 'image/svg+xml'); l.removeAttribute('sizes'); });
+      if (!state.icon) state.icon = links.map(function (l) { return { el: l, href: l.getAttribute('href') || '', type: l.getAttribute('type'), sizes: l.getAttribute('sizes') }; });
+      links.forEach(function (l) { l.setAttribute('href', alertHref(l)); l.setAttribute('type', 'image/png'); });
     } else if (state.icon) {
-      state.icon.forEach(function (o) { o.el.setAttribute('href', o.href); if (o.type == null) o.el.removeAttribute('type'); else o.el.setAttribute('type', o.type); });
+      state.icon.forEach(function (o) {
+        o.el.setAttribute('href', o.href);
+        if (o.type == null) o.el.removeAttribute('type'); else o.el.setAttribute('type', o.type);
+      });
       state.icon = '';
     }
   }
@@ -81,7 +85,7 @@
   function popup(text) {
     if (!cfg.popup || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
     try {
-      var n = new Notification('Commander Table', { body: text, tag: 'ct-alert', silent: true });
+      var n = new Notification('Commander Table', { body: text, tag: 'ct-alert', silent: true, icon: 'assets/icon-256.png' });
       n.onclick = function () { try { window.focus(); } catch (e) { /* ignore */ } n.close(); };
     } catch (e) { /* some browsers only allow pop-ups from a service worker */ }
   }

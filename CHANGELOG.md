@@ -9,9 +9,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [0.113.0] - 2026-12-04
 
 ### Changed
-- **A new logo above "Commander Table"** (start screen, Beta look): a fan of five gold-framed cards in the five Magic colors (blue, white, red, green, black) with a crown on the red card in front, a gold halo, wings and a star. It is a crisp vector picture that stays sharp at any size and on high-resolution screens.
-- **A new browser tab icon.** The tab, bookmarks and a phone's home screen now show a simplified version of the same fan (no crown or ornaments, a thicker gold edge) so it stays readable at 16 pixels. The Admin page uses it too. It is supplied as a vector icon, a PNG, a 3-size `.ico` file for older browsers and a 180-pixel icon for phones and tablets.
-- Browsers hold on to tab icons for a long time. If you still see the old one, close and reopen the tab, or clear the site's data once.
+- **A new logo above "Commander Table"** (start screen, Beta look): a fan of five gold-framed cards in the five Magic colors with a crown on the red card, a gold halo and wings.
+- **A new browser tab icon** (also used for bookmarks and when you save the page to a phone's home screen): the same fan of five cards without the crown, so it stays readable at 16 pixels. Older browsers get a three-size `.ico` file, and phones and tablets get a 180-pixel version with the crown.
+- **The tab flashes the new icon too.** When the page flashes your tab for "your turn" or "In response!", the icon now shows the new fan with a small red dot (it used to show the old gold card). The flashing now works with every icon the page declares, not just the first one.
+- **The Admin page** has the logo mark in its header, and desktop pop-up notifications (if you turned them on) show the logo.
+- Browsers hold on to tab icons for a long time. If you still see the old one after the update, close and reopen the tab.
 
 ## [0.112.0] - 2026-12-04
 

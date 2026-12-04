@@ -16,7 +16,7 @@ const BASE = process.env.CT_TEST_BASE || 'http://127.0.0.1:8107/';
     for (const file of ['index.html', 'admin.html']) {
       await page.goto(BASE + file);
       const icons = await page.evaluate(() => [...document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]')].map(l => ({ rel: l.rel, href: l.getAttribute('href'), type: l.type, sizes: l.sizes.value })));
-      assert.deepEqual(icons.map(i => i.href.split('?')[0]), ['favicon.ico', 'assets/favicon.svg', 'assets/apple-touch-icon.png'], file + ': the tab icon, its SVG version and the phone home-screen icon');
+      assert.deepEqual(icons.map(i => i.href.split('?')[0]), ['favicon.ico', 'assets/favicon-32.png', 'assets/favicon-16.png', 'assets/apple-touch-icon.png'], file + ': the tab icons (.ico, 32 and 16 pixel) and the phone home-screen icon');
       for (const icon of icons) {
         const r = await page.request.get(BASE + icon.href);
         assert.equal(r.status(), 200, file + ': ' + icon.href + ' exists');
@@ -27,10 +27,11 @@ const BASE = process.env.CT_TEST_BASE || 'http://127.0.0.1:8107/';
     const ico = fs.readFileSync('favicon.ico'); assert.equal(ico.readUInt16LE(4), 3, 'the .ico holds three sizes (16, 32, 48)');
     const dims = await page.evaluate(async () => {
       const load = src => new Promise(res => { const i = new Image(); i.onload = () => res([i.naturalWidth, i.naturalHeight]); i.onerror = () => res(null); i.src = src; });
-      return { png32: await load('assets/favicon-32.png'), apple: await load('assets/apple-touch-icon.png'), svg: await load('assets/favicon.svg'), logo: await load('assets/logo.webp') };
+      return { f16: await load('assets/favicon-16.png'), f32: await load('assets/favicon-32.png'), a16: await load('assets/favicon-alert-16.png'), a32: await load('assets/favicon-alert-32.png'),
+        apple: await load('assets/apple-touch-icon.png'), small: await load('assets/icon-256.png'), logo: await load('assets/logo.webp') };
     });
-    assert.deepEqual(dims.png32, [32, 32]); assert.deepEqual(dims.apple, [180, 180]);
-    assert.ok(dims.svg && dims.logo, 'the SVG icon and the logo decode');
+    assert.deepEqual([dims.f16, dims.f32, dims.a16, dims.a32, dims.apple, dims.small], [[16, 16], [32, 32], [16, 16], [32, 32], [180, 180], [256, 256]], 'every icon file is the size it claims');
+    assert.ok(dims.logo && dims.logo[0] === 640, 'the logo decodes');
     const painted = await page.evaluate(async () => {
       const c = document.createElement('canvas'); c.width = 120; c.height = 72; const g = c.getContext('2d');
       const img = new Image(); img.src = 'assets/logo.webp'; await img.decode(); g.drawImage(img, 0, 0, 120, 72);
@@ -38,6 +39,10 @@ const BASE = process.env.CT_TEST_BASE || 'http://127.0.0.1:8107/';
       return colored;
     });
     assert.ok(painted > 2500, 'the logo has visible artwork, not a blank picture (' + painted + ' painted pixels of 8640)');
+
+    // The Admin page shows the small logo mark
+    await page.goto(BASE + 'admin.html');
+    assert.equal(await page.locator('.brand-mark').evaluate(i => i.complete && i.naturalWidth === 256), true, 'the Admin page header shows the logo mark');
 
     // The logo above the title: Beta look only
     await page.goto(BASE + 'index.html');

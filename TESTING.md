@@ -1,28 +1,26 @@
-# Admin-editable start-screen tagline (v0.112.0 test copy)
+# New logo and tab icon (v0.113.0 test copy)
 
 To check this copy, extract the ZIP and double-click **index.html**.
 
-## Important: this feature has two halves
-- **The pages** (start screen and Admin page) are in this ZIP.
-- **The relay** (the Cloudflare Worker that stores the text) must also be updated. It deploys from the published `main`, not from this ZIP. So from the ZIP **saving cannot work yet**: the Admin page will say "The relay has not been updated to support this yet, so nothing was saved", and the start screen keeps the built-in line. That is the expected, safe behavior until the Worker is updated.
+## What to look at
+1. **Browser tab icon.** Open `index.html` and look at the tab: it should show the fan of five cards (blue, white, red, green, black) on a dark square. Compare with a regular tab next to it. Browsers cache tab icons hard: if you still see the old one, close the tab and open the file again.
+2. **Logo above the title.** Turn on **⚙ Preferences → Beta look**. Your main logo is above "Commander Table" (about 270 pixels wide on a laptop, smaller on a phone). With the Beta look off, the start screen has no logo, as before.
+3. **Flashing tab.** In a game with a second player, switch to another tab/window while it is the other player's turn, then have them pass the turn to you. Your game tab should flash its title and the icon should show the fan with a small **red dot**. Come back to the tab and the normal icon returns.
+4. **Admin page.** Open `admin.html`: the logo mark is at the top left of the header.
+5. **Desktop notifications.** If you turned them on (☰ → Display & layout → Tab alerts), the pop-up shows the logo.
+6. **Phone or iPad:** "Add to Home Screen" uses the 180-pixel icon with the crown.
 
-## What you can check from the ZIP now
-1. Turn on **⚙ Preferences → Beta look**. Under the title you still see *Gather your friends. Shuffle up. Play Commander.*
-2. Open `admin.html` from the ZIP, sign in with your admin passphrase. At the bottom there is a **Start screen** card with a Tagline box, a character counter (0 / 120), **Save** and **Back to the built-in text**.
-3. Type a line and press **Save**: you should see the "relay has not been updated" message (nothing is saved, nothing breaks).
-4. Nothing else changes: games, rooms, the room list and the other admin buttons work as before.
+Tell me: is the tab icon clear enough at its real size, is the logo the right size above the title, and do you want the logo anywhere else (for example next to the room code in the top bar)?
 
-## After you publish and Cloudflare has deployed the Worker
-1. Open `https://ccall1212.github.io/commander-table/admin.html`, sign in, type a new tagline in **Start screen**, press **Save** ("Saved.").
-2. Open the start screen in another browser or a private window (Beta look on): the new line shows under the title. A page that was already open shows it next time it is opened.
-3. Switch your Wi-Fi off and reload: the remembered line still shows. 
-4. Press **Back to the built-in text**: the original line returns (after the next visit).
-5. Check that a long line is refused after 120 characters and that extra spaces are tidied.
+## What each file is
+- `assets/logo.webp`: your main logo (transparent, cropped and shrunk to 640 pixels wide, 94 KB).
+- `favicon.ico` (16, 32, 48 pixels), `assets/favicon-16.png` (your own 16 pixel file) and `assets/favicon-32.png` (made from your 256 pixel file): tab icons.
+- `assets/apple-touch-icon.png` (180) and `assets/icon-256.png`: made from your crown version.
+- `assets/favicon-alert-16.png` and `-32.png`: the tab icon with a red dot for the flashing alert.
+- Not used: your 380 × 250 app icon. A web-app manifest (for installing the page like an app) needs 192 and 512 pixel square icons, so I did not build one.
 
 ## Assistant verification
-- Worker test `test_admin_worker`: anyone can read the line; changing it is refused without the passphrase, with a wrong one, from a disallowed origin, with a wrong method, with no text, with a non-text value, and over 120 characters; a good change tidies spaces and control characters, everyone then reads it, exactly 120 characters is accepted, an empty text clears it; `/health` lists `site-text-v1`. (This ran against the Worker's own code with a simulated store.)
-- I also ran the real Worker code in a local Cloudflare emulator (Miniflare): `PUT` without the passphrase gave 401, with it saved the line, `GET /site` returned it, and the start screen loaded from that relay showed it.
-- Browser test `test_tagline_browser` (start screen): built-in line by default; relay text shown and remembered; remembered text shows with the relay unreachable; an older relay that does not know the feature changes nothing; text is shown as plain text (HTML is not interpreted); an over-long answer is ignored; "no tagline" restores the built-in line and forgets the remembered one; shown in the Beta look.
-- Browser test `test_admin_browser` (simulated relay): the card shows the current line, Save sends it tidied with the passphrase, Back to the built-in text clears it, and every request carries the passphrase.
-- I looked at screenshots of the Admin card and of the start screen showing a line from the local relay.
-- **Not tested by an assistant:** the real Cloudflare Worker (it is only deployed when you publish), the real admin passphrase, and the live site.
+- New browser test `test_branding_browser`: every icon the start and Admin pages point to exists and loads; each file is the size it claims; the .ico holds three sizes; the logo decodes, is not blank, shows above the title with the Beta look only, fits a phone, and the Admin header shows the mark.
+- `test_tab_alerts_browser` (two players) now checks that every tab icon on the page is swapped for the red-dot version while alerting and restored after.
+- All unit checks pass. I looked at screenshots of the start screen at laptop and phone width, the Admin header, and the tab icons enlarged on light and dark tab strips.
+- **Not tested by an assistant:** a real browser tab (headless Chromium has no tab strip), how Safari and Firefox pick among the icons, the phone home-screen icon, and the desktop pop-up icon.
