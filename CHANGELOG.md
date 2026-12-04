@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.117.0] - 2026-12-04
+
+### Added
+- **Real 3D twenty-sided dice.** In the new look, the roll for first player and the 🎲 Dice pop-up (d20) now show a real 3D d20 that tumbles, slows down and lands with the rolled number facing you. Each die is in its player's color (the ten player colors; red is now clearly red, not orange), and the player's faded commander portrait stays behind it. The numbers were made smaller so two-digit numbers sit inside their triangles.
+- If the browser cannot draw 3D, or Animations is Minimal/Off, the flat dice from before are used. Other dice (d4, d6, ...) and the coin are unchanged.
+
 ## [0.116.0] - 2026-12-04
 
 ### Changed
@@ -869,7 +875,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.116.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.117.0...HEAD
+[0.117.0]: https://github.com/ccall1212/commander-table/compare/v0.116.0...v0.117.0
 [0.116.0]: https://github.com/ccall1212/commander-table/compare/v0.115.1...v0.116.0
 [0.115.1]: https://github.com/ccall1212/commander-table/compare/v0.115.0...v0.115.1
 [0.115.0]: https://github.com/ccall1212/commander-table/compare/v0.114.1...v0.115.0
