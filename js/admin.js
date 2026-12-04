@@ -8,9 +8,11 @@ let timer = null;
 const joinStates = new Map();
 function message(value) { $('message').textContent = value || ''; }
 function showSignedIn(yes) { $('signin').hidden = yes; $('dashboard').hidden = !yes; }
-async function api(path, method = 'GET') {
+async function api(path, method = 'GET', body) {
   if (!base.startsWith('https://') && !base.startsWith('http://127.0.0.1:')) throw new Error('A secure room relay is required.');
-  const response = await fetch(base + '/admin/' + path, { method, cache: 'no-store', headers: { Authorization: 'Bearer ' + passphrase } });
+  const headers = { Authorization: 'Bearer ' + passphrase };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = await fetch(base + '/admin/' + path, { method, cache: 'no-store', headers, body: body === undefined ? undefined : JSON.stringify(body) });
   let data = {};
   try { data = await response.json(); } catch (_) { /* show the HTTP failure below */ }
   if (!response.ok) throw new Error(data.error || 'Request failed (' + response.status + ').');
@@ -93,10 +95,46 @@ function renderRoom(info) {
   renderJoinState(room, result);
   return panel;
 }
+// ---- Start-screen tagline ----
+let siteLoaded = false;
+function tidy(text) { return String(text).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function updateTaglineCount() { $('taglineCount').textContent = String($('taglineInput').value.length); }
+async function loadSite() {
+  siteLoaded = true;
+  try {
+    const response = await fetch(base + '/site', { cache: 'no-store' });
+    const data = response.ok ? await response.json() : null;
+    if (!data || !('tagline' in data)) { $('siteState').textContent = 'the relay has not been updated for this yet'; return; }
+    $('taglineInput').value = data.tagline || '';
+    $('siteState').textContent = data.tagline ? 'customized' : 'built-in text';
+    updateTaglineCount();
+  } catch (_) { siteLoaded = false; $('siteState').textContent = 'could not load'; }
+}
+async function saveTagline(text) {
+  const out = $('taglineResult');
+  const clean = tidy(text);
+  if (clean.length > 120) { out.textContent = 'That is ' + clean.length + ' characters; the most allowed is 120.'; return; }
+  $('taglineSave').disabled = $('taglineReset').disabled = true;
+  out.textContent = 'Saving…';
+  try {
+    const data = await api('site', 'PUT', { tagline: clean });
+    $('taglineInput').value = data.tagline || ''; updateTaglineCount();
+    $('siteState').textContent = data.tagline ? 'customized' : 'built-in text';
+    out.textContent = data.tagline ? 'Saved. New visitors see it now; people who already have the page open see it the next time they open it.' : 'Back to the built-in text.';
+  } catch (error) {
+    out.textContent = /not found|404/i.test(error.message) ? 'The relay has not been updated to support this yet, so nothing was saved. Publish the latest version and let Cloudflare finish deploying it, then try again.' : error.message;
+  } finally { $('taglineSave').disabled = $('taglineReset').disabled = false; }
+}
+$('taglineInput').addEventListener('input', updateTaglineCount);
+$('taglineInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('taglineSave').click(); });
+$('taglineSave').addEventListener('click', () => saveTagline($('taglineInput').value));
+$('taglineReset').addEventListener('click', () => saveTagline(''));
+
 async function refresh() {
   try {
     const data = await api('rooms');
     showSignedIn(true); message('');
+    if (!siteLoaded) loadSite();
     $('count').textContent = data.count + ' active relay game' + (data.count === 1 ? '' : 's');
     $('rooms').replaceChildren(...data.rooms.map(renderRoom));
     if (!data.count) $('rooms').appendChild(cell('p', 'No relay-connected games are active right now.', 'muted'));
@@ -110,7 +148,7 @@ $('signIn').addEventListener('click', async () => {
   $('passphrase').value = '';
 });
 $('passphrase').addEventListener('keydown', e => { if (e.key === 'Enter') $('signIn').click(); });
-$('signOut').addEventListener('click', () => { passphrase = ''; joinStates.clear(); sessionStorage.removeItem('ct.admin.passphrase'); showSignedIn(false); $('rooms').replaceChildren(); message('Signed out.'); });
+$('signOut').addEventListener('click', () => { passphrase = ''; siteLoaded = false; joinStates.clear(); sessionStorage.removeItem('ct.admin.passphrase'); showSignedIn(false); $('rooms').replaceChildren(); message('Signed out.'); });
 $('refresh').addEventListener('click', refresh);
 if (passphrase) refresh();
 timer = setInterval(() => { if (!$('dashboard').hidden) refresh(); }, 15000);

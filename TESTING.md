@@ -1,33 +1,28 @@
-# Fancier dice and a random player with commander art (v0.111.2 test copy)
+# Admin-editable start-screen tagline (v0.112.0 test copy)
 
-To check this copy, extract the ZIP and double-click **index.html**. This copy starts from the published v0.110.0. For the dice and coin, turn on **⚙ Preferences → Beta look**. Two players makes it more fun (the result pops up for both), but Practice solo shows the pop-up too.
+To check this copy, extract the ZIP and double-click **index.html**.
 
-## Dice and coin (Beta look)
-1. In a game click **🎲 Dice** at the top and choose **Roll d20**. The pop-up has the gold-edged look and your commander's portrait; the die tumbles, lands with a bounce and a ring, and the number sits on its face.
-2. Try **Roll d6**, **Other dice → d4 / d8 / d10 / d12 / d100**: each die has its own shape (triangle, square, diamond, kite, kite, pentagon).
-3. **Flip a coin**: a gold coin; heads shows a crown, tails shows a star.
-4. The pop-up stays about a second longer than before. Click it to close it.
-5. With the Beta look off you get the original pop-up.
+## Important: this feature has two halves
+- **The pages** (start screen and Admin page) are in this ZIP.
+- **The relay** (the Cloudflare Worker that stores the text) must also be updated. It deploys from the published `main`, not from this ZIP. So from the ZIP **saving cannot work yet**: the Admin page will say "The relay has not been updated to support this yet, so nothing was saved", and the start screen keeps the built-in line. That is the expected, safe behavior until the Worker is updated.
 
-## Choose a random player (either look)
-1. **🎲 Dice → Pick a random player** (needs at least two players for it to be interesting).
-2. A tile for every player appears with their commander artwork. A gold highlight runs along them, slows down and stops on one: that tile gets a crown and a glow, the others dim, and the name appears below.
-3. A player whose deck has no commander shows a plain colored tile with their name.
-4. **Animations → Minimal / Off**: the result appears at once without the running highlight.
+## What you can check from the ZIP now
+1. Turn on **⚙ Preferences → Beta look**. Under the title you still see *Gather your friends. Shuffle up. Play Commander.*
+2. Open `admin.html` from the ZIP, sign in with your admin passphrase. At the bottom there is a **Start screen** card with a Tagline box, a character counter (0 / 120), **Save** and **Back to the built-in text**.
+3. Type a line and press **Save**: you should see the "relay has not been updated" message (nothing is saved, nothing breaks).
+4. Nothing else changes: games, rooms, the room list and the other admin buttons work as before.
 
-Tell me: is the dice shape/size right, is the roulette too slow or too fast, and should the d20 look like the one in the first-player roll?
-
-## Opening hand no longer "reloads" (Beta look, needs two players)
-1. Host a game and look at your opening hand in the window. Do not keep yet.
-2. From a second browser or private window, join the room, and keep that hand.
-3. On the host's screen the cards should **stay exactly where they are**: no flicker, no cards flying in again. Only the "1 of 2 players ready" line changes.
-4. Drag a card left or right: **the card itself follows your pointer**, a gap opens where it will land, and when you let go only that card moves (the hand is not dealt in again). This works in Practice solo too.
-5. Press Mulligan: this is a real new hand, so the cards are dealt in.
+## After you publish and Cloudflare has deployed the Worker
+1. Open `https://ccall1212.github.io/commander-table/admin.html`, sign in, type a new tagline in **Start screen**, press **Save** ("Saved.").
+2. Open the start screen in another browser or a private window (Beta look on): the new line shows under the title. A page that was already open shows it next time it is opened.
+3. Switch your Wi-Fi off and reload: the remembered line still shows. 
+4. Press **Back to the built-in text**: the original line returns (after the next visit).
+5. Check that a long line is refused after 120 characters and that extra spaces are tidied.
 
 ## Assistant verification
-- `test_roll_arrow_browser` (two players, real relay) now also checks: the random-player pop-up has a tile for each player, the winner tile is the player the log names and the other is dimmed; with the Beta look the pop-up is the Beta version and a d20 is drawn with a many-sided clip shape; with it off the original pop-up returns.
-- I looked at screenshots of a four-player game: the d20 spinning and landed, a d6, the coin, and the random-player highlight running and landing.
-- `test_opening_window_browser` now marks the host's seven cards before the second player joins and checks the very same card elements are still there afterwards (so nothing was redrawn), that moving a card does not replay the deal animation, and that a mulligan does deal in.
-- The same test now checks, in the middle of a drag, that the dragged card is drawn under the pointer and a gap shows where it will land. It fails on v0.111.1 (the card stayed at its old position) and passes on v0.111.2.
-- All unit checks pass.
-- **Not tested by an assistant:** every die shape (d4, d8, d10, d12 and d100 were not looked at, only d20 and d6), the portrait in the pop-up (shown in the screenshots, but not asserted by a test), and how the motion feels.
+- Worker test `test_admin_worker`: anyone can read the line; changing it is refused without the passphrase, with a wrong one, from a disallowed origin, with a wrong method, with no text, with a non-text value, and over 120 characters; a good change tidies spaces and control characters, everyone then reads it, exactly 120 characters is accepted, an empty text clears it; `/health` lists `site-text-v1`. (This ran against the Worker's own code with a simulated store.)
+- I also ran the real Worker code in a local Cloudflare emulator (Miniflare): `PUT` without the passphrase gave 401, with it saved the line, `GET /site` returned it, and the start screen loaded from that relay showed it.
+- Browser test `test_tagline_browser` (start screen): built-in line by default; relay text shown and remembered; remembered text shows with the relay unreachable; an older relay that does not know the feature changes nothing; text is shown as plain text (HTML is not interpreted); an over-long answer is ignored; "no tagline" restores the built-in line and forgets the remembered one; shown in the Beta look.
+- Browser test `test_admin_browser` (simulated relay): the card shows the current line, Save sends it tidied with the passphrase, Back to the built-in text clears it, and every request carries the passphrase.
+- I looked at screenshots of the Admin card and of the start screen showing a line from the local relay.
+- **Not tested by an assistant:** the real Cloudflare Worker (it is only deployed when you publish), the real admin passphrase, and the live site.

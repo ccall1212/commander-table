@@ -61,6 +61,10 @@ The site-admin HTTP API requires `Authorization: Bearer <private passphrase>` an
 
 `GET /admin/rooms/<ROOM>/spectate` requests a fresh public snapshot from the registered host with `admin-snapshot-request`. The host replies with `admin-public-snapshot`, containing only table, public player views, recent log/chat, connection status and arrows. The Worker stores it briefly in chunks and returns it only to an authenticated admin; a pending snapshot returns HTTP 202. The admin viewer polls every three seconds and has no relay peer ID, player seat or write channel. Unrevealed hand/library contents and private recovery backups are excluded.
 
+## Optional start-screen text (`site-text-v1`)
+
+`GET /site` (no passphrase, allowed origins only get CORS headers) returns `{"tagline": "<text>"}` or `{"tagline": null}`. `PUT /admin/site` with the admin bearer passphrase and body `{"tagline": "<text>"}` sets it; control characters are replaced by spaces, runs of spaces are collapsed, the text is trimmed and may be at most 120 characters (HTTP 400 otherwise); an empty text clears it. The value is stored in the room-directory Durable Object under `site:tagline`. Clients treat a missing endpoint (older Worker) as "no change".
+
 ## Optional Cloudflare room vault (`room-vault-v1`)
 
 This additive feature is available only when advertised in the Cloudflare `hello.features` array.
