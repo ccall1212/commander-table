@@ -2441,3 +2441,17 @@ html.look-beta .ct-roll-popup.beta.is-die.d6 .ct-roll-face::before { border-radi
 body.admin-spectator .tb-logo { display: inline-block; }
 /* .squeezed is set by fitTopLogo() in app.js when the bar would otherwise overflow. */
 .tb-logo.squeezed { display: none; }
+
+/* 3D d20 (js/dice3d.js): the canvas replaces the flat die. If 3D cannot start, the script removes .die3d and the flat die is back. */
+.first-roll-die.die3d { width: clamp(112px, 12vw, 164px); aspect-ratio: 1; margin: 6px auto 2px; border: 0; border-radius: 0; background: none; box-shadow: none; clip-path: none; position: relative; }
+.roll-beta .first-roll-tile .first-roll-die.die3d, .roll-beta .first-roll-tile.rolling .first-roll-die.die3d, .roll-beta .first-roll-tile.revealed .first-roll-die.die3d { animation: none !important; clip-path: none; background: none; width: clamp(112px, 12vw, 164px); margin: 6px auto 2px; }
+.first-roll-die.die3d > svg, .first-roll-die.die3d > .first-roll-number { display: none; }
+.d20-canvas { display: block; width: 100%; height: 100%; }
+html.look-beta .ct-roll-popup.beta.is-die .ct-roll-face.die3d { width: 140px; height: 140px; clip-path: none; background: none; box-shadow: none; text-shadow: none; animation: none !important; }
+html.look-beta .ct-roll-popup.beta.is-die .ct-roll-face.die3d::before { display: none; }
+html.look-beta .ct-roll-popup.beta.is-die .ct-roll-stage:has(.die3d) { height: 150px; }
+/* The rolled number is also written out big under a 3D die, so there is never any doubt which face it landed on. */
+.first-roll-total { min-height: 40px; font: 900 34px/1 var(--hub-serif, Georgia, serif); color: #f6d981; text-shadow: 0 2px 8px #000; opacity: 0; transition: opacity .25s ease; }
+.first-roll-tile.revealed .first-roll-total { opacity: 1; animation: roll-title .35s ease-out both; }
+.first-roll-die.die3d + .first-roll-total + .first-roll-die-caption { display: none; }
+html.look-beta .ct-roll-popup.beta.is-die:has(.die3d) .ct-roll-result { display: block; font: 900 34px var(--hub-serif, Georgia, serif); color: #f6d981; }

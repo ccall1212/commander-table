@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.116.0';
+const APP_VERSION = '0.117.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1256,6 +1256,11 @@ function rollTileArtHTML(pid) {
   const c = commanderArtOf(pid);
   return c.arts.length ? `<span class="first-roll-art" aria-hidden="true">${c.arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('')}</span>` : '';
 }
+// ---- 3D dice (js/dice3d.js): used by the roll for first player and the Dice pop-up in the new look ----
+// Only when moving effects are on and the browser can draw WebGL; otherwise the flat dice below stay as they were.
+function dice3dWanted() { return !!(window.CTDice3D && window.CTPrefs && CTPrefs.get().beta && !motionReduced() && CTDice3D.supported()); }
+function colorIdOf(pid) { const hit = CTPlayerColors.PALETTE.find(c => c.value === colorOf(pid)); return hit ? hit.id : 'gold'; } // the die's picture matches the player's color
+function destroyDice(element) { if (element && element._ctDice) { element._ctDice.forEach(d => d.destroy()); element._ctDice = []; } } // frees the drawing areas the browser limits
 function showFirstRoll(msg) {
   const raw = Array.isArray(msg.rolls) ? msg.rolls.slice(0, 6) : [];
   const seen = new Set();
@@ -1271,6 +1276,7 @@ function showFirstRoll(msg) {
     value: +item.value
   }));
   if (!results.length) return;
+  if (!msg.afterVersus && dice3dWanted()) CTDice3D.loadData(); // start loading the dice model now, while the versus screen is showing
   // Beta look: a short "versus" screen first, then the roll (see showVersusIntro).
   if (!msg.afterVersus && versusIntroWanted(results)) { showVersusIntro(results, from => showFirstRoll({ ...msg, afterVersus: true, mergeFrom: from })); return; }
 
@@ -1280,6 +1286,7 @@ function showFirstRoll(msg) {
   if (previous) {
     (previous._ctRollIntervals || []).forEach(clearInterval);
     (previous._ctRollTimeouts || []).forEach(clearTimeout);
+    destroyDice(previous);
     previous.remove();
   }
 
@@ -1292,6 +1299,8 @@ function showFirstRoll(msg) {
   overlay.setAttribute('aria-label', 'Roll for first player results');
   overlay._ctRollIntervals = [];
   overlay._ctRollTimeouts = [];
+  overlay._ctDice = [];
+  const use3d = beta && dice3dWanted(); // real 3D dice that tumble and land on the rolled number
   overlay.innerHTML = `
     <section class="first-roll-panel">
       <div class="first-roll-eyebrow">TURN ORDER</div>
@@ -1304,10 +1313,11 @@ function showFirstRoll(msg) {
                aria-label="${esc(result.name)} d20 result">
             ${beta ? rollTileArtHTML(result.pid) : ''}
             <div class="first-roll-name">${esc(result.name)}</div>
-            <div class="first-roll-die" aria-hidden="true">
+            <div class="first-roll-die${use3d ? ' die3d' : ''}" aria-hidden="true">
               ${beta ? '<svg class="first-roll-facets" viewBox="0 0 100 100"><path d="M50 2 93 26v48L50 98 7 74V26z M50 22 80 70H20z M50 2v20 M93 26 50 22 M7 26 50 22 M93 74 80 70 M7 74 20 70 M50 98 20 70 M50 98 80 70 M93 26 80 70 M7 26 20 70"/></svg>' : ''}
               <span class="first-roll-number">20</span>
             </div>
+            ${use3d ? '<div class="first-roll-total" aria-hidden="true"></div>' : ''}
             <div class="first-roll-die-caption">D20</div>
             <div class="first-roll-winner">GOES FIRST</div>
           </div>`).join('')}
@@ -1318,6 +1328,11 @@ function showFirstRoll(msg) {
 
   const tiles = [...overlay.querySelectorAll('.first-roll-tile')];
   const reduceMotion = motionReduced();
+  const dice = use3d ? tiles.map((tile, index) => { // one 3D die per tile, in that player's color; it shows nothing until its picture is ready
+    const die = CTDice3D.create(tile.querySelector('.first-roll-die'), { color: colorIdOf(results[index].pid) });
+    overlay._ctDice.push(die);
+    return die;
+  }) : [];
   let lastRevealAt = 0;
   const run = () => {
 
@@ -1332,18 +1347,29 @@ function showFirstRoll(msg) {
     }
 
     tile.classList.add('rolling');
-    if (beta) { // each die rolls a little longer than the one before it, and its numbers change more and more slowly before it lands
-      const stopAfter = 2000 + index * 550, startedAt = Date.now();
+    if (beta) { // each die rolls a little longer than the one before it and slows down before it lands
+      const stopAfter = 2000 + index * 550;
       lastRevealAt = Math.max(lastRevealAt, stopAfter);
-      const tick = () => {
-        if (!overlay.isConnected) return;
-        const p = (Date.now() - startedAt) / stopAfter;
-        if (p >= 1) { number.textContent = String(result); tile.classList.remove('rolling'); tile.classList.add('revealed'); return; }
-        number.textContent = String(rnd(20) + 1);
-        tile.style.setProperty('--roll-speed', (0.34 + 0.7 * p * p).toFixed(2) + 's');
-        overlay._ctRollTimeouts.push(setTimeout(tick, 55 + 230 * p * p * p));
+      const land = () => { if (!overlay.isConnected) return; number.textContent = String(result); const total = tile.querySelector('.first-roll-total'); if (total) total.textContent = String(result); tile.classList.remove('rolling'); tile.classList.add('revealed'); };
+      const flatRoll = () => { // the flat die: its number changes more and more slowly before it lands
+        const startedAt = Date.now();
+        const tick = () => {
+          if (!overlay.isConnected) return;
+          const p = (Date.now() - startedAt) / stopAfter;
+          if (p >= 1) { land(); return; }
+          number.textContent = String(rnd(20) + 1);
+          tile.style.setProperty('--roll-speed', (0.34 + 0.7 * p * p).toFixed(2) + 's');
+          overlay._ctRollTimeouts.push(setTimeout(tick, 55 + 230 * p * p * p));
+        };
+        tick();
       };
-      tick();
+      const die = dice[index];
+      if (!die) { flatRoll(); return; }
+      die.ready.then(ok => {
+        if (!overlay.isConnected) return;
+        if (ok) die.roll(result, stopAfter).then(land);
+        else { tile.querySelector('.first-roll-die').classList.remove('die3d'); const total = tile.querySelector('.first-roll-total'); if (total) total.remove(); flatRoll(); } // 3D did not start here: use the flat die
+      });
       return;
     }
     const rollDelay = index * 140;
@@ -1383,7 +1409,7 @@ function showFirstRoll(msg) {
   const dismiss = setTimeout(() => {
     if (!overlay.isConnected) return;
     overlay.classList.add('is-leaving');
-    const remove = setTimeout(() => overlay.remove(), 240);
+    const remove = setTimeout(() => { destroyDice(overlay); overlay.remove(); }, 240);
     overlay._ctRollTimeouts.push(remove);
   }, (reduceMotion ? 0 : lastRevealAt) + (beta ? 7200 : 3000));
   overlay._ctRollTimeouts.push(dismiss);
@@ -1682,7 +1708,7 @@ function cleanRollFx(msg, from) {
 function closeRollPopup() {
   rollPopupTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
   rollPopupTimers = [];
-  const old = $('#rollPopup'); if (old) old.remove();
+  const old = $('#rollPopup'); if (old) { destroyDice(old); old.remove(); }
 }
 function showRollPopup(msg) {
   if (!S.me || !msg || typeof msg.id !== 'string' || msg.id.length > 60 || seenRollFx.has(msg.id)) return;
@@ -1723,7 +1749,14 @@ function showRollPopup(msg) {
     }).join('')}</div>`;
     box.pickTiles = [...stage.querySelectorAll('.ct-pick-tile')];
     box.pickTarget = box.pickTiles.findIndex(t => t.dataset.pid === msg.value);
-  } else { face = document.createElement('div'); face.className = 'ct-roll-face'; stage.appendChild(face); }
+  } else {
+    face = document.createElement('div'); face.className = 'ct-roll-face'; stage.appendChild(face);
+    if (kind === 'die' && msg.sides === 20 && dice3dWanted()) { // a real 3D d20 in the roller's color
+      const die = CTDice3D.create(face, { color: colorIdOf(msg.pid) });
+      face.classList.add('die3d'); face._ctDie = die; box._ctDice = [die];
+      die.ready.then(ok => { if (!ok) { face.classList.remove('die3d'); face._ctDie = null; } });
+    }
+  }
   box.append(head, stage, result, label);
   box.title = 'Click to dismiss';
   box.addEventListener('click', closeRollPopup);
@@ -1733,7 +1766,7 @@ function showRollPopup(msg) {
     box.classList.add('revealed');
     result.textContent = finalText;
     if (kind === 'player') box.pickTiles.forEach((t, i) => { t.classList.remove('lit'); t.classList.toggle('winner', i === box.pickTarget); t.classList.toggle('dim', i !== box.pickTarget); });
-    else if (kind !== 'coin') face.textContent = finalText;
+    else if (kind !== 'coin' && !face._ctDie) face.textContent = finalText; // (a 3D die shows the number on its own face)
     rollPopupTimers.push(setTimeout(() => { if (box.isConnected) { box.classList.add('is-leaving'); rollPopupTimers.push(setTimeout(closeRollPopup, 240)); } }, beta || kind === 'player' ? 4200 : 3200));
   };
   if (kind === 'player') { // the highlight runs round the tiles, slowing down, and stops on the chosen player
@@ -1754,6 +1787,7 @@ function showRollPopup(msg) {
   }
   if (!spinMs) { box.classList.add('no-motion'); reveal(); return; }
   if (kind === 'coin') box.classList.add('spinning');
+  else if (face._ctDie) { box.classList.add('spinning'); face._ctDie.roll(msg.value, spinMs); }
   else {
     box.classList.add('spinning'); face.textContent = spinFaces();
     rollPopupTimers.push(setInterval(() => { face.textContent = spinFaces(); }, 70));
@@ -8669,7 +8703,7 @@ function boot() {
   if (sess) resume(sess); else showLobby();
 }
 // Expose a little for debugging from the console.
-window.CT = { S, act, render, dragState: () => drag, hostRecv, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
+window.CT = { S, act, render, dragState: () => drag, hostRecv, showFirstRoll, showRollPopup, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
 // ---- stay on one version -----------------------------------------------------------------------
 // GitHub Pages lets browsers reuse cached files for 10 minutes. index.html links every file with ?v=<version>
 // (tools/bump-version.py), so a new page never pulls old files. If this script and the page that loaded it
