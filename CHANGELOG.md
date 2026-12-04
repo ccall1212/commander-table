@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.114.1] - 2026-12-04
+
+### Fixed
+- **Changing your own view (for example to the third, Stage view) no longer changes how other players see your board.** Before, switching view could resize your board's height for everyone else, so your zones looked slightly different on their screens.
+
 ## [0.114.0] - 2026-12-04
 
 ### Changed
@@ -847,7 +852,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.114.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.114.1...HEAD
+[0.114.1]: https://github.com/ccall1212/commander-table/compare/v0.114.0...v0.114.1
 [0.114.0]: https://github.com/ccall1212/commander-table/compare/v0.113.2...v0.114.0
 [0.113.2]: https://github.com/ccall1212/commander-table/compare/v0.113.1...v0.113.2
 [0.113.1]: https://github.com/ccall1212/commander-table/compare/v0.113.0...v0.113.1
