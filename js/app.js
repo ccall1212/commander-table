@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.117.1';
+const APP_VERSION = '0.118.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -7248,6 +7248,14 @@ function inviteLink(room) {
   if (net) u.searchParams.set('net', net);
   return u.href;
 }
+// The Join box accepts the 5-character code or a whole pasted invite link (…/index.html?join=ABCDE&net=relay): the code is picked out of it.
+function roomCodeFrom(text) {
+  const raw = String(text == null ? '' : text).trim();
+  const fromLink = raw.match(/[?&#]join=([A-Za-z0-9]{5})(?![A-Za-z0-9])/i);
+  if (fromLink) return fromLink[1].toUpperCase();
+  if (/^(https?|file):|\.html|\//i.test(raw)) return ''; // a link that has no ?join= in it has no room code to pick out
+  return raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+}
 function copyRoom() {
   if (!S.room || S.role === 'solo') return;
   const link = inviteLink(S.room);
@@ -8249,7 +8257,14 @@ function bindLobby() {
     finally { joinStartPending = false; }
   };
   $('#joinBtn').onclick = joinGame;
-  $('#joinIn').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+  $('#joinIn').addEventListener('input', e => { e.target.value = roomCodeFrom(e.target.value); });
+  $('#joinIn').addEventListener('paste', e => { // pasting an invite link (or a code with spaces) fills in just the code
+    const text = (e.clipboardData || window.clipboardData || {}).getData ? (e.clipboardData || window.clipboardData).getData('text') : '';
+    if (!text) return;
+    e.preventDefault();
+    e.target.value = roomCodeFrom(text);
+    e.target.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   $('#joinIn').addEventListener('keydown', e => { if (e.key === 'Enter') joinGame(); });
 }
 let adminEntryStep = 0;
@@ -8700,7 +8715,7 @@ function boot() {
   if (sess) resume(sess); else showLobby();
 }
 // Expose a little for debugging from the console.
-window.CT = { S, act, render, dragState: () => drag, hostRecv, showFirstRoll, showRollPopup, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
+window.CT = { S, act, render, dragState: () => drag, hostRecv, showFirstRoll, showRollPopup, roomCodeFrom, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
 // ---- stay on one version -----------------------------------------------------------------------
 // GitHub Pages lets browsers reuse cached files for 10 minutes. index.html links every file with ?v=<version>
 // (tools/bump-version.py), so a new page never pulls old files. If this script and the page that loaded it
