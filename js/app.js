@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.118.0';
+const APP_VERSION = '0.119.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -623,6 +623,8 @@ function publicView() {
       if (trg.length) defs[p.id].trg = trg;
       const trk = typeof CTTracks === 'undefined' ? null : CTTracks.describe(m.defs[p.id]); // step tracker (Saga chapters, Class levels, Room doors) for other players' screens
       if (trk) defs[p.id].trk = trk;
+      const trkBack = typeof CTTracks === 'undefined' || !m.defs[p.id].backName ? null : CTTracks.describe(m.defs[p.id], true); // and the one on the back face, when it has its own (Dion's Saga side)
+      if (trkBack) defs[p.id].trkBack = trkBack;
       const gr = typeof CTGrants === 'undefined' ? [] : CTGrants.parseCard(m.defs[p.id]); // abilities and power/toughness this card gives to its controller's other permanents, for the other players' screens
       if (gr.length) defs[p.id].gr = gr;
       const faces = String(m.defs[p.id].oracle || '').split(/\n—\n/); // a double-faced card counts for the face that is showing: front text for the front, back text for the back
@@ -1905,9 +1907,9 @@ function tableTriggers() {
   // A Saga shows only the chapter(s) it is on now (its lore counters), not all of its chapters.
   if (typeof CTTracks !== 'undefined') S.me.zones.battlefield.forEach(c => {
     const def = defOf(c); if (!def || c.fd) return;
-    const trk = CTTracks.describe(def); if (!trk || trk.kind !== 'saga') return;
-    const name = def.face || def.name || '', lore = (c.c && c.c.Lore) || 0;
-    CTTracks.chapterLines(def.oracle, lore).forEach(line => {
+    const trk = CTTracks.describe(def, c.fl); if (!trk || trk.kind !== 'saga') return;
+    const name = (c.fl && def.backName) || def.face || def.name || '', lore = (c.c && c.c.Lore) || 0;
+    CTTracks.chapterLines(CTTracks.faceOracle(def, c.fl), lore).forEach(line => {
       const key = 'me|' + name + '|chapter ' + lore + '|' + line;
       if (hide.has(name + '|' + line)) return;
       const e = out.get(key) || { key, hideKey: name + '|' + line, owner: '', name, line, count: 0, phase: 'main' }; // Saga chapters come up in the precombat main phase
@@ -2171,13 +2173,14 @@ function afterTable() {
       }
       ((m.zones && m.zones.battlefield) || []).forEach(c => { if (c.st && c.st.includes('sick')) c.st = c.st.filter(id => id !== 'sick'); }); // summoning sickness ends when my turn begins
       if (typeof CTTracks !== 'undefined') { // each Saga gets a lore counter after the draw step, up to its last chapter
-        let sagas = 0;
+        let sagas = 0, boosted = 0;
         m.zones.battlefield.forEach(c => {
           if (c.fd) return;
-          const trk = CTTracks.describe(defOf(c));
-          if (trk && trk.kind === 'saga' && (c.c.Lore || 0) < trk.labels.length) { c.c.Lore = (c.c.Lore || 0) + 1; sagas++; }
+          const trk = CTTracks.describe(defOf(c), c.fl);
+          if (trk && trk.kind === 'saga' && (c.c.Lore || 0) < trk.labels.length) { c.c.Lore = (c.c.Lore || 0) + 1; sagas++; boosted += applySagaChapter(c, c.c.Lore); }
         });
         if (sagas) bits.push(`added a lore counter to ${plural(sagas, 'Saga')}`);
+        if (boosted) bits.push('gave creatures a temporary ability from a Saga chapter');
       }
       return bits.length ? [bits.join(' and ')] : null;
     }, { noUndo: true });
@@ -2221,8 +2224,29 @@ function autoMarkPrintedAbilities(card) {
 // move counters around (Tidus, Yuna's Guardian) work, and the chapter dots on the card simply follow them.
 function autoFirstLoreCounter(card) {
   if (typeof CTTracks === 'undefined' || card.fd || card.tok || (card.c && card.c.Lore)) return;
-  const trk = CTTracks.describe(defOf(card));
-  if (trk && trk.kind === 'saga') { card.c = card.c || {}; card.c.Lore = 1; }
+  const trk = CTTracks.describe(defOf(card), card.fl);
+  if (trk && trk.kind === 'saga') { card.c = card.c || {}; card.c.Lore = 1; applySagaChapter(card, 1); }
+}
+// A Saga chapter that says "each other creature you control ... gain flying until end of turn" (Dion, Bahamut's Dominant's Saga side, chapters I and II)
+// is carried out for you: those creatures get the temporary ability markers. (Other parts of a chapter, such as its +1/+1 counters, stay by hand.)
+// Returns how many creatures were given something.
+function applySagaChapter(card, lore) {
+  const def = defOf(card);
+  if (!def || typeof CTTracks === 'undefined' || card.fd) return 0;
+  let given = 0;
+  CTTracks.chapterLines(CTTracks.faceOracle(def, card.fl), lore).forEach(line => {
+    if (!/\b(?:each other creature|other creatures|creatures) you control\b/i.test(line)) return;
+    const said = /\bgains? ([a-z ,]+?) until end of turn/i.exec(line);
+    const ids = said ? said[1].toLowerCase().split(/\s*,\s*|\s+and\s+/).map(s => s.trim()).filter(id => CARD_MARK_BY_ID[id] && CARD_MARK_BY_ID[id].kind === 'ability') : [];
+    if (!ids.length) return;
+    const others = /\b(?:each other creature|other creatures)\b/i.test(line);
+    S.me.zones.battlefield.forEach(c => {
+      const d = defOf(c);
+      if (!d || c.fd || (others && c.iid === card.iid) || !/\bCreature\b/.test((c.fl && d.backType) || d.type || '')) return;
+      c.ts = cleanMarks((c.ts || []).concat(ids)); stampTempTurn(c); given++;
+    });
+  });
+  return given;
 }
 // Summoning sickness (advisory only, it never blocks anything): a creature or Vehicle that enters the battlefield or comes under a new
 // controller gets the "sick" status. It is cleared when its controller's next turn begins (see afterTable). Lands and other
@@ -3107,7 +3131,7 @@ function tapMany(iids, to) {
 function flipMany(iids) {
   const cards = iids.map(findCard).filter(f => { const d = f && defOf(f.card); return f && d && (d.imgBack || d.backName); });
   if (!cards.length) return;
-  act(() => { cards.forEach(f => { f.card.fl = !f.card.fl; }); return cards.length === 1 ? ['transformed {0}', [defOf(cards[0].card)]] : [`transformed ${cards.length} cards`]; });
+  act(() => { cards.forEach(f => { f.card.fl = !f.card.fl; if (f.zone === 'battlefield' && f.card.fl) autoFirstLoreCounter(f.card); }); return cards.length === 1 ? ['transformed {0}', [defOf(cards[0].card)]] : [`transformed ${cards.length} cards`]; });
 }
 function faceDownMany(iids, down) {
   const cards = iids.map(findCard).filter(Boolean);
@@ -3123,7 +3147,7 @@ function toggleTap(iid) { const f = findCard(iid); if (f && f.zone === 'battlefi
 function flip(iid) {
   const f = findCard(iid); const d = f && defOf(f.card);
   if (!f || !d || (!d.imgBack && !d.backName)) return;
-  act(() => { f.card.fl = !f.card.fl; return ['transformed {0}', [d]]; });
+  act(() => { f.card.fl = !f.card.fl; if (f.zone === 'battlefield' && f.card.fl) autoFirstLoreCounter(f.card); return ['transformed {0}', [d]]; });
 }
 function toggleFaceDown(iid) {
   const f = findCard(iid); if (!f) return;
@@ -4291,7 +4315,7 @@ function offerDayNight(card) {
 // ---- Step trackers (Saga chapters, Class levels, Room doors) --------------------------------------------------------------
 function trackOfCard(iid) {
   const f = findCard(iid); if (!f || f.zone !== 'battlefield' || f.card.fd || typeof CTTracks === 'undefined') return null;
-  const def = defOf(f.card), trk = CTTracks.describe(def);
+  const def = defOf(f.card), trk = CTTracks.describe(def, f.card.fl);
   return trk ? { f, def, trk, st: CTTracks.state(trk, f.card) } : null;
 }
 // Move a Saga / Class to a step (a Room's step is a door: it is toggled). Saga steps are lore counters, so they stay real counters.
@@ -4301,7 +4325,7 @@ function setTrackStep(iid, step) {
   if (t.trk.kind === 'saga') {
     const to = clamp(Math.round(step), 0, n), from = t.st.cur + 1;
     if (to === from) return;
-    act(() => { if (to) { c.c = c.c || {}; c.c.Lore = to; } else delete c.c.Lore; return [`${to > from ? 'advanced' : 'moved back'} {0} to ${to ? 'chapter ' + t.trk.labels[to - 1] : 'before chapter I'}`, [t.def]]; });
+    act(() => { if (to) { c.c = c.c || {}; c.c.Lore = to; if (to > from) applySagaChapter(c, to); } else delete c.c.Lore; return [`${to > from ? 'advanced' : 'moved back'} {0} to ${to ? 'chapter ' + t.trk.labels[to - 1] : 'before chapter I'}`, [t.def]]; });
   } else if (t.trk.kind === 'class') {
     const to = clamp(Math.round(step), 1, n), from = t.st.cur + 1;
     if (to === from) return;
@@ -5016,7 +5040,7 @@ function cardHTML(c, def, o) {
   // step tracker of a Saga / Class / Room: numbered dots along the bottom of the card, lit up to the current step
   let track = '';
   if (o.zone === 'battlefield' && !c.fd && typeof CTTracks !== 'undefined') {
-    const trk = CTTracks.describe(def);
+    const trk = CTTracks.describe(def, c.fl);
     if (trk) {
       const st = CTTracks.state(trk, c), own = ctrl === S.pid;
       const tip = i => trk.kind === 'daynight' ? `${i === 0 ? 'Day' : 'Night'}${st.cur === i ? ' (now)' : ''}` : trk.kind === 'room' ? `${(trk.names && trk.names[i]) || 'Door ' + (i + 1)} — ${st.on[i] ? 'unlocked' : 'locked'}` : trk.kind === 'station' ? `Station ${trk.labels[i]} \u2014 ${st.on[i] ? 'working' : 'needs ' + trk.at[i] + ' charge counters (has ' + st.charge + ')'}${trk.creatureAt === trk.at[i] ? ' \u00b7 becomes an artifact creature here' : ''}` : `${trk.kind === 'saga' ? 'Chapter' : 'Level'} ${trk.labels[i]}${st.cur === i ? ' (current)' : ''}`;

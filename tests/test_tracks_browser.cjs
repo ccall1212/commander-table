@@ -117,6 +117,32 @@ const mkDeck = who => ({
     await son.waitForFunction(() => CT.S.table.active === CT.S.pid, null, { timeout: 15000 });
     await son.locator('button[data-a="pass"]').first().click();
     await dad.waitForFunction(() => CT.S.me.zones.battlefield.find(x => x.id === 'saga').c.Lore === 2, null, { timeout: 15000 });
+    // A double-faced card with a Saga on its back (Dion): flipping it to the Saga side gives it its first lore counter, the chapter dots, the chapter
+    // reminder, and chapters I and II give my other creatures flying until end of turn. The other player sees the dots too.
+    await dad.evaluate(() => {
+      const m = CT.S.me, text = "Knights you control have flying.\n—\n(As this Saga enters and after your draw step, add a lore counter.)\nI, II — Wings of Light — Put a +1/+1 counter on each other creature you control. Those creatures gain flying until end of turn.\nIII — Gigaflare — Destroy target permanent.\nFlying";
+      CT.act(() => {
+        m.defs.dion = { id: 'dion', name: "Dion, Bahamut's Dominant // Bahamut, Warden of Light", face: "Dion, Bahamut's Dominant", backName: 'Bahamut, Warden of Light', type: 'Legendary Creature — Human Knight', backType: 'Legendary Enchantment Creature — Saga Dragon', oracle: text, img: 'https://cards.scryfall.io/normal/front/x/d1.jpg', imgBack: 'https://cards.scryfall.io/normal/back/x/d1.jpg', tokens: [], ci: [] };
+        m.defs.bear = { id: 'bear', name: 'Test Bear', face: 'Test Bear', type: 'Creature — Bear', oracle: '', img: '', tokens: [], ci: [] };
+        ['dion', 'bear'].forEach(id => m.zones.hand.push({ iid: CT.S.pid + '_t' + id, id, own: CT.S.pid, t: 0, fl: 0, fd: 0, c: {} }));
+      });
+      ['dion', 'bear'].forEach(id => CT.doMove(CT.S.pid + '_t' + id, 'battlefield'));
+    });
+    await dad.waitForFunction(pid => document.querySelector('.card[data-iid="' + pid + '_tdion"]'), dadPid);
+    assert.equal(await dot(dad, 'dion', 1).count(), 0, 'the front of Dion has no chapter dots');
+    await dad.evaluate(() => { const c = CT.S.me.zones.battlefield.find(x => x.id === 'dion'); CT.act(() => { c.fl = false; }); });
+    await dad.locator('.card[data-iid="' + dadPid + '_tdion"]').click();
+    await dad.keyboard.press('f'); // the Flip hotkey (transform)
+    await wait(dad, 'dion', 'o* - -'); await wait(son, 'dion', 'o* - -');
+    assert.equal(await dad.evaluate(() => CT.S.me.zones.battlefield.find(x => x.id === 'dion').c.Lore), 1, 'flipping to the Saga side gives the first lore counter');
+    assert.deepEqual(await dad.evaluate(() => CT.S.me.zones.battlefield.find(x => x.id === 'bear').ts), ['flying'], 'chapter I gave my other creature flying until end of turn');
+    assert.deepEqual(await dad.evaluate(() => CT.S.me.zones.battlefield.find(x => x.id === 'dion').ts || []), [], 'but not Dion himself ("each other creature")');
+    await dad.evaluate(() => { const c = CT.S.me.zones.battlefield.find(x => x.id === 'bear'); CT.act(() => { c.ts = []; }); });
+    await dot(dad, 'dion', 2).click(); await wait(dad, 'dion', 'o o* -');
+    assert.deepEqual(await dad.evaluate(() => CT.S.me.zones.battlefield.find(x => x.id === 'bear').ts), ['flying'], 'chapter II gives flying again');
+    await dad.evaluate(() => { const c = CT.S.me.zones.battlefield.find(x => x.id === 'bear'); CT.act(() => { c.ts = []; }); });
+    await dot(dad, 'dion', 3).click(); await wait(dad, 'dion', 'o o o*');
+    assert.deepEqual(await dad.evaluate(() => CT.S.me.zones.battlefield.find(x => x.id === 'bear').ts), [], 'chapter III gives nothing');
     assert.deepEqual(errors, [], 'no page errors');
     console.log('PASS step trackers: a Saga enters with a lore counter, dots follow lore counters and clicks for both players, only the owner can move them, reminders show only the current chapter, Class levels, Room doors, menu steps, lore counter added at my next turn');
   } finally {

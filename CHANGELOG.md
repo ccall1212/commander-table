@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.119.0] - 2026-12-04
+
+### Added
+- **Cards with a Saga on their back now work as Sagas when flipped.** Flipping Dion, Bahamut's Dominant to Bahamut, Warden of Light (and every other double-faced card with a Saga side) gives it its first lore counter, the chapter dots, and the current chapter in Reminders, for you and for the other players.
+- **Chapters that give creatures an ability until end of turn are done for you.** Bahamut's chapters I and II give each of your other creatures flying until end of turn (as a temporary marker); the same happens when you move the chapter by hand or a lore counter is added at your turn. The chapter's +1/+1 counters are still added by hand.
+
 ## [0.118.0] - 2026-12-04
 
 ### Added
@@ -889,7 +895,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.118.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.119.0...HEAD
+[0.119.0]: https://github.com/ccall1212/commander-table/compare/v0.118.0...v0.119.0
 [0.118.0]: https://github.com/ccall1212/commander-table/compare/v0.117.1...v0.118.0
 [0.117.1]: https://github.com/ccall1212/commander-table/compare/v0.117.0...v0.117.1
 [0.117.0]: https://github.com/ccall1212/commander-table/compare/v0.116.0...v0.117.0

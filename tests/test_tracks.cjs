@@ -47,3 +47,16 @@ assert.ok(T.DAYNIGHT_DEF.img && T.DAYNIGHT_DEF.imgBack && T.DAYNIGHT_DEF.backNam
 assert.equal(T.describe({ trk: { kind: 'daynight', labels: ['a', 'b'] } }).kind, 'daynight', 'a published marker is understood by other players');
 assert.equal(T.describe({ trk: { kind: 'nonsense', labels: ['a'] } }), null, 'unknown kinds are still refused');
 console.log('PASS tracks: Saga chapters, Class levels, Room doors and the Day / Night marker are read, and lit dots follow lore counters / level / doors');
+// A double-faced card: the tracker belongs to the face that is showing (Dion, Bahamut's Dominant has a Saga on its back).
+const dion = { name: "Dion, Bahamut's Dominant // Bahamut, Warden of Light", backName: 'Bahamut, Warden of Light', type: 'Legendary Creature — Human Knight', backType: 'Legendary Enchantment Creature — Saga Dragon',
+  oracle: "Knights you control have flying.\n—\n(As this Saga enters and after your draw step, add a lore counter.)\nI, II — Wings of Light — Put a +1/+1 counter on each other creature you control. Those creatures gain flying until end of turn.\nIII — Gigaflare — Destroy target permanent.\nFlying" };
+assert.equal(T.describe(dion), null, 'the front of Dion has no tracker');
+assert.equal(T.describe(dion, false), null);
+assert.equal(T.describe(dion, true).kind + ':' + T.describe(dion, true).labels.join(','), 'saga:I,II,III', 'flipped, Dion shows the Saga chapters');
+assert.equal(T.faceOracle(dion, true).startsWith('(As this Saga enters'), true, 'the back face text');
+assert.equal(T.faceOracle(dion, false), 'Knights you control have flying.', 'the front face text');
+assert.deepEqual(Array.from(T.chapterLines(T.faceOracle(dion, true), 2)), ['I, II — Wings of Light — Put a +1/+1 counter on each other creature you control. Those creatures gain flying until end of turn.']);
+assert.equal(T.describe(Object.assign({}, dion, { trkBack: { kind: 'saga', labels: ['I', 'II'] } }), true).labels.length, 2, 'a published back-face tracker is used');
+assert.equal(T.describe(Object.assign({}, dion, { trk: { kind: 'class', labels: ['1', '2'] }, oracle: undefined }), true), null, 'the front\'s tracker is not shown for the back face');
+assert.equal(T.describe({ name: 'Day // Night', backName: 'Night', trk: { kind: 'daynight', labels: ['Day', 'Night'] } }, true).kind, 'daynight', 'the Day / Night card keeps its tracker on both faces');
+console.log('PASS step tracker helpers');
