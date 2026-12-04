@@ -2425,3 +2425,8 @@ html.anim-minimal .ct-roll-popup .ct-pick-tile.lit, html.anim-off .ct-roll-popup
 html.anim-minimal .ct-roll-popup.beta.revealed::after, html.anim-off .ct-roll-popup.beta.revealed::after { animation: none !important; display: none; }
 @media (prefers-reduced-motion: reduce) { .ct-pick-tile, .ct-pick-tile.winner::before { transition: none; animation: none !important; } }
 html.look-beta .ct-roll-popup.beta.is-die.d6 .ct-roll-face::before { border-radius: inherit; }
+
+/* The small logo in the top bar, just left of the room code. It is only a picture (no button), and goes away on very narrow screens to keep the bar from crowding. */
+.tb-logo { flex: none; width: 30px; height: 30px; border-radius: 7px; box-shadow: 0 0 0 1px rgba(226,181,60,.35), 0 2px 8px rgba(0,0,0,.5); user-select: none; -webkit-user-drag: none; }
+body.admin-spectator .tb-logo { display: inline-block; }
+@media (max-width: 760px) { .tb-logo { display: none; } }

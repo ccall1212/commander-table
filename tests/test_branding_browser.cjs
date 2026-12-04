@@ -56,6 +56,19 @@ const BASE = process.env.CT_TEST_BASE || 'http://127.0.0.1:8107/';
     await page.setViewportSize({ width: 390, height: 800 });
     assert.ok((await logo.boundingBox()).width >= 140 && (await page.evaluate(() => document.getElementById('lobby').scrollWidth <= innerWidth + 1)), 'on a phone the logo is smaller and nothing scrolls sideways');
 
+    // The small logo in the game's top bar, just left of the room code (a plain picture, not a button)
+    const g = await browser.newPage({ viewport: { width: 1366, height: 800 } }); g.on('pageerror', e => errors.push(e.message));
+    await g.addInitScript(() => { localStorage.setItem('ct.name', JSON.stringify('Brand')); localStorage.setItem('ct.decks.v1', JSON.stringify([{ id: 'd1', name: 'D', commanders: [], tokens: [], createdAt: '2026-11-02', source: '', cards: Array.from({ length: 40 }, (_, i) => ({ def: { id: 'c' + i, name: 'Card ' + i, type: 'Creature', img: null }, qty: 1 })) }])); });
+    await g.goto(BASE + 'index.html');
+    await g.locator('#soloBtn').click();
+    const mark = g.locator('#topbar .tb-logo'); await mark.waitFor();
+    const mb = await mark.boundingBox(), rb = await g.locator('#roomBtn').boundingBox();
+    assert.equal(await mark.evaluate(i => i.complete && i.naturalWidth === 256), true, 'the top-bar logo loaded');
+    assert.ok(mb.x + mb.width <= rb.x && Math.abs((mb.y + mb.height / 2) - (rb.y + rb.height / 2)) < 6, `the logo sits left of the room code on the same line (${Math.round(mb.x + mb.width)} <= ${Math.round(rb.x)})`);
+    assert.equal(await mark.evaluate(i => i.closest('button, a') === null), true, 'it is only a picture');
+    await g.setViewportSize({ width: 700, height: 800 });
+    assert.equal(await mark.isVisible(), false, 'it is hidden on very narrow screens so the bar does not crowd');
+    
     assert.deepEqual(errors, [], 'no page errors: ' + errors.join(' | '));
     assert.deepEqual(failed, [], 'nothing failed to load: ' + failed.join(' | '));
     console.log('PASS branding: icons exist and have the right sizes, logo shows above the title with the Beta look only, not blank, phone width fine, Admin page uses the same icons');
