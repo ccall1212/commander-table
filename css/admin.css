@@ -35,4 +35,4 @@ button.danger { color:#ffaaa3; }
 .site-text .actions { margin-top: 4px; }
 
 .brand-row { display: flex; align-items: center; gap: 14px; }
-.brand-mark { width: 56px; height: 56px; border-radius: 12px; border: 1px solid #343f50; box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.brand-mark { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }

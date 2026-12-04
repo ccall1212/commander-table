@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.113.1';
+const APP_VERSION = '0.113.2';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -5359,6 +5359,7 @@ function renderTop() {
     const autoDraw = `<span class="ad-label" title="Auto-Draw: automatically draws a card at the start of your turn">Auto-Draw</span><label class="tgl" title="Auto: Draw a card at the start of your turn (${S.me.autoDraw ? 'on' : 'off'})"><input type="checkbox" data-a="autodraw"${S.me.autoDraw ? ' checked' : ''}><span></span></label>`;
     turnActions.innerHTML = `<div class="turn-actions"><div class="ztool"><button data-a="untapall" title="Untap all (U)">Untap All</button>${autoUntap}${autoDraw}</div>${passBtn()}</div>`;
   }
+  fitTopLogo();
   const banner = $('#banner');
   if (quiet) banner.classList.add('hidden');
   else if (S.role === 'client' && S.net.state !== 'online') {
@@ -5370,6 +5371,14 @@ function renderTop() {
   } else banner.classList.add('hidden');
 }
 
+// The small logo at the left of the top bar is only shown when the bar still fits with it. If adding it would push the buttons at the right
+// edge of the bar off the screen (a narrow window, or the busy bar before a game starts), it steps aside. Nothing is ever lost to the logo.
+function fitTopLogo() {
+  const logo = document.querySelector('#topbar .tb-logo'), bar = $('#topbar');
+  if (!logo || !bar) return;
+  logo.classList.remove('squeezed');
+  if (bar.scrollWidth > bar.clientWidth + 1) logo.classList.add('squeezed');
+}
 // Once everyone has kept an opening hand, the host gets a large Start button in the middle of the screen (other players see that the host can start).
 function renderStartPrompt() {
   const T = S.table, game = $('#game');
@@ -6348,6 +6357,7 @@ function bindGame() {
     if (chatAudioContext && chatAudioContext.state === 'running') document.removeEventListener('pointerdown', unlockSavedChatSound);
   });
   window.addEventListener('resize', positionMulliganBar, { passive: true });
+  window.addEventListener('resize', fitTopLogo, { passive: true });
   // Native browser text/image dragging can steal pointer gestures from the tabletop's card drag logic.
   g.addEventListener('dragstart', e => {
     if (e.target.closest('.board, .card')) e.preventDefault();

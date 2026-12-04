@@ -6,16 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.113.2] - 2026-12-04
+
+### Changed
+- **The tab icon, the small logo in the top bar and the Admin page mark are now transparent** (no black square behind the cards), so they look right on light and dark tab bars. The tab icons are made from the large transparent picture, so every size is sharp; the cards fill the icon from edge to edge.
+- The phone home-screen icon puts the same fan on a dark square (phones fill transparent icons with black).
+
 ## [0.113.1] - 2026-12-04
 
 ### Added
-- **A small logo in the game's top bar**, just left of the room code (both looks, Practice solo and online). It is only a picture, not a button, and it is hidden on very narrow screens so the bar does not get crowded.
+- **A small logo in the game's top bar**, just left of the room code (both looks, Practice solo and online). It is only a picture, not a button. It steps aside whenever the top bar is too full to hold it (a narrow window, or the busy bar before a game starts on a laptop screen) so it never pushes a button off the edge of the screen.
 
 ## [0.113.0] - 2026-12-04
 
 ### Changed
 - **A new logo above "Commander Table"** (start screen, Beta look): a fan of five gold-framed cards in the five Magic colors with a crown on the red card, a gold halo and wings.
-- **A new browser tab icon** (also used for bookmarks and when you save the page to a phone's home screen): the same fan of five cards without the crown, so it stays readable at 16 pixels. Older browsers get a three-size `.ico` file, and phones and tablets get a 180-pixel version with the crown.
+- **A new browser tab icon** (also used for bookmarks and when you save the page to a phone's home screen): the same fan of five cards without the crown, so it stays readable at 16 pixels. Older browsers get a three-size `.ico` file, and phones and tablets get a 180-pixel version.
 - **The tab flashes the new icon too.** When the page flashes your tab for "your turn" or "In response!", the icon now shows the new fan with a small red dot (it used to show the old gold card). The flashing now works with every icon the page declares, not just the first one.
 - **The Admin page** has the logo mark in its header, and desktop pop-up notifications (if you turned them on) show the logo.
 - Browsers hold on to tab icons for a long time. If you still see the old one after the update, close and reopen the tab.
@@ -833,7 +839,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.113.1...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.113.2...HEAD
+[0.113.2]: https://github.com/ccall1212/commander-table/compare/v0.113.1...v0.113.2
 [0.113.1]: https://github.com/ccall1212/commander-table/compare/v0.113.0...v0.113.1
 [0.113.0]: https://github.com/ccall1212/commander-table/compare/v0.112.0...v0.113.0
 [0.112.0]: https://github.com/ccall1212/commander-table/compare/v0.111.2...v0.112.0
