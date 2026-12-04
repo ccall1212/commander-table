@@ -1,4 +1,4 @@
-# New Victory screen (v0.115.0 test copy)
+# New Victory screen (v0.115.1 test copy)
 
 To check this copy, extract the ZIP and double-click **index.html**.
 
@@ -9,7 +9,7 @@ To check this copy, extract the ZIP and double-click **index.html**.
 4. **Host:** buttons **Start a new game** and **Leave game**. **Guests:** only **Leave game**, plus "Waiting for the host to start a new game".
 5. **Leave game** goes straight to the start screen with no question. **Start a new game** asks once, then everyone gets a new hand.
 6. **Esc** hides the screen so you can look at the table.
-7. Try a smaller window (laptop size): everything should fit without scrolling.
+7. Make the window smaller (even phone-narrow): there should be **no scroll bar** anywhere on the Victory screen.
 
 ## What was checked by the assistant
 The existing three-browser Victory test was updated and passes (buttons for host and guests, no stats, tile centered and large, fits without scrolling, Leave game returns to the start screen and does not change who is out). The test decks have no commander artwork, so the real picture was not seen by the assistant. Not tested: touch devices, 4 players.

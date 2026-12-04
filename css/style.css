@@ -1550,11 +1550,11 @@ body.touch-mode #myBar .ctrpanel {
 
 /* ---- Victory screen ---- */
 .victory-overlay { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 20px; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--vc, #e0a33a) 22%, rgba(5,7,12,.86)), rgba(5,7,12,.9) 70%); animation: victory-in .5s ease-out both; overflow: hidden; }
-.victory-panel { position: relative; z-index: 2; display: grid; justify-items: center; gap: clamp(6px, 1.4vh, 12px); text-align: center; width: min(560px, 94vw); max-height: calc(100vh - 24px); overflow-y: auto; padding: clamp(14px, 3vh, 30px) clamp(16px, 4vw, 40px);
+.victory-panel { position: relative; z-index: 2; display: grid; justify-items: center; gap: clamp(6px, 1.4vh, 12px); text-align: center; width: min(560px, 94vw); max-height: calc(100vh - 24px); overflow: hidden; padding: clamp(10px, 2.4vh, 30px) clamp(16px, 4vw, 40px);
   animation: victory-pop .7s cubic-bezier(.2,1.4,.4,1) both; }
-.victory-title { margin: 0; font: 700 clamp(40px, 8vw, 84px)/1 var(--hub-serif, Georgia, serif); letter-spacing: .14em; text-indent: .14em;
+.victory-title { margin: 0; font: 700 clamp(30px, min(8vw, 9vh), 84px)/1 var(--hub-serif, Georgia, serif); letter-spacing: .14em; text-indent: .14em;
   background: linear-gradient(180deg, #fff3c4, #d9a736 60%, #9a6f1c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 12px rgba(0,0,0,.8)); }
-.victory-tile { position: relative; overflow: hidden; width: min(100%, clamp(200px, 30vh * 1.4, 440px)); height: clamp(190px, 40vh, 380px); border-radius: 16px; border: 3px solid var(--vc, #e2b53c);
+.victory-tile { position: relative; overflow: hidden; width: min(100%, clamp(150px, 48vh, 440px)); height: clamp(100px, 34vh, 380px); border-radius: 16px; border: 3px solid var(--vc, #e2b53c);
   background: #0d1119; box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 18px 50px rgba(0,0,0,.7), 0 0 60px color-mix(in srgb, var(--vc, #e2b53c) 55%, transparent); }
 .victory-art { position: absolute; inset: 0; display: flex; }
 .victory-art i { flex: 1; min-width: 0; background-size: cover; background-position: center 20%; }
@@ -1564,8 +1564,10 @@ body.touch-mode #myBar .ctrpanel {
 .victory-commander { color: #e6dfc8; font-size: clamp(13px, 1.5vw, 16px); overflow-wrap: anywhere; }
 .victory-sub { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .victory-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: clamp(6px, 1.6vh, 16px); }
-.victory-actions button { min-height: 46px; min-width: 150px; padding: 0 22px; font-size: 16px; font-weight: 700; }
+.victory-actions button { min-height: clamp(38px, 6vh, 46px); min-width: 150px; padding: 0 22px; font-size: 16px; font-weight: 700; }
+:root.victory-open, :root.victory-open body { overflow: hidden; }
 .victory-note { color: #8f8a7a; font-size: 12px; max-width: 44ch; }
+@media (max-height: 640px) { .victory-note { display: none; } }
 .victory-confetti { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .victory-confetti i { position: absolute; top: -24px; display: block; border-radius: 2px; opacity: .95; animation-name: victory-fall; animation-timing-function: linear; animation-iteration-count: infinite; }
 @keyframes victory-in { from { opacity: 0; } to { opacity: 1; } }

@@ -137,7 +137,12 @@ const mkDeck = who => ({
     assert.equal(await overlay(dad).locator('.victory-tile').isVisible(), true, 'the winner\'s commander tile is in the middle');
     const tileBox = await overlay(dad).locator('.victory-tile').boundingBox(), panelBox = await overlay(dad).locator('.victory-panel').boundingBox();
     assert.ok(tileBox.height >= 190 && Math.abs((tileBox.x + tileBox.width / 2) - (panelBox.x + panelBox.width / 2)) < 12, 'the tile is large and centred: ' + JSON.stringify(tileBox));
-    assert.equal(await overlay(dad).locator('.victory-panel').evaluate(el => el.scrollHeight <= el.clientHeight + 1), true, 'everything fits without scrolling');
+    for (const [w, h] of [[1366, 768], [1100, 560], [800, 500], [420, 800]]) { // no scroll bar in either direction, from a laptop down to a phone
+      await dad.setViewportSize({ width: w, height: h }); await dad.waitForTimeout(250);
+      const sizes = await overlay(dad).locator('.victory-panel').evaluate(el => ({ sh: el.scrollHeight, ch: el.clientHeight, sw: el.scrollWidth, cw: el.clientWidth, doc: document.documentElement.scrollWidth <= window.innerWidth || getComputedStyle(document.documentElement).overflowX === 'hidden' }));
+      assert.ok(sizes.sh <= sizes.ch + 1 && sizes.sw <= sizes.cw + 1 && sizes.doc, `no scroll bar at ${w}x${h}: ${JSON.stringify(sizes)}`);
+    }
+    await dad.setViewportSize({ width: 1366, height: 768 });
     assert.ok(await overlay(dad).locator('.victory-confetti i').count() > 20, 'there is confetti');
     assert.ok((await dad.evaluate(() => CT.S.log.some(e => /Dad wins the game/.test(e.text)))), 'the log records the win');
     if (process.env.CT_SHOTS) await dad.screenshot({ path: process.env.CT_SHOTS + '/victory.png' });
