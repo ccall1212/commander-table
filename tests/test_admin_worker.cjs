@@ -88,5 +88,27 @@ function request(method, path, pass = secret) {
   assert.equal((await Worker.fetch(request('GET', '/admin/rooms/ABCDE/spectate'), env)).status, 410);
   response = await room.fetch(new Request('https://internal/room/ABCDE', { headers: { Upgrade: 'websocket' } }));
   assert.equal(response.status, 410, 'closed room code cannot immediately reconnect');
-  console.log('PASS admin worker: protected list/spectator view, private-card exclusion, join approval, protected close, reconnect lock');
+  // ---- Start-screen tagline (site-text-v1): anyone can read it, only an admin can change it ----
+  const site = (method, pass, body, origin = 'https://ccall1212.github.io') => Worker.fetch(new Request('https://relay.example' + (method === 'GET' ? '/site' : '/admin/site'), {
+    method, headers: Object.assign({ Origin: origin, 'Content-Type': 'application/json' }, pass ? { Authorization: 'Bearer ' + pass } : {}), body: body === undefined ? undefined : JSON.stringify(body) }), env);
+  response = await site('GET', '');
+  assert.equal(response.status, 200); assert.deepEqual(await response.json(), { tagline: null }, 'no tagline set yet: the page keeps its built-in text');
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://ccall1212.github.io', 'readable from the game page');
+  assert.equal((await site('PUT', '', { tagline: 'Hello' })).status, 401, 'changing it needs the admin passphrase');
+  assert.equal((await site('PUT', 'wrong', { tagline: 'Hello' })).status, 401);
+  assert.equal((await site('PUT', secret, { tagline: 'Hello' }, 'https://evil.example')).status, 403, 'and an allowed origin');
+  assert.equal((await site('GET', '')).status, 200); assert.deepEqual(await (await site('GET', '')).json(), { tagline: null }, 'refused changes change nothing');
+  assert.equal((await site('PUT', secret, { nope: 1 })).status, 400, 'a body without text is refused');
+  assert.equal((await site('PUT', secret, { tagline: 42 })).status, 400);
+  assert.equal((await site('PUT', secret, { tagline: 'x'.repeat(121) })).status, 400, 'too long is refused');
+  assert.equal((await Worker.fetch(new Request('https://relay.example/admin/site', { method: 'POST', headers: { Authorization: 'Bearer ' + secret, Origin: 'https://ccall1212.github.io' } }), env)).status, 405);
+  response = await site('PUT', secret, { tagline: '  Welcome   to\nthe\u0007 table  ' });
+  assert.equal(response.status, 200); assert.deepEqual(await response.json(), { tagline: 'Welcome to the table' }, 'spaces tidied, control characters removed');
+  assert.deepEqual(await (await site('GET', '')).json(), { tagline: 'Welcome to the table' }, 'everyone now reads the new text');
+  assert.equal((await site('PUT', secret, { tagline: 'x'.repeat(120) })).status, 200, 'exactly the longest allowed text is accepted');
+  response = await site('PUT', secret, { tagline: '   ' });
+  assert.deepEqual(await response.json(), { tagline: null }); assert.deepEqual(await (await site('GET', '')).json(), { tagline: null }, 'empty text goes back to the default');
+  const health = await (await Worker.fetch(new Request('https://relay.example/health', { headers: { Origin: 'https://ccall1212.github.io' } }), env)).json();
+  assert.ok(health.features.includes('site-text-v1'), 'the relay says it supports editable start-screen text');
+  console.log('PASS admin worker: protected list/spectator view, private-card exclusion, join approval, protected close, reconnect lock, editable start-screen tagline');
 })().catch(error => { console.error(error); process.exitCode = 1; });

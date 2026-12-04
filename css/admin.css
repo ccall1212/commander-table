@@ -28,3 +28,8 @@ button.danger { color:#ffaaa3; }
 .room .join-result { margin:10px 0 0; }
 #message { min-height:24px; color:#e0a33a; }
 @media (max-width:620px) { main { padding:15px; } header,.toolbar,.room-head { align-items:flex-start; } .room-head,.toolbar { flex-direction:column; } .signin-row { flex-direction:column; align-items:stretch; } }
+
+.site-text { margin-top: 24px; }
+.site-text label { display: block; margin: 12px 0 6px; font-weight: 700; }
+.site-text input { width: 100%; }
+.site-text .actions { margin-top: 4px; }

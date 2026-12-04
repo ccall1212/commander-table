@@ -78,6 +78,37 @@
       '<a href="' + repo + 'CHANGELOG.md" target="_blank" rel="noopener noreferrer">What\'s new</a>';
   }
 
+  // ----- Tagline an admin can change (Admin page -> Start screen) -----
+  // The text in the page is the built-in default. The last text the relay gave is kept in this browser, so it shows at once on the
+  // next visit with no flash; the relay is asked in the background and the page keeps whatever it already has if it cannot be reached.
+  const tagline = document.getElementById('hubTagline'), TAG_KEY = 'ct.siteTagline', TAG_MAX = 120;
+  const defaultTagline = tagline ? tagline.textContent : '';
+  const goodTagline = v => typeof v === 'string' && v.trim() && v.length <= TAG_MAX;
+  function showTagline(text) { if (tagline) tagline.textContent = goodTagline(text) ? text : defaultTagline; } // textContent only: never HTML
+  function relayBase() {
+    let url = window.CT_NET && window.CT_NET.relayUrl || '';
+    try { const q = new URLSearchParams(location.search).get('relay'); if (q && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) url = q; } catch (_) { /* default */ }
+    url = String(url).replace(/\/$/, '');
+    return /^https:\/\//.test(url) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url) ? url : '';
+  }
+  function loadTagline() {
+    if (!tagline) return;
+    try { const cached = window.localStorage.getItem(TAG_KEY); if (cached) showTagline(cached); } catch (_) { /* cache is optional */ }
+    const base = relayBase();
+    if (!base || typeof fetch !== 'function') return;
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null, timer = ctl ? setTimeout(() => ctl.abort(), 4000) : 0;
+    fetch(base + '/site', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (!data || !('tagline' in data)) return; // an older relay without this feature: keep what we have
+        const text = goodTagline(data.tagline) ? data.tagline : '';
+        showTagline(text);
+        try { if (text) window.localStorage.setItem(TAG_KEY, text); else window.localStorage.removeItem(TAG_KEY); } catch (_) { /* optional */ }
+      })
+      .catch(() => { /* offline or blocked: the built-in or remembered text stays */ })
+      .finally(() => { if (timer) clearTimeout(timer); });
+  }
+
   function refresh() { arrange(); refreshArt(); if (isBeta()) addEmbers(); }
   if (window.CTPrefs) CTPrefs.onChange(refresh);
   let saved = 'play';
@@ -85,5 +116,6 @@
   show(saved);
   footer();
   refresh();
+  loadTagline();
   window.CTStartHub = { refreshArt, show };
 })();

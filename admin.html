@@ -3,19 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="0.111.2">
+<meta name="app-version" content="0.112.0">
 <title>Commander Table · Admin</title>
-<link rel="stylesheet" href="css/admin.css?v=0.111.2">
+<link rel="stylesheet" href="css/admin.css?v=0.112.0">
 </head>
 <body>
 <main>
   <header><div><p class="eyebrow">Commander Table</p><h1>Active games</h1></div><a href="index.html">Back to table</a></header>
   <p class="intro">Private room management. Only games connected through the Commander Table relay appear here; direct-connection fallback games cannot be managed from this page.</p>
   <section class="signin" id="signin"><label for="passphrase">Admin passphrase</label><div class="signin-row"><input id="passphrase" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your private passphrase"><button id="signIn" type="button">Sign in</button></div><p>Your passphrase is kept only in this browser tab.</p></section>
-  <section id="dashboard" hidden><div class="toolbar"><p id="count" role="status">Checking rooms…</p><div><button id="refresh" type="button">Refresh</button><button id="signOut" type="button">Sign out</button></div></div><div id="rooms" class="rooms"></div></section>
+  <section id="dashboard" hidden><div class="toolbar"><p id="count" role="status">Checking rooms…</p><div><button id="refresh" type="button">Refresh</button><button id="signOut" type="button">Sign out</button></div></div><div id="rooms" class="rooms"></div>
+    <article class="room site-text" id="siteText"><div class="room-head"><h2>Start screen</h2><span class="muted" id="siteState"></span></div>
+      <p class="muted">The line under the title on the start screen (shown with the Beta look). Everyone sees the change the next time they open the page.</p>
+      <label for="taglineInput">Tagline</label>
+      <input id="taglineInput" type="text" maxlength="120" autocomplete="off" spellcheck="true">
+      <p class="muted"><span id="taglineCount">0</span> / 120 characters. Leave it empty to go back to the built-in text: <em>Gather your friends. Shuffle up. Play Commander.</em></p>
+      <div class="actions"><button id="taglineSave" type="button">Save</button><button id="taglineReset" type="button">Back to the built-in text</button></div>
+      <p id="taglineResult" class="join-result" role="status" aria-live="polite"></p>
+    </article>
+  </section>
   <p id="message" role="status" aria-live="polite"></p>
 </main>
-<script src="js/net-config.js?v=0.111.2"></script>
-<script src="js/admin.js?v=0.111.2"></script>
+<script src="js/net-config.js?v=0.112.0"></script>
+<script src="js/admin.js?v=0.112.0"></script>
 </body>
 </html>

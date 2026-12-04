@@ -22,6 +22,7 @@ const MAX_LINKS = 64; // links per socket (keeps the attachment small)
 const MAX_ID = 64;
 const MAX_KEY = 64;
 const VERSION = 2;
+const TAGLINE_MAX = 120; // characters allowed in the start-screen tagline an admin can set
 const VAULT_MAX_BYTES = 900000;
 const VAULT_CHUNK_BYTES = 60 * 1024;
 const VAULT_TTL_MS = 24 * 60 * 60 * 1000;
@@ -60,6 +61,11 @@ async function adminAuthorized(request, env) {
   return difference === 0;
 }
 
+// Admin-typed text is shown to every visitor, so strip control characters and tidy spaces here as well as in the page (which also uses textContent).
+function cleanTagline(value) {
+  return String(value).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim();
+}
+
 function originAllowed(origin) {
   if (typeof origin !== "string") return false;
   return ALLOWED_ORIGINS.some((o) => (typeof o === "string" ? o === origin : o.test(origin)));
@@ -89,13 +95,30 @@ export default {
     if (url.pathname === "/health") {
       const headers = { "Content-Type": "application/json" };
       if (okOrigin) Object.assign(headers, corsHeaders(origin));
-      return new Response(JSON.stringify({ ok: true, v: VERSION, features: ["room-vault-v1", "admin-directory-v1", "admin-spectate-v1", ...(env.SYNC ? ["sync-v1"] : [])] }), { status: 200, headers });
+      return new Response(JSON.stringify({ ok: true, v: VERSION, features: ["room-vault-v1", "admin-directory-v1", "admin-spectate-v1", "site-text-v1", ...(env.SYNC ? ["sync-v1"] : [])] }), { status: 200, headers });
+    }
+
+    // Start-screen text an admin can change (site-text-v1). Anyone may read it; only an admin may change it (PUT /admin/site below).
+    if (url.pathname === "/site" && request.method === "GET") {
+      const headers = okOrigin ? corsHeaders(origin) : {};
+      const response = await env.DIRECTORY.get(env.DIRECTORY.idFromName("global")).fetch("https://internal/site");
+      return new Response(response.body, { status: response.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers } });
     }
 
     if (url.pathname.startsWith("/admin/")) {
       if (origin && !okOrigin) return json({ error: "Origin not allowed" }, 403);
       const headers = okOrigin ? corsHeaders(origin) : {};
       if (!await adminAuthorized(request, env)) return json({ error: "Invalid admin passphrase or admin access is not configured" }, 401, headers);
+      if (url.pathname === "/admin/site") {
+        if (request.method !== "PUT") return json({ error: "Method not allowed" }, 405, headers);
+        let body = null;
+        try { body = await request.json(); } catch (_) { /* rejected below */ }
+        if (!body || typeof body.tagline !== "string") return json({ error: "Send {\"tagline\": \"text\"}; an empty text goes back to the default." }, 400, headers);
+        const tagline = cleanTagline(body.tagline);
+        if (tagline.length > TAGLINE_MAX) return json({ error: "The tagline can be at most " + TAGLINE_MAX + " characters." }, 400, headers);
+        const response = await env.DIRECTORY.get(env.DIRECTORY.idFromName("global")).fetch("https://internal/site", { method: "PUT", body: JSON.stringify({ tagline }) });
+        return new Response(response.body, { status: response.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers } });
+      }
       if (url.pathname === "/admin/rooms" && request.method === "GET") {
         const response = await env.DIRECTORY.get(env.DIRECTORY.idFromName("global")).fetch("https://internal/rooms");
         return new Response(response.body, { status: response.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers } });
@@ -911,6 +934,14 @@ export class Room extends DurableObject {
 export class RoomDirectory extends DurableObject {
   async fetch(request) {
     const path = new URL(request.url).pathname;
+    if (path === "/site") {
+      if (request.method === "GET") return json({ tagline: (await this.ctx.storage.get("site:tagline")) || null });
+      if (request.method !== "PUT") return json({ error: "Method not allowed" }, 405);
+      const { tagline } = await request.json();
+      if (tagline) await this.ctx.storage.put("site:tagline", String(tagline).slice(0, TAGLINE_MAX));
+      else await this.ctx.storage.delete("site:tagline");
+      return json({ tagline: tagline || null });
+    }
     if (path === "/rooms" && request.method === "GET") {
       const entries = await this.ctx.storage.list({ prefix: "room:" });
       const now = Date.now(), rooms = [];

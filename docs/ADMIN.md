@@ -16,6 +16,10 @@ The list shows rooms whose **host is connected through the Cloudflare relay** an
 
 **Close room** ends its relay connections and rejects this room code for 24 hours. This is for an unwanted or stuck relay game; it does not close any direct PeerJS connection already in use. The separate in-game host/delegate moderation controls still handle individual players and board transfers. Older game copies that do not understand the closure message may reconnect through direct PeerJS; ask your group to use the current game copy when testing this feature.
 
+## Start-screen tagline
+
+The **Start screen** card at the bottom of the dashboard changes the line under the title on the start screen (shown with the Beta look). Type the new line (up to 120 characters) and press **Save**; **Back to the built-in text** (or saving an empty line) restores *Gather your friends. Shuffle up. Play Commander.* Anyone can read the line (`GET /site`); changing it needs the same admin passphrase (`PUT /admin/site`). It is stored in the same Durable Object as the room directory, so no new Cloudflare setting is needed, but the Worker must be deployed with this version (it advertises `site-text-v1`); until then the card says the relay has not been updated. Each browser remembers the last line it received so it shows instantly, and keeps the remembered or built-in line when the relay is unreachable.
+
 ## Live verification
 
 The admin page can be opened from a ZIP, but its real list and controls require a Worker running the new code and a privately configured passphrase. Local automated tests cover the API and a simulated dashboard. A live test should host a room on the relay, confirm its host and roster appear, accept/decline a join request in the host browser, and close a throwaway room. Try both Sidebar and Grid for the host prompt. Do not test **Close room** on an active game you intend to keep.

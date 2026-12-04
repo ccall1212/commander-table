@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.112.0] - 2026-12-04
+
+### Added
+- **The start-screen tagline can be changed by the site admin.** The line under the title ("Gather your friends. Shuffle up. Play Commander.") now has a **Start screen** card on the Admin page: type the new line, press **Save**, and everyone sees it the next time they open the page. Leave it empty (or press **Back to the built-in text**) to return to the original line. Up to 120 characters; extra spaces are tidied up.
+  - Only someone with the admin passphrase can change it; anyone can read it. It is shown as plain text, so nothing typed there can run as code.
+  - The last line the relay gave is remembered in each browser, so it appears at once on the next visit. If the relay cannot be reached the remembered or built-in line stays.
+  - This needs the updated relay (Cloudflare Worker, feature `site-text-v1`). Until that is deployed, the Admin page says "the relay has not been updated" and the start screen keeps the built-in line; nothing else is affected.
+  - The line is shown with the Beta look (it is not part of the normal look's start screen).
+
 ## [0.111.2] - 2026-12-02
 
 ### Fixed
@@ -810,7 +819,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.111.2...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.112.0...HEAD
+[0.112.0]: https://github.com/ccall1212/commander-table/compare/v0.111.2...v0.112.0
 [0.111.2]: https://github.com/ccall1212/commander-table/compare/v0.111.1...v0.111.2
 [0.111.1]: https://github.com/ccall1212/commander-table/compare/v0.111.0...v0.111.1
 [0.111.0]: https://github.com/ccall1212/commander-table/compare/v0.110.0...v0.111.0
