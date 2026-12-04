@@ -1,6 +1,6 @@
 # 3D dice (v0.117.0 test copy)
 
-This copy uses the second set of dice models you sent (cleaner, smaller numbers). The white player's die is a light grey.
+This copy uses the second set of dice models you sent (cleaner, smaller numbers). The numbers on the dice are now bigger, in the middle of each triangle, dark on light dice and cream on dark ones; the white player's die is white with dark numbers.
 
 To check this copy, extract the ZIP and double-click **index.html**.
 
