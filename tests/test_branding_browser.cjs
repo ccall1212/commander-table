@@ -27,13 +27,13 @@ const BASE = process.env.CT_TEST_BASE || 'http://127.0.0.1:8107/';
     const ico = fs.readFileSync('favicon.ico'); assert.equal(ico.readUInt16LE(4), 3, 'the .ico holds three sizes (16, 32, 48)');
     const dims = await page.evaluate(async () => {
       const load = src => new Promise(res => { const i = new Image(); i.onload = () => res([i.naturalWidth, i.naturalHeight]); i.onerror = () => res(null); i.src = src; });
-      return { png32: await load('assets/favicon-32.png'), apple: await load('assets/apple-touch-icon.png'), svg: await load('assets/favicon.svg'), logo: await load('assets/logo.svg') };
+      return { png32: await load('assets/favicon-32.png'), apple: await load('assets/apple-touch-icon.png'), svg: await load('assets/favicon.svg'), logo: await load('assets/logo.webp') };
     });
     assert.deepEqual(dims.png32, [32, 32]); assert.deepEqual(dims.apple, [180, 180]);
     assert.ok(dims.svg && dims.logo, 'the SVG icon and the logo decode');
     const painted = await page.evaluate(async () => {
       const c = document.createElement('canvas'); c.width = 120; c.height = 72; const g = c.getContext('2d');
-      const img = new Image(); img.src = 'assets/logo.svg'; await img.decode(); g.drawImage(img, 0, 0, 120, 72);
+      const img = new Image(); img.src = 'assets/logo.webp'; await img.decode(); g.drawImage(img, 0, 0, 120, 72);
       const d = g.getImageData(0, 0, 120, 72).data; let colored = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) colored++;
       return colored;
     });
@@ -47,9 +47,9 @@ const BASE = process.env.CT_TEST_BASE || 'http://127.0.0.1:8107/';
     await logo.waitFor();
     assert.equal(await logo.evaluate(i => i.complete && i.naturalWidth > 0), true, 'the logo loaded');
     const box = await logo.boundingBox(), title = await page.locator('.lob-head h1').boundingBox();
-    assert.ok(box.y + box.height <= title.y + 4 && box.width >= 170, `the logo sits above "Commander Table" (${Math.round(box.width)}px wide)`);
+    assert.ok(box.y + box.height <= title.y + 4 && box.width >= 150, `the logo sits above "Commander Table" (${Math.round(box.width)}px wide)`);
     await page.setViewportSize({ width: 390, height: 800 });
-    assert.ok((await logo.boundingBox()).width >= 160 && (await page.evaluate(() => document.getElementById('lobby').scrollWidth <= innerWidth + 1)), 'on a phone the logo is smaller and nothing scrolls sideways');
+    assert.ok((await logo.boundingBox()).width >= 140 && (await page.evaluate(() => document.getElementById('lobby').scrollWidth <= innerWidth + 1)), 'on a phone the logo is smaller and nothing scrolls sideways');
 
     assert.deepEqual(errors, [], 'no page errors: ' + errors.join(' | '));
     assert.deepEqual(failed, [], 'nothing failed to load: ' + failed.join(' | '));

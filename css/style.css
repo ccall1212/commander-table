@@ -1791,7 +1791,7 @@ html.look-beta #lobby[data-hub="look"] #secDeck, html.look-beta #lobby[data-hub=
 html.look-beta #lobby[data-hub="play"] #secLook { display: none; }
 
 /* Title block */
-html.look-beta .hub-crest { display: block; width: clamp(170px, 21vw, 290px); height: auto; margin: 0 auto 2px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.7)); }
+html.look-beta .hub-crest { display: block; width: clamp(160px, 20vw, 270px); height: auto; margin: 0 auto 2px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.7)); }
 html.look-beta .lob-head h1 { margin: 0; font: 700 clamp(44px, 7.2vw, 84px)/1.04 var(--hub-serif); font-variant: small-caps; letter-spacing: .05em;
   background: linear-gradient(100deg, #b3832a 0%, #f3d27a 20%, #d9a736 42%, #fff6cf 50%, #d9a736 58%, #f0cf6a 80%, #9a6f1c 100%);
   background-size: 240% 100%; background-position: 50% 0; -webkit-background-clip: text; background-clip: text; color: transparent;
