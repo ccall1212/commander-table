@@ -2,8 +2,7 @@
  * Needs the page on 8107 and the relay on 8112. This test does NOT load legacy-look.cjs on purpose: it tests the default.
  *  - A fresh browser gets the new look, and the class is on the page before the rest of the scripts have even loaded (no flash of the old look).
  *  - Only a saved "false" keeps the Legacy view, and that also has no flash.
- *  - A returning player who never chose a look sees a one-time notice with a button to the Legacy view; it never comes back, and a brand-new
- *    visitor or someone who already chose never sees it.
+ *  - Nobody sees a notice about the new look (the old one-time "Use Legacy view" notice was removed).
  *  - Two players in the default look play through: join, opening-hand window, keep, versus screen, roll, a land onto the battlefield, pass turn.
  *  - Switching to the Legacy view in the middle of a game changes the look without losing anything on the table, and switching back works. */
 'use strict';
@@ -33,31 +32,15 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
       await ctx.close();
     }
 
-    // ---- the one-time notice ----
-    const notice = async (setup) => {
+    // The old one-time "Use Legacy view" notice is gone: nobody (new or returning) sees a notice about the new look.
+    {
       const ctx = await browser.newContext({ viewport: { width: 1366, height: 800 } });
       const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
-      if (setup) await page.addInitScript(setup);
+      await page.addInitScript(() => { localStorage.setItem('ct.name', '"Old"'); localStorage.setItem('ct.decks.v1', '[]'); });
       await page.goto(BASE); await page.waitForTimeout(1800);
-      return { ctx, page, toast: await page.locator('.w-toast', { hasText: 'new look' }).count() };
-    };
-    const brandNew = await notice(null);
-    assert.equal(brandNew.toast, 0, 'a brand-new visitor sees no notice');
-    assert.equal(await brandNew.page.evaluate(() => localStorage.getItem('ct.lookNotice')), '1', 'and never will (it is marked as seen)');
-    await brandNew.page.evaluate(() => localStorage.setItem('ct.name', '"Later"')); await brandNew.page.reload(); await brandNew.page.waitForTimeout(1800);
-    assert.equal(await brandNew.page.locator('.w-toast', { hasText: 'new look' }).count(), 0, 'even after they have a name and decks');
-    await brandNew.ctx.close();
-    const chose = await notice(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('ct.name', '"Old"'); localStorage.setItem('ct.betaLook', 'true'); } });
-    assert.equal(chose.toast, 0, 'someone who already chose a look is left alone'); await chose.ctx.close();
-    const returning = await notice(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('ct.name', '"Old"'); localStorage.setItem('ct.decks.v1', '[]'); } });
-    assert.equal(returning.toast, 1, 'a returning player who never chose a look sees the notice once');
-    assert.equal(await cls(returning.page), 'look-beta', 'and they have the new look');
-    await returning.page.locator('.w-toast', { hasText: 'new look' }).getByRole('button', { name: 'Use Legacy view' }).click();
-    assert.doesNotMatch(await cls(returning.page), /look-beta/, 'the notice button switches to the Legacy view');
-    assert.equal(await returning.page.evaluate(() => localStorage.getItem('ct.betaLook')), 'false');
-    await returning.page.reload(); await returning.page.waitForTimeout(1800);
-    assert.equal(await returning.page.locator('.w-toast', { hasText: 'new look' }).count(), 0, 'the notice never comes back');
-    await returning.ctx.close();
+      assert.equal(await page.locator('.w-toast', { hasText: 'new look' }).count(), 0, 'a returning player gets no notice about the new look');
+      await ctx.close();
+    }
 
     // ---- two players in the default look play through ----
     async function player(name) {
@@ -100,6 +83,6 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     assert.equal(await actor.locator('#myBf .card').count() >= 1, true);
 
     assert.deepEqual(errors, [], 'no page errors: ' + errors.join(' | '));
-    console.log('PASS new look is the default: no flash, Legacy view only when saved, one-time notice, two players play through, Legacy view switch mid-game');
+    console.log('PASS new look is the default: no flash, Legacy view only when saved, no notice, two players play through, Legacy view switch mid-game');
   } finally { await browser.close(); }
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });
