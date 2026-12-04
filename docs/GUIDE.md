@@ -16,7 +16,7 @@ A full tour of the controls. For a short overview see the [README](../README.md)
 1. Open https://ccall1212.github.io/commander-table/ in your browser.
 2. Enter your name, pick or import a deck, and click **Host a game**.
 3. Click the room code in the top-left. This copies an **invite link** (it looks like `…/commander-table/?join=CODE`). Send it to your friends.
-4. Your friends open the link, enter a name, pick a deck, and press **Join**. The room code is already filled in. Typing the 5-letter code by hand works too.
+4. Your friends open the link, enter a name, pick a deck, and press **Join**. The room code is already filled in. Typing the 5-letter code by hand works too, and so does **pasting the whole invite link into the Join box**: it picks the code out of the link by itself. That is handy for joining your own game from a second browser: copy the code at the top left in one, paste in the Join box of the other.
 
 A downloaded copy also works: extract the ZIP and double-click **index.html**. Online games still use the same internet relay.
 

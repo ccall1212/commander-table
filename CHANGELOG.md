@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.118.0] - 2026-12-04
+
+### Added
+- **Paste the invite link straight into the Join box.** Copy the room code at the top left of a game, then paste it into **Join** on the start screen of another browser or window: the box picks the 5-character room code out of the link for you. Typing the code still works.
+
 ## [0.117.1] - 2026-12-04
 
 ### Changed
@@ -884,7 +889,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.117.1...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.118.0...HEAD
+[0.118.0]: https://github.com/ccall1212/commander-table/compare/v0.117.1...v0.118.0
 [0.117.1]: https://github.com/ccall1212/commander-table/compare/v0.117.0...v0.117.1
 [0.117.0]: https://github.com/ccall1212/commander-table/compare/v0.116.0...v0.117.0
 [0.116.0]: https://github.com/ccall1212/commander-table/compare/v0.115.1...v0.116.0
