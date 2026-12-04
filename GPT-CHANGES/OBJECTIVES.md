@@ -305,3 +305,5 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 127. Chris (2026-12-04): make the victory page show the commander and some stats. Not built yet; needs a quick look at what stats he wants.
 
 128. Chris (2026-12-04): changing my view on one browser slightly changed how opponents' boards looked on the other browsers. Fixed in v0.114.1 (test copy): Stage no longer re-measures and publishes a different board height.
+
+129. Chris (2026-12-04): redesign the Victory screen to match the start screen, no statistics (the earlier stats idea, objective 127, is dropped), big commander portrait in the middle, host-only Start a new game plus Leave game. Built in v0.115.0 (test copy). Later idea: let players choose a different deck when starting a new game.

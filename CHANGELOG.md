@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.115.0] - 2026-12-04
+
+### Changed
+- **The Victory screen has a new look that matches the start screen:** gold lettering, the winner's commander artwork large in the middle, and two clear buttons. The host gets **Start a new game** and everyone gets **Leave game**.
+- **Leave game from the Victory screen** goes straight back to the start screen without asking, and does not mark you as out again. (From the menu in the middle of a game it still asks first.)
+- The old trophy picture and the Close button are gone; **Esc** still hides the screen so you can look at the table.
+
 ## [0.114.1] - 2026-12-04
 
 ### Fixed
@@ -852,7 +859,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.114.1...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.115.0...HEAD
+[0.115.0]: https://github.com/ccall1212/commander-table/compare/v0.114.1...v0.115.0
 [0.114.1]: https://github.com/ccall1212/commander-table/compare/v0.114.0...v0.114.1
 [0.114.0]: https://github.com/ccall1212/commander-table/compare/v0.113.2...v0.114.0
 [0.113.2]: https://github.com/ccall1212/commander-table/compare/v0.113.1...v0.113.2
