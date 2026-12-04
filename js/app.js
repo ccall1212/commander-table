@@ -1780,6 +1780,7 @@ function handleVictoryUpdate(T) {
 }
 function closeVictory() {
   const o = $('#victoryOverlay');
+  document.documentElement.classList.remove('victory-open');
   if (o) { o.remove(); document.removeEventListener('keydown', victoryKey, true); }
 }
 function victoryKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeVictory(); } }
@@ -1829,6 +1830,7 @@ function showVictory(pid) {
     o.appendChild(box);
   }
   document.body.appendChild(o);
+  document.documentElement.classList.add('victory-open'); // hides the page's own scroll bars behind the screen
   document.addEventListener('keydown', victoryKey, true);
   (host ? row.firstChild : leave).focus();
 }
