@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.114.0';
+const APP_VERSION = '0.114.1';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -5030,6 +5030,8 @@ function storedPos(board, x, y) {
 }
 // Untouched default zones follow the board's shape in the current view: zones and the cards in them
 // spread vertically (cards keep their size), so switching Top / Sidebar / Grid never shrinks the cards.
+// True while my board is drawn in the Stage view (opponents present). Its board area has a different shape from Sidebar's.
+const stageBoard = () => S.view === 'stage' && oppPids().length > 0;
 function stretchAutoLayout(W, H) {
   if (S.role === 'spectator') return;
   const m = S.me, bottom = Math.max(...m.layout.map(r => r.y + r.h));
@@ -5060,7 +5062,7 @@ function fitBoards() {
     const W = w.clientWidth, H = w.clientHeight; if (!W || !H) return;
     const thumb = w.classList.contains('thumb'), pid = thumb ? w.dataset.board.slice(6) : w.dataset.board;
     const mode = b.dataset.fit || null;
-    if (!mode && pid === S.pid && !thumb && S.me && S.me.layoutAuto && !S.arrange && !S.dragging) stretchAutoLayout(W, H);
+    if (!mode && pid === S.pid && !thumb && S.me && S.me.layoutAuto && !S.arrange && !S.dragging && !stageBoard()) stretchAutoLayout(W, H);
     const bh = pid === S.pid && S.me ? (thumb || mode ? myBH() : myBoardHeight(W, H)) : ((S.players[pid] && S.players[pid].bh) || BH);
     let dw = BW, dh = bh;
     const extra = mode === 'tile' && !w.closest('.opp.nostrip') ? TILE_STRIP : 0; // Stage view: no strip under an opponent's board
@@ -5115,7 +5117,9 @@ function myBoardHeight(W, H) {
   // A tall/narrow window shouldn't make my board so tall that everyone else sees it tiny:
   // screen shape can stretch it to at most SCREEN_BH_CAP (dragging zones lower still can).
   const SCREEN_BH_CAP = 800;
-  const bh = clamp(Math.round(Math.max(Math.min(BW * H / W, SCREEN_BH_CAP), ext, BH)), BH, BH_MAX);
+  // Stage draws my board in a differently shaped area. Changing view must never change my board for the other players, so Stage keeps the height I already have.
+  const shape = stageBoard() ? Math.max(m.bh || 0, BH) : Math.min(BW * H / W, SCREEN_BH_CAP);
+  const bh = clamp(Math.round(Math.max(shape, ext, BH)), BH, BH_MAX);
   if (Math.abs(bh - (m.bh || 0)) > 2) { m.bh = bh; publish(); saveSoon(); }
   return m.bh;
 }
