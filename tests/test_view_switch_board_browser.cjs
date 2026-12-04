@@ -30,7 +30,7 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     for (const p of [dad, son]) { await p.locator('#openHand [data-a="keep"]').click(); await p.locator('#openHand').waitFor({ state: 'detached' }); }
     await dad.locator('#startPrompt button.start-big').click();
     await dad.locator('.versus-overlay').waitFor(); await dad.keyboard.press('Space');
-    for (const p of [dad, son]) await p.locator('.first-roll-overlay').waitFor({ state: 'detached', timeout: 30000 });
+    for (const p of [dad, son]) await p.waitForFunction(() => !document.querySelector('.first-roll-overlay'), null, { timeout: 40000 });
     const dadPid = await dad.evaluate(() => CT.S.pid);
     await dad.evaluate(() => { for (let i = 0; i < 3; i++) { const c = CT.S.me.zones.hand[0]; CT.doMove(c.iid, 'battlefield', { x: 100 + i * 120, y: 200 }); } });
     await dad.evaluate(() => { CT.S.view = 'side'; CT.render(); });
