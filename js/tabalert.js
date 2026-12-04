@@ -28,12 +28,18 @@
   }
 
   // ---- the tab icon: the normal icon with a red dot -----------------------------------------------------------------------------------------------------
-  function iconLink() { return document.querySelector('link[rel~="icon"]'); }
-  var DOT = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='14' y='6' width='36' height='52' rx='5' fill='%23d4a72c'/%3E%3Ccircle cx='46' cy='18' r='15' fill='%23e5322d' stroke='white' stroke-width='4'/%3E%3C/svg%3E";
+  // Every tab-icon link on the page is swapped (the page now has more than one: .ico and SVG), so whichever one the browser uses shows the dot.
+  function iconLinks() { return Array.prototype.slice.call(document.querySelectorAll('link[rel~="icon"]')); }
+  var DOT = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='-7.5' y='-16.0' width='15' height='32' rx='2' fill='%231c5fd0' stroke='%23e6b43c' stroke-width='2' transform='translate(14.8 36.3) rotate(-22)'/%3E%3Crect x='-7.5' y='-16.0' width='15' height='32' rx='2' fill='%23e9e3d3' stroke='%23e6b43c' stroke-width='2' transform='translate(23.2 33.8) rotate(-11)'/%3E%3Crect x='-7.5' y='-16.0' width='15' height='32' rx='2' fill='%2325a031' stroke='%23e6b43c' stroke-width='2' transform='translate(40.8 33.8) rotate(11)'/%3E%3Crect x='-7.5' y='-16.0' width='15' height='32' rx='2' fill='%2326282d' stroke='%23e6b43c' stroke-width='2' transform='translate(49.2 36.3) rotate(22)'/%3E%3Crect x='-9.0' y='-19.0' width='18' height='38' rx='2' fill='%23d4231a' stroke='%23e6b43c' stroke-width='2' transform='translate(32.0 31.0) rotate(0)'/%3E%3Ccircle cx='50' cy='15' r='12' fill='%23e5322d' stroke='white' stroke-width='3'/%3E%3C/svg%3E";
   function showIcon(alerting) {
-    var link = iconLink(); if (!link) return;
-    if (alerting) { if (!state.icon) state.icon = link.getAttribute('href') || ''; link.setAttribute('href', DOT); }
-    else if (state.icon) { link.setAttribute('href', state.icon); state.icon = ''; }
+    var links = iconLinks(); if (!links.length) return;
+    if (alerting) {
+      if (!state.icon) state.icon = links.map(function (l) { return { el: l, href: l.getAttribute('href') || '', type: l.getAttribute('type') }; });
+      links.forEach(function (l) { l.setAttribute('href', DOT); l.setAttribute('type', 'image/svg+xml'); l.removeAttribute('sizes'); });
+    } else if (state.icon) {
+      state.icon.forEach(function (o) { o.el.setAttribute('href', o.href); if (o.type == null) o.el.removeAttribute('type'); else o.el.setAttribute('type', o.type); });
+      state.icon = '';
+    }
   }
 
   // ---- the flashing title -------------------------------------------------------------------------------------------------------------------------------

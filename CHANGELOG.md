@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.113.0] - 2026-12-04
+
+### Changed
+- **A new logo above "Commander Table"** (start screen, Beta look): a fan of five gold-framed cards in the five Magic colors (blue, white, red, green, black) with a crown on the red card in front, a gold halo, wings and a star. It is a crisp vector picture that stays sharp at any size and on high-resolution screens.
+- **A new browser tab icon.** The tab, bookmarks and a phone's home screen now show a simplified version of the same fan (no crown or ornaments, a thicker gold edge) so it stays readable at 16 pixels. The Admin page uses it too. It is supplied as a vector icon, a PNG, a 3-size `.ico` file for older browsers and a 180-pixel icon for phones and tablets.
+- Browsers hold on to tab icons for a long time. If you still see the old one, close and reopen the tab, or clear the site's data once.
+
 ## [0.112.0] - 2026-12-04
 
 ### Added
@@ -819,7 +826,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.112.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.113.0...HEAD
+[0.113.0]: https://github.com/ccall1212/commander-table/compare/v0.112.0...v0.113.0
 [0.112.0]: https://github.com/ccall1212/commander-table/compare/v0.111.2...v0.112.0
 [0.111.2]: https://github.com/ccall1212/commander-table/compare/v0.111.1...v0.111.2
 [0.111.1]: https://github.com/ccall1212/commander-table/compare/v0.111.0...v0.111.1
