@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds js/d20-data.js, the data for the 3D d20 (js/dice3d.js), from assets/d20/d20-source.glb.
+"""Builds js/d20-data.js, the data for the 3D d20 (js/dice3d.js), from the painted models in assets/d20/ (color01_d20.glb ... color12_d20.glb).
 
 What it does, step by step:
   1. Reads the 20 triangles (60 corner points with positions, normals and picture coordinates) and the painted picture from the .glb file.
@@ -7,19 +7,25 @@ What it does, step by step:
      mirrored and upside down (the picture is flipped, and on faces whose corners run the other way two picture corners are swapped).
   3. Works out, for every face, its number (from the picture's layout), the direction it points and which way is "up" for its number,
      so the game can land the die with any number toward the player. It checks that opposite faces add up to 21.
-  4. Recolors the picture to each of the game's ten player colors (see js/player-colors.js) and stores every picture as a small WebP image.
+  4. Picks one painted picture for each of the game's ten player colors (see js/player-colors.js; red and white are recolored a little)
+     and stores every picture as a small WebP image.
 Needs Python 3 with Pillow and numpy:  python3 tools/build-d20.py
 """
 import base64, colorsys, io, json, math, struct, sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / 'assets' / 'd20' / 'd20-source.glb'
+ASSETS = ROOT / 'assets' / 'd20'
+SOURCE = ASSETS / 'color01_d20.glb'  # the shape (all twelve files share it)
 OUT = ROOT / 'js' / 'd20-data.js'
 PLAYER_COLORS = [('gold', '#e0a33a'), ('blue', '#4f8cff'), ('green', '#3fbf7f'), ('red', '#e5534b'), ('purple', '#a35cff'),
                  ('teal', '#2ec4c4'), ('orange', '#ff8c42'), ('pink', '#ff70b7'), ('lime', '#b8d94b'), ('white', '#e9edf7')]
+# Which of the twelve painted models gives each player color its picture. A color with a hex value is the painted picture recolored
+# to that value (red: the painted coral is not red enough; white: the painted grey is darker than white should be).
+PICTURES = {'gold': ('color05', None), 'blue': ('color02', None), 'green': ('color04', None), 'red': ('color03', '#e5534b'), 'purple': ('color01', None),
+            'teal': ('color12', None), 'orange': ('color11', None), 'pink': ('color08', None), 'lime': ('color06', None), 'white': ('color09', '#e9edf7')}
 # The number printed in each cell of the picture, row by row (5 cells per row); triangle t uses cell t.
 CELL_NUMBERS = [1, 2, 3, 4, 5, 19, 20, 6, 7, 8, 15, 13, 14, 18, 16, 17, 9, 10, 11, 12]
 TEXTURE_SIZE = 512  # a power of two, so the browser can make smooth smaller copies for small dice
@@ -64,61 +70,6 @@ def build_faces(pos, uv):
     return faces
 
 
-def fill_rows(cell, mask):
-    """Returns a copy of `cell` (height x width x 4) where every masked pixel is blended from the nearest good pixels on its row.
-    "Good" means solid and not dark, so the dark outline and the empty area outside the triangle never smear into the number's place."""
-    result = cell.copy()
-    good = (cell[..., 3] > 200) & (cell[..., :3].max(axis=2) > 120) & ~mask
-    for y in range(cell.shape[0]):
-        xs = np.nonzero(mask[y] & (cell[y, :, 3] > 200))[0]
-        if not len(xs):
-            continue
-        goods = np.nonzero(good[y])[0]
-        if not len(goods):
-            continue
-        for x in xs:
-            lefts, rights = goods[goods < x], goods[goods > x]
-            if len(lefts) and len(rights):
-                left, right = lefts[-1], rights[0]
-                mix = (x - left) / (right - left)
-                result[y, x] = (cell[y, left] * (1 - mix) + cell[y, right] * mix).astype('uint8')
-            else:
-                result[y, x] = cell[y, lefts[-1] if len(lefts) else rights[0]]
-    return result
-
-
-def shrink_numbers(image, uv):
-    """The painted numbers are too big: the two-digit ones touch the triangle's edges. This rubs out each number, fills the gap with the
-    surrounding color and pastes the same number back a little smaller (two-digit numbers smaller than one-digit ones)."""
-    width, height = image.size
-    rgb = np.array(image.convert('RGB')).astype(int)
-    out = image.copy()
-    for t in range(20):
-        corners = uv[t * 3:t * 3 + 3]
-        x0, x1 = int(corners[:, 0].min() * width), int(corners[:, 0].max() * width)
-        y0, y1 = int(corners[:, 1].min() * height), int(corners[:, 1].max() * height)
-        cell = rgb[y0:y1, x0:x1]
-        cream = cell.min(axis=2) > 200
-        cream[:int((y1 - y0) * 0.3)] = False  # keep the line near the top edge of the triangle
-        if not cream.any():
-            continue
-        mask_image = Image.fromarray((cream * 255).astype('uint8')).filter(ImageFilter.MaxFilter(9))  # grow to take in the dark outline
-        mask = np.array(mask_image) > 0
-        ys, xs = np.nonzero(mask)
-        box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
-        patch = out.crop((x0 + box[0], y0 + box[1], x0 + box[2], y0 + box[3]))
-        patch_mask = Image.fromarray((mask[box[1]:box[3], box[0]:box[2]] * 255).astype('uint8'))
-        # erase the number: across each row, blend from the color just left of it to the color just right of it (this keeps the triangle's edges)
-        paint = np.array(out)
-        paint[y0:y1, x0:x1] = fill_rows(paint[y0:y1, x0:x1], mask)
-        out = Image.fromarray(paint, 'RGBA')
-        scale = 0.62 if CELL_NUMBERS[t] >= 10 else 0.8
-        size = (max(1, int(patch.width * scale)), max(1, int(patch.height * scale)))
-        centre = (x0 + (box[0] + box[2]) // 2, y0 + (box[1] + box[3]) // 2)
-        out.paste(patch.resize(size, Image.LANCZOS), (centre[0] - size[0] // 2, centre[1] - size[1] // 2), patch_mask.resize(size, Image.LANCZOS))
-    return out
-
-
 def tint(base, hex_color):
     """Recolors the picture to `hex_color`: colored pixels get the new hue; the cream numbers and dark outlines stay as they are."""
     r, g, b = [int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
@@ -159,11 +110,14 @@ def main():
             uv[[t * 3, t * 3 + 1]] = uv[[t * 3 + 1, t * 3]]
     uv[:, 1] = 1 - uv[:, 1]  # and put 0 at the top of the picture
     faces = build_faces(pos, uv)
-    image = shrink_numbers(image, uv)
-    textures = {name: webp_data_url(tint(image, hex_color)) for name, hex_color in PLAYER_COLORS}
+    textures = {}
+    for name, hex_color in PLAYER_COLORS:
+        file, recolor = PICTURES[name]
+        picture = read_glb(ASSETS / f'{file}_d20.glb')[3]
+        textures[name] = webp_data_url(tint(picture, hex_color) if recolor else picture)
     payload = {'positions': b64(pos), 'normals': b64(nor), 'uvs': b64(uv), 'faces': faces, 'textures': textures}
     OUT.write_text(
-        '/* GENERATED by tools/build-d20.py from assets/d20/d20-source.glb. Do not edit by hand.\n'
+        '/* GENERATED by tools/build-d20.py from the painted models in assets/d20/ (color01_d20.glb ... color12_d20.glb). Do not edit by hand.\n'
         ' * The 3D d20: 60 corner points (positions, normals, picture coordinates), 20 faces (number, direction, up) and one picture per player color. */\n'
         'window.CTD20Data = ' + json.dumps(payload, separators=(',', ':')) + ';\n', encoding='utf-8')
     print(f'wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size // 1024} KB)')
