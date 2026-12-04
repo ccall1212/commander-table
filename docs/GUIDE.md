@@ -36,7 +36,7 @@ Before starting a game, use **Your look** on the opening screen to choose from 1
 
 ## Pre-con decks (no deck yet?)
 
-With the **Beta look** on, **Browse pre-con decks…** opens a picture gallery instead of the dropdown: every deck with its commander artwork, grouped by set, with a search box. Point at a deck to see its commander card full size, and click a deck to add it.
+In the new look, **Browse pre-con decks…** opens a picture gallery instead of the dropdown: every deck with its commander artwork, grouped by set, with a search box. Point at a deck to see its commander card full size, and click a deck to add it.
 
 Under **Your deck** on the start screen, the **Choose a pre-con deck…** dropdown holds **every Commander pre-con deck from 2016 on** (158 decks), each complete with its 100 cards and commander. They are grouped by set and year, newest first, for example **Final Fantasy: 2025** holds its four decks. Pick one to add it to your saved decks (the game looks the cards up online, which takes a few seconds), or click **🎲 Surprise me** for a random one you haven't added yet. A ✓ marks the ones you already have. Each deck appears only once: Collector's Edition versions and reprints (such as the Commander Anthology decks) are left out because they have the same cards as the original.
 
@@ -105,15 +105,15 @@ On an iPad or phone, open the top-right **☰** menu → **Display & layout** an
 
 Click **⚙ Preferences** on the start screen, or open ☰ → **Display & layout → Preferences…** in a game. These settings only change what you see, are saved in this browser, and are never sent to other players.
 
-- **Beta look:** turns on the new look while it is being built. More screens get it in later versions. Switch it off to go back to the normal look. On the start screen it adds a tab bar: **Play** (your decks shown as tiles with their commander artwork, and a Play panel with your name and the big Host / Join / Practice buttons) and **Your look** (card backs and backgrounds), plus a **Preferences** button. The backdrop is the play-area background you chose, and the Play panel shows the deck you are about to play.
+- **Legacy view:** the new look is what everyone sees by default. Turn this on to go back to the original look of the start screen and table; turn it off to return to the new look. It is remembered in this browser and never affects other players. The choices below describe the new look. On the start screen it adds a tab bar: **Play** (your decks shown as tiles with their commander artwork, and a Play panel with your name and the big Host / Join / Practice buttons) and **Your look** (card backs and backgrounds), plus a **Preferences** button. The backdrop is the play-area background you chose, and the Play panel shows the deck you are about to play.
 - **Animations:** **Full** (everything moves), **Minimal** (no cards flying across the table and nothing that keeps looping) or **Off** (nothing moves; changes are instant, good for slower computers). Alert banners such as "In response!" still appear on every setting.
 - **Full screen:** hides the browser bars to leave more room for the table. Press **Esc** (or use the button again) to leave. The **F11** key does the same in most browsers.
 - **When I host or join a game:** the starting choices for **Auto-Draw** and **Auto Untap All**, and **Don't ask each time**. The setup window remembers your last choices; with Don't ask each time on, hosting only asks for the opening-hand rule and joining goes straight to the game.
 - In a game, the panel also has a button to the **Display settings** (magnifier and hand size).
 
-### Opening-hand window and versus intro (Beta look)
+### Opening-hand window and versus intro (new look)
 
-With the **Beta look** on, your opening hand is shown large in the middle of the screen until you keep it:
+In the new look, your opening hand is shown large in the middle of the screen until you keep it:
 
 - **Arrange:** drag a card left or right. The order you leave is the order of your hand.
 - **Read:** point at a card to see it full size.
@@ -123,7 +123,7 @@ With the **Beta look** on, your opening hand is shown large in the middle of the
 
 When the host starts the game, a **versus** screen shows every player's name, color and commander artwork for about four seconds. Then each player's twenty-sided die rolls for who goes first; the result stays up long enough to read every number. Click or press any key to skip the versus screen. It is not shown when **Animations** is Off.
 
-**Dice, coin and random player** (🎲 Dice in the top bar): the result pops up for everyone. With the Beta look the dice are drawn in the shape of the real thing in the roller's color, and the coin is gold with a crown (heads) or a star (tails). **Pick a random player** shows a tile for every player with their commander artwork; a highlight runs along them and lands on the chosen player.
+**Dice, coin and random player** (🎲 Dice in the top bar): the result pops up for everyone. In the new look the dice are drawn in the shape of the real thing in the roller's color, and the coin is gold with a crown (heads) or a star (tails). **Pick a random player** shows a tile for every player with their commander artwork; a highlight runs along them and lands on the chosen player.
 
 **Notices** (short messages such as a land's "As this enters…" reminder) appear at the top left of the table. Click the **✕** on a notice, or the notice itself, to close it.
 
@@ -131,9 +131,9 @@ When the host starts the game, a **versus** screen shows every player's name, co
 
 When a player concedes, their board is put away so the players still in the game get the room, and they stay in the top bar as a small ☠ chip with their name crossed through. Click the chip to look at their board (click it again to go back); right-click the name for the player menu, including **Restore to game (undo concede)**. If you are the one who is out, or only one player is left, nothing is hidden. Turn this off in **Preferences → Table → Hide defeated players** to keep the old grayed-out tile.
 
-### The table with the Beta look
+### The table in the new look
 
-Inside a game the Beta look keeps everything where it is and changes how it is drawn. The top bar is simpler: **Log**, **Chat**, **Dice** and **Undo** are icon buttons (point at one to see its name), "Connected" is a green dot, and the **Auto-Draw / Auto-Untap** switches are in **☰ → On my turn** instead of the top bar. Zones, piles, life totals, the log and menus use the same gold lettering and frames as the start screen. Each player's name has a small portrait of their commander, and the board of the player whose turn it is glows gold. Commander damage is shown beside a life total as one small commander portrait per commander with the amount next to it.
+Inside a game the new look keeps everything where it is and changes how it is drawn. The top bar is simpler: **Log**, **Chat**, **Dice** and **Undo** are icon buttons (point at one to see its name), "Connected" is a green dot, and the **Auto-Draw / Auto-Untap** switches are in **☰ → On my turn** instead of the top bar. Zones, piles, life totals, the log and menus use the same gold lettering and frames as the start screen. Each player's name has a small portrait of their commander, and the board of the player whose turn it is glows gold. Commander damage is shown beside a life total as one small commander portrait per commander with the amount next to it.
 
 ## Display settings
 

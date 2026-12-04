@@ -10,6 +10,7 @@
 
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+require('./legacy-look.cjs'); // these tests run in the Legacy view unless they choose a look themselves
 
 const deck = {
   id: 'opening-ready-browser-test', name: 'Opening readiness browser test', commanders: [],

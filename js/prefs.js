@@ -1,7 +1,7 @@
-/* Commander Table preferences: the Preferences panel, the Beta look, the Animations setting and Full screen.
+/* Commander Table preferences: the Preferences panel, the look (new by default, with a Legacy view switch), the Animations setting and Full screen.
  *
  * Everything here changes only what THIS browser shows. Nothing is sent to other players, so one person can use the
- * Beta look while the others keep the normal one. Settings are saved in this browser (localStorage) and are optional:
+ * new look while the others use the Legacy view. Settings are saved in this browser (localStorage) and are optional:
  * if storage is blocked the choices still work until the page is closed.
  *
  * How the settings reach the page: apply() puts a class on <html> (look-beta, anim-minimal, anim-off) and the style
@@ -19,7 +19,9 @@
     { id: 'off', name: 'Off', note: 'Nothing moves. Changes happen instantly. Good for slower computers.' }
   ];
   const ANIMATION_IDS = ANIMATIONS.map(a => a.id);
-  const state = { beta: false, animations: 'full', hideOut: true, entry: { autoDraw: false, autoUntap: false, skip: false } };
+  // `beta` is the new look. It is the default for everyone; only a stored `false` (the player chose the Legacy view) turns it off.
+  // (The name `beta`, the class look-beta and the key ct.betaLook are kept from when the look was optional, so saved data and backups still work.)
+  const state = { beta: true, animations: 'full', hideOut: true, entry: { autoDraw: false, autoUntap: false, skip: false } };
   const listeners = [];
 
   function read(key, fallback) {
@@ -35,7 +37,7 @@
   const cleanEntry = v => { v = v && typeof v === 'object' ? v : {}; return { autoDraw: v.autoDraw === true, autoUntap: v.autoUntap === true, skip: v.skip === true }; };
 
   function load() {
-    state.beta = read(BETA_KEY, false) === true;
+    state.beta = read(BETA_KEY, null) !== false;
     state.animations = cleanAnimations(read(ANIM_KEY, 'full'));
     state.entry = cleanEntry(read(ENTRY_KEY, null));
     state.hideOut = read(HIDEOUT_KEY, true) !== false;
@@ -94,9 +96,9 @@
       <div class="prefs">
         <section class="pref-group">
           <h3>Look</h3>
-          <label class="pref-row"><span><b>Beta look <em class="pref-tag">Beta</em></b>
-            <small>Try the new look while it is being built. More of it arrives in later versions. It only changes what you see, so other players are not affected and you can switch back any time.</small></span>
-            <span class="tgl"><input type="checkbox" id="ctPrefBeta"${cur.beta ? ' checked' : ''} aria-label="Beta look"><span></span></span></label>
+          <label class="pref-row"><span><b>Legacy view</b>
+            <small>Go back to the original look of the start screen and table. The new look is the default. This only changes what you see, so other players are not affected, and you can switch back any time.</small></span>
+            <span class="tgl"><input type="checkbox" id="ctPrefLegacy"${cur.beta ? '' : ' checked'} aria-label="Legacy view"><span></span></span></label>
         </section>
         <section class="pref-group">
           <h3>Animations</h3>
@@ -128,7 +130,7 @@
       </div>` });
 
     const el = m.el;
-    el.querySelector('#ctPrefBeta').addEventListener('change', e => set('beta', e.target.checked));
+    el.querySelector('#ctPrefLegacy').addEventListener('change', e => set('beta', !e.target.checked));
     el.querySelector('#ctPrefHideOut').addEventListener('change', e => set('hideOut', e.target.checked));
     el.querySelectorAll('[data-pref-entry]').forEach(box => box.addEventListener('change', () => set('entry', { [box.dataset.prefEntry]: box.checked })));
     el.querySelectorAll('input[name="ctAnim"]').forEach(r => r.addEventListener('change', e => { if (e.target.checked) set('animations', e.target.value); }));

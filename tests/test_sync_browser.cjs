@@ -9,6 +9,7 @@
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { chromium } = require('playwright');
+require('./legacy-look.cjs'); // these tests run in the Legacy view unless they choose a look themselves
 
 const PAGE = relay => 'http://127.0.0.1:8107/index.html?relay=' + encodeURIComponent(relay);
 const RELAY = 'http://127.0.0.1:8112';

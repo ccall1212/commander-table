@@ -299,3 +299,7 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 124. Chris (2026-12-04): new branding. Main logo above "Commander Table" (Beta look), a new browser tab icon and phone home-screen icon from his own image files, and the same logo mark in the Admin header and desktop notifications; the tab-alert red dot now uses the new icon (v0.113.0, test copy). He also supplied an app-icon (380x250) and a 256 icon with crown that are used for the home-screen icon and small places; a web-app manifest was not built because it needs 192 and 512 pixel icons.
 
 125. Chris (2026-12-04): also show one of the smaller logos in the game next to the room code. Done in v0.113.1 (test copy) with the 256 icon; the black corners of that picture go away when he supplies a transparent version.
+
+126. Chris (2026-12-04): make the new (Beta) look the main look, with a Preferences switch back to the "Legacy view". Built in v0.114.0 (test copy): new look by default, Legacy view switch, one-time notice for returning players, no flash on load.
+
+127. Chris (2026-12-04): make the victory page show the commander and some stats. Not built yet; needs a quick look at what stats he wants.

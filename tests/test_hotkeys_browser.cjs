@@ -1,6 +1,7 @@
 /* Real Chromium check of the browser-local Hotkeys dialog and hovered-card copy. */
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+require('./legacy-look.cjs'); // these tests run in the Legacy view unless they choose a look themselves
 const land = { id: 'hotkey-island', name: 'Hotkey Island', type: 'Basic Land — Island', ci: ['U'], tokens: [] };
 const deck = { id: 'hotkey-deck', name: 'Hotkey test deck', commanders: [], cards: [{ def: land, qty: 99 }], tokens: [], createdAt: '2026-10-22', source: '' };
 

@@ -1,6 +1,7 @@
 /* Real-browser integration check for personal Undo/history.
    Uses the local app + local Miniflare relay only. */
 const { chromium } = require('playwright');
+require('./legacy-look.cjs'); // these tests run in the Legacy view unless they choose a look themselves
 const assert = require('node:assert/strict');
 
 const APP = 'http://127.0.0.1:8105/index.html?relay=http%3A%2F%2F127.0.0.1%3A8112&net=relay';

@@ -5,6 +5,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+require('./legacy-look.cjs'); // these tests run in the Legacy view unless they choose a look themselves
 const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
 const deck = { id: 'd1', name: 'Hub deck', commanders: [
   { id: 'k1', name: 'Partner One', type: 'Legendary Creature', img: 'https://cards.scryfall.io/normal/front/a/1/a1000000-0000-4000-8000-000000000001.jpg', ci: [] },

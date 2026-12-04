@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.114.0] - 2026-12-04
+
+### Changed
+- **The new look is now the look everyone gets** (start screen, opening-hand window, versus intro, dice and the table). Nothing changes for other players: it is still only what your own screen shows.
+- **Preferences has a "Legacy view" switch** to go back to the original look any time (and switch the new look back on). If you had already chosen a look, that choice is kept.
+- Players who come back to the site get a one-time note about the new look, with a button to use the Legacy view.
+- The page no longer flashes the old look for a moment while it loads.
+
 ## [0.113.2] - 2026-12-04
 
 ### Changed
@@ -839,7 +847,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.113.2...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.114.0...HEAD
+[0.114.0]: https://github.com/ccall1212/commander-table/compare/v0.113.2...v0.114.0
 [0.113.2]: https://github.com/ccall1212/commander-table/compare/v0.113.1...v0.113.2
 [0.113.1]: https://github.com/ccall1212/commander-table/compare/v0.113.0...v0.113.1
 [0.113.0]: https://github.com/ccall1212/commander-table/compare/v0.112.0...v0.113.0

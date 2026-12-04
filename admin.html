@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="app-version" content="0.113.2">
+<meta name="app-version" content="0.114.0">
 <title>Commander Table · Admin</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?r=2">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?r=2">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?r=2">
-<link rel="stylesheet" href="css/admin.css?v=0.113.2">
+<link rel="stylesheet" href="css/admin.css?v=0.114.0">
 </head>
 <body>
 <main>
@@ -18,7 +18,7 @@
   <section class="signin" id="signin"><label for="passphrase">Admin passphrase</label><div class="signin-row"><input id="passphrase" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your private passphrase"><button id="signIn" type="button">Sign in</button></div><p>Your passphrase is kept only in this browser tab.</p></section>
   <section id="dashboard" hidden><div class="toolbar"><p id="count" role="status">Checking rooms…</p><div><button id="refresh" type="button">Refresh</button><button id="signOut" type="button">Sign out</button></div></div><div id="rooms" class="rooms"></div>
     <article class="room site-text" id="siteText"><div class="room-head"><h2>Start screen</h2><span class="muted" id="siteState"></span></div>
-      <p class="muted">The line under the title on the start screen (shown with the Beta look). Everyone sees the change the next time they open the page.</p>
+      <p class="muted">The line under the title on the start screen (it shows on the start screen unless a player chose the Legacy view). Everyone sees the change the next time they open the page.</p>
       <label for="taglineInput">Tagline</label>
       <input id="taglineInput" type="text" maxlength="120" autocomplete="off" spellcheck="true">
       <p class="muted"><span id="taglineCount">0</span> / 120 characters. Leave it empty to go back to the built-in text: <em>Gather your friends. Shuffle up. Play Commander.</em></p>
@@ -28,7 +28,7 @@
   </section>
   <p id="message" role="status" aria-live="polite"></p>
 </main>
-<script src="js/net-config.js?v=0.113.2"></script>
-<script src="js/admin.js?v=0.113.2"></script>
+<script src="js/net-config.js?v=0.114.0"></script>
+<script src="js/admin.js?v=0.114.0"></script>
 </body>
 </html>

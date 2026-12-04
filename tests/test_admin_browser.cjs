@@ -1,5 +1,6 @@
 /* Real Chromium UI check with a simulated admin relay API. */
 const { chromium } = require('playwright');
+require('./legacy-look.cjs'); // these tests run in the Legacy view unless they choose a look themselves
 const assert = require('node:assert/strict');
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
