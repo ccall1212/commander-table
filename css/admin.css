@@ -33,3 +33,6 @@ button.danger { color:#ffaaa3; }
 .site-text label { display: block; margin: 12px 0 6px; font-weight: 700; }
 .site-text input { width: 100%; }
 .site-text .actions { margin-top: 4px; }
+
+.brand-row { display: flex; align-items: center; gap: 14px; }
+.brand-mark { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }

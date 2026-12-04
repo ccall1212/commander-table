@@ -44,7 +44,7 @@ const mkDeck = who => ({
     if (!(await activeIs(dadPid))) { await dad.locator('button[data-a="pass"]').first().click(); await dad.getByRole('button', { name: /Pass their turn/ }).click(); await dad.waitForFunction(p => CT.S.table.active === p, dadPid); }
     await son.waitForFunction(p => CT.S.table.active === p, dadPid);
 
-    const state = pg => pg.evaluate(() => ({ title: document.title, icon: document.querySelector('link[rel~="icon"]').getAttribute('href').slice(0, 40), dot: /circle/.test(document.querySelector('link[rel~="icon"]').getAttribute('href')) }));
+    const state = pg => pg.evaluate(() => ({ title: document.title, icon: document.querySelector('link[rel~="icon"]').getAttribute('href').slice(0, 40), dot: [...document.querySelectorAll('link[rel~="icon"]')].every(l => /favicon-alert/.test(l.getAttribute('href'))) }));
     const away = pg => pg.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.hasFocus = () => false; });
     const back = pg => pg.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); document.hasFocus = () => true; document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); });
     const waitAlert = async (pg, re, why) => { await pg.waitForFunction(r => new RegExp(r).test(document.title), re.source, { timeout: 10000 }).catch(async () => { throw new Error(why + ': title is ' + (await state(pg)).title); }); };

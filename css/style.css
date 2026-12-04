@@ -1791,7 +1791,7 @@ html.look-beta #lobby[data-hub="look"] #secDeck, html.look-beta #lobby[data-hub=
 html.look-beta #lobby[data-hub="play"] #secLook { display: none; }
 
 /* Title block */
-html.look-beta .hub-crest { display: block; width: clamp(120px, 15vw, 176px); height: auto; margin: 0 auto 2px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.7)); }
+html.look-beta .hub-crest { display: block; width: clamp(160px, 20vw, 270px); height: auto; margin: 0 auto 2px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.7)); }
 html.look-beta .lob-head h1 { margin: 0; font: 700 clamp(44px, 7.2vw, 84px)/1.04 var(--hub-serif); font-variant: small-caps; letter-spacing: .05em;
   background: linear-gradient(100deg, #b3832a 0%, #f3d27a 20%, #d9a736 42%, #fff6cf 50%, #d9a736 58%, #f0cf6a 80%, #9a6f1c 100%);
   background-size: 240% 100%; background-position: 50% 0; -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -2425,3 +2425,9 @@ html.anim-minimal .ct-roll-popup .ct-pick-tile.lit, html.anim-off .ct-roll-popup
 html.anim-minimal .ct-roll-popup.beta.revealed::after, html.anim-off .ct-roll-popup.beta.revealed::after { animation: none !important; display: none; }
 @media (prefers-reduced-motion: reduce) { .ct-pick-tile, .ct-pick-tile.winner::before { transition: none; animation: none !important; } }
 html.look-beta .ct-roll-popup.beta.is-die.d6 .ct-roll-face::before { border-radius: inherit; }
+
+/* The small logo in the top bar, just left of the room code. It is only a picture (no button), and goes away on very narrow screens to keep the bar from crowding. */
+.tb-logo { flex: none; width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); user-select: none; -webkit-user-drag: none; }
+body.admin-spectator .tb-logo { display: inline-block; }
+/* .squeezed is set by fitTopLogo() in app.js when the bar would otherwise overflow. */
+.tb-logo.squeezed { display: none; }
