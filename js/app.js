@@ -1317,6 +1317,7 @@ function showFirstRoll(msg) {
               ${beta ? '<svg class="first-roll-facets" viewBox="0 0 100 100"><path d="M50 2 93 26v48L50 98 7 74V26z M50 22 80 70H20z M50 2v20 M93 26 50 22 M7 26 50 22 M93 74 80 70 M7 74 20 70 M50 98 20 70 M50 98 80 70 M93 26 80 70 M7 26 20 70"/></svg>' : ''}
               <span class="first-roll-number">20</span>
             </div>
+            ${use3d ? '<div class="first-roll-total" aria-hidden="true"></div>' : ''}
             <div class="first-roll-die-caption">D20</div>
             <div class="first-roll-winner">GOES FIRST</div>
           </div>`).join('')}
@@ -1349,7 +1350,7 @@ function showFirstRoll(msg) {
     if (beta) { // each die rolls a little longer than the one before it and slows down before it lands
       const stopAfter = 2000 + index * 550;
       lastRevealAt = Math.max(lastRevealAt, stopAfter);
-      const land = () => { if (!overlay.isConnected) return; number.textContent = String(result); tile.classList.remove('rolling'); tile.classList.add('revealed'); };
+      const land = () => { if (!overlay.isConnected) return; number.textContent = String(result); const total = tile.querySelector('.first-roll-total'); if (total) total.textContent = String(result); tile.classList.remove('rolling'); tile.classList.add('revealed'); };
       const flatRoll = () => { // the flat die: its number changes more and more slowly before it lands
         const startedAt = Date.now();
         const tick = () => {
@@ -1367,7 +1368,7 @@ function showFirstRoll(msg) {
       die.ready.then(ok => {
         if (!overlay.isConnected) return;
         if (ok) die.roll(result, stopAfter).then(land);
-        else { tile.querySelector('.first-roll-die').classList.remove('die3d'); flatRoll(); } // 3D did not start here: use the flat die
+        else { tile.querySelector('.first-roll-die').classList.remove('die3d'); const total = tile.querySelector('.first-roll-total'); if (total) total.remove(); flatRoll(); } // 3D did not start here: use the flat die
       });
       return;
     }

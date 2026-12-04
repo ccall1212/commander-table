@@ -2450,3 +2450,8 @@ body.admin-spectator .tb-logo { display: inline-block; }
 html.look-beta .ct-roll-popup.beta.is-die .ct-roll-face.die3d { width: 140px; height: 140px; clip-path: none; background: none; box-shadow: none; text-shadow: none; animation: none !important; }
 html.look-beta .ct-roll-popup.beta.is-die .ct-roll-face.die3d::before { display: none; }
 html.look-beta .ct-roll-popup.beta.is-die .ct-roll-stage:has(.die3d) { height: 150px; }
+/* The rolled number is also written out big under a 3D die, so there is never any doubt which face it landed on. */
+.first-roll-total { min-height: 40px; font: 900 34px/1 var(--hub-serif, Georgia, serif); color: #f6d981; text-shadow: 0 2px 8px #000; opacity: 0; transition: opacity .25s ease; }
+.first-roll-tile.revealed .first-roll-total { opacity: 1; animation: roll-title .35s ease-out both; }
+.first-roll-die.die3d + .first-roll-total + .first-roll-die-caption { display: none; }
+html.look-beta .ct-roll-popup.beta.is-die:has(.die3d) .ct-roll-result { display: block; font: 900 34px var(--hub-serif, Georgia, serif); color: #f6d981; }

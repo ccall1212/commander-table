@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [0.117.0] - 2026-12-04
 
 ### Added
-- **Real 3D twenty-sided dice.** In the new look, the roll for first player and the 🎲 Dice pop-up (d20) now show a real 3D d20 that tumbles, slows down and lands with the rolled number facing you. Each die is in its player's color (the ten player colors; red is now clearly red, not orange), and the player's faded commander portrait stays behind it. The numbers were made smaller so two-digit numbers sit inside their triangles.
+- **Real 3D twenty-sided dice.** In the new look, the roll for first player and the 🎲 Dice pop-up (d20) now show a real 3D d20 that tumbles, slows down and lands square on with the rolled number facing you, upright, and the number is also written out big under the die. Each die is in its player's color (the ten player colors; red is now clearly red, not orange), and the player's faded commander portrait stays behind it. The numbers were made smaller so two-digit numbers sit inside their triangles.
 - If the browser cannot draw 3D, or Animations is Minimal/Off, the flat dice from before are used. Other dice (d4, d6, ...) and the coin are unchanged.
 
 ## [0.116.0] - 2026-12-04

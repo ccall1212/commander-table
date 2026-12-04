@@ -38,6 +38,8 @@ const ARGS = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--en
     await page.waitForFunction(() => document.querySelectorAll('.first-roll-tile.revealed').length === 2, null, { timeout: 15000 });
     assert.equal(await page.locator('.first-roll-die.die3d canvas').count(), 2, 'the dice stay on screen after landing');
     assert.equal(await page.locator('.first-roll-die.die3d .first-roll-number').first().isVisible(), false, 'the flat number is hidden behind the 3D die');
+    assert.deepEqual(await page.locator('.first-roll-total').allInnerTexts(), ['17', '6'], 'the rolled number is also written out under each die');
+    assert.equal(await page.locator('.first-roll-total').first().isVisible(), true);
     const box = await page.locator('.first-roll-die.die3d').first().boundingBox();
     assert.ok(box.width >= 100 && Math.abs(box.width - box.height) < 2, 'the die area is big and square: ' + JSON.stringify(box));
     // pixels were drawn: the canvas is not blank
@@ -57,6 +59,7 @@ const ARGS = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--en
     await page.locator('#rollPopup .ct-roll-face.die3d canvas').waitFor();
     await page.locator('#rollPopup.revealed').waitFor();
     assert.equal(await page.locator('#rollPopup .ct-roll-result').innerText(), '13');
+    assert.equal(await page.locator('#rollPopup .ct-roll-result').isVisible(), true, 'the number is written out under the 3D die');
     assert.equal(await page.locator('#rollPopup .ct-roll-face.die3d canvas').count(), 1, 'the 3D die is still there after the reveal');
     await page.waitForTimeout(500);
     if (process.env.CT_SHOTS) await page.screenshot({ path: process.env.CT_SHOTS + '/dice3d-popup.png', clip: { x: 500, y: 150, width: 360, height: 260 } });

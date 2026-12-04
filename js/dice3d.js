@@ -81,8 +81,8 @@
     const up = face.up, out = face.normal, right = cross(up, out);
     return new Float32Array([right[0], up[0], out[0], 0, right[1], up[1], out[1], 0, right[2], up[2], out[2], 0, 0, 0, 0, 1]);
   }
-  // A small lean so the neighbouring faces show and the die looks solid rather than flat.
-  const LEAN = mul(turn([1, 0, 0], -0.3), turn([0, 1, 0], 0.24));
+  // While tumbling the die leans a little so it looks solid; as it slows down the lean fades to nothing, so it lands square on, number upright.
+  const leanFor = amount => mul(turn([1, 0, 0], -0.3 * amount), turn([0, 1, 0], 0.24 * amount));
 
   const VERTEX = `attribute vec3 pos; attribute vec3 nor; attribute vec2 uv; uniform mat4 model; uniform mat4 proj; varying vec3 vn; varying vec2 vuv;
     void main() { vn = mat3(model) * nor; vuv = uv; gl_Position = proj * model * vec4(pos, 1.0); }`;
@@ -106,7 +106,7 @@
     canvas.setAttribute('aria-hidden', 'true');
     container.appendChild(canvas);
     let gl = null, data = null, program = null, textures = {}, colorId = options.color || 'gold';
-    let orientation = mul(LEAN, identity()), destroyed = false, frame = 0, spinning = null, landTimer = 0;
+    let orientation = leanFor(1), destroyed = false, frame = 0, spinning = null, landTimer = 0;
     const uniforms = {};
 
     function fail() { destroyed = true; canvas.remove(); return false; }
@@ -187,14 +187,14 @@
       },
       // The die resting with `value` facing the player.
       show(value) {
-        ready.then(ok => { if (!ok) return; stopSpin(); orientation = mul(LEAN, faceToFront(faceFor(value))); draw(); });
+        ready.then(ok => { if (!ok) return; stopSpin(); orientation = faceToFront(faceFor(value)); draw(); });
       },
       // Tumbles for `ms`, slowing down smoothly, and comes to rest with `value` facing the player. Resolves once it has landed.
       roll(value, ms) {
         return ready.then(ok => new Promise(resolve => {
           if (!ok) return resolve(false);
           stopSpin();
-          const rest = mul(LEAN, faceToFront(faceFor(value)));
+          const rest = faceToFront(faceFor(value));
           const axisA = randomAxis(), axisB = randomAxis(), turnsA = 3 + Math.random() * 2, turnsB = 1 + Math.random() * 1.5;
           const started = performance.now();
           const land = () => { stopSpin(); orientation = rest; draw(); resolve(true); };
@@ -203,7 +203,7 @@
             if (destroyed || !spinning) return;
             const p = Math.min(1, (now - started) / ms), left = 1 - p;
             // The leftover turn shrinks to nothing at the end, and its speed does too, so the die eases to a stop on the right face.
-            orientation = mul(LEAN, mul(turn(axisA, turnsA * 2 * Math.PI * left * left), mul(turn(axisB, turnsB * 2 * Math.PI * left * left * left), faceToFront(faceFor(value)))));
+            orientation = mul(leanFor(left), mul(turn(axisA, turnsA * 2 * Math.PI * left * left), mul(turn(axisB, turnsB * 2 * Math.PI * left * left * left), faceToFront(faceFor(value)))));
             draw();
             if (p >= 1) land(); else frame = requestAnimationFrame(step);
           };
