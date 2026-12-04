@@ -1,5 +1,6 @@
 /* Real Chromium read-only spectator check with a simulated relay snapshot. */
 const { chromium } = require('playwright');
+require('./legacy-look.cjs'); // these tests run in the Legacy view unless they choose a look themselves
 const assert = require('node:assert/strict');
 const snapshot = {
   table: { room: 'ABCDE', seats: ['p1', 'p2'], order: ['p1', 'p2'], active: 'p2', started: true,

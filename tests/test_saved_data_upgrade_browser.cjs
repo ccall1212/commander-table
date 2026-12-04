@@ -13,6 +13,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+require('./legacy-look.cjs'); // these tests run in the Legacy view unless they choose a look themselves
 
 const ROOT = path.resolve(__dirname, '..');
 const PAGE = 'file://' + path.join(ROOT, 'index.html');

@@ -2,6 +2,7 @@
    in Miniflare at 127.0.0.1:8110; needs external Playwright + Chromium.
    Chris uses the ZIP click list instead. No production services are used. */
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
+require('./legacy-look.cjs'); // these tests run in the Legacy view unless they choose a look themselves
 const land={id:'chat-island',name:'Island',type:'Basic Land — Island',ci:['U'],tokens:[]};const cmd={id:'chat-cmd',name:'Chat test commander',type:'Legendary Creature',ci:['U'],tokens:[]};const deck={id:'chat-deck',name:'Chat test deck',commanders:[cmd],cards:[{def:land,qty:99}],tokens:[],createdAt:'2026-10-21',source:''};
 (async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});try{
 const errors=[];async function player(name){const ctx=await browser.newContext({viewport:{width:1920,height:1080}});const p=await ctx.newPage();p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(({deck,name})=>{if(!localStorage.getItem('ct.chatTest')){localStorage.setItem('ct.decks.v1',JSON.stringify([deck]));localStorage.setItem('ct.name',JSON.stringify(name));localStorage.setItem('ct.chatTest','1');}},{deck,name});await p.goto('http://127.0.0.1:8107/index.html?relay=http%3A%2F%2F127.0.0.1%3A8110&net=relay');return p;}

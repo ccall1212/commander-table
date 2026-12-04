@@ -1,6 +1,7 @@
 /* Focused Deck Builder integration check against the local HTTP copy at :8108.
    Run a local server first; this uses real Chromium through Playwright. */
 const { chromium } = require('playwright');
+require('./legacy-look.cjs'); // these tests run in the Legacy view unless they choose a look themselves
 const assert = require('node:assert/strict');
 const commander = (id, name, ci) => ({ id, name, type: 'Legendary Creature', ci, tokens: [] });
 const card = (id, name, type, ci, oracle = '') => ({ id, name, type, ci, oracle, tokens: [] });
