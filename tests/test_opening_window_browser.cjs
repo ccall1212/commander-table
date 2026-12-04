@@ -126,8 +126,17 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     assert.equal(await versus.count(), 1, 'the intro stays up for more than three seconds when nobody skips it');
     assert.equal(await dad.evaluate(() => typeof CT.playVersusSound + typeof CTPrefs.get().introSound), 'undefinedundefined', 'the versus intro has no sound');
     await dad.keyboard.press('Space'); // skips the intro; must not also pass the turn
-    await dad.locator('.first-roll-panel').waitFor();
-    assert.equal(await dad.locator('.versus-overlay').count(), 0, 'a key press moves on to the roll');
+    // The portraits slide together into the dice tiles (same screen), and the dice only start rolling once they have arrived
+    await dad.locator('.versus-overlay.merging').waitFor();
+    assert.equal(await dad.locator('#firstRollOverlay').count(), 1, 'only the roll has the roll id while the portraits are moving');
+    assert.equal(await dad.locator('.first-roll-tile.rolling').count(), 0, 'the dice wait for the portraits to arrive');
+    if (process.env.CT_SHOTS) { await dad.waitForTimeout(250); await dad.screenshot({ path: process.env.CT_SHOTS + '/merge-1.png' }); await dad.waitForTimeout(250); await dad.screenshot({ path: process.env.CT_SHOTS + '/merge-2.png' }); await dad.waitForTimeout(200); } else await dad.waitForTimeout(700);
+    const moved = await dad.evaluate(() => { const v = [...document.querySelectorAll('.versus-overlay .versus-tile')].map(t => t.getBoundingClientRect()), r = [...document.querySelectorAll('.first-roll-tile')].map(t => t.getBoundingClientRect()); return { v, r }; });
+    const near = (x, y, tol) => Math.abs(x - y) <= tol;
+    assert.ok(moved.v.every((v, i) => near(v.left + v.width / 2, moved.r[i].left + moved.r[i].width / 2, 40) && near(v.width, moved.r[i].width, 40)), 'each portrait has almost reached its dice tile: ' + JSON.stringify(moved));
+    await dad.locator('.versus-overlay').waitFor({ state: 'detached', timeout: 5000 });
+    await dad.locator('.first-roll-tile.rolling, .first-roll-tile.revealed').first().waitFor();
+    assert.equal(await dad.locator('.first-roll-panel').count(), 1, 'one roll panel after the move');
     await dad.waitForTimeout(600);
     assert.equal(await dad.evaluate(() => CT.S.table.turnSeq), 1, 'skipping with Space did not pass the turn');
 

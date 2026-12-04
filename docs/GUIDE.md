@@ -121,7 +121,7 @@ In the new look, your opening hand is shown large in the middle of the screen un
 - **Keep / Mulligan:** the same rules as the small bar, including choosing cards for the bottom.
 - **Look at the table** puts the window away; **Open hand window** in the small Opening hand bar brings it back.
 
-When the host starts the game, a **versus** screen shows every player's name, color and commander artwork for about four seconds. Then each player's twenty-sided die rolls for who goes first; the result stays up long enough to read every number. Click or press any key to skip the versus screen. It is not shown when **Animations** is Off.
+When the host starts the game, a **versus** screen shows every player's name, color and commander artwork for about four seconds. Then the portraits slide together and settle into the dice tiles, and each player's twenty-sided die rolls for who goes first on that same screen; the result stays up long enough to read every number. Click or press any key to skip the versus screen. It is not shown when **Animations** is Off.
 
 **Dice, coin and random player** (🎲 Dice in the top bar): the result pops up for everyone. In the new look the dice are drawn in the shape of the real thing in the roller's color, and the coin is gold with a crown (heads) or a star (tails). **Pick a random player** shows a tile for every player with their commander artwork; a highlight runs along them and lands on the chosen player.
 

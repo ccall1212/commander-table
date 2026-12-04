@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.116.0] - 2026-12-04
+
+### Changed
+- **The versus screen now flows into the dice roll.** After the players' portraits are shown, they slide together and grow into the dice tiles, and the dice start rolling right there, instead of one screen being replaced by another. Skipping with a click or key still works. With Animations on Minimal or Off the old quick switch is used.
+
 ## [0.115.0] - 2026-12-04
 
 ### Changed
@@ -859,7 +864,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.115.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.116.0...HEAD
+[0.116.0]: https://github.com/ccall1212/commander-table/compare/v0.115.0...v0.116.0
 [0.115.0]: https://github.com/ccall1212/commander-table/compare/v0.114.1...v0.115.0
 [0.114.1]: https://github.com/ccall1212/commander-table/compare/v0.114.0...v0.114.1
 [0.114.0]: https://github.com/ccall1212/commander-table/compare/v0.113.2...v0.114.0

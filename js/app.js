@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.115.0';
+const APP_VERSION = '0.116.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1245,7 +1245,7 @@ function showVersusIntro(results, then) {
     if (e && e.type === 'keydown') { e.stopPropagation(); e.preventDefault(); } // the key only skips the intro; it must not also pass the turn
     if (done) return; done = true;
     document.removeEventListener('keydown', go, true);
-    if (overlay.isConnected) then(); // the roll replaces this overlay
+    if (overlay.isConnected) then(overlay); // the roll takes over from this overlay (the portraits slide into the dice tiles)
   };
   overlay.addEventListener('click', go);
   document.addEventListener('keydown', go, true);
@@ -1272,8 +1272,10 @@ function showFirstRoll(msg) {
   }));
   if (!results.length) return;
   // Beta look: a short "versus" screen first, then the roll (see showVersusIntro).
-  if (!msg.afterVersus && versusIntroWanted(results)) { showVersusIntro(results, () => showFirstRoll({ ...msg, afterVersus: true })); return; }
+  if (!msg.afterVersus && versusIntroWanted(results)) { showVersusIntro(results, from => showFirstRoll({ ...msg, afterVersus: true, mergeFrom: from })); return; }
 
+  const mergeFrom = msg.mergeFrom && msg.mergeFrom.isConnected ? msg.mergeFrom : null; // the versus screen whose portraits slide into the dice tiles (none if it is already gone)
+  if (mergeFrom) mergeFrom.id = 'firstRollVersus'; // only the roll keeps the roll's id
   const previous = $('#firstRollOverlay');
   if (previous) {
     (previous._ctRollIntervals || []).forEach(clearInterval);
@@ -1317,6 +1319,7 @@ function showFirstRoll(msg) {
   const tiles = [...overlay.querySelectorAll('.first-roll-tile')];
   const reduceMotion = motionReduced();
   let lastRevealAt = 0;
+  const run = () => {
 
   tiles.forEach((tile, index) => {
     const result = clamp(num(tile.dataset.roll, 1), 1, 20);
@@ -1384,6 +1387,33 @@ function showFirstRoll(msg) {
     overlay._ctRollTimeouts.push(remove);
   }, (reduceMotion ? 0 : lastRevealAt) + (beta ? 7200 : 3000));
   overlay._ctRollTimeouts.push(dismiss);
+  };
+  if (mergeFrom && mergeFrom.isConnected && !reduceMotion) mergeVersusIntoRoll(mergeFrom, overlay, run); else { if (mergeFrom) mergeFrom.remove(); run(); }
+}
+// The "versus" portraits slide together and shrink into the dice tiles, then the dice roll on the same spot.
+function mergeVersusIntoRoll(old, overlay, start) {
+  old.classList.add('merging');
+  const from = [...old.querySelectorAll('.versus-tile')], to = [...overlay.querySelectorAll('.first-roll-tile')];
+  overlay.style.opacity = '0'; overlay.style.transition = 'none';
+  const MS = 900;
+  const starts = from.map(t => t.getBoundingClientRect()); // measured first: pinning one portrait would move the others
+  const anims = from.map((tile, i) => {
+    const a = starts[i], b = to[i] && to[i].getBoundingClientRect();
+    if (!b || !a.width || !a.height) return null;
+    // Pin the portrait where it is, then grow/shrink it to the dice tile's size and place. (Size, not a stretch, so the artwork keeps its proportions.)
+    Object.assign(tile.style, { animation: 'none', opacity: '1', position: 'fixed', margin: '0', maxWidth: 'none', flex: 'none', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+    return tile.animate([
+      { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' },
+      { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' }
+    ], { duration: MS, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' });
+  });
+  const finish = () => {
+    if (!overlay.isConnected) { old.remove(); return; } // something newer replaced the roll while the portraits were moving
+    overlay.style.transition = ''; overlay.style.opacity = '';
+    setTimeout(() => old.remove(), 300);
+    start();
+  };
+  setTimeout(finish, anims.some(Boolean) ? MS + 40 : 0); // not tied to the roll's own timers: a newer roll must still clear this screen away
 }
 
 function onBroadcast(msg) {
