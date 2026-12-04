@@ -2217,8 +2217,17 @@ function canEnterBattlefield() { return !!(S.table && S.table.started); }
 // switched on, unless it is face down or already has markers.
 function autoMarkPrintedAbilities(card) {
   if (typeof CTKeywords === 'undefined' || card.fd || (card.st && card.st.length)) return;
-  const d = defOf(card), ids = d ? CTKeywords.fromOracle(d.oracle, d.type) : [];
+  const d = defOf(card), back = !!(d && card.fl && d.backName), ids = d ? CTKeywords.fromOracle(d.oracle, back ? d.backType : d.type, back) : [];
   if (ids.length) card.st = cleanMarks(ids);
+}
+// Flipping a double-faced card: the abilities printed on the face that was showing are switched off and those printed on the new face are switched on
+// (Dion's front has none of its own; his Saga side prints Flying). Abilities you ticked by hand that the old face does not print stay.
+function swapPrintedAbilities(card) {
+  const d = defOf(card);
+  if (typeof CTKeywords === 'undefined' || card.fd || !d || !d.backName) return;
+  const printed = back => CTKeywords.fromOracle(d.oracle, back ? d.backType : d.type, back);
+  const now = printed(!!card.fl), was = printed(!card.fl);
+  card.st = cleanMarks((card.st || []).filter(id => !was.includes(id)).concat(now));
 }
 // A Saga enters with its first lore counter. Lore counters are ordinary counters, so effects that
 // move counters around (Tidus, Yuna's Guardian) work, and the chapter dots on the card simply follow them.
@@ -3131,7 +3140,7 @@ function tapMany(iids, to) {
 function flipMany(iids) {
   const cards = iids.map(findCard).filter(f => { const d = f && defOf(f.card); return f && d && (d.imgBack || d.backName); });
   if (!cards.length) return;
-  act(() => { cards.forEach(f => { f.card.fl = !f.card.fl; if (f.zone === 'battlefield' && f.card.fl) autoFirstLoreCounter(f.card); }); return cards.length === 1 ? ['transformed {0}', [defOf(cards[0].card)]] : [`transformed ${cards.length} cards`]; });
+  act(() => { cards.forEach(f => { f.card.fl = !f.card.fl; if (f.zone === 'battlefield') { swapPrintedAbilities(f.card); if (f.card.fl) autoFirstLoreCounter(f.card); } }); return cards.length === 1 ? ['transformed {0}', [defOf(cards[0].card)]] : [`transformed ${cards.length} cards`]; });
 }
 function faceDownMany(iids, down) {
   const cards = iids.map(findCard).filter(Boolean);
@@ -3147,7 +3156,7 @@ function toggleTap(iid) { const f = findCard(iid); if (f && f.zone === 'battlefi
 function flip(iid) {
   const f = findCard(iid); const d = f && defOf(f.card);
   if (!f || !d || (!d.imgBack && !d.backName)) return;
-  act(() => { f.card.fl = !f.card.fl; if (f.zone === 'battlefield' && f.card.fl) autoFirstLoreCounter(f.card); return ['transformed {0}', [d]]; });
+  act(() => { f.card.fl = !f.card.fl; if (f.zone === 'battlefield') { swapPrintedAbilities(f.card); if (f.card.fl) autoFirstLoreCounter(f.card); } return ['transformed {0}', [d]]; });
 }
 function toggleFaceDown(iid) {
   const f = findCard(iid); if (!f) return;

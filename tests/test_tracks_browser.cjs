@@ -137,12 +137,18 @@ const mkDeck = who => ({
     assert.equal(await dad.evaluate(() => CT.S.me.zones.battlefield.find(x => x.id === 'dion').c.Lore), 1, 'flipping to the Saga side gives the first lore counter');
     assert.deepEqual(await dad.evaluate(() => CT.S.me.zones.battlefield.find(x => x.id === 'bear').ts), ['flying'], 'chapter I gave my other creature flying until end of turn');
     assert.deepEqual(await dad.evaluate(() => CT.S.me.zones.battlefield.find(x => x.id === 'dion').ts || []), [], 'but not Dion himself ("each other creature")');
+    assert.ok((await dad.evaluate(() => CT.S.me.zones.battlefield.find(x => x.id === 'dion').st)).includes('flying'), 'Bahamut prints Flying at the bottom of the card, so it is switched on when Dion is flipped');
     await dad.evaluate(() => { const c = CT.S.me.zones.battlefield.find(x => x.id === 'bear'); CT.act(() => { c.ts = []; }); });
     await dot(dad, 'dion', 2).click(); await wait(dad, 'dion', 'o o* -');
     assert.deepEqual(await dad.evaluate(() => CT.S.me.zones.battlefield.find(x => x.id === 'bear').ts), ['flying'], 'chapter II gives flying again');
     await dad.evaluate(() => { const c = CT.S.me.zones.battlefield.find(x => x.id === 'bear'); CT.act(() => { c.ts = []; }); });
     await dot(dad, 'dion', 3).click(); await wait(dad, 'dion', 'o o o*');
     assert.deepEqual(await dad.evaluate(() => CT.S.me.zones.battlefield.find(x => x.id === 'bear').ts), [], 'chapter III gives nothing');
+    await dad.locator('.card[data-iid="' + dadPid + '_tdion"]').click();
+    await dad.keyboard.press('f');
+    await dad.waitForFunction(() => { const c = CT.S.me.zones.battlefield.find(x => x.id === 'dion'); return !c.fl && !(c.st || []).includes('flying'); });
+    await dad.waitForFunction(pid => !document.querySelector('.card[data-iid="' + pid + '_tdion"] [data-a="trkstep"]') && !document.querySelector('.card[data-iid="' + pid + '_tdion"] .ctrack'), dadPid);
+    assert.equal(await dot(dad, 'dion', 1).count(), 0, 'flipped back: no chapter dots, and Bahamut\'s Flying is switched off again');
     assert.deepEqual(errors, [], 'no page errors');
     console.log('PASS step trackers: a Saga enters with a lore counter, dots follow lore counters and clicks for both players, only the owner can move them, reminders show only the current chapter, Class levels, Room doors, menu steps, lore counter added at my next turn');
   } finally {

@@ -35,4 +35,9 @@ assert.equal(get('I — Draw a card.\nII — Gain 2 life.\nFlying\nHaste', 'Ench
 assert.equal(get('I — Create a token.\nII — Draw a card.', 'Enchantment — Saga'), '', 'an ordinary Saga has none');
 // Double-faced: only the front face counts.
 assert.equal(get('Flying\n—\nVigilance', 'Creature'), 'flying');
+// ... unless the back face is asked for (Dion's Saga side prints Flying at the bottom).
+const dionText = "Knights you control have flying.\n—\n(As this Saga enters and after your draw step, add a lore counter.)\nI, II — Wings of Light — Put a +1/+1 counter on each other creature you control.\nIII — Gigaflare — Destroy target permanent.\nFlying";
+assert.equal(K.fromOracle(dionText, 'Legendary Creature — Human Knight').join(','), '', 'the front prints no keyword');
+assert.equal(K.fromOracle(dionText, 'Legendary Enchantment Creature — Saga Dragon', true).join(','), 'flying', 'the Saga side prints Flying at the end');
+assert.equal(K.fromOracle('Flying', 'Creature', true).join(','), '', 'a card with no back face gives nothing for the back');
 console.log('PASS keywords: printed keywords at the start (or at the end of the card) are read; skipped keywords, "from" variants and later lines are not');

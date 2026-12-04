@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - **Cards with a Saga on their back now work as Sagas when flipped.** Flipping Dion, Bahamut's Dominant to Bahamut, Warden of Light (and every other double-faced card with a Saga side) gives it its first lore counter, the chapter dots, and the current chapter in Reminders, for you and for the other players.
 - **Chapters that give creatures an ability until end of turn are done for you.** Bahamut's chapters I and II give each of your other creatures flying until end of turn (as a temporary marker); the same happens when you move the chapter by hand or a lore counter is added at your turn. The chapter's +1/+1 counters are still added by hand.
+- **Bahamut's own Flying turns on when you flip Dion**, and turns off again when you flip back. In general, the abilities printed on a double-faced card's face are switched on or off as you flip it.
 
 ## [0.118.0] - 2026-12-04
 

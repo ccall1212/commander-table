@@ -23,8 +23,9 @@
     return found;
   }
   // Abilities printed at the start of the front face; for a Saga, the trailing keyword lines instead.
-  function fromOracle(oracle, type) {
-    const front = String(oracle || '').split(/\n—\n/)[0];
+  // `back` = read the back face of a double-faced card instead (Bahamut, Warden of Light, the Saga side of Dion, prints Flying at the bottom).
+  function fromOracle(oracle, type, back) {
+    const front = String(oracle || '').split(/\n—\n/)[back ? 1 : 0] || '';
     let lines = front.split('\n').map(l => l.trim()).filter(Boolean);
     if (/\bSaga\b/.test(String(type || ''))) lines = lines.reverse(); // Summon: … Sagas list their abilities after the chapters
     const groups = [];
