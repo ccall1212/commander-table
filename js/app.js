@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.117.0';
+const APP_VERSION = '0.117.1';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1998,7 +1998,7 @@ function ensureRemPanel() {
 }
 function renderReminders() {
   const game = $('#game');
-  const show = !!(S.me && game && !game.classList.contains('hidden') && S.role !== 'spectator');
+  const show = !!(S.me && game && !game.classList.contains('hidden') && S.role !== 'spectator' && !openHandWanted()); // not on top of the opening-hand window
   if (!show) { if (remUI.built) { $('#remTab').hidden = true; $('#remPanel').hidden = true; } return; }
   ensureRemPanel();
   const tab = $('#remTab'), panel = $('#remPanel'); if (!tab || !panel) return;
@@ -5801,7 +5801,6 @@ function renderMine(idx) {
 // "Look at the table" hides the window (the small Opening hand bar stays) until you reopen it. Nothing here is sent to other
 // players beyond what the normal Keep / Mulligan already tell them.
 let openHandMin = false, openHandSig = '', openHandDrag = null;
-const handCheckOn = () => !!LS.get('ct.handCheck', false);
 function openHandWanted() {
   return !!(window.CTPrefs && CTPrefs.get().beta && S.me && !S.me.kept && S.role !== 'spectator' && !viewedOpp() && !openHandMin);
 }
@@ -5831,7 +5830,7 @@ function renderOpenHand(info) {
   let box = $('#openHand');
   if (!openHandWanted() || !info) { if (box) { box.remove(); hidePreview(); } openHandSig = ''; return false; }
   if (openHandDrag) return true; // never redraw under a card that is being dragged
-  const m = S.me, hand = m.zones.hand, check = handCheckOn();
+  const m = S.me, hand = m.zones.hand, check = true; // the hand check is always shown
   const pending = openingPending(S.table), seats = S.table ? S.table.seats.filter(p => !S.table.out[p]) : [];
   // Each part of the window is redrawn only when its own content changes. The cards are only dealt in again (with the little deal
   // animation) when the hand really is a different set of cards: a mulligan or a new game. Another player joining or keeping their
@@ -5862,11 +5861,10 @@ function renderOpenHand(info) {
     cards.innerHTML = hand.map(cardHTML).join('');
   }
   if (prev.rest !== rest) {
-    const hc = check ? handCheck(hand, m.defs) : null;
+    const hc = handCheck(hand, m.defs);
     const others = seats.length > 1 ? `<span class="oh-roster">${seats.length - pending.length} of ${seats.length} players ready</span>` : '';
     box.querySelector('.oh-rest').innerHTML = `<div class="oh-check ${hc ? 'on tone-' + hc.tone : ''}">
-      <button type="button" data-a="ohcheck" aria-pressed="${check}">${check ? 'Hide hand check' : '💡 Hand check'}</button>
-      ${hc ? `<div class="oh-check-text"><b>${esc(hc.verdict)}</b><span>${esc(hc.facts.join(' · '))}</span><small>A hint only. It is your call.</small></div>` : '<span class="muted small">Not sure? Ask for a hint about this hand.</span>'}
+      <div class="oh-check-text"><b>${esc(hc.verdict)}</b><span>${esc(hc.facts.join(' · '))}</span><small>A hint only. It is your call.</small></div>
     </div>
     <div class="oh-actions">
       <button data-a="mull"${info.canMull ? '' : ' disabled'}>Mulligan (${m.mull}/${info.limit})</button>
@@ -7139,7 +7137,6 @@ function onButton(a, btn, e) {
     case 'peekout': toggleFocus(btn.dataset.pid); break;
     case 'ohmin': openHandMin = true; render(); break;
     case 'ohopen': openHandMin = false; render(); break;
-    case 'ohcheck': LS.set('ct.handCheck', !handCheckOn()); render(); break;
     case 'start': toHost({ t: 'op', op: { k: 'start' } }); break;
     case 'pass': passTurn(); break;
     case 'passmenu': UI.menu(r.left, r.bottom + 4, [{ label: 'Take an extra turn', onClick: () => passTurn({ extra: true }) }]); break;

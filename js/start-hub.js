@@ -109,21 +109,6 @@
       .finally(() => { if (timer) clearTimeout(timer); });
   }
 
-  // ----- One-time notice for people who were here before the new look became the default -----
-  // Shown once, only to a returning player who never chose a look themselves. Brand-new visitors never see it (they have nothing to compare with).
-  function lookNotice() {
-    if (!window.UI || !UI.toast || !window.CTPrefs) return;
-    let skip = true;
-    try {
-      const ls = window.localStorage, returning = !!(ls.getItem('ct.name') || ls.getItem('ct.decks.v1')), chose = ls.getItem('ct.betaLook') !== null;
-      skip = ls.getItem('ct.lookNotice') === '1' || chose || !returning;
-      ls.setItem('ct.lookNotice', '1'); // only ever once, whether or not it was shown
-    } catch (_) { /* storage blocked: no notice */ }
-    if (skip) return;
-    setTimeout(() => UI.toast('Commander Table has a new look. Prefer the original? You can switch back any time in Preferences, under Legacy view.',
-      { ms: 15000, action: { label: 'Use Legacy view', onClick: () => CTPrefs.set('beta', false) } }), 800);
-  }
-
   function refresh() { arrange(); refreshArt(); if (isBeta()) addEmbers(); }
   if (window.CTPrefs) CTPrefs.onChange(refresh);
   let saved = 'play';
@@ -132,6 +117,5 @@
   footer();
   refresh();
   loadTagline();
-  lookNotice();
   window.CTStartHub = { refreshArt, show };
 })();

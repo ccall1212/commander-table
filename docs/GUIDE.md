@@ -22,7 +22,7 @@ A downloaded copy also works: extract the ZIP and double-click **index.html**. O
 
 ## Reminders panel (triggers)
 
-During a game a small **📝 Reminders** tab sits at the top-left of your board. Click it to open a panel (drag it by its title to move it, **▾** collapses it back to the tab). It is private to you.
+During a game a small **📝 Reminders** tab sits at the top-left of your board. Click it to open a panel (drag it by its title to move it, **▾** collapses it back to the tab). It is private to you. It stays out of the way while the opening-hand window ("Keep this hand?") is open and comes back once you keep.
 
 - **My reminders:** (this heading only appears once you have added one) press **+ Add reminder** (the form stays hidden until you want it) and type something your deck wants you to remember, for example *Landfall: draw 2 cards and gain 1 life*, add an optional short tag such as *each land* or *their turn*, and press **Add**. Reminders are **saved with the deck**, so your Landfall deck shows its list every time (they are also included in backups and in the sync code). Click a reminder's text to edit it, **✕** removes it. Reminders simply stay listed, with no tick boxes.
 - **From the table** is sorted by the turn, under small headings: **Upkeep, Draw step, Main phase 1, Beginning of combat, Declare attackers and blockers, Combat damage, Main phase 2, End step**, then **When spells are cast**, **Other triggers**, **Playable from graveyard / exile** and **Always on**. All "At the beginning of combat…" lines are together and alike wording is side by side; a card with triggers at different times shows under each heading with just those lines.
@@ -117,7 +117,7 @@ In the new look, your opening hand is shown large in the middle of the screen un
 
 - **Arrange:** drag a card left or right. The order you leave is the order of your hand.
 - **Read:** point at a card to see it full size.
-- **Hand check:** click **💡 Hand check** for a short opinion on the hand and the numbers behind it (lands, cheap cards, cards that make mana). It is only a hint; the game never keeps or mulligans for you.
+- **Hand check:** the opening-hand window always shows a short opinion on the hand and the numbers behind it (lands, cheap cards, cards that make mana). It is only a hint; the game never keeps or mulligans for you.
 - **Keep / Mulligan:** the same rules as the small bar, including choosing cards for the bottom.
 - **Look at the table** puts the window away; **Open hand window** in the small Opening hand bar brings it back.
 

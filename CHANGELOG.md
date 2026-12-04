@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.117.1] - 2026-12-04
+
+### Changed
+- **The Hand check is always shown** in the opening-hand window, with no button to hide it.
+- **The one-time "new look, switch to Legacy view?" notice is gone.** The Legacy view is still in Preferences.
+
+### Fixed
+- **The Reminders panel no longer sits on top of the "Keep this hand?" window** after starting a new game. It comes back once you keep your hand.
+
 ## [0.117.0] - 2026-12-04
 
 ### Added
@@ -875,7 +884,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.117.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.117.1...HEAD
+[0.117.1]: https://github.com/ccall1212/commander-table/compare/v0.117.0...v0.117.1
 [0.117.0]: https://github.com/ccall1212/commander-table/compare/v0.116.0...v0.117.0
 [0.116.0]: https://github.com/ccall1212/commander-table/compare/v0.115.1...v0.116.0
 [0.115.1]: https://github.com/ccall1212/commander-table/compare/v0.115.0...v0.115.1

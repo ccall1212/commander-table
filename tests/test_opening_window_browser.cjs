@@ -1,7 +1,7 @@
 /* Real-browser check of the Beta opening-hand window and versus intro (two real players and a local relay).
  * Needs the page on 8107 and the relay on 8112. Dad uses the Beta look; Son uses the normal look.
  *  - Dad sees the opening-hand window (7 large cards) instead of the small bar; Son sees only the small bar as before.
- *  - Hand check is off until asked for, shows facts and an opinion, and is remembered.
+ *  - Hand check is always shown (facts and an opinion); the reminders panel stays away while the window is open.
  *  - Dragging a card to the far right moves it to the end of the hand (the real hand order changes).
  *  - Look at the table puts the window away (small bar with "Open hand window"); it can be reopened.
  *  - Mulligan deals a new hand in the window; Keep closes it.
@@ -57,15 +57,16 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     assert.equal(await dad.locator('#openHand .oh-card[data-mark="same"]').count(), 7, 'another player joining does not redraw or re-deal my hand; only the players-ready line changes');
     await dad.waitForFunction(() => /1 of 2|0 of 2/.test(((document.querySelector('#openHand .oh-roster')) || {}).textContent || ''));
 
-    // Hand check: off until asked, then facts + opinion, remembered
-    assert.equal(await win.locator('.oh-check-text').count(), 0, 'no hint until asked');
-    await win.locator('[data-a="ohcheck"]').click();
+    // Hand check: always shown, facts + opinion; no switch to hide it
+    assert.equal(await win.locator('[data-a="ohcheck"]').count(), 0, 'no button to hide the hand check');
     await win.locator('.oh-check-text').waitFor();
     const lands = await dad.evaluate(() => CT.S.me.zones.hand.filter(c => /Land/.test(CT.S.me.defs[c.id].type)).length);
     const hint = (await win.locator('.oh-check-text').innerText()).replace(/\s+/g, ' ');
     assert.match(hint, new RegExp(`\\b${lands} lands?\\b`), 'the hint counts the lands in the hand: ' + hint);
     assert.match(hint, /A hint only/);
-    assert.equal(await dad.evaluate(() => localStorage.getItem('ct.handCheck')), 'true', 'the Hand check choice is remembered');
+    // The trigger reminders panel is not drawn on top of the opening-hand window
+    assert.equal(await dad.locator('#remPanel').isVisible(), false, 'no reminders panel over the opening hand');
+    assert.equal(await dad.locator('#remTab').isVisible(), false, 'no reminders tab over the opening hand');
     const verdicts = await dad.evaluate(() => {
       const defs = { l: { type: 'Basic Land — Forest', cmc: 0 }, s: { type: 'Creature', cmc: 2 }, b: { type: 'Creature', cmc: 6 }, r: { type: 'Artifact', cmc: 2, oracle: '{T}: Add {C}{C}.' } };
       const hand = ids => ids.split('').map(id => ({ id }));
