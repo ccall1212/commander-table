@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.120.0] - 2026-12-09
+
+### Added
+- **You can now pick a different deck without leaving the game.** Before a game starts, **☰ → Game & room → Change my deck…** lists your saved decks; choosing one shuffles it and deals a new opening hand right away. On the **Victory** screen every player (not just the host) has a **Choose my deck** button; the deck you pick is used when the host starts the next game.
+
 ## [0.119.0] - 2026-12-04
 
 ### Added
@@ -896,7 +901,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.119.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.120.0...HEAD
+[0.120.0]: https://github.com/ccall1212/commander-table/compare/v0.119.0...v0.120.0
 [0.119.0]: https://github.com/ccall1212/commander-table/compare/v0.118.0...v0.119.0
 [0.118.0]: https://github.com/ccall1212/commander-table/compare/v0.117.1...v0.118.0
 [0.117.1]: https://github.com/ccall1212/commander-table/compare/v0.117.0...v0.117.1
