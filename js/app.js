@@ -2212,7 +2212,11 @@ function showDeckPicker() {
   const decks = Deck.list();
   if (!decks.length) { UI.toast('You have no saved decks. Leave the game to import one on the start screen.', { kind: 'warn' }); return; }
   const dealNow = !S.table.started;
-  const rows = decks.map(d => `<button type="button" class="deckpick-row${d.id === S.deckId ? ' on' : ''}" data-deck="${esc(d.id)}"><b>${esc(d.name)}</b><span class="muted small">${esc(d.commanderNames.join(' & '))} · ${d.count} cards${d.id === S.deckId ? ' · current deck' : ''}</span></button>`).join('');
+  const rows = decks.map(d => {
+    const arts = (d.commanderImgs || []).map(artCropOf).filter(Boolean).slice(0, 2);
+    const art = arts.length ? arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>';
+    return `<button type="button" class="deckpick-row${d.id === S.deckId ? ' on' : ''}" data-deck="${esc(d.id)}"><span class="dpart" aria-hidden="true">${art}</span><span class="dptext"><b>${esc(d.name)}</b><span class="small">${esc(deckSubtitle(d))}${d.id === S.deckId ? ' · current deck' : ''}</span>${deckPipsHTML(d)}</span></button>`;
+  }).join('');
   S.deckPickerOpen = true;
   const dlg = UI.modal({ title: 'Choose my deck', className: 'w-deckpick', onClose: () => { S.deckPickerOpen = false; }, html: `<p class="muted small">${dealNow ? 'Your new deck is shuffled and you get a new opening hand right away.' : 'Your new deck is used when the host starts the next game.'}</p><div class="deckpick-list">${rows}</div>` });
   dlg.el.addEventListener('click', e => {

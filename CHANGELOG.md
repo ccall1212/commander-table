@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [0.120.0] - 2026-12-09
 
 ### Added
-- **You can now pick a different deck without leaving the game.** Before a game starts, **☰ → Game & room → Change my deck…** lists your saved decks; choosing one shuffles it and deals a new opening hand right away. On the **Victory** screen every player (not just the host) has a **Choose my deck** button; the deck you pick is used when the host starts the next game.
+- **You can now pick a different deck without leaving the game.** Before a game starts, **☰ → Game & room → Change my deck…** lists your saved decks, each with its commander's artwork like the start screen; choosing one shuffles it and deals a new opening hand right away. On the **Victory** screen every player (not just the host) has a **Choose my deck** button; the deck you pick is used when the host starts the next game.
 
 ## [0.119.0] - 2026-12-04
 
