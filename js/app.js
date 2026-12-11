@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.119.0';
+const APP_VERSION = '0.120.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1819,7 +1819,7 @@ function closeVictory() {
   document.documentElement.classList.remove('victory-open');
   if (o) { o.remove(); document.removeEventListener('keydown', victoryKey, true); }
 }
-function victoryKey(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeVictory(); } }
+function victoryKey(e) { if (e.key === 'Escape' && !S.deckPickerOpen) { e.preventDefault(); e.stopImmediatePropagation(); closeVictory(); } }
 function showVictory(pid) {
   if (!S.me || S.role === 'spectator') return;
   closeVictory();
@@ -1848,11 +1848,16 @@ function showVictory(pid) {
     again.addEventListener('click', async () => { if (await UI.confirm('Start a new game? Everyone reshuffles and receives a new opening hand.', { okLabel: 'New game' })) { closeVictory(); toHost({ t: 'op', op: { k: 'newgame' } }); } });
     row.appendChild(again);
   }
+  if (canChooseDeck()) {
+    const pick = document.createElement('button'); pick.type = 'button'; pick.textContent = 'Choose my deck'; pick.dataset.a = 'victory-deck';
+    pick.addEventListener('click', showDeckPicker);
+    row.appendChild(pick);
+  }
   const leave = document.createElement('button'); leave.type = 'button'; leave.textContent = 'Leave game'; leave.dataset.a = 'victory-leave';
   leave.addEventListener('click', () => { closeVictory(); leaveGame({ gameOver: true }); });
   row.appendChild(leave);
   const note = document.createElement('div'); note.className = 'victory-note';
-  note.textContent = host ? 'Leave game takes you back to the start screen, where you can pick a different deck. Esc lets you look at the table.' : 'Waiting for the host to start a new game. Esc lets you look at the table.';
+  note.textContent = host ? 'Choose my deck picks the deck you play next game. Esc lets you look at the table.' : 'Waiting for the host to start a new game. Choose my deck picks the deck you play next. Esc lets you look at the table.';
   panel.append(title, tile, who, cmdLine, sub, row, note);
   o.appendChild(panel);
   if (!reduce) {
@@ -2187,6 +2192,39 @@ function afterTable() {
     if (drew) emitDrawAnimation(drew);
   }
   recordPhaseCheckpoint();
+}
+// Choosing a different deck between games. Before the game has started the new deck is dealt straight away (a fresh shuffle and opening hand, same as a
+// new game); after a game has ended (Victory screen) it is only remembered, and used when the host starts the next game.
+function canChooseDeck() { return !!(S.me && S.role !== 'spectator' && S.table); }
+function chooseMyDeck(deckId, { dealNow }) {
+  const deck = Deck.get(deckId);
+  if (!deck) { UI.toast('That deck could not be found in this browser.', { kind: 'error' }); return false; }
+  S.deckId = deckId; selDeck = deckId; LS.set('ct.selDeck', deckId);
+  if (dealNow) {
+    S.me = newPlayer(deck, S.me.name, S.me, (S.table && S.table.openingMode) || 'london', (S.table && S.table.openingDeal) || uid());
+    S.selected.clear(); S.undo = [];
+    publish(true); saveSoon(); render();
+  } else saveSoon();
+  return true;
+}
+function showDeckPicker() {
+  if (!canChooseDeck()) return;
+  const decks = Deck.list();
+  if (!decks.length) { UI.toast('You have no saved decks. Leave the game to import one on the start screen.', { kind: 'warn' }); return; }
+  const dealNow = !S.table.started;
+  const rows = decks.map(d => {
+    const arts = (d.commanderImgs || []).map(artCropOf).filter(Boolean).slice(0, 2);
+    const art = arts.length ? arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>';
+    return `<button type="button" class="deckpick-row${d.id === S.deckId ? ' on' : ''}" data-deck="${esc(d.id)}"><span class="dpart" aria-hidden="true">${art}</span><span class="dptext"><b>${esc(d.name)}</b><span class="small">${esc(deckSubtitle(d))}${d.id === S.deckId ? ' · current deck' : ''}</span>${deckPipsHTML(d)}</span></button>`;
+  }).join('');
+  S.deckPickerOpen = true;
+  const dlg = UI.modal({ title: 'Choose my deck', className: 'w-deckpick', onClose: () => { S.deckPickerOpen = false; }, html: `<p class="muted small">${dealNow ? 'Your new deck is shuffled and you get a new opening hand right away.' : 'Your new deck is used when the host starts the next game.'}</p><div class="deckpick-list">${rows}</div>` });
+  dlg.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-deck]'); if (!b) return;
+    const id = b.dataset.deck;
+    if (id === S.deckId) { dlg.close(); return; }
+    if (chooseMyDeck(id, { dealNow })) { dlg.close(); UI.toast(dealNow ? `Switched to “${(Deck.get(id) || {}).name}” with a new opening hand.` : `“${(Deck.get(id) || {}).name}” will be used in the next game.`); }
+  });
 }
 function resetForNewGame() {
   clearResponseNotice();
@@ -4796,6 +4834,7 @@ function mainMenu(x, y) {
   if (S.role !== 'client') room.push({ label: 'Start a new game (everyone)', onClick: async () => {
     if (await UI.confirm('Start a new game? Everyone reshuffles and receives a new opening hand.', { okLabel: 'New game' })) toHost({ t: 'op', op: { k: 'newgame' } });
   } });
+  if (canChooseDeck() && !S.table.started) room.push({ label: 'Change my deck…', onClick: showDeckPicker });
   if (S.role !== 'solo') {
     room.push({ label: 'Copy invite link', onClick: copyRoom });
     room.push({ label: 'Connection details…', onClick: showConnInfo });
@@ -8748,7 +8787,7 @@ function boot() {
   if (sess) resume(sess); else showLobby();
 }
 // Expose a little for debugging from the console.
-window.CT = { S, act, render, dragState: () => drag, hostRecv, showFirstRoll, showRollPopup, roomCodeFrom, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
+window.CT = { S, act, showDeckPicker, render, dragState: () => drag, hostRecv, showFirstRoll, showRollPopup, roomCodeFrom, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
 // ---- stay on one version -----------------------------------------------------------------------
 // GitHub Pages lets browsers reuse cached files for 10 minutes. index.html links every file with ?v=<version>
 // (tools/bump-version.py), so a new page never pulls old files. If this script and the page that loaded it

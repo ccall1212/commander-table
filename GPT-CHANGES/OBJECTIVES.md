@@ -317,3 +317,5 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 133. Chris (2026-12-04): joining his own game from a second browser meant typing the code; make the Join box accept the pasted invite link (copied from the room code button) and pick the code out of it. Built in v0.118.0 (test copy).
 
 134. Chris (2026-12-04): Dion, Bahamut's Dominant, when flipped, did not work as a Saga; make every card with a Saga on its flip side work, and chapters I and II give all creatures flying until end of turn. Built in v0.119.0 (test copy): the step tracker, first lore counter and chapter reminders follow the face that is showing; "each other creature you control gains <ability> until end of turn" chapters are carried out as temporary markers. The chapter's +1/+1 counters stay manual.
+
+135. Chris (2026-12-09): let players choose a different deck when a new game starts. Built in v0.120.0 (test copy): **Change my deck…** in the Game & room menu before the game starts (dealt at once) and **Choose my deck** on the Victory screen (used at the next new game).

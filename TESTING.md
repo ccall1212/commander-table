@@ -1,15 +1,10 @@
-# Sagas on the back of a card, e.g. Dion (v0.119.0 test copy)
+# Choose a different deck (v0.120.0 test copy)
 
-To check this copy, extract the ZIP and double-click **index.html**.
+To check this copy, extract the ZIP and double-click **index.html**. You need at least two saved decks (import a second one on the start screen first).
 
 ## What to look at
-1. Start a game (alone is fine), put **Dion, Bahamut's Dominant** on the battlefield, plus one or two other creatures.
-2. Flip Dion (**F**, or the card menu). Bahamut, Warden of Light should show **chapter dots (I II III)** at the bottom with **I lit**, a **Lore counter**, and the chapter text in **Reminders**.
-3. **Bahamut himself** should show a **flying** marker (printed at the bottom of the card); flipping back to Dion removes it.
-3b. Your **other creatures** should get a **flying** marker (temporary). Dion himself should not.
-4. Click chapter **II**: flying again. Click chapter **III**: nothing. Pass the turn: the temporary flying goes away.
-5. With a second window, the other player should see the dots on the flipped Dion too.
-6. Try another card with a Saga on its back (any double-faced Saga card): dots, lore counter and Reminders should work the same.
-
-## What was checked by the assistant
-Automated: new unit checks for the face-aware tracker and an extended two-browser test (flip Dion, dots and lore counter, flying given on chapters I and II but not III and not to Dion, the other player sees the dots). The +1/+1 counters on the chapter are not added automatically. Other cards' chapters were only checked through Dion's text; their wording may differ.
+1. Host or start a game (alone is fine). While the opening-hand window is still up (before **Start**), open **the menu (☰) → Game & room → Change my deck…**.
+2. The list shows your saved decks with their commander artwork, the current one marked. Pick another: you should get that deck's commander and a new opening hand straight away.
+3. Play a game with a second window, then have the other player concede so the **Victory** screen appears. Every player should see **Choose my deck**; the host also has **Start a new game**.
+4. On the Victory screen pick a different deck, then (as host) press **Start a new game**. Everyone gets a fresh hand, and you should be playing the deck you picked.
+5. Esc inside the deck list closes only the list, not the Victory screen.
