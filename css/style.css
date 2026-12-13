@@ -2473,10 +2473,10 @@ html.look-beta .ct-roll-popup.beta.is-die:has(.die3d) .ct-roll-result { display:
 .scry-group { margin: 6px 0 10px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; }
 .scry-group.bottom { border-color: #c98a3a; background: rgba(201,138,58,.08); }
 .scry-group h3 { margin: 0 0 6px; font-size: 14px; }
-.scry-row { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; min-height: 60px; align-items: flex-start; }
+.scry-row { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; min-height: 150px; align-items: flex-start; }
 .scry-empty { align-self: center; }
 .scry-card { flex: 0 0 auto; display: grid; gap: 4px; justify-items: center; }
-.scry-pic { position: relative; width: 120px; min-height: 168px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: #151a26; display: grid; place-items: center; }
+.scry-pic { position: relative; width: 104px; min-height: 145px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: #151a26; display: grid; place-items: center; }
 .scry-pic img { width: 100%; display: block; }
 .scry-name { padding: 8px; font-weight: 700; }
 .scry-pic:hover { border-color: var(--accent, #7c9cff); }
