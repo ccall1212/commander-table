@@ -1,10 +1,14 @@
-# Choose a different deck (v0.120.0 test copy)
+# Scry X and Quick grab without shuffling (v0.121.0 test copy)
 
-To check this copy, extract the ZIP and double-click **index.html**. You need at least two saved decks (import a second one on the start screen first).
+To check this copy, extract the ZIP and double-click **index.html**.
 
 ## What to look at
-1. Host or start a game (alone is fine). While the opening-hand window is still up (before **Start**), open **the menu (☰) → Game & room → Change my deck…**.
-2. The list shows your saved decks with their commander artwork, the current one marked. Pick another: you should get that deck's commander and a new opening hand straight away.
-3. Play a game with a second window, then have the other player concede so the **Victory** screen appears. Every player should see **Choose my deck**; the host also has **Start a new game**.
-4. On the Victory screen pick a different deck, then (as host) press **Start a new game**. Everyone gets a fresh hand, and you should be playing the deck you picked.
-5. Esc inside the deck list closes only the list, not the Victory screen.
+1. Start a game (alone is fine) and press **Start game** so the battlefield is open.
+2. Right-click your Library → **Scry X…**, enter 3. Three cards appear in a row.
+3. Click one: it is marked **Bottom** (dimmed, orange label). Use **← →** to reorder the others. The line under the cards counts bottom/top.
+4. Press **Done**. Draw a card to check the top of the library follows the order shown; the bottom card should be at the very bottom (Search library → the last card).
+5. Scry again, but close the window with the ✕ or Esc instead of Done: nothing should move.
+6. The game log should say how many went to the bottom, but never which cards.
+7. Right-click Library → **Quick grab basic land** → a land: you should now see six choices: battlefield or tapped (each with or without shuffle) and **To hand** (with or without shuffle). Try a no-shuffle one: the land goes to the battlefield and the top of your library stays the same.
+8. Try **To hand, no shuffle**: the land appears in your hand and the log does not say which land.
+9. **Look at top X…** still works as before.
