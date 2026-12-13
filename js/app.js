@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.120.0';
+const APP_VERSION = '0.121.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -3793,6 +3793,59 @@ async function lookTop(n) {
     onFooter: () => v.close()
   }, get);
 }
+// Scry X: look at the top X cards of my library, mark the ones that go to the bottom, and put the rest back on top in the order shown (← → move a card).
+// Nothing moves until I press Done; closing the window leaves the library as it was. The log says how many went to the bottom, never which cards.
+async function scryTop(n) {
+  const owner = S.me;
+  if (!owner) return;
+  if (!n) n = await UI.prompt({ title: 'Scry', label: 'Scry how many cards?', type: 'number', value: 1, min: 1, max: 20 });
+  if (!n || S.me !== owner) return;
+  const picked = owner.zones.library.slice(0, n);
+  if (!picked.length) { UI.toast('Your library is empty.', { kind: 'warn' }); return; }
+  const order = picked.map(c => ({ iid: c.iid, bottom: false }));
+  const cardOf = iid => owner.zones.library.find(c => c.iid === iid);
+  const cardHTML = (e, i) => {
+    const c = cardOf(e.iid), d = c && defOf(c) || { name: '?' };
+    const pic = IMG_OK(d.img) ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="scry-name">${esc(dname(d))}</span>`;
+    return `<div class="scry-card${e.bottom ? ' bottom' : ''}" data-iid="${esc(e.iid)}">
+      <button type="button" class="scry-pic" data-a="scry-toggle" aria-pressed="${e.bottom}" title="Click to send to the bottom or keep on top">${pic}<span class="scry-tag">${e.bottom ? 'Bottom' : 'Top'}</span></button>
+      <div class="scry-move"><button type="button" data-a="scry-left" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>←</button><button type="button" data-a="scry-right" aria-label="Move later" ${i === order.length - 1 ? 'disabled' : ''}>→</button></div></div>`;
+  };
+  const dlg = UI.modal({ title: `Scry ${n}`, className: 'w-scry', wide: true, html: '<div class="scry-body"></div>' });
+  const body = dlg.el.querySelector('.scry-body');
+  const draw = () => {
+    const down = order.filter(e => e.bottom).length;
+    body.innerHTML = `<p class="muted small">Click a card to send it to the bottom. The others go back on top in the order shown (left = top). Use ← → to rearrange.</p>
+      <div class="scry-row">${order.map(cardHTML).join('')}</div>
+      <p class="scry-count"><b>${down}</b> to the bottom · <b>${order.length - down}</b> on top</p>
+      <div class="modal-actions"><button type="button" data-a="scry-allbottom">All to bottom</button><button type="button" data-a="scry-alltop">All on top</button><button type="button" class="primary" data-a="scry-done">Done</button></div>`;
+  };
+  draw();
+  dlg.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a, card = b.closest('.scry-card'), i = card ? order.findIndex(x => x.iid === card.dataset.iid) : -1;
+    if (a === 'scry-toggle' && i >= 0) order[i].bottom = !order[i].bottom;
+    else if (a === 'scry-left' && i > 0) [order[i - 1], order[i]] = [order[i], order[i - 1]];
+    else if (a === 'scry-right' && i >= 0 && i < order.length - 1) [order[i + 1], order[i]] = [order[i], order[i + 1]];
+    else if (a === 'scry-allbottom') order.forEach(x => { x.bottom = true; });
+    else if (a === 'scry-alltop') order.forEach(x => { x.bottom = false; });
+    else if (a === 'scry-done') {
+      if (S.me !== owner) { dlg.close(); return; }
+      const lib = owner.zones.library, ids = new Set(order.map(x => x.iid));
+      if (!order.every(x => lib.some(c => c.iid === x.iid))) { UI.toast('Your library changed while you were looking, so nothing was moved.', { kind: 'warn' }); dlg.close(); return; }
+      const down = order.filter(x => x.bottom).length;
+      act(() => {
+        const rest = owner.zones.library.filter(c => !ids.has(c.iid));
+        const top = order.filter(x => !x.bottom).map(x => cardOf(x.iid)), bottom = order.filter(x => x.bottom).map(x => cardOf(x.iid));
+        owner.zones.library = top.concat(rest, bottom);
+        owner.revealTopOnce = null;
+        return [`scried ${n}: ${down ? plural(down, 'card') + ' to the bottom' : 'kept everything on top'}`];
+      });
+      dlg.close(); return;
+    } else return;
+    draw();
+  });
+}
 async function millN(to, faceDown) {
   const n = await UI.prompt({ title: to === 'graveyard' ? 'Mill' : 'Exile from the top', label: 'How many cards?', type: 'number', value: 1, min: 1, max: 99 });
   if (!n) return;
@@ -4520,7 +4573,7 @@ function basicLandGroups() {
   }
   return groups;
 }
-function quickGrabBasicLand(name, tapped, owner) {
+function quickGrabBasicLand(name, tapped, owner, shuffleAfter = true) {
   if (!S.me || S.me !== owner) return;
   if (!canEnterBattlefield()) { UI.toast('The battlefield opens when the host starts the game.', { kind: 'warn' }); return; }
   // Recheck the current Library: a menu can outlive a draw, move or shuffle.
@@ -4533,13 +4586,12 @@ function quickGrabBasicLand(name, tapped, owner) {
     if (!result) return null;
     result.card.t = !!tapped;
     S.me.revealTopOnce = null;
-    shuffle(S.me.zones.library);
-    return ['put {0} onto the battlefield' + (tapped ? ' tapped' : '') + ' from their library and shuffled', [result.def]];
+    if (shuffleAfter) shuffle(S.me.zones.library);
+    return ['put {0} onto the battlefield' + (tapped ? ' tapped' : '') + ' from their library' + (shuffleAfter ? ' and shuffled' : ' without shuffling'), [result.def]];
   });
   if (!result) return;
   emitCardPlaceSound(result.card.iid);
-  animateOwnPile('library', 'shuffling');
-  playShuffleSound();
+  if (shuffleAfter) { animateOwnPile('library', 'shuffling'); playShuffleSound(); }
 }
 function quickGrabBasicLandItems() {
   const owner = S.me;
@@ -4549,7 +4601,10 @@ function quickGrabBasicLandItems() {
     label: name + ' (' + cards.length + ')',
     sub: [
       { label: 'To battlefield & shuffle', onClick: () => quickGrabBasicLand(name, false, owner) },
-      { label: 'To battlefield tapped & shuffle', onClick: () => quickGrabBasicLand(name, true, owner) }
+      { label: 'To battlefield tapped & shuffle', onClick: () => quickGrabBasicLand(name, true, owner) },
+      { sep: true },
+      { label: 'To battlefield, no shuffle', onClick: () => quickGrabBasicLand(name, false, owner, false) },
+      { label: 'To battlefield tapped, no shuffle', onClick: () => quickGrabBasicLand(name, true, owner, false) }
     ]
   }));
 }
@@ -4562,7 +4617,8 @@ function libraryMenu(x, y) {
     { sep: true },
     { label: 'Search library…', hint: CTHotkeys.key('library'), onClick: () => viewZone(S.pid, 'library') },
     { label: 'Quick grab basic land', disabled: !canEnterBattlefield(), hint: canEnterBattlefield() ? '' : 'after Start game', sub: quickGrabBasicLandItems() },
-    { label: 'Look at top X (scry)…', onClick: () => lookTop() },
+    { label: 'Scry X…', onClick: () => scryTop() },
+    { label: 'Look at top X…', onClick: () => lookTop() },
     { label: 'Reveal top card', onClick: revealTop },
     { label: 'Play with top card revealed', checked: S.me.revealTop, onClick: () => act(() => { S.me.revealTop = !S.me.revealTop; return [S.me.revealTop ? 'is playing with the top card revealed' : 'stopped revealing the top card']; }) },
     { sep: true },
@@ -8787,7 +8843,7 @@ function boot() {
   if (sess) resume(sess); else showLobby();
 }
 // Expose a little for debugging from the console.
-window.CT = { S, act, showDeckPicker, render, dragState: () => drag, hostRecv, showFirstRoll, showRollPopup, roomCodeFrom, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
+window.CT = { S, act, showDeckPicker, scryTop, quickGrabBasicLand, render, dragState: () => drag, hostRecv, showFirstRoll, showRollPopup, roomCodeFrom, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
 // ---- stay on one version -----------------------------------------------------------------------
 // GitHub Pages lets browsers reuse cached files for 10 minutes. index.html links every file with ?v=<version>
 // (tools/bump-version.py), so a new page never pulls old files. If this script and the page that loaded it
