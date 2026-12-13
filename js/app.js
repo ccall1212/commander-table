@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.121.0';
+const APP_VERSION = '0.122.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -3793,53 +3793,62 @@ async function lookTop(n) {
     onFooter: () => v.close()
   }, get);
 }
-// Scry X: look at the top X cards of my library, mark the ones that go to the bottom, and put the rest back on top in the order shown (← → move a card).
-// Nothing moves until I press Done; closing the window leaves the library as it was. The log says how many went to the bottom, never which cards.
-async function scryTop(n) {
+// Scry X / Surveil X: look at the top X cards of my library in separate groups, following the rules: Scry sorts them into Keep on top (left = top) and Put on
+// the bottom (the rightmost ends up at the very bottom); Surveil sorts them into Keep on top and Put in the graveyard (nothing goes to the bottom).
+// Click a card to move it to the other group; ← → reorder inside a group. Nothing moves until I press Done; closing the window leaves the library as it was.
+// For a scry the log says only how many went to the bottom, never which cards; cards put in the graveyard are public, so those are named.
+async function scryTop(n, surveil = false) {
   const owner = S.me;
   if (!owner) return;
-  if (!n) n = await UI.prompt({ title: 'Scry', label: 'Scry how many cards?', type: 'number', value: 1, min: 1, max: 20 });
+  const word = surveil ? 'Surveil' : 'Scry';
+  if (!n) n = await UI.prompt({ title: word, label: `${word} how many cards?`, type: 'number', value: 1, min: 1, max: 20 });
   if (!n || S.me !== owner) return;
   const picked = owner.zones.library.slice(0, n);
   if (!picked.length) { UI.toast('Your library is empty.', { kind: 'warn' }); return; }
-  const order = picked.map(c => ({ iid: c.iid, bottom: false }));
+  const top = picked.map(c => c.iid), bottom = [], grave = [];
   const cardOf = iid => owner.zones.library.find(c => c.iid === iid);
-  const cardHTML = (e, i) => {
-    const c = cardOf(e.iid), d = c && defOf(c) || { name: '?' };
+  const cardHTML = (iid, i, list, where) => {
+    const c = cardOf(iid), d = c && defOf(c) || { name: '?' };
     const pic = IMG_OK(d.img) ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="scry-name">${esc(dname(d))}</span>`;
-    return `<div class="scry-card${e.bottom ? ' bottom' : ''}" data-iid="${esc(e.iid)}">
-      <button type="button" class="scry-pic" data-a="scry-toggle" aria-pressed="${e.bottom}" title="Click to send to the bottom or keep on top">${pic}<span class="scry-tag">${e.bottom ? 'Bottom' : 'Top'}</span></button>
-      <div class="scry-move"><button type="button" data-a="scry-left" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>←</button><button type="button" data-a="scry-right" aria-label="Move later" ${i === order.length - 1 ? 'disabled' : ''}>→</button></div></div>`;
+    const tip = where === 'top' ? (surveil ? 'Click to put in the graveyard' : 'Click to send to the bottom') : 'Click to put back on top';
+    return `<div class="scry-card" data-iid="${esc(iid)}" data-where="${where}">
+      <button type="button" class="scry-pic" data-a="scry-toggle" title="${tip}">${pic}</button>
+      <div class="scry-move"><button type="button" data-a="scry-left" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>←</button><button type="button" data-a="scry-right" aria-label="Move later" ${i === list.length - 1 ? 'disabled' : ''}>→</button></div></div>`;
   };
-  const dlg = UI.modal({ title: `Scry ${n}`, className: 'w-scry', wide: true, html: '<div class="scry-body"></div>' });
+  const group = (cls, title, note, list, where, empty) => `<div class="scry-group ${cls}"><h3>${title} <span class="muted small">(${list.length})${note ? ' · ' + note : ''}</span></h3><div class="scry-row" data-group="${where}">${list.length ? list.map((id, i) => cardHTML(id, i, list, where)).join('') : `<span class="scry-empty muted small">${empty}</span>`}</div></div>`;
+  const dlg = UI.modal({ title: `${word} ${n}`, className: 'w-scry', wide: true, html: '<div class="scry-body"></div>' });
   const body = dlg.el.querySelector('.scry-body');
   const draw = () => {
-    const down = order.filter(e => e.bottom).length;
-    body.innerHTML = `<p class="muted small">Click a card to send it to the bottom. The others go back on top in the order shown (left = top). Use ← → to rearrange.</p>
-      <div class="scry-row">${order.map(cardHTML).join('')}</div>
-      <p class="scry-count"><b>${down}</b> to the bottom · <b>${order.length - down}</b> on top</p>
-      <div class="modal-actions"><button type="button" data-a="scry-allbottom">All to bottom</button><button type="button" data-a="scry-alltop">All on top</button><button type="button" class="primary" data-a="scry-done">Done</button></div>`;
+    body.innerHTML = `<p class="muted small">Click a card to move it between <b>Keep on top</b> and <b>${surveil ? 'Put in the graveyard' : 'Put on the bottom'}</b>. Use ← → to set the order inside the top group${surveil ? '' : ' (and the bottom group)'}.</p>
+      ${group('', 'Keep on top', 'leftmost is the top card', top, 'top', 'Nothing stays on top')}
+      ${surveil ? group('grave', 'Put in the graveyard', '', grave, 'grave', 'Nothing goes to the graveyard') : group('bottom', 'Put on the bottom', 'the rightmost ends up at the very bottom', bottom, 'bottom', 'Nothing goes to the bottom')}
+      <div class="modal-actions"><button type="button" data-a="scry-allbottom">${surveil ? 'All to graveyard' : 'All to bottom'}</button><button type="button" data-a="scry-alltop">All on top</button><button type="button" class="primary" data-a="scry-done">Done</button></div>`;
   };
   draw();
   dlg.el.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
-    const a = b.dataset.a, card = b.closest('.scry-card'), i = card ? order.findIndex(x => x.iid === card.dataset.iid) : -1;
-    if (a === 'scry-toggle' && i >= 0) order[i].bottom = !order[i].bottom;
-    else if (a === 'scry-left' && i > 0) [order[i - 1], order[i]] = [order[i], order[i - 1]];
-    else if (a === 'scry-right' && i >= 0 && i < order.length - 1) [order[i + 1], order[i]] = [order[i], order[i + 1]];
-    else if (a === 'scry-allbottom') order.forEach(x => { x.bottom = true; });
-    else if (a === 'scry-alltop') order.forEach(x => { x.bottom = false; });
+    const a = b.dataset.a, card = b.closest('.scry-card');
+    const list = !card ? top : card.dataset.where === 'bottom' ? bottom : card.dataset.where === 'grave' ? grave : top, i = card ? list.indexOf(card.dataset.iid) : -1;
+    if (a === 'scry-toggle' && i >= 0) (list === top ? (surveil ? grave : bottom) : top).push(list.splice(i, 1)[0]);
+    else if (a === 'scry-left' && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+    else if (a === 'scry-right' && i >= 0 && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+    else if (a === 'scry-allbottom') (surveil ? grave : bottom).push(...top.splice(0));
+    else if (a === 'scry-alltop') top.push(...bottom.splice(0), ...grave.splice(0));
     else if (a === 'scry-done') {
       if (S.me !== owner) { dlg.close(); return; }
-      const lib = owner.zones.library, ids = new Set(order.map(x => x.iid));
-      if (!order.every(x => lib.some(c => c.iid === x.iid))) { UI.toast('Your library changed while you were looking, so nothing was moved.', { kind: 'warn' }); dlg.close(); return; }
-      const down = order.filter(x => x.bottom).length;
+      const lib = owner.zones.library, all = top.concat(bottom, grave), ids = new Set(all);
+      if (!all.every(id => lib.some(c => c.iid === id))) { UI.toast('Your library changed while you were looking, so nothing was moved.', { kind: 'warn' }); dlg.close(); return; }
+      const down = bottom.length, defsToGrave = grave.map(id => defOf(cardOf(id)));
       act(() => {
         const rest = owner.zones.library.filter(c => !ids.has(c.iid));
-        const top = order.filter(x => !x.bottom).map(x => cardOf(x.iid)), bottom = order.filter(x => x.bottom).map(x => cardOf(x.iid));
-        owner.zones.library = top.concat(rest, bottom);
+        const keep = top.map(cardOf), under = bottom.map(cardOf), dead = grave.map(cardOf);
+        owner.zones.library = keep.concat(rest, under);
+        dead.forEach(c => { c.fd = false; owner.zones.graveyard.push(c); });
         owner.revealTopOnce = null;
-        return [`scried ${n}: ${down ? plural(down, 'card') + ' to the bottom' : 'kept everything on top'}`];
+        const bits = [];
+        if (grave.length) bits.push(`${grave.length} to the graveyard: ${defsToGrave.slice(0, 8).map((_, k) => `{${k}}`).join(', ')}${defsToGrave.length > 8 ? '…' : ''}`);
+        if (down) bits.push(plural(down, 'card') + ' to the bottom');
+        return [`${surveil ? 'surveilled' : 'scried'} ${n}: ${bits.length ? bits.join(', ') : 'kept everything on top'}`, defsToGrave];
       });
       dlg.close(); return;
     } else return;
@@ -4625,6 +4634,7 @@ function libraryMenu(x, y) {
     { label: 'Search library…', hint: CTHotkeys.key('library'), onClick: () => viewZone(S.pid, 'library') },
     { label: 'Quick grab basic land', disabled: !canEnterBattlefield(), hint: canEnterBattlefield() ? '' : 'after Start game', sub: quickGrabBasicLandItems() },
     { label: 'Scry X…', onClick: () => scryTop() },
+    { label: 'Surveil X…', onClick: () => scryTop(null, true) },
     { label: 'Look at top X…', onClick: () => lookTop() },
     { label: 'Reveal top card', onClick: revealTop },
     { label: 'Play with top card revealed', checked: S.me.revealTop, onClick: () => act(() => { S.me.revealTop = !S.me.revealTop; return [S.me.revealTop ? 'is playing with the top card revealed' : 'stopped revealing the top card']; }) },
