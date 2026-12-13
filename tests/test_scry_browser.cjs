@@ -50,7 +50,15 @@ const deck = { id: 'deck-t', name: 'T deck', tokens: [], createdAt: '2026-11-02'
     assert.equal(grabbed.length, 1, 'one card left the library');
     assert.deepEqual(rest, snapshot.filter(i => i !== grabbed[0]), 'without shuffling the others keep their order');
     assert.equal(await page.evaluate(i => CT.S.me.zones.battlefield.some(c => c.iid === i && /Forest/.test(CT.S.me.defs[c.id].name)), grabbed[0]), true, 'a Forest is on the battlefield');
+    // Quick grab into the hand, no shuffle: the card ends up in my hand and the log does not name it.
+    const handBefore = await page.evaluate(() => CT.S.me.zones.hand.length), libNow = await lib();
+    await page.evaluate(() => CT.quickGrabBasicLand('Forest', false, CT.S.me, false, 'hand'));
+    const libAfter = await lib(), got = libNow.filter(i => !libAfter.includes(i));
+    assert.equal(got.length, 1); assert.deepEqual(libAfter, libNow.filter(i => i !== got[0]), 'no shuffle keeps the order');
+    assert.equal(await page.evaluate(() => CT.S.me.zones.hand.length), handBefore + 1, 'the land is in my hand');
+    assert.equal(await page.evaluate(i => CT.S.me.zones.hand.some(c => c.iid === i), got[0]), true);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify(CT.S.log[CT.S.log.length - 1])), /Forest/, 'the log does not name the land');
     assert.deepEqual(errors, [], 'no page errors');
-    console.log('PASS scry X (bottom choice, order, cancel) and quick grab without shuffle');
+    console.log('PASS scry X (bottom choice, order, cancel) and quick grab without shuffle / into the hand');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

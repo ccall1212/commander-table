@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - **Scry X…** in the Library menu. Pick how many cards, see them in a row, click the ones that go to the **bottom**, and use ← → to put the rest back on top in the order you want. **Done** moves them; closing the window leaves your library alone. The log says only how many went to the bottom, never which cards.
-- **Quick grab basic land now has no-shuffle choices:** *To battlefield, no shuffle* and *To battlefield tapped, no shuffle* (useful after you have set up the top of your library).
+- **Quick grab basic land now has no-shuffle choices:** *To battlefield, no shuffle* and *To battlefield tapped, no shuffle* (useful after you have set up the top of your library), and **To hand & shuffle** / **To hand, no shuffle** for cards that fetch a basic land into your hand. The log does not name a land that goes to your hand.
 
 ### Changed
 - The old "Look at top X (scry)…" is now just **Look at top X…** (it still lets you send cards to the hand, graveyard, exile or battlefield one at a time).

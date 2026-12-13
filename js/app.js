@@ -4573,24 +4573,28 @@ function basicLandGroups() {
   }
   return groups;
 }
-function quickGrabBasicLand(name, tapped, owner, shuffleAfter = true) {
+// Take one basic land out of my library: onto the battlefield (untapped or tapped) or into my hand, with or without shuffling afterwards.
+// Into the hand the log never names the land (it is a card in my hand, which stays private unless I reveal it).
+function quickGrabBasicLand(name, tapped, owner, shuffleAfter = true, to = 'battlefield') {
   if (!S.me || S.me !== owner) return;
-  if (!canEnterBattlefield()) { UI.toast('The battlefield opens when the host starts the game.', { kind: 'warn' }); return; }
+  if (to === 'battlefield' && !canEnterBattlefield()) { UI.toast('The battlefield opens when the host starts the game.', { kind: 'warn' }); return; }
   // Recheck the current Library: a menu can outlive a draw, move or shuffle.
   const pool = basicLandGroups().get(name);
   if (!pool || !pool.length) { UI.toast('No ' + name + ' remains in your library.', { kind: 'warn' }); return; }
   const card = pool[rnd(pool.length)];
+  const shuffleText = shuffleAfter ? ' and shuffled' : ' without shuffling';
   let result = null;
   act(() => {
-    result = moveCard(card.iid, 'battlefield', { tapped });
+    result = moveCard(card.iid, to, { tapped: to === 'battlefield' && tapped });
     if (!result) return null;
-    result.card.t = !!tapped;
+    if (to === 'battlefield') result.card.t = !!tapped;
     S.me.revealTopOnce = null;
     if (shuffleAfter) shuffle(S.me.zones.library);
-    return ['put {0} onto the battlefield' + (tapped ? ' tapped' : '') + ' from their library' + (shuffleAfter ? ' and shuffled' : ' without shuffling'), [result.def]];
+    if (to === 'hand') return ['put a basic land from their library into their hand' + shuffleText];
+    return ['put {0} onto the battlefield' + (tapped ? ' tapped' : '') + ' from their library' + shuffleText, [result.def]];
   });
   if (!result) return;
-  emitCardPlaceSound(result.card.iid);
+  if (to === 'battlefield') emitCardPlaceSound(result.card.iid);
   if (shuffleAfter) { animateOwnPile('library', 'shuffling'); playShuffleSound(); }
 }
 function quickGrabBasicLandItems() {
@@ -4604,7 +4608,10 @@ function quickGrabBasicLandItems() {
       { label: 'To battlefield tapped & shuffle', onClick: () => quickGrabBasicLand(name, true, owner) },
       { sep: true },
       { label: 'To battlefield, no shuffle', onClick: () => quickGrabBasicLand(name, false, owner, false) },
-      { label: 'To battlefield tapped, no shuffle', onClick: () => quickGrabBasicLand(name, true, owner, false) }
+      { label: 'To battlefield tapped, no shuffle', onClick: () => quickGrabBasicLand(name, true, owner, false) },
+      { sep: true },
+      { label: 'To hand & shuffle', onClick: () => quickGrabBasicLand(name, false, owner, true, 'hand') },
+      { label: 'To hand, no shuffle', onClick: () => quickGrabBasicLand(name, false, owner, false, 'hand') }
     ]
   }));
 }
