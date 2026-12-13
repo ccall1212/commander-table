@@ -9,8 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [0.122.0] - 2026-12-13
 
 ### Changed
-- **New: Surveil X…** in the Library menu. It is Scry with a third group, **Put in the graveyard** (the 🪦 button on a card). The log names the cards that go to the graveyard, since that pile is public.
-- **Scry X now shows two groups: "Keep on top" and "Put on the bottom".** Click a card to move it to the other group, so you never have to slide a card past the others. ← → still set the order inside each group (top group: leftmost is the top card; bottom group: the rightmost ends up at the very bottom).
+- **New: Surveil X…** in the Library menu, following the rules: you sort the top cards into **Keep on top** and **Put in the graveyard** (no bottom). Click a card to move it to the other group; ← → set the order of the cards that stay. The log names the cards that go to the graveyard, since that pile is public.
+- **Scry X now shows two groups: "Keep on top" and "Put on the bottom" (scry never uses the graveyard).** Click a card to move it to the other group, so you never have to slide a card past the others. ← → still set the order inside each group (top group: leftmost is the top card; bottom group: the rightmost ends up at the very bottom).
 
 ## [0.121.0] - 2026-12-13
 

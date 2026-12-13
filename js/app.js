@@ -3793,10 +3793,10 @@ async function lookTop(n) {
     onFooter: () => v.close()
   }, get);
 }
-// Scry X / Surveil X: look at the top X cards of my library in separate groups: Keep on top (left = top), Put on the bottom (the rightmost ends up at the very
-// bottom) and, for Surveil, Put in the graveyard. Click a card to move it between top and bottom (or back from the graveyard); ← → reorder inside a group.
-// Nothing moves until I press Done; closing the window leaves the library as it was. For a scry the log says only how many went to the bottom, never
-// which cards; cards put in the graveyard are public, so those are named.
+// Scry X / Surveil X: look at the top X cards of my library in separate groups, following the rules: Scry sorts them into Keep on top (left = top) and Put on
+// the bottom (the rightmost ends up at the very bottom); Surveil sorts them into Keep on top and Put in the graveyard (nothing goes to the bottom).
+// Click a card to move it to the other group; ← → reorder inside a group. Nothing moves until I press Done; closing the window leaves the library as it was.
+// For a scry the log says only how many went to the bottom, never which cards; cards put in the graveyard are public, so those are named.
 async function scryTop(n, surveil = false) {
   const owner = S.me;
   if (!owner) return;
@@ -3810,31 +3810,29 @@ async function scryTop(n, surveil = false) {
   const cardHTML = (iid, i, list, where) => {
     const c = cardOf(iid), d = c && defOf(c) || { name: '?' };
     const pic = IMG_OK(d.img) ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="scry-name">${esc(dname(d))}</span>`;
-    const tip = where === 'top' ? 'Click to send to the bottom' : where === 'bottom' ? 'Click to put back on top' : 'Click to put back on top';
+    const tip = where === 'top' ? (surveil ? 'Click to put in the graveyard' : 'Click to send to the bottom') : 'Click to put back on top';
     return `<div class="scry-card" data-iid="${esc(iid)}" data-where="${where}">
       <button type="button" class="scry-pic" data-a="scry-toggle" title="${tip}">${pic}</button>
-      <div class="scry-move"><button type="button" data-a="scry-left" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>←</button><button type="button" data-a="scry-right" aria-label="Move later" ${i === list.length - 1 ? 'disabled' : ''}>→</button>${surveil && where !== 'grave' ? '<button type="button" data-a="scry-grave" title="Put in the graveyard">🪦</button>' : ''}</div></div>`;
+      <div class="scry-move"><button type="button" data-a="scry-left" aria-label="Move earlier" ${i === 0 ? 'disabled' : ''}>←</button><button type="button" data-a="scry-right" aria-label="Move later" ${i === list.length - 1 ? 'disabled' : ''}>→</button></div></div>`;
   };
   const group = (cls, title, note, list, where, empty) => `<div class="scry-group ${cls}"><h3>${title} <span class="muted small">(${list.length})${note ? ' · ' + note : ''}</span></h3><div class="scry-row" data-group="${where}">${list.length ? list.map((id, i) => cardHTML(id, i, list, where)).join('') : `<span class="scry-empty muted small">${empty}</span>`}</div></div>`;
   const dlg = UI.modal({ title: `${word} ${n}`, className: 'w-scry', wide: true, html: '<div class="scry-body"></div>' });
   const body = dlg.el.querySelector('.scry-body');
   const draw = () => {
-    body.innerHTML = `<p class="muted small">Click a card to move it between <b>Keep on top</b> and <b>Put on the bottom</b>${surveil ? '; the 🪦 button puts it in the graveyard' : ''}. Use ← → to set the order inside a group.</p>
+    body.innerHTML = `<p class="muted small">Click a card to move it between <b>Keep on top</b> and <b>${surveil ? 'Put in the graveyard' : 'Put on the bottom'}</b>. Use ← → to set the order inside the top group${surveil ? '' : ' (and the bottom group)'}.</p>
       ${group('', 'Keep on top', 'leftmost is the top card', top, 'top', 'Nothing stays on top')}
-      <div class="scry-lower">${group('bottom', 'Put on the bottom', 'the rightmost ends up at the very bottom', bottom, 'bottom', 'Nothing goes to the bottom')}
-      ${surveil ? group('grave', 'Put in the graveyard', '', grave, 'grave', 'Nothing goes to the graveyard') : ''}</div>
-      <div class="modal-actions"><button type="button" data-a="scry-allbottom">All to bottom</button><button type="button" data-a="scry-alltop">All on top</button><button type="button" class="primary" data-a="scry-done">Done</button></div>`;
+      ${surveil ? group('grave', 'Put in the graveyard', '', grave, 'grave', 'Nothing goes to the graveyard') : group('bottom', 'Put on the bottom', 'the rightmost ends up at the very bottom', bottom, 'bottom', 'Nothing goes to the bottom')}
+      <div class="modal-actions"><button type="button" data-a="scry-allbottom">${surveil ? 'All to graveyard' : 'All to bottom'}</button><button type="button" data-a="scry-alltop">All on top</button><button type="button" class="primary" data-a="scry-done">Done</button></div>`;
   };
   draw();
   dlg.el.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a, card = b.closest('.scry-card');
     const list = !card ? top : card.dataset.where === 'bottom' ? bottom : card.dataset.where === 'grave' ? grave : top, i = card ? list.indexOf(card.dataset.iid) : -1;
-    if (a === 'scry-toggle' && i >= 0) (list === top ? bottom : top).push(list.splice(i, 1)[0]);
-    else if (a === 'scry-grave' && i >= 0) grave.push(list.splice(i, 1)[0]);
+    if (a === 'scry-toggle' && i >= 0) (list === top ? (surveil ? grave : bottom) : top).push(list.splice(i, 1)[0]);
     else if (a === 'scry-left' && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
     else if (a === 'scry-right' && i >= 0 && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
-    else if (a === 'scry-allbottom') bottom.push(...top.splice(0));
+    else if (a === 'scry-allbottom') (surveil ? grave : bottom).push(...top.splice(0));
     else if (a === 'scry-alltop') top.push(...bottom.splice(0), ...grave.splice(0));
     else if (a === 'scry-done') {
       if (S.me !== owner) { dlg.close(); return; }
