@@ -30,9 +30,10 @@ const deck = { id: 'deck-t', name: 'T deck', tokens: [], createdAt: '2026-11-02'
     assert.deepEqual(await lib(), before, 'closing without Done changes nothing');
     // Scry 3: send the first card to the bottom, swap the other two.
     await page.evaluate(() => CT.scryTop(3));
-    await page.locator('.scry-card').nth(0).locator('[data-a="scry-toggle"]').click();
-    assert.match(await page.locator('.scry-count').innerText(), /1 to the bottom · 2 on top/);
-    await page.locator('.scry-card').nth(1).locator('[data-a="scry-right"]').click();
+    await page.locator('[data-group="top"] .scry-card').nth(0).locator('[data-a="scry-toggle"]').click();
+    assert.equal(await page.locator('[data-group="bottom"] .scry-card').count(), 1, 'the clicked card moved to the bottom group');
+    assert.equal(await page.locator('[data-group="top"] .scry-card').count(), 2, 'the other two stay in the top group');
+    await page.locator('[data-group="top"] .scry-card').nth(0).locator('[data-a="scry-right"]').click();
     await page.locator('[data-a="scry-done"]').click();
     const after = await lib();
     assert.deepEqual(after.slice(0, 2), [before[2], before[1]], 'the others stay on top in the order shown');

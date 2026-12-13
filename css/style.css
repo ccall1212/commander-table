@@ -2469,14 +2469,15 @@ html.look-beta .ct-roll-popup.beta.is-die:has(.die3d) .ct-roll-result { display:
 .deckpick-row .dptext b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .deckpick-row:hover { border-color: var(--accent, #7c9cff); }
 
-/* Scry X: the top cards in a row, click one to send it to the bottom */
-.scry-row { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 10px; }
+/* Scry X: the cards in two groups (keep on top / put on the bottom); click a card to move it to the other group */
+.scry-group { margin: 6px 0 10px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; }
+.scry-group.bottom { border-color: #c98a3a; background: rgba(201,138,58,.08); }
+.scry-group h3 { margin: 0 0 6px; font-size: 14px; }
+.scry-row { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 6px; min-height: 60px; align-items: flex-start; }
+.scry-empty { align-self: center; }
 .scry-card { flex: 0 0 auto; display: grid; gap: 4px; justify-items: center; }
-.scry-pic { position: relative; width: 130px; min-height: 181px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: #151a26; display: grid; place-items: center; }
+.scry-pic { position: relative; width: 120px; min-height: 168px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: #151a26; display: grid; place-items: center; }
 .scry-pic img { width: 100%; display: block; }
 .scry-name { padding: 8px; font-weight: 700; }
-.scry-tag { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 0; text-align: center; font-size: 12px; font-weight: 700; background: rgba(5,7,12,.78); color: #e6e9f2; }
-.scry-card.bottom .scry-pic { border-color: #c98a3a; opacity: .72; }
-.scry-card.bottom .scry-tag { background: #c98a3a; color: #1a1205; }
+.scry-pic:hover { border-color: var(--accent, #7c9cff); }
 .scry-move { display: flex; gap: 6px; }
-.scry-count { margin: 4px 0 8px; }

@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.122.0] - 2026-12-13
+
+### Changed
+- **Scry X now shows two groups: "Keep on top" and "Put on the bottom".** Click a card to move it to the other group, so you never have to slide a card past the others. ← → still set the order inside each group (top group: leftmost is the top card; bottom group: the rightmost ends up at the very bottom).
+
 ## [0.121.0] - 2026-12-13
 
 ### Added
@@ -910,7 +915,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.121.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.122.0...HEAD
+[0.122.0]: https://github.com/ccall1212/commander-table/compare/v0.121.0...v0.122.0
 [0.121.0]: https://github.com/ccall1212/commander-table/compare/v0.120.0...v0.121.0
 [0.120.0]: https://github.com/ccall1212/commander-table/compare/v0.119.0...v0.120.0
 [0.119.0]: https://github.com/ccall1212/commander-table/compare/v0.118.0...v0.119.0
