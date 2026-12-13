@@ -42,6 +42,19 @@ const deck = { id: 'deck-t', name: 'T deck', tokens: [], createdAt: '2026-11-02'
     assert.equal(after.length, before.length, 'no card was lost');
     const logged = await page.evaluate(() => CT.S.log.map(l => JSON.stringify(l)).filter(t => /scried/.test(t)).pop());
     assert.match(logged, /scried 3: 1 card to the bottom/); assert.doesNotMatch(logged, /Spell|Forest/);
+    // Surveil 3: one to the graveyard (named in the log), one to the bottom, one stays on top.
+    const lb = await lib(), gyBefore = await page.evaluate(() => CT.S.me.zones.graveyard.length);
+    await page.evaluate(() => CT.scryTop(3, true));
+    await page.locator('.scry-group:not(.bottom):not(.grave) .scry-card').nth(0).locator('[data-a="scry-grave"]').click();
+    await page.locator('.scry-group:not(.bottom):not(.grave) .scry-card').nth(0).locator('[data-a="scry-toggle"]').click();
+    assert.equal(await page.locator('.scry-group.grave .scry-card').count(), 1, 'one card is in the graveyard group');
+    assert.equal(await page.locator('.scry-group.bottom .scry-card').count(), 1, 'one card is in the bottom group');
+    await page.locator('[data-a="scry-done"]').click();
+    const la = await lib();
+    assert.equal(await page.evaluate(() => CT.S.me.zones.graveyard.length), gyBefore + 1, 'the card is in the graveyard');
+    assert.equal(la[0], lb[2], 'the third card stayed on top'); assert.equal(la[la.length - 1], lb[1], 'the second card is on the bottom');
+    assert.equal(la.length, lb.length - 1, 'one card left the library');
+    assert.match(await page.evaluate(() => JSON.stringify(CT.S.log[CT.S.log.length - 1])), /surveilled 3: 1 to the graveyard/);
     // Quick grab, no shuffle.
     await page.evaluate(() => { CT.S.table.started = true; });
     const snapshot = await lib();

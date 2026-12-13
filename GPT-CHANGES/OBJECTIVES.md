@@ -324,4 +324,4 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 
 137. Chris (2026-12-13): add a no-shuffle choice to Quick grab basic land, and a Scry X that lets you choose how many of the looked-at cards go to the bottom, and (2026-12-13, later) a To hand choice for Quick grab basic land. Built in v0.121.0 (test copy).
 
-138. Chris (2026-12-13): after v0.121.0: Scry X should show the top and bottom cards in separate groups so cards do not have to be moved behind the others. Built in v0.122.0 (test copy).
+138. Chris (2026-12-13): after v0.121.0: Scry X should show the top and bottom cards in separate groups so cards do not have to be moved behind the others. Built in v0.122.0 (test copy; also **Surveil X…**: the same window with a Put in the graveyard group, asked for 2026-12-13).

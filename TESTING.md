@@ -10,3 +10,4 @@ To check this copy, extract the ZIP and double-click **index.html**.
 5. **All to bottom** / **All on top** move every card at once.
 6. Press **Done**; draw a card and check the top of the library matches. Closing the window with ✕ or Esc instead should change nothing.
 7. The game log says how many went to the bottom, never which cards.
+8. Right-click Library → **Surveil X…**, enter 3. It looks the same but each card has a **🪦** button. Press it on one card: it moves to a third group, **Put in the graveyard**. Move another to the bottom, press **Done**: the graveyard gets that card, the log names it, and the rest follow your groups. Click a card in the graveyard group to put it back on top.
