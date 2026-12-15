@@ -8593,7 +8593,7 @@ async function openPackPicker() {
   const state = { set: BEGINNER_SET, q: '', chosen: [] };
   const inSet = (p, set) => set === BEGINNER_SET ? BEGINNER_PACKS.includes(p.id) : p.set === set;
   const tile = p => {
-    const variants = offered.filter(x => x.set === p.set && x.theme === p.theme).length;
+    const variants = offered.filter(x => inSet(x, state.set) && x.set === p.set && x.theme === p.theme).length;
     const cards = p.cards.filter(c => !/^(Plains|Island|Swamp|Mountain|Forest)$/.test(c[1])).map(c => c[1]).join(', ');
     return `<button type="button" class="pack-tile" data-pack="${esc(p.id)}" data-find="${esc((p.theme + ' ' + cards).toLowerCase())}" title="${esc(cards)}">
       <span class="pn">${esc(p.theme)}${variants > 1 ? ` <small>(${p.variant})</small>` : ''}</span>
