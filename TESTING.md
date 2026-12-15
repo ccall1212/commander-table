@@ -1,13 +1,11 @@
-# Emoji reactions: now over the board (v0.123.1 test copy)
+# Cascade (v0.124.0 test copy)
 
-To check this copy, extract the ZIP and double-click **index.html**. Use two browser windows (host in one, join in the other) to see what the other player sees.
-
-## What changed
-Reactions now float over the **middle of the sender's battlefield** and follow it if the view changes.
+To check this copy, extract the ZIP and double-click **index.html**. Start a Practice solo game (Cascade needs the game started).
 
 ## What to look at
-1. Two players. In one window press **😀 React** and pick an emoji. In **both** windows it should float over the sender's board (not over the name bar), with their name under it, for about two seconds.
-2. While it is showing, click a different layout (Sidebar, Grid, Stage) in the other window. The emoji should move to wherever the sender's board is drawn now, not stay behind.
-3. Try with three players and in each layout. Try the new 😴 too.
-4. Nothing appears in the game log, and Undo does not change.
-5. Preferences → Animations → **Minimal** or **Off**: the emoji just appears and fades.
+1. Right-click your Library (or use the Library menu) and choose **Cascade…**.
+2. Type the mana value of the spell with cascade, for example 4. A window shows the cards the game passed over (dimmed) and the first nonland card with a lower mana value (gold outline).
+3. **Cast it free**: a permanent goes to the battlefield, an instant or sorcery to the graveyard. **Don't cast it**: nothing is cast.
+4. Either way, every exiled card you didn't cast ends up on the bottom of your library. Look at the game log: it names the cards. **Undo** should put everything back.
+5. Sliver or a triple cascade: run **Cascade…** again (the mana value is remembered), or tick **Cascade again afterward** before you choose, and the next one opens straight away.
+6. If nothing in the library has a lower mana value, the window says so and everything goes to the bottom.

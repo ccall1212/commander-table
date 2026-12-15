@@ -2476,6 +2476,8 @@ html.look-beta .ct-roll-popup.beta.is-die:has(.die3d) .ct-roll-result { display:
 .scry-card { flex: 0 0 auto; display: grid; gap: 4px; justify-items: center; }
 .scry-pic { position: relative; width: 96px; min-height: 134px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: #151a26; display: grid; place-items: center; }
 .scry-pic img { width: 100%; display: block; }
+.scry-pic.cas-skip { opacity: .5; cursor: default; }
+.scry-pic.cas-hit { border-color: var(--accent, #e2b53c); box-shadow: 0 0 12px rgba(226,181,60,.55); cursor: default; }
 .scry-name { padding: 8px; font-weight: 700; }
 .scry-pic:hover { border-color: var(--accent, #7c9cff); }
 .scry-move { display: flex; gap: 6px; }

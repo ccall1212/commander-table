@@ -331,3 +331,7 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 140. Chris (2026-12-15): a separate JumpStart-style area (his friend wants to get new people into the game; idea: Jumpstart packs, maybe avatar cards, to teach new players how to play). Not built; scope still to be agreed with Chris.
 
 141. Chris (2026-12-15): in the Stage layout on a 14-inch laptop, an opponent with commander damage lost their Exile and Command chips (cut off at the edge of the tile). Fixed in v0.123.0 (test copy).
+
+142. Chris (2026-12-16): emoji reactions should appear over the sender's board and follow it when views switch. Fixed in v0.123.1 (published).
+
+143. Chris (2026-12-16): a Cascade option in the Library menu, because exiling by hand takes so long; for Sliver cascade and triple cascade he would rather players run it manually once per trigger. Built in v0.124.0 (test copy): Cascade… asks for the mana value, finds the first lower nonland card, cast it free or not, the rest to the bottom in random order, remembered mana value and an optional "Cascade again afterward" tick.
