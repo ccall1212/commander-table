@@ -9,6 +9,10 @@ const oracle = 'Flash\nCommander creatures you control get +2/+2.\nCommanders yo
 const deck = { id: 'deck-g', name: 'G deck', tokens: [], createdAt: '2026-12-16', source: '',
   commanders: [{ id: 'cmd', name: 'Test Commander', type: 'Legendary Creature — Elf', cmc: 4, pt: '2/2', oracle: '', img: null, ci: [] }],
   cards: [{ def: { id: 'aug', name: 'Guardian Augmenter', type: 'Creature — Troll Wizard', cmc: 4, pt: '2/2', oracle, img: null }, qty: 1 },
+          { def: { id: 'rig', name: 'Rigger', type: 'Creature — Human', cmc: 3, pt: '2/2', colors: ['W'], oracle: 'Equipped creatures you control have flying.\nMulticolored creatures you control have vigilance.\nVehicles you control have haste.', img: null }, qty: 1 },
+          { def: { id: 'sword', name: 'Sword', type: 'Artifact — Equipment', cmc: 2, oracle: '', img: null }, qty: 1 },
+          { def: { id: 'gold', name: 'Gold Elf', type: 'Creature — Elf', cmc: 2, pt: '2/2', colors: ['W', 'U'], oracle: '', img: null }, qty: 1 },
+          { def: { id: 'cart', name: 'Cart', type: 'Artifact — Vehicle', cmc: 2, pt: '3/3', oracle: '', img: null }, qty: 1 },
           { def: { id: 'bear', name: 'Bear', type: 'Creature — Bear', cmc: 2, pt: '2/2', oracle: '', img: null }, qty: 1 }].concat(Array.from({ length: 40 }, (_, i) => ({ def: { id: 'f' + i, name: 'Forest ' + i, type: 'Basic Land — Forest', cmc: 0, img: null }, qty: 1 }))) };
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CT_CHROMIUM || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
@@ -33,7 +37,21 @@ const deck = { id: 'deck-g', name: 'G deck', tokens: [], createdAt: '2026-12-16'
     assert.match(await marks('cmd'), /Hexproof \(granted by Guardian Augmenter\)/, 'my commander has a granted Hexproof icon');
     assert.equal(await marks('bear'), '', 'a creature that is not my commander gets no hexproof');
     assert.equal(await marks('aug'), '', 'Guardian Augmenter itself is not a commander');
+    // Rigger: "Equipped creatures you control have flying", "Multicolored creatures you control have vigilance", "Vehicles you control have haste".
+    await page.evaluate(() => {
+      const z = CT.S.me.zones, find = id => z.library.concat(z.hand).find(c => c.id === id);
+      ['rig', 'sword', 'gold', 'cart'].forEach(id => CT.doMove(find(id).iid, 'battlefield'));
+    });
+    await page.waitForFunction(() => CT.S.me.zones.battlefield.length === 7);
+    await page.evaluate(() => { const z = CT.S.me.zones.battlefield, bear = z.find(c => c.id === 'bear'), sword = z.find(c => c.id === 'sword'); CT.act(() => { sword.att = { p: CT.S.pid, i: bear.iid }; return ['attached Sword to Bear']; }); });
+    await page.waitForFunction(() => [...document.querySelectorAll('.cmark.granted')].some(x => /Flying/.test(x.getAttribute('aria-label'))), null, { timeout: 8000 });
+    assert.match(await marks('bear'), /Flying \(granted by Rigger\)/, 'the equipped creature has flying');
+    assert.doesNotMatch(await marks('gold'), /Flying/, 'an unequipped creature does not');
+    assert.match(await marks('gold'), /Vigilance \(granted by Rigger\)/, 'the two-color creature has vigilance');
+    assert.doesNotMatch(await marks('bear'), /Vigilance/, 'a one-color creature does not');
+    assert.match(await marks('cart'), /Haste \(granted by Rigger\)/, 'the Vehicle (not a creature) has haste');
+    assert.doesNotMatch(await marks('bear'), /Haste/, 'a Bear is not a Vehicle');
     assert.deepEqual(errors, [], 'no page errors');
-    console.log('PASS Guardian Augmenter: "Commanders you control have hexproof" gives my commander a granted Hexproof icon, and nobody else');
+    console.log('PASS Guardian Augmenter: "Commanders you control have hexproof" gives my commander a granted Hexproof icon, and nobody else; Equipped / Multicolored / Vehicles work too');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

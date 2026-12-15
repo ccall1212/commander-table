@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 - **Guardian Augmenter now gives your commander hexproof.** The card's "Commander creatures you control get +2/+2" already worked, but its second line, "Commanders you control have hexproof", was read as a creature type called "Commanders", so nothing ever matched. The game now understands "Commanders you control" as your commander, and it shows the granted Hexproof icon on it.
+- **About 35 more cards' "… you control have/get …" lines now work.** Reading every card's text turned up other words the game mistook for creature types, so those lines never matched anything. Now understood: **Vehicles, Treasures, Clues, Food, Blood, Spacecraft** and land types like **Forests** (these are not creatures), **Multicolored creatures** (two or more colors), **Equipped creatures** (has an Equipment attached) and **Enchanted creatures** (has an Aura attached). "Two groups, one ability" lines such as "Planeswalkers you control and Humans you control have hexproof" are read as two groups, and a leading "You" (Sigarda, Heron's Grace) is left out since players are not cards. **Attacking** creatures and tokens are still left alone because the table does not track who is attacking.
 
 ## [0.124.0] - 2026-12-16
 
