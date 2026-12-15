@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.122.0';
+const APP_VERSION = '0.123.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -753,6 +753,7 @@ function hostRecv(msg, from) {
     case 'log': { const e = cleanLog(msg, from); if (e) broadcast({ t: 'log', e }); break; }
     case 'chat': { const e = cleanChatMessage(msg, from); if (e) broadcast({ t: 'chat', e }); break; }
     case 'rollfx': { const fx = cleanRollFx(msg, from); if (fx) broadcast(fx); break; }
+    case 'react': { const fx = cleanReaction(msg, from); if (fx) broadcast(fx); break; }
     case 'response': {
       const T = S.table;
       if (!T.started || !T.seats.includes(from) || T.out[from] || msg.deal !== T.openingDeal) return;
@@ -1448,6 +1449,7 @@ function onBroadcast(msg) {
   if (handleClientModeration(msg)) return;
   switch (msg.t) {
     case 'response': showResponseNotice(msg); return; // transient; no save, log or Undo entry
+    case 'react': showReaction(msg); return; // transient; no save, log or Undo entry
     case 'rollfx': showRollPopup(msg); return; // transient; the log line is sent separately
     case 'pub': if (msg.p && msg.p.pid) { S.players[msg.p.pid] = msg.p; if (msg.p.pid !== S.pid) checkOrphans(); } break;
     case 'log': S.log.push(msg.e); if (S.log.length > 300) S.log.splice(0, S.log.length - 300); break;
@@ -1687,6 +1689,64 @@ function showResponseNotice(msg) {
     if (slot.firstElementChild !== cue) return;
     slot.replaceChildren(); responseTimer = null;
   }, 1800);
+}
+// ---- emoji reactions: a small emoji floats up over the reacting player's own side of the table, for everyone (nothing is saved, logged or undoable) ----
+const REACTIONS = [
+  { key: 'happy', emoji: '😀', label: 'Happy' }, { key: 'laugh', emoji: '😂', label: 'Laugh' }, { key: 'surprised', emoji: '😮', label: 'Surprised' },
+  { key: 'sad', emoji: '😢', label: 'Sad' }, { key: 'angry', emoji: '😠', label: 'Angry' }, { key: 'love', emoji: '❤️', label: 'Love' },
+  { key: 'thinking', emoji: '🤔', label: 'Thinking' }, { key: 'thumbsup', emoji: '👍', label: 'Thumbs up' }
+];
+const REACTION_BY_KEY = Object.fromEntries(REACTIONS.map(r => [r.key, r]));
+const lastReactionAt = new Map();
+const seenReactions = new Set();
+// Host side: only a seated player may react, only with one of the listed emoji, and not faster than about three a second.
+function cleanReaction(msg, from) {
+  const T = S.table;
+  if (!T || !T.seats.includes(from) || !REACTION_BY_KEY[msg.key]) return null;
+  const now = Date.now();
+  if (now - (lastReactionAt.get(from) || 0) < 300) return null;
+  lastReactionAt.set(from, now);
+  return { t: 'react', pid: from, name: pname(from), key: msg.key, id: uid() + '_' + (++responseSerial) };
+}
+function sendReaction(key) {
+  const T = S.table;
+  if (!S.me || !T || !T.seats.includes(S.pid) || !REACTION_BY_KEY[key]) return;
+  if (S.role !== 'solo' && S.net.state !== 'online') { UI.toast('Reconnect before reacting.', { kind: 'warn' }); return; }
+  toHost({ t: 'react', key });
+}
+function closeReactPalette() { const o = $('#reactPalette'); if (o) o.remove(); document.removeEventListener('pointerdown', reactOutside, true); document.removeEventListener('keydown', reactKey, true); }
+function reactOutside(e) { if (!e.target.closest('#reactPalette, #reactBtn')) closeReactPalette(); }
+function reactKey(e) { if (e.key === 'Escape') { e.stopImmediatePropagation(); closeReactPalette(); } }
+function toggleReactPalette(btn) {
+  if ($('#reactPalette')) { closeReactPalette(); return; }
+  const pal = document.createElement('div'); pal.id = 'reactPalette'; pal.setAttribute('role', 'menu'); pal.setAttribute('aria-label', 'React with an emoji');
+  pal.innerHTML = REACTIONS.map(r => `<button type="button" role="menuitem" data-react="${r.key}" title="${esc(r.label)}" aria-label="${esc(r.label)}">${r.emoji}</button>`).join('');
+  const r = btn.getBoundingClientRect();
+  pal.style.top = (r.bottom + 4) + 'px'; pal.style.right = Math.max(4, window.innerWidth - r.right) + 'px';
+  pal.addEventListener('click', e => { const b = e.target.closest('[data-react]'); if (!b) return; sendReaction(b.dataset.react); closeReactPalette(); });
+  document.body.appendChild(pal);
+  document.addEventListener('pointerdown', reactOutside, true); document.addEventListener('keydown', reactKey, true);
+}
+// Where a player's side of the table is on my screen: their tile, or my own name bar / tile for me. Falls back to the top middle.
+function reactionAnchor(pid) {
+  const pick = sel => [...document.querySelectorAll(sel)].find(el => el.getClientRects().length);
+  const el = pid === S.pid ? pick('#myBar, .mytile') : pick(`.opp[data-opp="${pid}"]`);
+  if (el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(r.height * 0.4, 90) }; }
+  return { x: window.innerWidth / 2, y: 90 };
+}
+function showReaction(msg) {
+  const T = S.table, def = REACTION_BY_KEY[msg.key];
+  if (!S.me || !T || !def || !T.seats.includes(msg.pid) || typeof msg.id !== 'string' || msg.id.length > 60 || seenReactions.has(msg.id)) return;
+  seenReactions.add(msg.id);
+  if (seenReactions.size > 64) seenReactions.delete(seenReactions.values().next().value);
+  const at = reactionAnchor(msg.pid);
+  const el = document.createElement('div'); el.className = 'ct-reaction' + (motionReduced() ? ' still' : ''); el.setAttribute('role', 'status');
+  el.style.left = at.x + 'px'; el.style.top = at.y + 'px'; el.style.setProperty('--rc', colorOf(msg.pid));
+  const em = document.createElement('span'); em.className = 'ct-reaction-emoji'; em.textContent = def.emoji;
+  const nm = document.createElement('span'); nm.className = 'ct-reaction-name'; nm.textContent = String(msg.name || pname(msg.pid)).slice(0, 24);
+  el.append(em, nm); el.setAttribute('aria-label', `${nm.textContent}: ${def.label}`);
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
 }
 // ---- dice, coin and random-player results pop up on screen for everyone (the log line is still written) ----
 const ROLL_DICE = [4, 6, 8, 10, 12, 20, 100];
@@ -5542,6 +5602,7 @@ function renderTop() {
   const T = S.table;
   { const out = !!(T && T.started && T.out && T.out[S.pid] && S.role !== 'spectator'); if (!out && S.me && S.me.keepBoard) S.me.keepBoard = false; const gone = out && !(S.me && S.me.keepBoard); document.body.classList.toggle('me-out', gone); const bf = $('#myBf'); if (bf) bf.classList.toggle('defeated', gone); }
   const responseBtn = $('#responseBtn');
+  const reactBtn = $('#reactBtn'); if (reactBtn) reactBtn.disabled = !T || !T.seats.includes(S.pid);
   if (responseBtn) responseBtn.disabled = !T || !T.started || !T.seats.includes(S.pid) || !!T.out[S.pid]
     || boardTransferLock || (S.role !== 'solo' && S.net.state !== 'online');
   $('#roomBtn').textContent = S.role === 'solo' ? 'SOLO' : (S.room || '');
@@ -7289,6 +7350,7 @@ function onButton(a, btn, e) {
     case 'dice': diceMenu(r.left, r.bottom + 4); break;
     case 'undo': undo(); break;
     case 'response': sendResponse(); break;
+    case 'react': toggleReactPalette(btn); break;
     case 'undohistory': undoHistoryMenu(btn); break;
     case 'menu': mainMenu(r.right - 240, r.bottom + 4); break;
     case 'openingrule': openingRulesMenu(btn); break;

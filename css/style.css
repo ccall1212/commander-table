@@ -28,7 +28,7 @@ kbd { background: var(--panel2); border: 1px solid var(--border); border-radius:
 #lobby { min-height: 100%; overflow: auto; }
 .lob-head { position: relative; }
 #adminEntry:not(.hidden) { position: absolute; top: 4px; right: 0; color: #d4b45c; font-size: 13px; }
-body.admin-spectator #turnActions, body.admin-spectator #responseBtn, body.admin-spectator .ct-undo-controls,
+body.admin-spectator #turnActions, body.admin-spectator #responseBtn, body.admin-spectator #reactBtn, body.admin-spectator .ct-undo-controls,
 body.admin-spectator #chatForm, body.admin-spectator #chatWake, body.admin-spectator #roomBtn,
 body.admin-spectator #topbar [data-a="dice"], body.admin-spectator #topbar [data-a="menu"] { display: none !important; }
 body.admin-spectator .life-adjust, body.admin-spectator .life-edit, body.admin-spectator .ct-arrow-controls { pointer-events: none; }
@@ -2486,3 +2486,16 @@ html.look-beta .ct-roll-popup.beta.is-die:has(.die3d) .ct-roll-result { display:
 .scry-name { padding: 8px; font-weight: 700; }
 .scry-pic:hover { border-color: var(--accent, #7c9cff); }
 .scry-move { display: flex; gap: 6px; }
+
+/* Emoji reactions: a palette under the top-bar button, and an emoji that floats up over the reacting player's side of the table */
+#reactBtn { white-space: nowrap; }
+#reactPalette { position: fixed; z-index: 1000; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px; background: #151a26; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.55); }
+#reactPalette button { font-size: 24px; line-height: 1; padding: 6px 8px; background: transparent; border: 1px solid transparent; border-radius: 8px; }
+#reactPalette button:hover, #reactPalette button:focus-visible { background: rgba(255,255,255,.1); border-color: var(--accent, #7c9cff); }
+.ct-reaction { position: fixed; z-index: 860; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px; pointer-events: none; animation: ct-react-float 2.6s ease-out both; }
+.ct-reaction-emoji { font-size: clamp(40px, 5vw, 64px); line-height: 1; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+.ct-reaction-name { padding: 1px 8px; font-size: 12px; font-weight: 700; color: #fff; background: color-mix(in srgb, var(--rc, #888) 70%, #000); border-radius: 999px; }
+@keyframes ct-react-float { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.5); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -140%) scale(1); } }
+.ct-reaction.still { animation: ct-react-fade 2.6s linear both; transform: translate(-50%, -50%); }
+@keyframes ct-react-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 900px) { #reactBtn { padding: 3px 6px; font-size: 12px; } }

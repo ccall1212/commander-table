@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.123.0] - 2026-12-15
+
+### Added
+- **Emoji reactions.** A **😀 React** button in the top bar, next to Chat, opens a small palette: happy, laugh, surprised, sad, angry, love, thinking and thumbs up. Pick one and it floats up over your own side of the table for a couple of seconds, with your name under it, on everyone's screen. Like **In response!**, it is a quick signal: nothing goes in the log, nothing can be undone, and you can only use it while you have a seat at the table. With Minimal or Off animations it simply appears and fades.
+
 ## [0.122.0] - 2026-12-13
 
 ### Changed
@@ -916,7 +921,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.122.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.123.0...HEAD
+[0.123.0]: https://github.com/ccall1212/commander-table/compare/v0.122.0...v0.123.0
 [0.122.0]: https://github.com/ccall1212/commander-table/compare/v0.121.0...v0.122.0
 [0.121.0]: https://github.com/ccall1212/commander-table/compare/v0.120.0...v0.121.0
 [0.120.0]: https://github.com/ccall1212/commander-table/compare/v0.119.0...v0.120.0
