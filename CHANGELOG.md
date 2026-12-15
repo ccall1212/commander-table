@@ -6,10 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [0.124.2] - 2026-12-16
+## [0.125.0] - 2026-12-16
 
 ### Added
 - **Behind the scenes: the Jumpstart pack list.** This is step 1 of the beginner "learn the game" area. A new tool (`tools/build-jumpstart.py`) builds `js/jumpstart.js`, the 363 twenty-card packs from Jumpstart 2020, Jumpstart 2022 and Foundations Jumpstart, from MTGJSON. Nothing in the game uses the list yet, so you will not see any change. A new automatic check (`tests/test_jumpstart.cjs`) confirms every pack has exactly 20 cards and that any two packs make a 40-card deck.
+- **Behind the scenes: a "Jumpstart" deck format, step 2 of the beginner area.** A saved deck can now be marked as a Jumpstart deck: 40 cards, no commander, starts at **20 life** instead of 40. Its deck tile reads "Jumpstart · 40 cards", the Deck Builder checks for 40 cards instead of Commander rules and no longer offers "Set as commander", and a new game puts it back to 20 life. Decks you already have are unchanged (still Commander, 40 life). Nothing in the game creates a Jumpstart deck yet, so you will not see this until the next step.
+- Helpers for joining two packs into one deck (the same basic land in both packs is added together).
 
 ## [0.124.1] - 2026-12-16
 
@@ -945,8 +947,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.124.2...HEAD
-[0.124.2]: https://github.com/ccall1212/commander-table/compare/v0.124.1...v0.124.2
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.125.0...HEAD
+[0.125.0]: https://github.com/ccall1212/commander-table/compare/v0.124.1...v0.125.0
 [0.124.1]: https://github.com/ccall1212/commander-table/compare/v0.124.0...v0.124.1
 [0.124.0]: https://github.com/ccall1212/commander-table/compare/v0.123.1...v0.124.0
 [0.123.1]: https://github.com/ccall1212/commander-table/compare/v0.123.0...v0.123.1

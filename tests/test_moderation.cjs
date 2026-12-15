@@ -22,7 +22,7 @@ const context = vm.createContext({
   setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1,
   requestAnimationFrame: () => 1, cancelAnimationFrame() {},
   Net: { send: msg => sent.push(['all', structuredClone(msg)]), sendTo: (pid, msg) => sent.push([pid, structuredClone(msg)]), stop() {} },
-  Deck: { slimDef: d => ({ id: d.id, name: d.name }) },
+  Deck: { slimDef: d => ({ id: d.id, name: d.name }), startingLife: () => 40 },
   UI: { toast() {}, confirm: async () => true, modal: () => ({ el: { querySelector: () => ({}) }, close() {} }) }
 });
 context.window = context;

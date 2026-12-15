@@ -18,6 +18,11 @@
     const mainCount = cards.reduce((n, e) => n + qty(e), 0);
     const total = mainCount + commanders.length;
     const out = [];
+    // A Jumpstart deck (two 20-card packs) has no commander, so the Commander checks below do not apply; it should have 40 cards.
+    if (deck.format === 'jumpstart') {
+      if (total !== 40) out.push('Deck has ' + total + ' card' + (total === 1 ? '' : 's') + '; a Jumpstart deck has 40 (two 20-card packs).');
+      return { total, commanderCount: commanders.length, format: 'jumpstart', messages: out };
+    }
     if (!commanders.length) out.push('No commander is set.');
     if (total !== 100) out.push('Deck has ' + total + ' card' + (total === 1 ? '' : 's') + ' including commander' + (commanders.length === 1 ? '' : 's') + '; Commander decks usually have 100.');
 
@@ -57,7 +62,7 @@
       });
       if (g.count > limit) out.push(g.name + ' appears ' + g.count + ' times (usual limit ' + limit + ').');
     });
-    return { total, commanderCount: commanders.length, messages: out };
+    return { total, commanderCount: commanders.length, format: 'commander', messages: out };
   }
   window.CTDeckHealth = { checks };
 })();

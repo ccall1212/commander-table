@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.124.2';
+const APP_VERSION = '0.125.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -333,7 +333,7 @@ function colorOf(pid) {
 // =====================================================================
 function newPlayer(deck, name, prev, mode = 'london', dealId = null) {
   const m = {
-    pid: S.pid, name, appearance: CTAppearance.getPrefs(), life: 40, poison: 0, ctr: {}, cmdDmg: {}, casts: {}, mull: 0, kept: false,
+    pid: S.pid, name, appearance: CTAppearance.getPrefs(), life: Deck.startingLife(deck), poison: 0, ctr: {}, cmdDmg: {}, casts: {}, mull: 0, kept: false,
     openingDeal: dealId,
     revealHand: false, revealTop: false, revealTopOnce: null, seq: 0, lastTurn: 0, lastTurnSeq: 0,
     autoUntap: !!(prev && prev.autoUntap), autoDraw: !!(prev && prev.autoDraw),
@@ -1235,7 +1235,7 @@ function showVersusIntro(results, then) {
     const c = commanderArtOf(r.pid);
     return `<div class="versus-tile" style="--pc:${esc(colorOf(r.pid))};--i:${i}">
       <span class="versus-art">${c.arts.length ? c.arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>'}</span>
-      <span class="versus-text"><b>${esc(r.name)}</b><small>${esc(c.names.join(' + ') || 'No commander')}</small></span></div>`;
+      <span class="versus-text"><b>${esc(r.name)}</b><small>${esc(c.names.join(' + '))}</small></span></div>`;
   };
   overlay.innerHTML = `<section class="versus-panel versus-n${results.length}">
       <div class="versus-eyebrow">The table is set</div>
@@ -8307,6 +8307,7 @@ function deckTileHTML(d) {
 // The small line under a deck's name. A deck still named after its commander does not repeat the commander's name.
 function deckSubtitle(d) {
   const cards = `${d.count} cards`;
+  if (d.format === 'jumpstart') return 'Jumpstart · ' + cards;
   if (!d.commanderNames.length) return 'no commander · ' + cards;
   return d.autoNamed ? cards : `${d.commanderNames.join(' + ')} · ${cards}`;
 }
