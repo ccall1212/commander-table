@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.123.0';
+const APP_VERSION = '0.123.1';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1729,10 +1729,12 @@ function toggleReactPalette(btn) {
   document.addEventListener('pointerdown', reactOutside, true); document.addEventListener('keydown', reactKey, true);
 }
 // Where a player's side of the table is on my screen: their tile, or my own name bar / tile for me. Falls back to the top middle.
+// Where a reaction appears: the middle of that player's battlefield, wherever it is drawn right now (my big board, an opponent's tile,
+// or a board I am looking at full size). If their board is not on screen (for example while I look at someone else), their tile is used.
 function reactionAnchor(pid) {
   const pick = sel => [...document.querySelectorAll(sel)].find(el => el.getClientRects().length);
-  const el = pid === S.pid ? pick('#myBar, .mytile') : pick(`.opp[data-opp="${pid}"]`);
-  if (el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(r.height * 0.4, 90) }; }
+  const el = pick(`.boardwrap[data-board="${pid}"]`) || (pid === S.pid ? pick('#myBar, .mytile') : pick(`.opp[data-opp="${pid}"]`));
+  if (el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   return { x: window.innerWidth / 2, y: 90 };
 }
 function showReaction(msg) {
@@ -1747,6 +1749,14 @@ function showReaction(msg) {
   const nm = document.createElement('span'); nm.className = 'ct-reaction-name'; nm.textContent = String(msg.name || pname(msg.pid)).slice(0, 24);
   el.append(em, nm); el.setAttribute('aria-label', `${nm.textContent}: ${def.label}`);
   document.body.appendChild(el);
+  // The board can move while the reaction is showing (the player switches view, a board redraws), so it keeps following the board until it fades.
+  const follow = () => {
+    if (!el.isConnected) return;
+    const now = reactionAnchor(msg.pid);
+    if (Math.abs(now.x - at.x) > 0.5 || Math.abs(now.y - at.y) > 0.5) { at.x = now.x; at.y = now.y; el.style.left = at.x + 'px'; el.style.top = at.y + 'px'; }
+    requestAnimationFrame(follow);
+  };
+  requestAnimationFrame(follow);
   setTimeout(() => el.remove(), 2600);
 }
 // ---- dice, coin and random-player results pop up on screen for everyone (the log line is still written) ----

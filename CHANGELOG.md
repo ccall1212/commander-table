@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.123.1] - 2026-12-16
+
+### Fixed
+- **Emoji reactions now appear over the sender's board and follow it when the view changes.** Before, a reaction was placed near the top of the player's tile when it started and stayed there, so on some layouts it sat over the name bar, and switching between Sidebar, Grid and Stage left it hanging in the wrong place. It now floats over the middle of that player's battlefield, on their own screen and on everyone else's, and moves with the board if you switch views while it is showing.
+
 ## [0.123.0] - 2026-12-15
 
 ### Fixed
@@ -924,7 +929,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.123.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.123.1...HEAD
+[0.123.1]: https://github.com/ccall1212/commander-table/compare/v0.123.0...v0.123.1
 [0.123.0]: https://github.com/ccall1212/commander-table/compare/v0.122.0...v0.123.0
 [0.122.0]: https://github.com/ccall1212/commander-table/compare/v0.121.0...v0.122.0
 [0.121.0]: https://github.com/ccall1212/commander-table/compare/v0.120.0...v0.121.0

@@ -38,9 +38,27 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
       assert.equal(await r.locator('.ct-reaction-emoji').innerText(), '😠', who + ' sees the emoji');
       assert.equal(await r.locator('.ct-reaction-name').innerText(), 'Dad', who + ' sees who sent it');
     }
-    // It floats over Dad's side: on Son's screen that is Dad's tile.
-    const where = await son.evaluate(() => { const r = document.querySelector('.ct-reaction').getBoundingClientRect(), t = document.querySelector('.opp[data-opp]'); const b = t && t.getBoundingClientRect(); return { inTile: !!b && r.left + r.width / 2 >= b.left - 80 && r.left + r.width / 2 <= b.right + 80, hasTile: !!t }; });
-    assert.equal(where.hasTile, true); assert.equal(where.inTile, true, "the emoji floats over the sender's tile");
+    // It floats over Dad's BOARD (the battlefield), not just his name bar: on Son's screen that is Dad's board.
+    const overBoard = (page, board) => page.evaluate(sel => {
+      const e = document.querySelector('.ct-reaction'), b = [...document.querySelectorAll(sel)].find(x => x.getClientRects().length);
+      if (!e || !b) return { hasBoard: !!b, inside: false };
+      const r = e.getBoundingClientRect(), q = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      return { hasBoard: true, inside: cx >= q.left && cx <= q.right && cy >= q.top && cy <= q.bottom };
+    }, board);
+    const dadId = await dad.evaluate(() => CT.S.pid);
+    let w = await overBoard(son, `.boardwrap[data-board="${dadId}"]`);
+    assert.equal(w.hasBoard, true); assert.equal(w.inside, true, "on Son's screen the emoji floats over Dad's board");
+    w = await overBoard(dad, `.boardwrap[data-board="${dadId}"]`);
+    assert.equal(w.inside, true, "on Dad's own screen the emoji floats over his own board");
+    // Switching view while it shows: it moves to wherever Dad's board is drawn now (Grid, Stage, Sidebar).
+    for (const v of ['grid', 'stage', 'side']) {
+      await dad.locator('#reactBtn').click(); await dad.locator('#reactPalette [data-react="laugh"]').click();
+      await son.locator('#topbar [data-a="view"][data-v="' + v + '"]').click();
+      await son.waitForTimeout(250);
+      w = await overBoard(son, `.boardwrap[data-board="${dadId}"]`);
+      assert.equal(w.inside, true, 'after Son switches to ' + v + ' the emoji is over Dad\'s board');
+      await son.waitForFunction(() => !document.querySelector('.ct-reaction'), null, { timeout: 5000 });
+    }
     // Not saved or logged.
     assert.equal(await dad.evaluate(() => CT.S.log.some(l => /😠|react/i.test(JSON.stringify(l)))), false, 'nothing is written to the log');
     // The host refuses bad input: an emoji that is not offered, and a sender who is not seated.
