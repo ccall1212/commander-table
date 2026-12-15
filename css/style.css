@@ -2515,3 +2515,40 @@ html.look-beta .learn-line .learn-link { font-size: inherit; color: var(--accent
   html.look-beta #learnCard:not([hidden]) { flex-wrap: wrap; }
   html.look-beta .learn-actions { width: 100%; }
 }
+
+/* Guided tips for the "Learn the game" beginner game (js/tutorial.js). The tip card sits at the top, under the toolbar, so it never covers the hand. */
+.tut-tip { position: fixed; z-index: 880; top: 60px; left: 50%; transform: translateX(-50%); width: min(600px, calc(100vw - 24px)); padding: 12px 16px 14px;
+  border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent, #e2b53c) 60%, #000); background: rgba(14,18,28,.96); box-shadow: 0 14px 40px rgba(0,0,0,.6);
+  display: grid; gap: 6px; }
+.tut-tip[hidden] { display: none; }
+.tut-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: #b9b3a0; letter-spacing: .04em; }
+.tut-barwrap { height: 3px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
+.tut-bar { display: block; height: 100%; background: linear-gradient(90deg, #c9972a, #f6d981); transition: width .25s ease; }
+.tut-title { font: 700 18px/1.2 var(--hub-serif, Georgia, serif); color: #f3e9cf; }
+.tut-text { margin: 0; font-size: 15px; line-height: 1.45; color: #d9d4c4; }
+.tut-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.tut-link { background: none; border: 0; padding: 0; color: #9a9586; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.tut-link:hover { color: #fff; }
+.tut-ring { outline: 3px solid #f6d981 !important; outline-offset: 3px; border-radius: 8px; animation: tut-pulse 1.4s ease-in-out infinite; z-index: 5; }
+@keyframes tut-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(246,217,129,.55); } 50% { box-shadow: 0 0 0 10px rgba(246,217,129,0); } }
+html.anim-minimal .tut-ring, html.anim-off .tut-ring { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tut-ring { animation: none; } }
+
+/* "Build a deck from two packs" screen (reuses the pre-con gallery frame). */
+.pack-picker { display: grid; gap: 12px; }
+.pack-sets { display: inline-flex; gap: 6px; }
+.pack-set.on { background: var(--hub-gold, #c9972a); color: #2a1d04; border-color: transparent; font-weight: 700; }
+.pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+.pack-tile { display: grid; gap: 6px; text-align: left; white-space: normal; padding: 12px; min-height: 74px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14);
+  background: linear-gradient(160deg, #1a2234, #0d1119); transition: transform .15s ease, border-color .15s ease; }
+.pack-tile:hover { transform: translateY(-2px); border-color: var(--accent); }
+.pack-tile.on { border-color: #f6d981; box-shadow: 0 0 0 2px #f6d981, 0 8px 22px rgba(0,0,0,.5); background: linear-gradient(160deg, #3a2f12, #151008); }
+.pack-tile.hidden { display: none; }
+.pack-tile .pn { font: 700 15px/1.2 var(--hub-serif, Georgia, serif); color: #fff; }
+.pack-tile .pn small { color: #9a9586; font-weight: 400; }
+.pack-tile .pc { display: flex; align-items: center; gap: 8px; color: #b9b3a0; font-size: 12px; }
+.pack-tile .pc .pips, .pack-tile .pc .gems { position: static; }
+.pack-bar { position: sticky; bottom: -16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 0 4px; background: #0f131c; border-top: 1px solid rgba(255,255,255,.1); }
+.pack-summary { flex: 1 1 260px; font-weight: 600; color: #f3e9cf; }
+.pack-code, .pack-go { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pack-code input { width: 200px; padding: 8px 10px; font-size: 13px; border-radius: 8px; }

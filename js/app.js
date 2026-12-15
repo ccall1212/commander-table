@@ -355,6 +355,7 @@ function newPlayer(deck, name, prev, mode = 'london', dealId = null) {
   const opening = CTMulligan.deal(m.zones.library, m.defs, mode);
   m.zones.hand = opening.hand;
   m.openingFallback = opening.fallback;
+  if (deck.source === LEARN_SOURCE) ensureStarterHand(m);
   return m;
 }
 // Bring older saved games up to the current shape (layout + card positions).
@@ -8257,6 +8258,7 @@ function showLobby() {
   if (inv.length === 5) {
     $('#joinIn').value = inv;
     ib.innerHTML = `<b>You're invited to room ${esc(inv)}.</b><span class="muted">Enter your name and pick a deck, then press <b>Join</b>.</span>`;
+    if (!Deck.list().length) ib.innerHTML += ' <button type="button" id="inviteStarter" class="primary">No deck yet? Use a starter deck</button>';
     ib.classList.remove('hidden');
   } else ib.classList.add('hidden');
   renderLearnCard();
@@ -8456,13 +8458,15 @@ function surpriseReadyDeck() {
   const pool = fresh.length ? fresh : list;
   addReadyDeck(pool[Math.floor(Math.random() * pool.length)].id);
 }
-// ---- "New to Magic?" beginner card (start screen, new look only) --------------------------------------------------------
-// The big card at the top of the Play tab starts a first game with a ready-made Jumpstart deck: two 20-card packs, 40 cards,
-// 20 life, no commander. Pressing "Ignore, don't show this again" hides the card for good (kept in this browser) and a quiet line
-// under the Play buttons takes over, with a link to bring the card back.
+// ---- "New to Magic?" beginner path (start screen, new look) ---------------------------------------------------------------
+// The big card at the top of the Play tab starts a first game with a ready-made Jumpstart deck: two 20-card packs, 40 cards, 20 life,
+// no commander. The opening hand always has at least 3 lands and a cheap creature and is kept for the player (no mulligan to think
+// about), the table starts by itself, and short guided tips (js/tutorial.js) walk through one turn. "Ignore, don't show this again"
+// hides the card for good (kept in this browser) and a quiet line under the Play buttons takes over, with a link to bring it back.
+// "Build a Jumpstart deck" lets a player pick two packs of their own.
 const LEARN_HIDE_KEY = 'ct.learnHide';
-const LEARN_SOURCE = 'learn:starter';
-const LEARN_PACKS = ['angels1_j25', 'dinosaurs1_j25']; // a fixed, simple starter: white fliers and big green creatures
+const LEARN_SOURCE = 'learn:starter2';
+const LEARN_PACKS = ['angels1_j25', 'elves1_j25']; // a fixed, simple starter: white fliers plus cheap green elves
 let learnBusy = false;
 function renderLearnCard() {
   const card = $('#learnCard'), line = $('#learnLine');
@@ -8473,40 +8477,202 @@ function renderLearnCard() {
   card.hidden = !(beta && !dismissed && !inviteOnly);
   line.hidden = !(beta && dismissed);
 }
-// Loads js/jumpstart.js only when it is needed (it is about 150 KB and most visits never use it).
-function loadJumpstartPacks() {
-  if (window.CTJumpstart) return Promise.resolve(window.CTJumpstart);
-  return new Promise((resolve, reject) => {
-    const el = document.createElement('script');
-    el.src = 'js/jumpstart.js?v=' + APP_VERSION;
-    el.onload = () => (window.CTJumpstart ? resolve(window.CTJumpstart) : reject(new Error('The pack list did not load.')));
-    el.onerror = () => reject(new Error('The pack list did not load.'));
-    document.head.appendChild(el);
-  });
+// Loads one of the big optional scripts (the pack list, the tips) only when it is first needed; most visits never use them.
+const loadedScripts = {};
+function loadScriptOnce(file, ready) {
+  if (ready()) return Promise.resolve();
+  if (!loadedScripts[file]) {
+    loadedScripts[file] = new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = 'js/' + file + '?v=' + APP_VERSION;
+      el.onload = () => (ready() ? resolve() : reject(new Error('Part of the game did not load.')));
+      el.onerror = () => { delete loadedScripts[file]; reject(new Error('Part of the game did not load.')); };
+      document.head.appendChild(el);
+    });
+  }
+  return loadedScripts[file];
+}
+const loadJumpstartPacks = () => loadScriptOnce('jumpstart.js', () => !!window.CTJumpstart).then(() => window.CTJumpstart);
+const loadTutorial = () => loadScriptOnce('tutorial.js', () => !!window.CTTutorial);
+// Looks up two packs' cards and saves them as one Jumpstart deck (or finds the copy saved before). Returns the saved deck.
+async function ensurePackDeck(packs, source, name, onProgress) {
+  const have = Deck.list().map(d => Deck.get(d.id)).find(d => d && d.source === source);
+  if (have) return have;
+  const res = await Deck.resolve(Deck.parsePacks(packs), onProgress);
+  if (res.notFound.length) throw new Error('Some cards could not be found right now. Please try again in a moment.');
+  return Deck.save({ name, format: 'jumpstart', commanders: [], cards: res.cards.map(c => ({ def: c.def, qty: c.qty })), tokens: res.tokens || [], source });
+}
+async function ensureStarterDeck(onProgress) {
+  const packs = (await loadJumpstartPacks()).filter(p => LEARN_PACKS.includes(p.id));
+  if (packs.length !== LEARN_PACKS.length) throw new Error('The starter packs were not found.');
+  return ensurePackDeck(packs, LEARN_SOURCE, 'Beginner deck: ' + Deck.packsName(packs), onProgress);
 }
 async function startLearning() {
   if (learnBusy) return;
   const nameIn = $('#nameIn');
   if (!nameIn.value.trim()) nameIn.value = 'Guest'; // a beginner should not have to type anything first
-  const have = Deck.list().map(d => Deck.get(d.id)).find(d => d && d.source === LEARN_SOURCE);
-  if (have) { selDeck = have.id; LS.set('ct.selDeck', selDeck); renderDeckList(); begin('solo'); return; }
   learnBusy = true;
   const btn = $('#learnBtn'), label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Getting your deck ready…';
   try {
-    const packs = (await loadJumpstartPacks()).filter(p => LEARN_PACKS.includes(p.id));
-    if (packs.length !== LEARN_PACKS.length) throw new Error('The starter packs were not found.');
-    const res = await Deck.resolve(Deck.parsePacks(packs), (done, total) => { btn.textContent = `Getting your deck ready… ${done}/${total}`; });
-    if (res.notFound.length) throw new Error('Some cards could not be found right now. Please try again in a moment.');
-    const saved = Deck.save({ name: 'Beginner deck: ' + Deck.packsName(packs), format: 'jumpstart', commanders: [], cards: res.cards.map(c => ({ def: c.def, qty: c.qty })),
-      tokens: res.tokens || [], source: LEARN_SOURCE });
-    selDeck = saved.id; LS.set('ct.selDeck', selDeck); renderDeckList();
+    const deck = await ensureStarterDeck((done, total) => { btn.textContent = `Getting your deck ready… ${done}/${total}`; });
+    await loadTutorial();
+    selDeck = deck.id; LS.set('ct.selDeck', selDeck); renderDeckList();
     learnBusy = false; btn.disabled = false; btn.textContent = label;
-    begin('solo');
+    begin('solo', { learn: true });
   } catch (e) {
     UI.toast((e && e.message) || 'Could not get the starter deck. Check your internet connection and try again.', { kind: 'error' });
   } finally {
     learnBusy = false; btn.disabled = false; btn.textContent = label;
+  }
+}
+// The learning hand: three lands (from the "three lands" opening rule) plus, if the first seven cards had none, a cheap creature, so the
+// tips about lands and casting a first creature always work. A card from the hand swaps places with the creature in the library.
+function ensureStarterHand(m) {
+  const defOfCard = c => m.defs[c.id] || {};
+  const isCreature = c => /\bCreature\b/.test(defOfCard(c).type || '');
+  const cheap = c => isCreature(c) && !CTMulligan.isLand(c, m.defs) && Number(defOfCard(c).cmc) <= 2;
+  if (m.zones.hand.some(cheap)) return;
+  const lib = m.zones.library, want = lib.findIndex(cheap);
+  const out = m.zones.hand.findIndex(c => !CTMulligan.isLand(c, m.defs) && !isCreature(c)) >= 0
+    ? m.zones.hand.findIndex(c => !CTMulligan.isLand(c, m.defs) && !isCreature(c)) : m.zones.hand.findIndex(c => !CTMulligan.isLand(c, m.defs));
+  if (want < 0 || out < 0) return;
+  [m.zones.hand[out], lib[want]] = [lib[want], m.zones.hand[out]];
+}
+// What the tips look at: plain numbers and card ids from my own side of the table.
+function learnSnapshot() {
+  const me = S.me, T = S.table;
+  if (!me || !T || !me.zones) return null;
+  const defs = me.defs, z = me.zones, def = c => defs[c.id] || {};
+  const isLand = c => CTMulligan.isLand(c, defs), isCreature = c => /\bCreature\b/.test(def(c).type || '') && !isLand(c);
+  const bfLands = z.battlefield.filter(isLand), bfCreatures = z.battlefield.filter(isCreature);
+  const budget = Math.max(2, bfLands.length);
+  const creaturesInHand = z.hand.filter(isCreature).sort((a, b) => (Number(def(a).cmc) || 0) - (Number(def(b).cmc) || 0));
+  const cheap = creaturesInHand.find(c => (Number(def(c).cmc) || 0) <= budget) || creaturesInHand[0];
+  const firstLand = z.hand.find(isLand), untappedLand = bfLands.find(c => !c.t), untappedCreature = bfCreatures.find(c => !c.t);
+  return { started: !!T.started, turn: num(T.turn), turnSeq: num(T.turnSeq), life: me.life, handCount: z.hand.length,
+    handLandIid: firstLand ? firstLand.iid : '', cheapCreatureIid: cheap ? cheap.iid : '',
+    bfLands: bfLands.length, bfLandsTapped: bfLands.filter(c => c.t).length, bfLandIid: untappedLand ? untappedLand.iid : (bfLands[0] ? bfLands[0].iid : ''),
+    bfCreatures: bfCreatures.length, bfCreaturesTapped: bfCreatures.filter(c => c.t).length, bfCreatureIid: untappedCreature ? untappedCreature.iid : (bfCreatures[0] ? bfCreatures[0].iid : ''),
+    graveyard: z.graveyard.length };
+}
+// Called right after a learning game is set up: keep the hand for the player, start the table, then show the tips.
+function beginLearn() {
+  keepHand();
+  setTimeout(() => {
+    if (!S.me || !S.table) return;
+    if (!S.table.started) toHost({ t: 'op', op: { k: 'start' } });
+    // Starting the table plays the "roll for first player" screen; the tips wait until it has gone, because it covers the table.
+    let waited = 0;
+    const showTips = () => {
+      if (!S.me || !S.table || !$('#game') || $('#game').classList.contains('hidden')) return;
+      if (document.getElementById('firstRollOverlay') && waited++ < 50) { setTimeout(showTips, 400); return; }
+      CTTutorial.start({ snapshot: learnSnapshot, onPickPacks: () => { leaveGame({ gameOver: true }); setTimeout(openPackPicker, 700); } });
+    };
+    setTimeout(showTips, 500);
+  }, 250);
+}
+// ---- Build a Jumpstart deck: pick two packs ----------------------------------------------------------------------------------
+// The 2022 and Foundations packs have 8 or 9 lands each, so any two of them make a playable 40-card deck. The 2020 packs have only one to
+// three lands each, so they are not offered yet (a pair would need extra basic lands added).
+const PICKER_SETS = [{ code: 'J25', name: 'Foundations Jumpstart' }, { code: 'J22', name: 'Jumpstart 2022' }];
+// A first-time player sees only this short list at first (the classic creature themes, one or two per color), not all 121 packs.
+// The "All Foundations" and "Jumpstart 2022" chips still show everything.
+const BEGINNER_PACKS = ['angels1_j25', 'heroes1_j25', 'wizards1_j25', 'vampires1_j25', 'clerics1_j25', 'goblins1_j25', 'dragons1_j25', 'elves1_j25', 'dinosaurs1_j25', 'beasts1_j25'];
+const BEGINNER_SET = 'easy';
+const pairCodeOf = packs => packs.map(p => p.id).join('+');
+const packSummary = packs => {
+  const lands = packs.reduce((n, p) => n + p.lands, 0), colors = [...new Set(packs.flatMap(p => p.colors.split('')))].sort((a, b) => 'WUBRG'.indexOf(a) - 'WUBRG'.indexOf(b));
+  return { lands, colors, text: `${Deck.packsName(packs)} · 40 cards · ${plural(lands, 'land')}${colors.length ? ' · ' + colors.join(' ') : ''}` };
+};
+let pickerBusy = false;
+async function openPackPicker() {
+  let all;
+  try { all = await loadJumpstartPacks(); } catch (e) { UI.toast((e && e.message) || 'The pack list did not load.', { kind: 'error' }); return; }
+  const offered = all.filter(p => PICKER_SETS.some(x => x.code === p.set)), byId = new Map(offered.map(p => [p.id, p]));
+  const state = { set: BEGINNER_SET, q: '', chosen: [] };
+  const inSet = (p, set) => set === BEGINNER_SET ? BEGINNER_PACKS.includes(p.id) : p.set === set;
+  const tile = p => {
+    const variants = offered.filter(x => x.set === p.set && x.theme === p.theme).length;
+    const cards = p.cards.filter(c => !/^(Plains|Island|Swamp|Mountain|Forest)$/.test(c[1])).map(c => c[1]).join(', ');
+    return `<button type="button" class="pack-tile" data-pack="${esc(p.id)}" data-find="${esc((p.theme + ' ' + cards).toLowerCase())}" title="${esc(cards)}">
+      <span class="pn">${esc(p.theme)}${variants > 1 ? ` <small>(${p.variant})</small>` : ''}</span>
+      <span class="pc">${deckPipsHTML({ commanderNames: [p.theme], ci: p.colors.split('') }) || '<i class="pip" style="background:#9a9a9a"></i>'}<small>${plural(p.lands, 'land')}</small></span></button>`;
+  };
+  const m = UI.modal({ title: 'Build your deck: pick two packs', wide: true, className: 'w-precon-dialog', html: `<div class="pack-picker">
+      <p class="muted">Each pack is 20 cards on a theme. Pick any two: they are shuffled together into one 40-card deck (no commander, 20 life). Hover a pack to see its cards.</p>
+      <div class="precon-tools"><span class="pack-sets" role="group" aria-label="Pack set"><button type="button" class="pack-set" data-set="${BEGINNER_SET}">⭐ Beginner picks</button>${PICKER_SETS.map(x => `<button type="button" class="pack-set" data-set="${x.code}">${x.code === 'J25' ? 'All Foundations' : esc(x.name)}</button>`).join('')}</span>
+        <input type="search" id="packFind" placeholder="Search by theme or card…" aria-label="Search packs" autocomplete="off">
+        <button type="button" id="packRandom">🎲 Pick for me</button></div>
+      <div class="pack-grid" id="packGrid"></div>
+      <div class="pack-bar"><span id="packSummary" class="pack-summary" role="status"></span>
+        <span class="pack-code"><input id="packCode" placeholder="Pair code from a friend" aria-label="Paste a pair code" autocomplete="off" spellcheck="false"><button type="button" id="packCodeUse">Use code</button><button type="button" id="packCodeCopy">Copy my code</button></span>
+        <span class="pack-go"><button type="button" id="packUse" class="primary">Use this deck</button><button type="button" id="packPlay">Use it &amp; Practice solo</button></span></div></div>` });
+  const el = m.el, grid = el.querySelector('#packGrid'), find = el.querySelector('#packFind'), sum = el.querySelector('#packSummary');
+  const chosenPacks = () => state.chosen.map(id => byId.get(id)).filter(Boolean);
+  function paint() {
+    const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    grid.innerHTML = offered.filter(p => inSet(p, state.set)).map(tile).join('');
+    grid.querySelectorAll('.pack-tile').forEach(t => {
+      t.classList.toggle('on', state.chosen.includes(t.dataset.pack));
+      t.classList.toggle('hidden', !words.every(w => t.dataset.find.includes(w)));
+    });
+    el.querySelectorAll('.pack-set').forEach(b => b.classList.toggle('on', b.dataset.set === state.set));
+    const packs = chosenPacks();
+    sum.textContent = packs.length === 2 ? packSummary(packs).text : `Pick ${2 - packs.length} more pack${packs.length === 1 ? '' : 's'}${packs.length ? ' (chosen: ' + Deck.packsName(packs) + ')' : ''}`;
+    el.querySelector('#packUse').disabled = el.querySelector('#packPlay').disabled = el.querySelector('#packCodeCopy').disabled = packs.length !== 2 || pickerBusy;
+  }
+  const choose = id => { state.chosen = state.chosen.includes(id) ? state.chosen.filter(x => x !== id) : [...state.chosen, id].slice(-2); paint(); };
+  async function use(play) {
+    const packs = chosenPacks();
+    if (packs.length !== 2 || pickerBusy) return;
+    pickerBusy = true; paint();
+    try {
+      const deck = await ensurePackDeck(packs, 'jumpstart:' + pairCodeOf(packs), Deck.packsName(packs), (done, total) => { sum.textContent = `Looking up cards… ${done}/${total}`; });
+      selDeck = deck.id; LS.set('ct.selDeck', selDeck); renderDeckList();
+      m.close();
+      UI.toast(`“${deck.name}” is in your decks and selected.`);
+      if (play) { if (!$('#nameIn').value.trim()) $('#nameIn').value = 'Guest'; begin('solo'); }
+    } catch (e) {
+      UI.toast((e && e.message) || 'Card lookup failed', { kind: 'error' });
+    } finally { pickerBusy = false; if (el.isConnected) paint(); }
+  }
+  el.addEventListener('click', e => {
+    const t = e.target.closest('.pack-tile'), set = e.target.closest('.pack-set');
+    if (t) choose(t.dataset.pack);
+    else if (set) { state.set = set.dataset.set; paint(); }
+  });
+  find.addEventListener('input', () => { state.q = find.value; paint(); });
+  el.querySelector('#packRandom').onclick = () => {
+    const pool = offered.filter(p => inSet(p, state.set)), a = pool[Math.floor(Math.random() * pool.length)];
+    const others = pool.filter(p => p.theme !== a.theme);
+    state.chosen = [a.id, others[Math.floor(Math.random() * others.length)].id]; paint();
+  };
+  el.querySelector('#packUse').onclick = () => use(false);
+  el.querySelector('#packPlay').onclick = () => use(true);
+  el.querySelector('#packCodeCopy').onclick = () => {
+    const code = pairCodeOf(chosenPacks());
+    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => UI.toast('Pair code copied. Send it to a friend so they can build the same deck.'), () => UI.toast('Your pair code: ' + code, { ms: 12000 }));
+  };
+  el.querySelector('#packCodeUse').onclick = () => {
+    const ids = el.querySelector('#packCode').value.trim().toLowerCase().split('+').map(x => x.trim()).filter(Boolean);
+    if (ids.length !== 2 || !ids.every(id => byId.has(id))) { UI.toast('That pair code is not one this game knows. It looks like angels1_j25+elves1_j25.', { kind: 'warn' }); return; }
+    state.chosen = ids; state.set = ids.every(id => BEGINNER_PACKS.includes(id)) ? BEGINNER_SET : byId.get(ids[0]).set; paint();
+  };
+  paint();
+}
+// A friend's invite link: someone with no deck yet can take the starter deck in one click.
+async function useStarterForInvite() {
+  const btn = $('#inviteStarter'); if (!btn || btn.disabled) return;
+  btn.disabled = true; const label = btn.textContent; btn.textContent = 'Getting your deck ready…';
+  try {
+    const deck = await ensureStarterDeck((done, total) => { btn.textContent = `Getting your deck ready… ${done}/${total}`; });
+    selDeck = deck.id; LS.set('ct.selDeck', selDeck); renderDeckList();
+    UI.toast('The beginner deck is added and selected. Enter your name and press Join.');
+    $('#inviteStarter').remove();
+  } catch (e) {
+    UI.toast((e && e.message) || 'Could not get the starter deck. Check your internet connection and try again.', { kind: 'error' });
+    btn.disabled = false; btn.textContent = label;
   }
 }
 function bindLobby() {
@@ -8576,6 +8742,8 @@ function bindLobby() {
   };
   $('#soloBtn').onclick = () => begin('solo');
   $('#learnBtn').onclick = startLearning;
+  $('#packPickBtn').onclick = openPackPicker;
+  $('#inviteBox').addEventListener('click', e => { if (e.target.closest('#inviteStarter')) useStarterForInvite(); });
   $('#learnLineGo').onclick = startLearning;
   $('#learnHide').onclick = () => { LS.set(LEARN_HIDE_KEY, true); renderLearnCard(); };
   $('#learnShow').onclick = () => { LS.del(LEARN_HIDE_KEY); renderLearnCard(); };
@@ -8892,7 +9060,7 @@ function showImportResult(res, source, parsed) {
     } catch (e) { UI.toast(e.message || 'Could not save the deck', { kind: 'error' }); }
   };
 }
-async function begin(role) {
+async function begin(role, opts = {}) {
   const name = $('#nameIn').value.trim();
   if (!name) { UI.toast('Enter your name first.', { kind: 'warn' }); $('#nameIn').focus(); return; }
   LS.set('ct.name', name);
@@ -8924,6 +9092,7 @@ async function begin(role) {
     if (!choices) return;
     autoActions = choices;
   }
+  if (opts.learn) { openingMode = 'three-lands'; autoActions = { autoDraw: false, autoUntap: false }; } // the learning game: 3+ lands in the opening hand
   if (role === 'host') room = Net.makeRoomCode();
   try { // the invite has done its job; keep any ?net= override
     const u = new URL(location.href);
@@ -8946,6 +9115,7 @@ async function begin(role) {
   saveNow();
   if (role === 'host') UI.toast(`You're hosting room ${room}. Click the code at the top-left to copy an invite link for your friends.`, { ms: 8000 });
   if (role === 'solo') sysLog('Practice game started. Use “Start game” to begin turn tracking.');
+  if (opts.learn) beginLearn();
 }
 
 // =====================================================================
@@ -9050,7 +9220,9 @@ function boot() {
 }
 // Expose a little for debugging from the console.
 window.CT = { S, act, showDeckPicker, scryTop, quickGrabBasicLand, render, dragState: () => drag, hostRecv, showFirstRoll, showRollPopup, roomCodeFrom, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
-window.CT.cascadeFlow = cascadeFlow; // for the browser tests
+window.CT.cascadeFlow = cascadeFlow;
+window.CT.learnSnapshot = learnSnapshot;
+window.CT.openPackPicker = openPackPicker; // for the browser tests
 // ---- stay on one version -----------------------------------------------------------------------
 // GitHub Pages lets browsers reuse cached files for 10 minutes. index.html links every file with ?v=<version>
 // (tools/bump-version.py), so a new page never pulls old files. If this script and the page that loaded it

@@ -1,20 +1,25 @@
-# "New to Magic?" card, Jumpstart steps 1 to 3 (v0.125.0 test copy)
+# Learn the game, guided tips and two-pack deck builder (v0.125.0 test copy)
 
-To check this copy, extract the ZIP and double-click **index.html**. You need an internet connection, because the cards are looked up on Scryfall.
+Extract the ZIP and double-click **index.html**. You need an internet connection (cards come from Scryfall).
 
-## What to try
-1. Open the start screen. At the top of the **Play** tab there is a gold card: **New to Magic? Learn the game in 5 minutes**. (It also shows if you already have decks.)
-2. Press **Learn the game** without typing a name or picking a deck. After a few seconds you should be in a Practice solo game as "Guest".
-3. Check the game: **20 life** (not 40), a 7-card opening hand, **33** cards in the Library after the hand, and an empty Command zone. The deck is Angels + Dinosaurs.
-4. Go back to the start screen (reload the page). Your decks list now shows **Beginner deck: Angels + Dinosaurs** with "Jumpstart · 40 cards". Press **Learn the game** again: it should start right away.
-5. Press **Ignore, don't show this again**. The card disappears, and under the Practice solo button a small line appears: "New to Magic? Learn the game in 5 minutes · Show the beginner card again". Reload: the card should stay gone.
-6. Press **Show the beginner card again**: the card comes back.
-7. Also try the **Your look** tab (the card should not show there), and your normal Commander decks (they should still start at 40 life).
+## 1. The lesson
+1. On the **Play** tab, press **Learn the game** (gold card). No name or deck needed.
+2. You should land in a game as "Guest" at **20 life** with 7 cards in hand: at least 3 lands and a cheap creature. There is no mulligan question.
+3. A tip card appears at the top after the "roll for first player" screen. Follow it: play a land, click it to tap it, pass the turn (Space), untap, draw (click your Library), play a creature (double-click it in your hand), and so on. A ring points at what to click.
+4. Try **Skip this step** and **Skip all tips**. At the end, "You can play!" has a **Build my own deck** button.
+5. Press **Ignore, don't show this again** on the start screen card. It goes away, and a small line under Practice solo lets you bring it back.
 
-## Not in this copy yet
-- There is no opponent. This is a solo game, so you move the cards yourself. A stand-in opponent, the guided tips and the pick-your-own-packs screen come in later steps.
-- The card only shows in the new look. In the Legacy view (Preferences) it is hidden.
+## 2. Build a deck from two packs
+1. Press **Build a deck from two packs** (next to your decks). It shows only 10 **Beginner picks** at first.
+2. Pick two packs, or press **Pick for me**. Check the summary line (40 cards, lands, colors). Switch to **All Foundations** or **Jumpstart 2022** to see all packs; try the search box.
+3. **Copy pair code**, paste it back into **Pair code from a friend** and press **Use code**.
+4. **Use this deck** adds it to your decks; **Use it & Practice solo** starts a game at 20 life.
 
-## What was checked automatically
-- Every one of the 363 packs has 20 cards, any two packs make a 40-card deck, and all 1,854 card names exist on Scryfall.
-- A browser test presses the card with a stand-in for Scryfall and checks the 20-life game, reuse of the saved deck, dismiss, reload and bring-back.
+## 3. Invite link
+Open the game with `?join=ABCDE` on the end of the address while you have no decks: **No deck yet? Use a starter deck** appears.
+
+## Not in this copy
+No opponent (solo only; you move the cards yourself), no Avatar packs, and Practice solo is unchanged.
+
+## Checked automatically
+Unit tests (45 files) and browser tests with a stand-in for Scryfall: the learn card, the whole 16-step lesson with real clicks, and the pack picker.

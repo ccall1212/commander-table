@@ -43,6 +43,12 @@ In the new look, the top of the **Play** tab has a gold card: **New to Magic? Le
 - Someone who opens a friend's invite link does not see the card; they came to join a game.
 - A Jumpstart deck has no commander, so the Command zone stays empty and the Deck Builder checks it for 40 cards instead of Commander rules.
 
+**Guided tips.** The lesson shows a tip card at the top of the table. Do what it says (a ring points at the card or pile) and the next tip appears. Press **Skip this step** to move on, or **Skip all tips** to stop them. The hand is kept for you with at least 3 lands and a cheap creature, so there is no mulligan question.
+
+**Build a deck from two packs.** Press **Build a deck from two packs** next to your deck list. The picker opens on **Beginner picks**, a short list of classic themes (Angels, Heroes, Wizards, Vampires, Clerics, Goblins, Dragons, Elves, Dinosaurs, Beasts). Use **All Foundations** or **Jumpstart 2022** to see every pack, the search box to find a theme or card, and **Pick for me** for a random pair. Choose two packs and press **Use this deck**. Copy the **pair code** to send the same deck to a friend, who pastes it into **Pair code from a friend**.
+
+**Invite links.** A newcomer with no deck who opens an invite link sees **No deck yet? Use a starter deck**.
+
 ## Pre-con decks (no deck yet?)
 
 In the new look, **Browse pre-con decks…** opens a picture gallery instead of the dropdown: every deck with its commander artwork, grouped by set, with a search box. Point at a deck to see its commander card full size, and click a deck to add it.

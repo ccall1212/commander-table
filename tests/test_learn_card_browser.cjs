@@ -6,24 +6,14 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const { installScryfallStub } = require('./scryfall-stub.cjs');
 const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CT_CHROMIUM || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
   const errors = [];
-  let lookups = 0;
   try {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
-    await ctx.route('https://api.scryfall.com/**', route => {
-      const req = route.request();
-      const json = body => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
-      if (req.method() === 'POST' && /cards\/collection/.test(req.url())) {
-        lookups++;
-        const ids = JSON.parse(req.postData()).identifiers;
-        return json({ object: 'list', not_found: [], data: ids.map((x, i) => ({ id: 'id-' + x.name.replace(/\W/g, '_'), name: x.name, type_line: /^(Plains|Forest)$/.test(x.name) ? 'Basic Land — ' + x.name : 'Creature — Test',
-          cmc: /^(Plains|Forest)$/.test(x.name) ? 0 : 2, oracle_text: '', colors: [], color_identity: [], image_uris: { normal: 'https://cards.scryfall.io/normal/x.jpg' } })) });
-      }
-      return json({ object: 'list', data: [], has_more: false, total_cards: 0 });
-    });
+    const counter = await installScryfallStub(ctx);
     const open = async url => { const page = await ctx.newPage(); page.setDefaultTimeout(30000); page.on('pageerror', e => errors.push(e.message)); await page.goto(url); return page; };
 
     // 1. Where the card shows.
@@ -48,8 +38,21 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
       decks: Deck.list().map(d => ({ name: d.name, format: d.format, count: d.count })) }));
     assert.equal(info.life, 20); assert.equal(info.lib, 33); assert.equal(info.cmdrs, 0); assert.equal(info.name, 'Guest');
     assert.equal(info.decks.length, 1); assert.equal(info.decks[0].format, 'jumpstart'); assert.equal(info.decks[0].count, 40);
-    assert.ok(/Angels \+ Dinosaurs/.test(info.decks[0].name), info.decks[0].name);
-    assert.equal(lookups, 1, 'one card lookup for the 40 cards');
+    assert.ok(/Angels \+ Elves/.test(info.decks[0].name), info.decks[0].name);
+    assert.equal(counter.lookups, 1, 'one card lookup for the 40 cards');
+    // The learning game keeps the hand for the player and starts the table by itself; the first tip shows.
+    await page.waitForFunction(() => CT.S.table.started, null, { timeout: 15000 });
+    assert.equal(await page.evaluate(() => CT.S.me.kept), true, 'the opening hand was kept for the player');
+    await page.locator('#tutorialTip').waitFor({ state: 'visible' });
+    assert.ok(/Welcome to Magic/.test(await page.locator('#tutorialTip .tut-title').innerText()), 'the first tip shows');
+    // Every learning hand has at least 3 lands and a creature that costs 2 or less, however many times the game is restarted.
+    for (let i = 0; i < 25; i++) {
+      const hand = await page.evaluate(() => { const me = CT.S.me; return me.zones.hand.map(c => me.defs[c.id]); });
+      const lands = hand.filter(d => /\bLand\b/.test(d.type)).length, cheap = hand.filter(d => /Creature/.test(d.type) && d.cmc <= 2).length;
+      assert.ok(lands >= 3 && cheap >= 1 && hand.length === 7, `game ${i}: ${lands} lands, ${cheap} cheap creatures, ${hand.length} cards`);
+      await page.evaluate(() => { const t = CT.S.table.openingDeal; CT.hostRecv({ t: 'op', op: { k: 'newgame' } }, CT.S.pid); return t; });
+      await page.waitForFunction(old => CT.S.me.openingDeal && CT.S.me.zones.hand.length === 7, null);
+    }
 
     // 3. Again: the saved deck is reused.
     await page.close();
@@ -57,7 +60,7 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     await page.locator('#learnBtn').click();
     await page.waitForFunction(() => window.CT && CT.S.role === 'solo' && CT.S.me && CT.S.me.zones.hand.length === 7);
     assert.equal(await page.evaluate(() => Deck.list().length), 1, 'still one saved deck');
-    assert.equal(lookups, 1, 'no second lookup');
+    assert.equal(counter.lookups, 1, 'no second lookup');
     await page.close();
 
     // 4. Dismiss for good, and bring it back.
