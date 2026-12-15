@@ -41,3 +41,22 @@ assert.equal(got.messages.length, 1); assert.ok(/40/.test(got.messages[0]) && !/
 got = JSON.parse(JSON.stringify(Health.checks({ commanders: [], cards: cards(99) })));
 assert.equal(got.format, 'commander'); assert.ok(got.messages.some(m => m.includes('No commander')));
 console.log('jumpstart deck format: life, packs to deck list, deck-health notes - OK');
+
+// Hidden decks (made by the Learn area) stay out of the Saved decks list, but can still be found by id and with list({ all: true }).
+{
+  const store = {};
+  const hctx = { window: {}, console, localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
+  hctx.self = hctx.window; hctx.globalThis = hctx; vm.createContext(hctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/deck.js'), 'utf8'), hctx, { filename: 'deck.js' });
+  const D = hctx.window.Deck;
+  const shown = D.save({ name: 'My deck', commanders: [], cards: [{ def: {}, qty: 40 }], source: 'x' });
+  const hidden = D.save({ name: 'Lesson deck', format: 'jumpstart', hidden: true, commanders: [], cards: [{ def: {}, qty: 30 }], source: 'learn:white' });
+  assert.deepEqual(Array.from(D.list(), d => d.name), ['My deck'], 'the hidden deck is not in Saved decks');
+  assert.deepEqual(Array.from(D.list({ all: true }), d => d.name).sort(), ['Lesson deck', 'My deck'], 'list({ all: true }) includes it');
+  assert.equal(D.get(hidden.id).name, 'Lesson deck', 'it can still be found by id');
+  assert.ok(D.get(shown.id) && !D.get(shown.id).hidden);
+  // A plain [count, name] list (a ready-made starter deck) is read like a pasted deck.
+  const pl = D.parseCardList('White starter deck', [[2, 'Pacifism'], [13, 'Plains']]);
+  assert.equal(pl.name, 'White starter deck'); assert.equal(pl.main.reduce((n, c) => n + c.qty, 0), 15);
+}
+console.log('hidden decks and ready-made card lists - OK');

@@ -1,7 +1,8 @@
 /* Real-browser check of the "New to Magic?" card (new look; page on 8107, Scryfall answered by a stand-in so no internet is needed):
  *  - it shows at the top of the Play tab, not on the Your look tab, and not for someone who opened an invite link;
- *  - "Learn the game" with no name typed builds the two-pack starter deck, saves it once and starts a Practice solo game: 20 life, 7 cards, 33 in the library, no commander;
- *  - pressing it again reuses the saved deck (no second lookup);
+ *  - "Learn the game" opens the Learn area with five one-color starter decks (nothing is added to Saved decks); picking White with no name typed starts a
+ *    Practice solo game against a stand-in opponent: 20 life, 7 cards, 23 in the library, no commander, a hidden deck;
+ *  - picking it again reuses the hidden deck (no second lookup);
  *  - "Ignore, don't show this again" hides the card for good (also after a reload), a quiet line takes over, and its link brings the card back. */
 'use strict';
 const assert = require('node:assert/strict');
@@ -31,35 +32,45 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     assert.equal(await invited.locator('#learnCard').isVisible(), false, 'not for someone who opened an invite link');
     await invited.close();
 
-    // 2. Start learning with nothing set up.
+    // 2. Open the Learn area and start with White; nothing is added to the Saved decks list.
     await page.locator('#learnBtn').click();
+    await page.locator('.learn-area').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('.learn-deck').count(), 5, 'five one-color starter decks');
+    assert.equal(await page.locator('#learnJump').count(), 1, 'a way on to the Jumpstart game');
+    await page.locator('.learn-deck[data-starter="white"]').click();
     await page.waitForFunction(() => window.CT && CT.S.role === 'solo' && CT.S.me && CT.S.me.zones.hand.length === 7);
     const info = await page.evaluate(() => ({ life: CT.S.me.life, lib: CT.S.me.zones.library.length, cmdrs: CT.S.me.cmdrs.length, name: CT.S.me.name,
-      decks: Deck.list().map(d => ({ name: d.name, format: d.format, count: d.count })) }));
-    assert.equal(info.life, 20); assert.equal(info.lib, 33); assert.equal(info.cmdrs, 0); assert.equal(info.name, 'Guest');
-    assert.equal(info.decks.length, 1); assert.equal(info.decks[0].format, 'jumpstart'); assert.equal(info.decks[0].count, 40);
-    assert.ok(/Angels \+ Elves/.test(info.decks[0].name), info.decks[0].name);
-    assert.equal(counter.lookups, 1, 'one card lookup for the 40 cards');
-    // The learning game keeps the hand for the player and starts the table by itself; the first tip shows.
+      saved: Deck.list().length, all: Deck.list({ all: true }).map(d => ({ name: d.name, format: d.format, count: d.count })) }));
+    assert.equal(info.life, 20); assert.equal(info.lib, 23); assert.equal(info.cmdrs, 0); assert.equal(info.name, 'Guest');
+    assert.equal(info.saved, 0, 'the lesson deck is NOT in Saved decks');
+    assert.equal(info.all.length, 1); assert.equal(info.all[0].format, 'jumpstart'); assert.equal(info.all[0].count, 30);
+    assert.ok(/White/.test(info.all[0].name), info.all[0].name);
+    assert.equal(counter.lookups, 1, 'one card lookup for the 30 cards');
+    // The learning game keeps the hand for the player, seats the stand-in opponent and starts the table by itself; the first tip shows.
     await page.waitForFunction(() => CT.S.table.started, null, { timeout: 15000 });
     assert.equal(await page.evaluate(() => CT.S.me.kept), true, 'the opening hand was kept for the player');
+    assert.equal(await page.evaluate(() => CT.S.table.seats.length), 2, 'me and the stand-in opponent');
+    assert.equal(await page.evaluate(() => CT.S.players.standin && CT.S.players.standin.life), 20, 'the stand-in has 20 life');
     await page.locator('#tutorialTip').waitFor({ state: 'visible' });
     assert.ok(/Welcome to Magic/.test(await page.locator('#tutorialTip .tut-title').innerText()), 'the first tip shows');
+    assert.equal(await page.locator('#tutorialTip .tut-phase').count(), 7, 'the seven steps of a turn are shown');
     // Every learning hand has at least 3 lands and a creature that costs 2 or less, however many times the game is restarted.
     for (let i = 0; i < 25; i++) {
       const hand = await page.evaluate(() => { const me = CT.S.me; return me.zones.hand.map(c => me.defs[c.id]); });
       const lands = hand.filter(d => /\bLand\b/.test(d.type)).length, cheap = hand.filter(d => /Creature/.test(d.type) && d.cmc <= 2).length;
       assert.ok(lands >= 3 && cheap >= 1 && hand.length === 7, `game ${i}: ${lands} lands, ${cheap} cheap creatures, ${hand.length} cards`);
-      await page.evaluate(() => { const t = CT.S.table.openingDeal; CT.hostRecv({ t: 'op', op: { k: 'newgame' } }, CT.S.pid); return t; });
-      await page.waitForFunction(old => CT.S.me.openingDeal && CT.S.me.zones.hand.length === 7, null);
+      await page.evaluate(() => { CT.hostRecv({ t: 'op', op: { k: 'newgame' } }, CT.S.pid); });
+      await page.waitForFunction(() => CT.S.me.openingDeal && CT.S.me.zones.hand.length === 7, null);
     }
 
-    // 3. Again: the saved deck is reused.
+    // 3. Again: the hidden deck is reused.
     await page.close();
     page = await open(BASE);
     await page.locator('#learnBtn').click();
+    await page.locator('.learn-deck[data-starter="white"]').click();
     await page.waitForFunction(() => window.CT && CT.S.role === 'solo' && CT.S.me && CT.S.me.zones.hand.length === 7);
-    assert.equal(await page.evaluate(() => Deck.list().length), 1, 'still one saved deck');
+    assert.equal(await page.evaluate(() => Deck.list({ all: true }).length), 1, 'still one stored deck');
+    assert.equal(await page.evaluate(() => Deck.list().length), 0, 'and none in Saved decks');
     assert.equal(counter.lookups, 1, 'no second lookup');
     await page.close();
 
@@ -75,6 +86,6 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     assert.equal(await page.locator('#learnCard').isVisible(), true, 'the link brings the card back');
     assert.equal(await page.locator('#learnLine').isVisible(), false);
     assert.deepEqual(errors, [], 'no page errors');
-    console.log('PASS learn card: shows where it should, starts a 20-life starter game, reuses the saved deck, can be dismissed and brought back');
+    console.log('PASS learn card: shows where it should, opens the Learn area, starts a 20-life starter game against a stand-in without touching Saved decks, reuses the hidden deck, can be dismissed and brought back');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

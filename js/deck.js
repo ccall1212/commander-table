@@ -756,8 +756,11 @@
     return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   }
 
-  function list() {
-    return readAll().map(function (d) {
+  // Decks made for the "Learn to play" area carry hidden: true. They stay out of the Saved decks list (and everything built from it);
+  // list({ all: true }) includes them, and get(id) finds them by id as usual.
+  function list(opts) {
+    const all = !!(opts && opts.all);
+    return readAll().filter(function (d) { return all || !d.hidden; }).map(function (d) {
       const cmd = d.commanders || [];
       const count = (d.cards || []).reduce(function (n, r) { return n + (r.qty || 0); }, 0) + cmd.length;
       return {
@@ -960,6 +963,13 @@
     return parsed;
   }
 
+  // parse() output for a plain [count, name] card list (a ready-made starter deck), ready for resolve().
+  function parseCardList(name, cards) {
+    const parsed = parse('Deck\n' + (cards || []).map(function (c) { return c[0] + ' ' + c[1]; }).join('\n'));
+    parsed.name = name || parsed.name;
+    return parsed;
+  }
+
   /* ------------------------------------------------------------------ */
 
   window.Deck = {
@@ -989,6 +999,7 @@
     startingLife: startingLife,
     packsToText: packsToText,
     packsName: packsName,
-    parsePacks: parsePacks
+    parsePacks: parsePacks,
+    parseCardList: parseCardList
   };
 })();
