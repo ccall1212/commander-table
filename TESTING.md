@@ -10,3 +10,6 @@ To check this copy, extract the ZIP and double-click **index.html**. Use two bro
 5. Press two quickly in a row: only one should show.
 6. Preferences → Animations → **Minimal** or **Off**: the emoji just appears and fades, with no floating.
 7. A spectator (someone with no seat) should see the reactions but have the button greyed out.
+
+## Also in this copy: Stage name bars with commander damage
+8. Use **Stage** layout with three opponents on a laptop-size window. Give one opponent commander damage (their ▾ menu next to their life, or have them take some). Their name bar must still show Hand, Library, Graveyard, **Exile** and **Command**. If the tile is too narrow the piles move to a second line instead of being cut off.

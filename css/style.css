@@ -2344,9 +2344,10 @@ body.view-stage #myBar { pointer-events: auto; }
 body.view-stage #myBar .pname { flex: 1 1 auto; }
 /* One line whenever there are up to three opponents: the name shortens with "…" before anything wraps. With four or five
    opponents the tiles are narrow, so the bar may use a second line. */
-#table.view-stage .opp.tile .ohead { flex-wrap: nowrap; gap: 4px 6px; }
-#table.view-stage[data-n="4"] .opp.tile .ohead, #table.view-stage[data-n="5"] .opp.tile .ohead { flex-wrap: wrap; }
-#table.view-stage .opp.tile .ohead .pname { min-width: 1.6em; }
+/* The bar uses a second line, rather than running past the tile's edge, whenever name, life (with its commander damage chip) and piles do not fit side by side;
+   the name takes whatever room is left on the first line. (A commander damage chip made the Exile and Command piles disappear on narrower tiles.) */
+#table.view-stage .opp.tile .ohead { flex-wrap: wrap; gap: 4px 6px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+#table.view-stage .opp.tile .ohead .pname { flex: 1 1 0; min-width: 4.2em; }
 #table.view-stage .opp.tile .ohead .hlife { flex: none; }
 #table.view-stage .opp.tile .hzones { gap: 7px; padding: 2px 4px 2px 7px; }
 

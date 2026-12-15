@@ -329,3 +329,5 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 139. Chris (2026-12-15): emoji reactions near the Chat button, a quick signal like In response! but showing over the reacting player's own side (angry, sad, happy, laugh, surprised, etc.). Built in v0.123.0 (test copy).
 
 140. Chris (2026-12-15): a separate JumpStart-style area (his friend wants to get new people into the game; idea: Jumpstart packs, maybe avatar cards, to teach new players how to play). Not built; scope still to be agreed with Chris.
+
+141. Chris (2026-12-15): in the Stage layout on a 14-inch laptop, an opponent with commander damage lost their Exile and Command chips (cut off at the edge of the tile). Fixed in v0.123.0 (test copy).

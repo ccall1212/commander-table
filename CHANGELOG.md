@@ -8,6 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [0.123.0] - 2026-12-15
 
+### Fixed
+- **Stage layout: an opponent's Exile and Command piles no longer disappear when they have commander damage.** On a normal laptop screen the commander damage chip made the name bar wider than the tile, so the right-hand end (Exile, Command) was cut off. The bar now moves its piles to a second line when there isn't room, so everything stays visible.
+
 ### Added
 - **Emoji reactions.** A **😀 React** button in the top bar, next to Chat, opens a small palette: happy, laugh, surprised, sad, angry, love, thinking and thumbs up. Pick one and it floats up over your own side of the table for a couple of seconds, with your name under it, on everyone's screen. Like **In response!**, it is a quick signal: nothing goes in the log, nothing can be undone, and you can only use it while you have a seat at the table. With Minimal or Off animations it simply appears and fades.
 
