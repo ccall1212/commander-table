@@ -325,3 +325,9 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 137. Chris (2026-12-13): add a no-shuffle choice to Quick grab basic land, and a Scry X that lets you choose how many of the looked-at cards go to the bottom, and (2026-12-13, later) a To hand choice for Quick grab basic land. Built in v0.121.0 (test copy).
 
 138. Chris (2026-12-13): after v0.121.0: Scry X should show the top and bottom cards in separate groups so cards do not have to be moved behind the others. Built in v0.122.0 (test copy; also **Surveil X…**, asked for 2026-12-13: Keep on top or Put in the graveyard, no bottom, as the surveil rules say).
+
+139. Chris (2026-12-15): emoji reactions near the Chat button, a quick signal like In response! but showing over the reacting player's own side (angry, sad, happy, laugh, surprised, etc.). Built in v0.123.0 (test copy).
+
+140. Chris (2026-12-15): a separate JumpStart-style area (his friend wants to get new people into the game; idea: Jumpstart packs, maybe avatar cards, to teach new players how to play). Not built; scope still to be agreed with Chris.
+
+141. Chris (2026-12-15): in the Stage layout on a 14-inch laptop, an opponent with commander damage lost their Exile and Command chips (cut off at the edge of the tile). Fixed in v0.123.0 (test copy).

@@ -72,7 +72,7 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
       assert.match(labels.join(' | '), /^Hand \d+ \| Library \d+ \| Graveyard \d+ \| Exile 0 \| Command zone$/, who + ': hand, Library, Graveyard, Exile and Command in the name bar: ' + labels.join(' | '));
       assert.equal(await head.locator('.hzones .zic').evaluateAll(els => els.every(e => /^url\(/.test(getComputedStyle(e).backgroundImage))), true, who + ': each number has its small picture');
       const bar = await head.boundingBox();
-      assert.ok(bar.height <= 40, `${who}: the opponent's name bar is one line (${Math.round(bar.height)}px tall)`);
+      assert.ok(bar.height <= 76, `${who}: the opponent's name bar is two tidy rows (${Math.round(bar.height)}px tall)`);
       // My own name and life are out of the battlefield: in the right-hand column between the log and the piles
       const me = await box(p, '#myBar');
       assert.ok(me.x >= log.x - 1 && me.y >= log.y + log.height - 2 && me.y + me.height <= piles.y + 2, `${who}: my name and life sit between the log and my piles`);
@@ -115,7 +115,7 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
       await viewer.waitFor({ state: 'detached' });
       assert.equal(await p.evaluate(() => CT.S.focus), null, who + ': opening the hand does not switch boards');
       assert.equal(await p.locator('#opps .opp.tile:not(.youtile) .tstrip').isVisible(), false, who + ': still no strip under their board');
-      assert.ok((await head.boundingBox()).height <= 40, who + ': the bar is still one line while a hand is shown');
+      assert.ok((await head.boundingBox()).height <= 76, who + ': the bar is still two rows while a hand is shown');
       await other.evaluate(() => CT.act(() => { CT.S.me.revealHand = false; }));
       await head.locator('.ohhand.revealed').waitFor({ state: 'detached' });
 
