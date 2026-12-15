@@ -34,6 +34,15 @@ During a game a small **📝 Reminders** tab sits at the top-left of your board.
 
 Before starting a game, use **Your look** on the opening screen to choose from 12 painted card backs and 10 illustrated play-area backgrounds. To upload your own JPG, PNG, or WebP image, open the small **Upload your own images** control. Card backs should be at least 250 × 350 pixels (5:7 portrait recommended); backgrounds should be at least 1280 × 720 pixels (16:9 recommended). Uploads up to 10 MB are optimized and saved only in your browser, so they remain available after you reopen the page in that browser and are not sent to other players. A saved **Your upload** tile shows the actual image and whether it is selected. Choose a preset without deleting your saved upload, or click **Your upload** to use it again. Use the remove button inside the upload panel only when you want to delete a saved image. Preset choices remain shared with the table. Click a background thumbnail to select it; double-click it to enlarge the complete image without the gameplay dark overlay. This also works for a saved **Your upload**. With a keyboard, focus a thumbnail and press **Shift+Enter** to preview it without changing your selection; Enter or Space selects it. Close the preview with **Close preview**, the ×, Escape, or a click outside the dialog. Backgrounds fill the play area and may crop at the edges; a dark overlay helps keep cards readable.
 
+## New to Magic? Learn the game
+
+In the new look, the top of the **Play** tab has a gold card: **New to Magic? Learn the game in 5 minutes**.
+
+- Press **Learn the game**. The game builds a ready-made beginner deck for you (two 20-card Jumpstart packs, 40 cards, no commander), uses the name "Guest" if you have not typed one, and starts a Practice solo game at **20 life**. The cards are looked up online, so the first time takes a few seconds. After that the saved deck is used straight away.
+- **Ignore, don't show this again** hides the card in this browser. A small line under the Play buttons then says "New to Magic? Learn the game in 5 minutes · Show the beginner card again", so you can still start the lesson or bring the card back.
+- Someone who opens a friend's invite link does not see the card; they came to join a game.
+- A Jumpstart deck has no commander, so the Command zone stays empty and the Deck Builder checks it for 40 cards instead of Commander rules.
+
 ## Pre-con decks (no deck yet?)
 
 In the new look, **Browse pre-con decks…** opens a picture gallery instead of the dropdown: every deck with its commander artwork, grouped by set, with a search box. Point at a deck to see its commander card full size, and click a deck to add it.

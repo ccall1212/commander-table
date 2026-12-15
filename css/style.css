@@ -1784,9 +1784,10 @@ html.look-beta .hub-ember { position: absolute; bottom: -12px; width: var(--size
 
 html.look-beta .lob-wrap { position: relative; z-index: 1; max-width: 1120px; padding: 14px 20px 40px; display: grid; column-gap: 26px;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  grid-template-areas: "head head" "nav nav" "resume resume" "invite invite" "deck play" "look look" "foot foot" "hubfoot hubfoot"; }
+  grid-template-areas: "head head" "nav nav" "learn learn" "resume resume" "invite invite" "deck play" "look look" "foot foot" "hubfoot hubfoot"; }
 html.look-beta .lob-head { grid-area: head; text-align: center; padding: 22px 0 20px; }
 html.look-beta #lobNav { grid-area: nav; }
+html.look-beta #learnCard { grid-area: learn; }
 html.look-beta #resumeBox { grid-area: resume; }
 html.look-beta #inviteBox { grid-area: invite; }
 html.look-beta #secName { display: none; }
@@ -1936,7 +1937,7 @@ html.anim-minimal.look-beta #hostBtn:hover, html.anim-off.look-beta #hostBtn:hov
 
 @media (max-width: 860px) {
   html.look-beta .lob-wrap { grid-template-columns: minmax(0, 1fr); padding-inline: 14px;
-    grid-template-areas: "head" "nav" "resume" "invite" "deck" "play" "look" "foot" "hubfoot"; }
+    grid-template-areas: "head" "nav" "learn" "resume" "invite" "deck" "play" "look" "foot" "hubfoot"; }
   html.look-beta #secPlay { position: static; }
   html.look-beta #secDeck, html.look-beta #secPlay, html.look-beta #secLook { padding: 22px 18px; }
   html.look-beta .lob-nav button { padding: 9px 16px; font-size: 14px; }
@@ -2494,3 +2495,23 @@ html.look-beta .ct-roll-popup.beta.is-die:has(.die3d) .ct-roll-result { display:
 .ct-reaction.still { animation: ct-react-fade 2.6s linear both; transform: translate(-50%, -50%); }
 @keyframes ct-react-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (max-width: 900px) { #reactBtn { padding: 3px 6px; font-size: 12px; } }
+
+/* "New to Magic?" card on the start screen (the new look only; js/app.js shows it until it is dismissed). */
+#learnCard, #learnLine { display: none; }
+html.look-beta #learnCard:not([hidden]) { display: flex; align-items: center; gap: 18px; margin: 0 0 18px; padding: 16px 20px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border)); background: linear-gradient(100deg, rgba(226,181,60,.16), rgba(18,22,34,.86) 55%); }
+html.look-beta #lobby[data-hub="look"] #learnCard { display: none; }
+html.look-beta .learn-icon { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; color: #3a2a06; background: var(--hub-gold); }
+html.look-beta .learn-text { flex: 1; min-width: 0; display: grid; gap: 4px; }
+html.look-beta .learn-text b { font: 700 clamp(17px, 2vw, 21px)/1.2 var(--hub-serif, Georgia, serif); color: #f3e9cf; }
+html.look-beta .learn-text span { color: #b9b3a0; font-size: 14px; line-height: 1.4; }
+html.look-beta .learn-actions { flex: none; display: grid; justify-items: center; gap: 6px; }
+html.look-beta .learn-actions .primary { padding: 10px 22px; white-space: nowrap; }
+.learn-link { background: none; border: 0; padding: 0; color: var(--muted, #9a9586); font-size: 12px; text-decoration: underline; cursor: pointer; }
+.learn-link:hover { color: #fff; }
+html.look-beta #learnLine:not([hidden]) { display: block; margin: 8px 0 0; }
+html.look-beta .learn-line .learn-link { font-size: inherit; color: var(--accent); }
+@media (max-width: 720px) {
+  html.look-beta #learnCard:not([hidden]) { flex-wrap: wrap; }
+  html.look-beta .learn-actions { width: 100%; }
+}

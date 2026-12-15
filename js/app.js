@@ -8259,6 +8259,7 @@ function showLobby() {
     ib.innerHTML = `<b>You're invited to room ${esc(inv)}.</b><span class="muted">Enter your name and pick a deck, then press <b>Join</b>.</span>`;
     ib.classList.remove('hidden');
   } else ib.classList.add('hidden');
+  renderLearnCard();
   const last = LS.get('ct.last', null);
   const sess = last && last !== S.pid ? loadSession(last) : null;
   const rb = $('#resumeBox');
@@ -8455,6 +8456,59 @@ function surpriseReadyDeck() {
   const pool = fresh.length ? fresh : list;
   addReadyDeck(pool[Math.floor(Math.random() * pool.length)].id);
 }
+// ---- "New to Magic?" beginner card (start screen, new look only) --------------------------------------------------------
+// The big card at the top of the Play tab starts a first game with a ready-made Jumpstart deck: two 20-card packs, 40 cards,
+// 20 life, no commander. Pressing "Ignore, don't show this again" hides the card for good (kept in this browser) and a quiet line
+// under the Play buttons takes over, with a link to bring the card back.
+const LEARN_HIDE_KEY = 'ct.learnHide';
+const LEARN_SOURCE = 'learn:starter';
+const LEARN_PACKS = ['angels1_j25', 'dinosaurs1_j25']; // a fixed, simple starter: white fliers and big green creatures
+let learnBusy = false;
+function renderLearnCard() {
+  const card = $('#learnCard'), line = $('#learnLine');
+  if (!card || !line) return;
+  const beta = !!(window.CTPrefs && CTPrefs.get().beta);
+  const inviteOnly = !$('#inviteBox').classList.contains('hidden'); // someone who opened a friend's invite link came to join, not to learn
+  const dismissed = LS.get(LEARN_HIDE_KEY, false) === true;
+  card.hidden = !(beta && !dismissed && !inviteOnly);
+  line.hidden = !(beta && dismissed);
+}
+// Loads js/jumpstart.js only when it is needed (it is about 150 KB and most visits never use it).
+function loadJumpstartPacks() {
+  if (window.CTJumpstart) return Promise.resolve(window.CTJumpstart);
+  return new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = 'js/jumpstart.js?v=' + APP_VERSION;
+    el.onload = () => (window.CTJumpstart ? resolve(window.CTJumpstart) : reject(new Error('The pack list did not load.')));
+    el.onerror = () => reject(new Error('The pack list did not load.'));
+    document.head.appendChild(el);
+  });
+}
+async function startLearning() {
+  if (learnBusy) return;
+  const nameIn = $('#nameIn');
+  if (!nameIn.value.trim()) nameIn.value = 'Guest'; // a beginner should not have to type anything first
+  const have = Deck.list().map(d => Deck.get(d.id)).find(d => d && d.source === LEARN_SOURCE);
+  if (have) { selDeck = have.id; LS.set('ct.selDeck', selDeck); renderDeckList(); begin('solo'); return; }
+  learnBusy = true;
+  const btn = $('#learnBtn'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Getting your deck ready…';
+  try {
+    const packs = (await loadJumpstartPacks()).filter(p => LEARN_PACKS.includes(p.id));
+    if (packs.length !== LEARN_PACKS.length) throw new Error('The starter packs were not found.');
+    const res = await Deck.resolve(Deck.parsePacks(packs), (done, total) => { btn.textContent = `Getting your deck ready… ${done}/${total}`; });
+    if (res.notFound.length) throw new Error('Some cards could not be found right now. Please try again in a moment.');
+    const saved = Deck.save({ name: 'Beginner deck: ' + Deck.packsName(packs), format: 'jumpstart', commanders: [], cards: res.cards.map(c => ({ def: c.def, qty: c.qty })),
+      tokens: res.tokens || [], source: LEARN_SOURCE });
+    selDeck = saved.id; LS.set('ct.selDeck', selDeck); renderDeckList();
+    learnBusy = false; btn.disabled = false; btn.textContent = label;
+    begin('solo');
+  } catch (e) {
+    UI.toast((e && e.message) || 'Could not get the starter deck. Check your internet connection and try again.', { kind: 'error' });
+  } finally {
+    learnBusy = false; btn.disabled = false; btn.textContent = label;
+  }
+}
 function bindLobby() {
   $('#ver').textContent = APP_VERSION;
   $('#cardBackPicker').addEventListener('click', e => { trackAdminEntry(e); chooseAppearance(e, 'cardBack'); });
@@ -8521,6 +8575,12 @@ function bindLobby() {
     finally { hostStartPending = false; }
   };
   $('#soloBtn').onclick = () => begin('solo');
+  $('#learnBtn').onclick = startLearning;
+  $('#learnLineGo').onclick = startLearning;
+  $('#learnHide').onclick = () => { LS.set(LEARN_HIDE_KEY, true); renderLearnCard(); };
+  $('#learnShow').onclick = () => { LS.del(LEARN_HIDE_KEY); renderLearnCard(); };
+  if (window.CTPrefs) CTPrefs.onChange(renderLearnCard); // the card only shows in the new look
+  renderLearnCard();
   $('#prefsBtn').onclick = openPreferences;
   document.querySelectorAll('.hub-prefs').forEach(b => { b.onclick = openPreferences; });
   let joinStartPending = false;

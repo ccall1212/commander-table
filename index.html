@@ -42,6 +42,18 @@
       <button type="button" class="hub-prefs">⚙ Preferences</button>
     </nav>
 
+    <div id="learnCard" class="learn-card" hidden>
+      <span class="learn-icon" aria-hidden="true">✦</span>
+      <div class="learn-text">
+        <b>New to Magic? Learn the game in 5 minutes</b>
+        <span>We pick a ready-made deck for you and you play your first turns. No deck, no account, nothing to set up.</span>
+      </div>
+      <div class="learn-actions">
+        <button type="button" id="learnBtn" class="primary">&#9654; Learn the game</button>
+        <button type="button" id="learnHide" class="learn-link">Ignore, don't show this again</button>
+      </div>
+    </div>
+
     <section class="box" id="secName">
       <h2><span class="step">1</span> Your name</h2>
       <div id="nameField">
@@ -125,6 +137,7 @@
         <span class="or">or</span>
         <button id="soloBtn">Practice solo</button>
       </div>
+      <p id="learnLine" class="muted small learn-line" hidden>New to Magic? <button type="button" id="learnLineGo" class="learn-link">Learn the game in 5 minutes</button> &middot; <button type="button" id="learnShow" class="learn-link">Show the beginner card again</button></p>
       <p id="netWarn" class="muted small hidden">Online play needs an internet connection (the connection library didn't load). Practice solo still works.</p>
     </section>
     <p class="muted small foot">Card data and images from <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>. Unofficial fan project — not affiliated with Wizards of the Coast. <a href="https://github.com/ccall1212/commander-table/issues" target="_blank" rel="noopener">Report a bug</a> · <a href="https://github.com/ccall1212/commander-table/blob/main/docs/GUIDE.md#privacy" target="_blank" rel="noopener">Privacy</a> · v<span id="ver"></span></p>
