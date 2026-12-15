@@ -1,14 +1,13 @@
-# Guardian Augmenter hexproof (v0.124.1 test copy)
+# Jumpstart pack list, step 1 (v0.124.2 test copy)
 
-To check this copy, extract the ZIP and double-click **index.html**. Start a Practice solo game with a deck that has Guardian Augmenter.
+To check this copy, extract the ZIP and double-click **index.html**.
 
-## What to look at
-1. Put your commander and Guardian Augmenter on the battlefield (the commander from the command zone).
-2. Your commander should show the **+2/+2** and a **Hexproof** icon. Hover the icon: it should say it comes from Guardian Augmenter.
-3. Another creature (not your commander) should get neither.
-4. Take Guardian Augmenter off the battlefield: the +2/+2 and the Hexproof icon should both go away.
+## What to expect: nothing new on screen
+This step only adds the list of Jumpstart packs behind the scenes. The game does not use it yet, so it should look and play exactly like the last release. Please just confirm the game still opens and a Practice solo game still starts.
 
-## Also in this copy: other cards with the same kind of wording
-5. Rigger-style cards: put a card with "Equipped creatures you control have flying" on the battlefield, attach an Equipment to one creature (A), and check only that creature gets the Flying icon.
-6. A card with "Multicolored creatures you control have vigilance": only your two-or-more-color creatures get it. A card with "Vehicles you control have haste": a Vehicle that is not crewed still gets the icon.
-7. Cards that mention "Attacking creatures" are still not automatic (the table does not track attackers).
+## If you are curious
+Open `js/jumpstart.js` in Notepad. It has 363 packs (Jumpstart 2020, Jumpstart 2022 and Foundations Jumpstart). Each pack lists its theme, colors, how many of the 20 cards are lands, and the card names. There are no pictures and no logos.
+
+## What was checked automatically
+- Every one of the 363 packs has exactly 20 cards, and any two packs make a 40-card deck.
+- All 1,854 different card names were looked up on Scryfall and every one was found.
