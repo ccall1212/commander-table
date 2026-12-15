@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.123.1';
+const APP_VERSION = '0.124.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -3929,6 +3929,56 @@ async function scryTop(n, surveil = false) {
     draw();
   });
 }
+// Cascade: look down my library for the first nonland card with a LOWER mana value than the spell that has cascade, then cast it free or not.
+// Everything passed over (and the found card too, if I do not cast it) goes to the bottom in a random order, as the rules say. Nothing moves until
+// I choose, and it is one Undo. A Sliver or a card with several cascades is simply run once per trigger: the mana value is remembered, and the
+// "Cascade again afterward" tick runs the next one right away. Instants and sorceries go to the graveyard when cast, everything else to the battlefield.
+let lastCascadeValue = null;
+async function cascadeFlow(value) {
+  const owner = S.me;
+  if (!owner || !canEnterBattlefield()) return;
+  let mv = value;
+  if (mv == null) mv = await UI.prompt({ title: 'Cascade', label: 'Mana value of the spell with cascade (a spell with X counts X as 0 in the library)', type: 'number', value: lastCascadeValue == null ? 4 : lastCascadeValue, min: 0, max: 99 });
+  if (mv == null || mv === '' || S.me !== owner) return;
+  mv = Math.max(0, Math.floor(Number(mv)));
+  if (!Number.isFinite(mv)) return;
+  lastCascadeValue = mv;
+  const passed = []; let hit = null;
+  for (const c of owner.zones.library) {
+    const d = defOf(c);
+    if (!/\bLand\b/.test(d.type || '') && num(d.cmc) < mv) { hit = c; break; }
+    passed.push(c);
+  }
+  if (!hit && !passed.length) { UI.toast('Your library is empty.', { kind: 'warn' }); return; }
+  const hitDef = hit && defOf(hit), isSpell = hitDef && /\b(Instant|Sorcery)\b/.test(hitDef.type || '');
+  const pic = (c, cls) => { const d = defOf(c); return `<div class="scry-card"><div class="scry-pic ${cls}" title="${esc(dname(d))} — mana value ${num(d.cmc)}">${IMG_OK(d.img) ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="scry-name">${esc(dname(d))}</span>`}</div><span class="muted small">MV ${num(d.cmc)}</span></div>`; };
+  const dlg = UI.modal({ title: `Cascade ${mv}`, className: 'w-scry', wide: true, html: `<div class="scry-body">
+    <p class="muted small">${hit ? `Passed over ${plural(passed.length, 'card')}, then found <b>${esc(dname(hitDef))}</b> (mana value ${num(hitDef.cmc)}).` : `No nonland card with a mana value below ${mv} was left, so every card goes to the bottom.`}</p>
+    <div class="scry-group"><h3>Exiled <span class="muted small">(${passed.length + (hit ? 1 : 0)})</span></h3><div class="scry-row">${passed.map(c => pic(c, 'cas-skip')).join('')}${hit ? pic(hit, 'cas-hit') : ''}</div></div>
+    <div class="modal-actions">${hit ? `<button type="button" class="primary" data-a="cas-cast">Cast it free${isSpell ? ' (to graveyard)' : ' (to battlefield)'}</button><button type="button" data-a="cas-skip">Don't cast it</button>` : '<button type="button" class="primary" data-a="cas-skip">Done</button>'}
+    <label class="muted small"><input type="checkbox" data-r="again"> Cascade again afterward (same mana value)</label></div></div>` });
+  dlg.el.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b || !/^cas-/.test(b.dataset.a)) return;
+    const cast = b.dataset.a === 'cas-cast', again = !!dlg.el.querySelector('[data-r="again"]').checked;
+    const all = passed.concat(hit ? [hit] : []);
+    const lib = owner.zones.library;
+    if (S.me !== owner || !all.every((c, i) => lib[i] === c)) { UI.toast('Your library changed while you were looking, so nothing was moved.', { kind: 'warn' }); dlg.close(); return; }
+    const going = all.filter(c => !(cast && c === hit)), refs = [];
+    const ref = c => { refs.push(defOf(c)); return `{${refs.length - 1}}`; };
+    act(() => {
+      const seen = passed.slice(0, 8).map(ref).join(', ') + (passed.length > 8 ? '…' : '');
+      const found = hit ? ref(hit) : '';
+      if (cast) moveCard(hit.iid, isSpell ? 'graveyard' : 'battlefield');
+      owner.revealTopOnce = null;
+      const order = going.slice();
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      order.forEach(c => moveCard(c.iid, 'library', { pos: 'bottom' }));
+      return [`cascaded (mana value ${mv}): exiled ${seen || 'nothing before it'}${hit ? `; ${cast ? `cast ${found} for free` : `found ${found} but did not cast it`}` : '; found nothing to cast'}${going.length ? `; put ${plural(going.length, 'card')} on the bottom in random order` : ''}`, refs];
+    });
+    dlg.close();
+    if (again) cascadeFlow(mv);
+  });
+}
 async function millN(to, faceDown) {
   const n = await UI.prompt({ title: to === 'graveyard' ? 'Mill' : 'Exile from the top', label: 'How many cards?', type: 'number', value: 1, min: 1, max: 99 });
   if (!n) return;
@@ -4709,6 +4759,7 @@ function libraryMenu(x, y) {
     { label: 'Quick grab basic land', disabled: !canEnterBattlefield(), hint: canEnterBattlefield() ? '' : 'after Start game', sub: quickGrabBasicLandItems() },
     { label: 'Scry X…', onClick: () => scryTop() },
     { label: 'Surveil X…', onClick: () => scryTop(null, true) },
+    { label: 'Cascade…', disabled: !canEnterBattlefield(), hint: canEnterBattlefield() ? '' : 'after Start game', onClick: () => cascadeFlow() },
     { label: 'Look at top X…', onClick: () => lookTop() },
     { label: 'Reveal top card', onClick: revealTop },
     { label: 'Play with top card revealed', checked: S.me.revealTop, onClick: () => act(() => { S.me.revealTop = !S.me.revealTop; return [S.me.revealTop ? 'is playing with the top card revealed' : 'stopped revealing the top card']; }) },
@@ -8938,6 +8989,7 @@ function boot() {
 }
 // Expose a little for debugging from the console.
 window.CT = { S, act, showDeckPicker, scryTop, quickGrabBasicLand, render, dragState: () => drag, hostRecv, showFirstRoll, showRollPopup, roomCodeFrom, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
+window.CT.cascadeFlow = cascadeFlow; // for the browser tests
 // ---- stay on one version -----------------------------------------------------------------------
 // GitHub Pages lets browsers reuse cached files for 10 minutes. index.html links every file with ?v=<version>
 // (tools/bump-version.py), so a new page never pulls old files. If this script and the page that loaded it

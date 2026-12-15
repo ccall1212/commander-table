@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.124.0] - 2026-12-16
+
+### Added
+- **Cascade…** in the Library menu (after Start game). Type the mana value of the spell with cascade. The game looks down your library for the first nonland card with a lower mana value and shows the cards it passed over with the found card highlighted. Choose **Cast it free** (permanents go to the battlefield, instants and sorceries to the graveyard) or **Don't cast it**. Everything exiled that you didn't cast goes to the bottom of your library in random order, as the rules say, and the log names the cards. It is one Undo. For a Sliver or a card with more than one cascade, run it once for each trigger: the mana value is remembered, or tick **Cascade again afterward** to start the next one right away.
+
 ## [0.123.1] - 2026-12-16
 
 ### Fixed
@@ -929,7 +934,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.123.1...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.124.0...HEAD
+[0.124.0]: https://github.com/ccall1212/commander-table/compare/v0.123.1...v0.124.0
 [0.123.1]: https://github.com/ccall1212/commander-table/compare/v0.123.0...v0.123.1
 [0.123.0]: https://github.com/ccall1212/commander-table/compare/v0.122.0...v0.123.0
 [0.122.0]: https://github.com/ccall1212/commander-table/compare/v0.121.0...v0.122.0
