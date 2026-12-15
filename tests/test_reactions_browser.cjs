@@ -29,7 +29,7 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
     await dad.waitForFunction(() => CT.S.table.seats.length === 2); await son.waitForFunction(() => CT.S.table && CT.S.table.seats.includes(CT.S.pid));
     // Dad opens the palette and picks "Angry".
     await dad.locator('#reactBtn').click();
-    assert.equal(await dad.locator('#reactPalette button').count(), 8, 'eight reactions are offered');
+    assert.equal(await dad.locator('#reactPalette button').count(), 9, 'nine reactions are offered');
     await dad.locator('#reactPalette [data-react="angry"]').click();
     assert.equal(await dad.locator('#reactPalette').count(), 0, 'the palette closes after choosing');
     for (const [who, page] of [['Dad', dad], ['Son', son]]) {

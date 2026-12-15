@@ -1694,7 +1694,8 @@ function showResponseNotice(msg) {
 const REACTIONS = [
   { key: 'happy', emoji: '😀', label: 'Happy' }, { key: 'laugh', emoji: '😂', label: 'Laugh' }, { key: 'surprised', emoji: '😮', label: 'Surprised' },
   { key: 'sad', emoji: '😢', label: 'Sad' }, { key: 'angry', emoji: '😠', label: 'Angry' }, { key: 'love', emoji: '❤️', label: 'Love' },
-  { key: 'thinking', emoji: '🤔', label: 'Thinking' }, { key: 'thumbsup', emoji: '👍', label: 'Thumbs up' }
+  { key: 'thinking', emoji: '🤔', label: 'Thinking' }, { key: 'thumbsup', emoji: '👍', label: 'Thumbs up' },
+  { key: 'sleepy', emoji: '😴', label: 'Zzz (taking a long time)' }
 ];
 const REACTION_BY_KEY = Object.fromEntries(REACTIONS.map(r => [r.key, r]));
 const lastReactionAt = new Map();
@@ -2015,11 +2016,14 @@ function ensureRemPanel() {
       <div class="rem-opts" hidden><span>Opponents' triggers</span><button type="button" data-rem="opp" aria-pressed="true">On</button></div></div>`;
   game.append(tab, panel);
   const place = () => {
-    const pos = LS.get('ct.remPos', null) || { x: 18, y: S.view === 'stage' ? Math.round(innerHeight * 0.36) : 96 }; // Stage: start below the opponents' row, not on their name bars
+    // Stage: start just below the opponents' row (their name bars are two rows tall), not on top of their piles.
+    const oppsBox = S.view === 'stage' && document.getElementById('opps') ? document.getElementById('opps').getBoundingClientRect() : null;
+    const stageY = oppsBox && oppsBox.height > 20 ? Math.round(oppsBox.bottom + 8) : Math.round(innerHeight * 0.36);
+    const pos = LS.get('ct.remPos', null) || { x: 18, y: S.view === 'stage' ? stageY : 96 };
     const x = clamp(+pos.x || 18, 0, Math.max(0, innerWidth - 60)), y = clamp(+pos.y || 96, 40, Math.max(40, innerHeight - 60));
     [tab, panel].forEach(el => { el.style.left = x + 'px'; el.style.top = y + 'px'; });
   };
-  place(); window.addEventListener('resize', place);
+  place(); window.addEventListener('resize', place); remUI.place = place; // renderOpps calls this again after the table is laid out
   const setOpen = on => { LS.set('ct.remOpen', !!on); remUI.sig = ''; renderReminders(); };
   tab.addEventListener('click', () => setOpen(true));
   const addReminder = () => {
@@ -5338,6 +5342,7 @@ function computeFit(W, H, N, bh0, mode, extra) {
   return { dw: Math.round(clamp(W / s, CW * 3, 3000)), dh: Math.round(dh) };
 }
 function fitBoards() {
+  if (remUI.place && !LS.get('ct.remPos', null)) remUI.place(); // a Reminders tab nobody has moved follows the opponents' row
   document.querySelectorAll('.boardwrap').forEach(w => {
     const b = w.firstElementChild; if (!b) return;
     const W = w.clientWidth, H = w.clientHeight; if (!W || !H) return;
