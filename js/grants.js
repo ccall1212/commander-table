@@ -226,6 +226,7 @@
       if (n === 'creature' || n === 'creatures') g.filters.creature = true;
       else if (typeNoun) g.filters.type = typeNoun[0].toUpperCase() + typeNoun.slice(1); // "Other enchantments", "Artifacts you control"
       else if (n === 'permanent' || n === 'permanents') { /* any permanent: no type filter */ }
+      else if (n === 'commander' || n === 'commanders') g.filters.commander = true; // "Commanders you control have hexproof" (Guardian Augmenter): your commander, whatever its type
       else if (n === 'tokens' || n === 'token') g.filters.token = true;
       else if (/^[A-Z][a-z]+$/.test(noun) && noun.length <= 24) { g.filters.creature = true; g.filters.tribe = noun; } // a creature type: "Elves", "Other Dragons"
       else return null;

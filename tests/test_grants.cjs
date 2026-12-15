@@ -15,6 +15,8 @@ assert.equal(abil('Creatures you control with a charge counter on them have hast
 assert.equal(abil('Each creature you control with a +1/+1 counter on it has reach and trample.'), 'reach+trample', 'Sphere Grid wording');
 assert.equal(abil('Creatures you control with a +1/+1 counter on them have reach and trample.'), 'reach+trample');
 assert.equal(abil('Creatures you control have haste.'), 'haste');
+assert.equal(abil('Commanders you control have hexproof.'), 'hexproof', 'Guardian Augmenter: "Commanders you control have hexproof"');
+assert.equal(JSON.stringify(G.parse('Commanders you control have hexproof.').map(g => g.filters)), '[{"commander":true}]', 'the group is "my commander", not a creature type called Commanders');
 assert.equal(abil('Other Dragons you control have flying.'), 'flying');
 assert.equal(abil('Elves you control have vigilance and lifelink.'), 'vigilance+lifelink');
 assert.equal(abil('Legendary creatures you control have hexproof, indestructible, and menace.'), 'hexproof+indestructible+menace');

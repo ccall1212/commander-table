@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.124.1] - 2026-12-16
+
+### Fixed
+- **Guardian Augmenter now gives your commander hexproof.** The card's "Commander creatures you control get +2/+2" already worked, but its second line, "Commanders you control have hexproof", was read as a creature type called "Commanders", so nothing ever matched. The game now understands "Commanders you control" as your commander, and it shows the granted Hexproof icon on it.
+
 ## [0.124.0] - 2026-12-16
 
 ### Added
@@ -934,7 +939,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.124.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.124.1...HEAD
+[0.124.1]: https://github.com/ccall1212/commander-table/compare/v0.124.0...v0.124.1
 [0.124.0]: https://github.com/ccall1212/commander-table/compare/v0.123.1...v0.124.0
 [0.123.1]: https://github.com/ccall1212/commander-table/compare/v0.123.0...v0.123.1
 [0.123.0]: https://github.com/ccall1212/commander-table/compare/v0.122.0...v0.123.0

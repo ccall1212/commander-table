@@ -335,3 +335,5 @@ Chris (2026-11-04): eventually bring commander damage back out of the life box's
 142. Chris (2026-12-16): emoji reactions should appear over the sender's board and follow it when views switch. Fixed in v0.123.1 (published).
 
 143. Chris (2026-12-16): a Cascade option in the Library menu, because exiling by hand takes so long; for Sliver cascade and triple cascade he would rather players run it manually once per trigger. Built in v0.124.0 (test copy): Cascade… asks for the mana value, finds the first lower nonland card, cast it free or not, the rest to the bottom in random order, remembered mana value and an optional "Cascade again afterward" tick.
+
+144. Chris (2026-12-16): Guardian Augmenter gave his commander the +2/+2 but not hexproof. Fixed in v0.124.1 (test copy): "Commanders you control have hexproof" was read as a creature type; it now means the player's commander.
