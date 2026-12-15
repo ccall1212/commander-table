@@ -15,6 +15,21 @@ assert.equal(abil('Creatures you control with a charge counter on them have hast
 assert.equal(abil('Each creature you control with a +1/+1 counter on it has reach and trample.'), 'reach+trample', 'Sphere Grid wording');
 assert.equal(abil('Creatures you control with a +1/+1 counter on them have reach and trample.'), 'reach+trample');
 assert.equal(abil('Creatures you control have haste.'), 'haste');
+
+// Wordings that used to be misread as a creature type (found by reading every card's text through the reader).
+const filt = o => JSON.stringify(G.parse(o).map(g => g.filters));
+assert.equal(filt('Vehicles you control have haste.'), '[{"tribe":"Vehicles"}]', 'Vehicles are not creatures');
+assert.equal(filt('Forests you control have hexproof.'), '[{"tribe":"Forests"}]', 'a land type needs no creature');
+assert.equal(filt('Other Treefolk and Forests you control have indestructible.'), '[{"tribes":["Treefolk","Forests"]}]', 'a creature type and a land type together');
+assert.equal(abil('Attacking creatures you control have trample.'), '', 'attackers are not tracked, so the line is left alone');
+assert.equal(abil('Attacking tokens you control have deathtouch.'), '', 'attacking tokens too');
+assert.equal(filt('Multicolored creatures you control have vigilance.'), '[{"multicolor":true,"creature":true}]', 'Multicolored is a color test');
+assert.equal(filt('Equipped creatures you control have vigilance.'), '[{"equipped":true,"creature":true}]', 'Equipped is an attachment test');
+assert.equal(filt('Enchanted creatures you control have vigilance.'), '[{"enchanted":true,"creature":true}]', 'Enchanted is an attachment test');
+assert.equal(filt('You and Humans you control have hexproof.'), '[{"creature":true,"tribe":"Humans"}]', 'Sigarda: the "You" is left out');
+assert.equal(filt('Planeswalkers you control and Humans you control have hexproof.'), '[{"type":"Planeswalker"},{"creature":true,"tribe":"Humans"}]', 'two groups that share one ability');
+assert.equal(abil('Commanders you control have hexproof.'), 'hexproof', 'Guardian Augmenter: "Commanders you control have hexproof"');
+assert.equal(JSON.stringify(G.parse('Commanders you control have hexproof.').map(g => g.filters)), '[{"commander":true}]', 'the group is "my commander", not a creature type called Commanders');
 assert.equal(abil('Other Dragons you control have flying.'), 'flying');
 assert.equal(abil('Elves you control have vigilance and lifelink.'), 'vigilance+lifelink');
 assert.equal(abil('Legendary creatures you control have hexproof, indestructible, and menace.'), 'hexproof+indestructible+menace');

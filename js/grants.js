@@ -182,24 +182,27 @@
 
   // The who-gets-it half of a group line ("Other Orcs and Goblins you control", "Each creature you control with a +1/+1 counter on it"),
   // or null when the wording is not one we understand.
+  // Subtypes of permanents that are not creatures (the game reads them from the type line after the dash).
+  const NONCREATURE_SUBTYPE_RE = /^(?:vehicles?|treasures?|clues?|foods?|blood|spacecraft|forests?|islands?|plains|swamps?|mountains?|equipment|auras?)$/i;
   function subjectGrant(prefix, subjectText, controller, withText, pt) {
     const ctl = String(controller || '').toLowerCase();
     const scope = ctl === 'you control' ? 'you' : ctl ? 'opp' : 'all';
     let other = /^other /i.test(prefix || '');
     if (scope === 'all' && !prefix && !new RegExp('^(?:' + COLOR_RE + '|colorless|non' + COLOR_RE + ')\\b', 'i').test(String(subjectText).trim())) return null; // "Creatures have…" with no Each/All/Other is not a card's static ability we want to guess at ("White creatures get +1/+1" is)
-    let subject = String(subjectText).trim();
+    let subject = String(subjectText).trim().replace(/^You(?:,| and) /, ''); // "You and Humans you control have hexproof" (Sigarda, Heron's Grace): players are not cards, so only the Humans are covered
     const g = { scope, other: false, filters: {}, cond: null, when: null, abilities: [], pt, base: null, lose: [], loseAll: false };
     if (/^other /i.test(subject)) { other = true; subject = subject.replace(/^other /i, ''); }
     g.other = other;
     // Two creature types in one line ("Orcs and Goblins", "Beasts and Birds") or the outlaw types.
     const pair = /^([A-Z][a-z]+s?)(?:,? and ([A-Z][a-z]+s?))+$/.exec(subject);
-    if (pair) { g.filters.creature = true; g.filters.tribes = subject.split(/,? and /).slice(0, 6); }
+    if (pair) { g.filters.tribes = subject.split(/,? and /).slice(0, 6); if (!g.filters.tribes.some(t => NONCREATURE_SUBTYPE_RE.test(t))) g.filters.creature = true; } // "Treefolk and Forests" includes a land type
     else if (/^outlaws$/i.test(subject)) { g.filters.creature = true; g.filters.tribes = OUTLAWS.slice(); }
     else {
       const words = subject.split(' ');
       let noun = words.pop();
       if (!noun) return null;
-      if (/^creatures?$/i.test(noun) && words.length && /^[A-Z][a-z]+$/.test(words[words.length - 1]) && !COLOR_WORDS[words[words.length - 1].toLowerCase()] && !/^(?:colorless|non(?:white|blue|black|red|green))$/i.test(words[words.length - 1]) && !['legendary', 'tapped', 'untapped', 'nontoken', 'nonlegendary', 'artifact', 'enchantment', 'commander', 'creature', 'modified'].includes(words[words.length - 1].toLowerCase())) {
+      if (words.some(w => /^attacking$/i.test(w))) return null; // "Attacking tokens you control…": the table does not track attackers, so leave these lines alone
+      if (/^creatures?$/i.test(noun) && words.length && /^[A-Z][a-z]+$/.test(words[words.length - 1]) && !COLOR_WORDS[words[words.length - 1].toLowerCase()] && !/^(?:colorless|non(?:white|blue|black|red|green))$/i.test(words[words.length - 1]) && !['legendary', 'tapped', 'untapped', 'nontoken', 'nonlegendary', 'artifact', 'enchantment', 'commander', 'creature', 'modified', 'multicolored', 'equipped', 'enchanted', 'attacking'].includes(words[words.length - 1].toLowerCase())) {
         noun = words.pop(); // "Sliver creatures": the creature type
       }
       if (/^tokens?$/i.test(noun) && words.length && /^[A-Z][a-z]+$/.test(words[words.length - 1]) && !['creature', 'artifact', 'legendary'].includes(words[words.length - 1].toLowerCase())) {
@@ -213,6 +216,10 @@
         else if (wd === 'nontoken') g.filters.token = false;
         else if (wd === 'nonland') g.filters.notLand = true;
         else if (wd === 'commander') g.filters.commander = true; // "Commander creatures you control have haste"
+        else if (wd === 'multicolored') g.filters.multicolor = true;   // "Multicolored creatures you control get +1/+1": two or more colors
+        else if (wd === 'equipped') g.filters.equipped = true;       // has an Equipment attached
+        else if (wd === 'enchanted') g.filters.enchanted = true;     // has an Aura attached
+        else if (wd === 'attacking') return null;                    // the table does not track attackers, so leave these lines alone
         else if (wd === 'modified') g.filters.modified = true;   // "Other modified creatures you control have vigilance"
         else if (COLOR_WORDS[wd]) (g.filters.colors || (g.filters.colors = [])).push(COLOR_WORDS[wd]); // "White creatures get +1/+1"
         else if (/^non(?:white|blue|black|red|green)$/.test(wd)) (g.filters.notColors || (g.filters.notColors = [])).push(COLOR_WORDS[wd.slice(3)]);
@@ -226,7 +233,9 @@
       if (n === 'creature' || n === 'creatures') g.filters.creature = true;
       else if (typeNoun) g.filters.type = typeNoun[0].toUpperCase() + typeNoun.slice(1); // "Other enchantments", "Artifacts you control"
       else if (n === 'permanent' || n === 'permanents') { /* any permanent: no type filter */ }
+      else if (n === 'commander' || n === 'commanders') g.filters.commander = true; // "Commanders you control have hexproof" (Guardian Augmenter): your commander, whatever its type
       else if (n === 'tokens' || n === 'token') g.filters.token = true;
+      else if (NONCREATURE_SUBTYPE_RE.test(noun)) g.filters.tribe = noun; // "Vehicles", "Treasures", "Forests you control": a subtype of a noncreature permanent, so no creature needed
       else if (/^[A-Z][a-z]+$/.test(noun) && noun.length <= 24) { g.filters.creature = true; g.filters.tribe = noun; } // a creature type: "Elves", "Other Dragons"
       else return null;
     }
@@ -250,6 +259,13 @@
   // Every grant stated by one line of rules text (an empty list when it is not a simple grant we understand).
   function parseAll(raw, name) {
     const line = String(raw || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().replace(WORD_PREFIX_RE, '');
+    // Two groups sharing one ability: "Planeswalkers you control and Humans you control have hexproof." Each group is read as its own line. A leading "You," is left out
+    // (Sigarda, Heron's Grace: "You, planeswalkers you control, and Humans you control have hexproof"): players are not cards, so only the permanents are covered.
+    const two = /^(?:You, )?(.+? you control),? and (.+? you control) (have|has) (.+)$/i.exec(line);
+    if (two && !/\b(?:get|gets|until|whenever|when|if)\b/i.test(two[1] + ' ' + two[2])) {
+      const cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+      return [two[1], two[2]].reduce((all, who) => all.concat(parseAll(cap(who) + ' ' + two[3] + ' ' + two[4], name)), []);
+    }
     // "During your turn, creature tokens you control get +1/+4." / "During your turn, Dion and other Knights you control have flying." / "During your turn, this Spacecraft and
     // creatures you control have hexproof.": the same grant, but only on its controller's turn (a card naming itself first also gives it to itself).
     // Coat of Arms: "Each creature gets +1/+1 for each other creature on the battlefield that shares at least one creature type with it." Counted for each creature
@@ -370,6 +386,7 @@
       if (f.colorless === true) out.filters.colorless = true;
       if (f.commander === true) out.filters.commander = true;
       if (f.modified === true) out.filters.modified = true;
+      ['multicolor', 'equipped', 'enchanted'].forEach(k => { if (f[k] === true) out.filters[k] = true; });
       if (g.chosen === 'type' || g.chosen === 'color') out.chosen = g.chosen;
       if (g.shares && typeof g.shares === 'object' && intOrNull(g.shares.dp) !== null && intOrNull(g.shares.dt) !== null) out.shares = { dp: g.shares.dp, dt: g.shares.dt };
       if (g.cond && typeof g.cond.counter === 'string' && /^(?:any|[A-Za-z+\-/0-9' ]{1,21})$/.test(g.cond.counter)) out.cond = { counter: g.cond.counter };
@@ -413,8 +430,9 @@
     const everyType = def.allTypes === true; // a Changeling is every creature type
     if (f.tribe && !everyType && !singular(f.tribe).some(t => have.includes(t))) return false;
     if (f.tribes && f.tribes.length && !everyType && !f.tribes.some(tr => singular(tr).some(t => have.includes(t)))) return false;
-    if (f.colors || f.notColors || f.colorless) {
+    if (f.colors || f.notColors || f.colorless || f.multicolor) {
       const cs = cardColors(c, def);
+      if (f.multicolor && cs.length < 2) return false;
       if (f.colors && !f.colors.some(k => cs.includes(k))) return false;
       if (f.notColors && f.notColors.some(k => cs.includes(k))) return false;
       if (f.colorless && cs.length) return false;
@@ -428,6 +446,8 @@
     if (f.notLand && /\bLand\b/.test(type)) return false;
     if (f.commander && !c.cmd) return false;
     if (f.modified && !(mods && mods.modified)) return false;
+    if (f.equipped && !(mods && mods.equipped)) return false;
+    if (f.enchanted && !(mods && mods.enchanted)) return false;
     if (f.legendary === true && !/\bLegendary\b/.test(type)) return false;
     if (f.legendary === false && /\bLegendary\b/.test(type)) return false;
     if (f.token === true && !c.tok) return false;
@@ -473,12 +493,12 @@
       if (gr.length) sources.push({ pid: b.pid, e, gr, board: b });
     }));
     const out = new Map(); out.pt = new Map(); out.lose = new Map(); out.types = new Map();
-    out.usesColors = sources.some(s => s.gr.some(g => g.filters && (g.filters.colors || g.filters.notColors || g.filters.colorless))); // lets the page fetch the real colors of old decks' cards
+    out.usesColors = sources.some(s => s.gr.some(g => g.filters && (g.filters.colors || g.filters.notColors || g.filters.colorless || g.filters.multicolor))); // lets the page fetch the real colors of old decks' cards
     const anyManual = boards.some(b => b.entries.some(e => e && e.c && !e.c.fd && Array.isArray(e.c.tys) && e.c.tys.length));
     if (!sources.length && !anyManual) return out;
     // "Modified": has a counter, or an Equipment / Aura its controller controls attached to it.
-    const attachedBy = new Map();
-    boards.forEach(b => b.entries.forEach(a => { if (a && a.c && a.c.att && a.def && /\b(?:Equipment|Aura)\b/.test(a.def.type || '')) { const key = a.c.att.p + '|' + a.c.att.i; (attachedBy.get(key) || attachedBy.set(key, []).get(key)).push(b.pid); } }));
+    const attachedBy = new Map(), attachedKinds = new Map(); // attachedKinds: which of Equipment / Aura are attached to a card (whoever controls them)
+    boards.forEach(b => b.entries.forEach(a => { if (a && a.c && a.c.att && a.def && /\b(?:Equipment|Aura)\b/.test(a.def.type || '')) { const key = a.c.att.p + '|' + a.c.att.i; (attachedBy.get(key) || attachedBy.set(key, []).get(key)).push(b.pid); (attachedKinds.get(key) || attachedKinds.set(key, new Set()).get(key)).add(/\bEquipment\b/.test(a.def.type) ? 'Equipment' : 'Aura'); } }));
     const isModified = (b, t) => !!t.c && (Object.values(t.c.c || {}).some(v => v > 0) || (attachedBy.get(b.pid + '|' + t.c.iid) || []).includes(b.pid));
     const reaches = (g, s, b, t, def) => { // does grant g of source s reach card t on board b?
       const mine = s.pid === b.pid;
@@ -486,7 +506,7 @@
       if (g.scope === 'opp' && mine) return false;
       if (g.scope === 'self' && !(s.e === t)) return false;
       if (g.scope === 'attached' && !(s.e.c.att && s.e.c.att.p === b.pid && s.e.c.att.i === t.c.iid)) return false;
-      if (!applies(g, t.c, def, s.e === t, { modified: isModified(b, t) }, s.e.c.ch)) return false;
+      if (!applies(g, t.c, def, s.e === t, { modified: isModified(b, t), equipped: !!(attachedKinds.get(b.pid + '|' + t.c.iid) || new Set()).has('Equipment'), enchanted: !!(attachedKinds.get(b.pid + '|' + t.c.iid) || new Set()).has('Aura') }, s.e.c.ch)) return false;
       return whenOk(g, s, s.board, ctx);
     };
     // Pass 1: card types and creature types (they come first: "Elves you control" must see a Frog's new type, a Changeling's every type).
