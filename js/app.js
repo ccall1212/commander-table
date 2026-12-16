@@ -5397,8 +5397,10 @@ function fitSizeFor(pid, mode, bh0) {
 }
 // Default layouts can have different heights on different computers. Use the
 // available rectangle here, keeping the same proportions for equally occupied seats.
-function displayZones(layout, cards, dw, dh) {
+// fixed = my own board: its zones keep their normal sizes even when empty (only opponents' small boards give empty zones' room away).
+function displayZones(layout, cards, dw, dh, fixed = false) {
   const occupied = key => {
+    if (fixed) return true;
     const region = regionOf(layout, key);
     return cards.some(c => !c.att && centerIn(c, region));
   };
@@ -5441,7 +5443,7 @@ function boardHTML(pid, idx, mode) {
   const fitted = !!mode && (dw !== BW || dh !== bh0);
   const rx = fitted && !auto ? dw / BW : 1, ry = fitted && !auto ? dh / bh0 : 1;
   const cx = fitted ? (dw - CW) / (BW - CW) : 1, cy = fitted && bh0 > CH ? Math.max(0.05, (dh - CH) / (bh0 - CH)) : 1;
-  const zones = auto ? displayZones(layout, (mine ? S.me : p).zones.battlefield, dw, dh) : layout;
+  const zones = auto ? displayZones(layout, (mine ? S.me : p).zones.battlefield, dw, dh, mine) : layout;
   let html = zones.map(r => `<div class="region" data-region="${esc(r.k)}" style="left:${Math.round(num(r.x) * rx)}px;top:${Math.round(num(r.y) * ry)}px;width:${Math.round(num(r.w) * rx)}px;height:${Math.round(num(r.h) * ry)}px">
     <span class="rlabel" title="${esc(r.label)}">${esc(auto && r.k === 'permanents' && r.w < 340 && r.label === 'Artifacts / Enchantments' ? 'Art. / Ench.' : r.label)}</span>${editing ? ['nw', 'ne', 'sw', 'se'].map(c => `<span class="grip ${c}" data-c="${c}" title="Drag to resize"></span>`).join('') : ''}</div>`).join('');
   let z = 10;
@@ -5470,7 +5472,7 @@ function storedPos(board, x, y) {
   if (board.dataset.auto) {
     const owner = board.dataset.pid === S.pid ? S.me : S.players[board.dataset.pid];
     if (owner?.layout) {
-      const zones = displayZones(owner.layout, owner.zones.battlefield, dw, dh);
+      const zones = displayZones(owner.layout, owner.zones.battlefield, dw, dh, board.dataset.pid === S.pid);
       const zone = zones.find(r => centerIn({ x, y }, r));
       if (zone) {
         const to = regionOf(owner.layout, zone.k);

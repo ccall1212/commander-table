@@ -59,6 +59,14 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
         await son.keyboard.press('Escape'); await son.waitForTimeout(300);
       }
     }
+    // Empty zones: only OPPONENTS' small boards give an empty zone's room away. Both players have one land in play (nothing in
+    // Artifacts / Enchantments); my own board keeps that zone its normal width, Dad's miniature on my screen shrinks it.
+    for (const pg of [dad, son]) await pg.evaluate(() => { const l = CT.S.me.zones.library.find(c => /-c\d*[13579]$/.test(c.id)); CT.doMove(l.iid, 'battlefield'); });
+    await son.locator('#topbar [data-a="view"][data-v="side"]').click(); await son.waitForTimeout(1200);
+    const share = sel => son.evaluate(sel => { const b = document.querySelector(sel); const r = b.querySelector('.region[data-region="permanents"]'); return r.getBoundingClientRect().width / b.getBoundingClientRect().width; }, sel);
+    const mineShare = await share('#myBf .board'), theirShare = await share('.opp.tile:not(.mytile) .board');
+    assert.ok(mineShare > 0.35, 'my own Artifacts / Enchantments zone keeps its normal width even when empty (' + mineShare.toFixed(2) + ')');
+    assert.ok(theirShare < 0.3, "an opponent's empty Artifacts / Enchantments zone shrinks on their small board (" + theirShare.toFixed(2) + ')');
     // Grid: every pile of my own (not only the Commander) gets the same highlight.
     await son.locator('#topbar [data-a="view"][data-v="grid"]').click(); await son.waitForTimeout(900); await son.mouse.move(5, 300);
     for (const pile of ['library', 'graveyard', 'exile']) {
