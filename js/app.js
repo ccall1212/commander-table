@@ -3363,10 +3363,18 @@ function effPT(c, def, gp, cda) {
   const tp = c.tp || 0, tt = c.tt || 0, temp = !!(tp || tt || c.tb); // temporary changes that end when the turn passes
   const dp = (c.dp || 0) + cnt + tp + (gp ? gp.dp : 0) + (cda ? cda.dp : 0), dt = (c.dt || 0) + cnt + tt + (gp ? gp.dt : 0) + (cda ? cda.dt : 0);
   const modified = !!(c.tb || c.pb || dp || dt || (gp && gp.base));
-  if (stats) return { text: `${stats[0] + dp}/${stats[1] + dt}`, modified, temp };
-  if (!modified) return { text: base, modified, temp };
   const sg = v => (v >= 0 ? '+' + v : String(v));
-  return { text: base ? `${base} (${sg(dp)}/${sg(dt)})` : `${sg(dp)}/${sg(dt)}`, modified, temp };
+  // What changed the numbers, for the enlarged card's "why" line: counters, hand edits, "until end of turn", and other permanents.
+  const why = [];
+  if (cnt) why.push(`${Math.abs(cnt)} ${cnt > 0 ? '+1/+1' : '-1/-1'} counter${Math.abs(cnt) > 1 ? 's' : ''}`);
+  if (c.dp || c.dt) why.push(`adjusted by hand ${sg(c.dp || 0)}/${sg(c.dt || 0)}`);
+  if (c.pb || c.tb) why.push('base set by hand');
+  if (tp || tt) why.push(`until end of turn ${sg(tp)}/${sg(tt)}`);
+  if (gp && gp.from) gp.from.forEach(f => why.push(`${typeof f.from === 'string' ? f.from : (f.from && f.from.name) || 'another permanent'}${f.base ? ' (base ' + f.base + ')' : ' ' + sg(f.dp) + '/' + sg(f.dt)}`));
+  if (cda && (cda.dp || cda.dt)) why.push(`counted by the card ${sg(cda.dp)}/${sg(cda.dt)}`);
+  if (stats) return { text: `${stats[0] + dp}/${stats[1] + dt}`, modified, temp, why };
+  if (!modified) return { text: base, modified, temp, why };
+  return { text: base ? `${base} (${sg(dp)}/${sg(dt)})` : `${sg(dp)}/${sg(dt)}`, modified, temp, why };
 }
 function changePT(iid, dp, dt) {
   const f = findCard(iid); if (!f || f.zone !== 'battlefield') return;
@@ -6539,7 +6547,9 @@ function bindModalPreview(dlg, defFor) {
 // other bonuses are added up here, with the same sum as the badge on the board. now = { text, modified } from effPT.
 function nowPTHTML(now) {
   if (!now || !/^-?\d+\/-?\d+/.test(String(now.text))) return '';
-  return `<div class="pv-now${now.modified ? ' mod' : ''}"><span>Current P/T</span><b>${esc(now.text)}</b></div>`;
+  const why = (now.modified && now.why) || [], shown = why.slice(0, 3), more = why.length - shown.length; // never more than three reasons, so the line stays small
+  const line = shown.length ? `<div class="pv-why">${shown.map(w => `<span>${esc(w)}</span>`).join('')}${more > 0 ? `<span class="more">+${more} more</span>` : ''}</div>` : '';
+  return `<div class="pv-nowbox"><div class="pv-now${now.modified ? ' mod' : ''}"><span>Current P/T</span><b>${esc(now.text)}</b></div>${line}</div>`;
 }
 function preview(def, hidden, tag, st, now) {
   const pv = $('#pv');
