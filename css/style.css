@@ -1530,9 +1530,8 @@ body.touch-mode #myBar .ctrpanel {
 #pv .pv-now b { font-size: 20px; color: var(--text); letter-spacing: 0; padding: 1px 12px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid var(--border); }
 #pv .pv-now.mod b { color: #ffd66b; border-color: #d4a72c; background: rgba(212,167,44,.16); }
 #pv .pv-nowbox { max-width: 100%; }
-#pv .pv-why { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin: 4px 4px 0; max-height: 3.6em; overflow: hidden; }
+#pv .pv-why { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin: 4px 4px 0; }
 #pv .pv-why span { font: 500 11px/1.25 system-ui, sans-serif; color: var(--muted); padding: 1px 7px; border-radius: 9px; background: rgba(255,255,255,.06); border: 1px solid var(--border); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#pv .pv-why span.more { font-style: italic; }
 #pv .pv-marks { --cw: 290px; position: absolute; left: calc(100% + 10px); top: 0; display: flex; gap: 10px; align-items: flex-start; }
 #pv .pv-marks .cstat { position: static; flex-wrap: nowrap; max-height: none; pointer-events: none; }
 #pv .pv-marks .cstat.words { align-items: flex-start; }

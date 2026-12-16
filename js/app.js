@@ -6514,7 +6514,19 @@ function placePv() {
       if (S.pvFix.classList.contains('thand')) top = hr.top - (c ? c.getBoundingClientRect().height : 90) * 1.15; // Grid: the tile hand rises and grows
       else top = innerHeight - (c ? c.offsetHeight : 170) * 1.12 - 30; // Sidebar / Stage: raised cards end at the bottom of the screen
     }
-    const fx = clamp(hr.left + 8, m, Math.max(m, innerWidth - w - m)), fy = clamp(top - h - 10, m, Math.max(m, innerHeight - h - m));
+    // Horizontally: centered over the card being pointed at (not stuck at the left edge). Vertically: above the hand when it fits.
+    const cards = [...S.pvFix.querySelectorAll('.card')], cur = S.pvFix.querySelector('.card:hover') || cards[0];
+    let handL = Infinity, handR = -Infinity;
+    cards.forEach(c => { const b = c.getBoundingClientRect(); handL = Math.min(handL, b.left); handR = Math.max(handR, b.right); });
+    if (!isFinite(handL)) { handL = hr.left; handR = hr.right; }
+    const cr = cur ? cur.getBoundingClientRect() : hr, centerX = cr.left + cr.width / 2;
+    let fx = clamp(centerX - w / 2, m, Math.max(m, innerWidth - w - m)), fy = top - h - 10;
+    if (fy < m) { // too tall to fit above (a short Grid tile): put it beside the fan of cards instead of on top of them
+      fy = clamp(hr.bottom - h, m, Math.max(m, innerHeight - h - m));
+      if (innerWidth - handR - m >= w + 24) fx = handR + 24;
+      else if (handL - m >= w + 24) fx = handL - w - 24;
+      else fy = m;
+    }
     pv.style.transform = `translate(${Math.round(fx)}px,${Math.round(fy)}px)`;
     return;
   }
@@ -6547,8 +6559,10 @@ function bindModalPreview(dlg, defFor) {
 // other bonuses are added up here, with the same sum as the badge on the board. now = { text, modified } from effPT.
 function nowPTHTML(now) {
   if (!now || !/^-?\d+\/-?\d+/.test(String(now.text))) return '';
-  const why = (now.modified && now.why) || [], shown = why.slice(0, 3), more = why.length - shown.length; // never more than three reasons, so the line stays small
-  const line = shown.length ? `<div class="pv-why">${shown.map(w => `<span>${esc(w)}</span>`).join('')}${more > 0 ? `<span class="more">+${more} more</span>` : ''}</div>` : '';
+  // Every reason is shown (the same reason twice is folded into "x2"), so nobody has to guess what changed the numbers.
+  const counts = new Map(); ((now.modified && now.why) || []).forEach(w => counts.set(w, (counts.get(w) || 0) + 1));
+  const reasons = [...counts].map(([w, n]) => (n > 1 ? `${w} ×${n}` : w));
+  const line = reasons.length ? `<div class="pv-why">${reasons.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : '';
   return `<div class="pv-nowbox"><div class="pv-now${now.modified ? ' mod' : ''}"><span>Current P/T</span><b>${esc(now.text)}</b></div>${line}</div>`;
 }
 function preview(def, hidden, tag, st, now) {

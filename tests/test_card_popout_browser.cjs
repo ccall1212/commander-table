@@ -73,8 +73,10 @@ const deck = { id: 'deck-t', name: 'T deck', tokens: [], createdAt: '2026-11-02'
     assert.match(await page.locator('#pv .pv-why').textContent(), /1 \+1\/\+1 counter/, 'the "why" line says the counter did it');
     await page.evaluate(iid => { const f = CT.S.me.zones.battlefield.find(c => c.iid === iid); f.c = { '+1/+1': 3 }; f.dp = 1; f.dt = 1; f.tp = 2; f.tt = 2; f.pb = '1/1'; CT.render(); }, ids[0]);
     await page.mouse.move(5, 5); await page.locator(`#myBf .card[data-iid="${ids[0]}"]`).hover(); await page.waitForTimeout(200);
-    assert.equal(await page.locator('#pv .pv-why span').count(), 4, 'at most three reasons plus a "+N more" chip, however many things changed the card');
-    assert.equal(await page.locator('#pv .pv-why .more').count(), 1);
+    assert.equal(await page.locator('#pv .pv-why span').count(), 4, 'every reason is listed (no "+N more" cut-off), however many things changed the card');
+    assert.equal(await page.locator('#pv .pv-why .more').count(), 0);
+    const box = await page.locator('#pv').boundingBox(), vh = page.viewportSize().height;
+    assert.ok(box.y >= 0 && box.y + box.height <= vh + 1, 'the whole enlarged card, reasons included, stays on screen');
     await page.screenshot({ path: process.env.CT_SHOT || '/tmp/ct-why.png' });
     await page.evaluate(iid => { const f = CT.S.me.zones.battlefield.find(c => c.iid === iid); f.c = { '+1/+1': 1 }; f.dp = 0; f.dt = 0; f.tp = 0; f.tt = 0; f.pb = undefined; CT.render(); }, ids[0]);
     await page.mouse.move(5, 5); await page.locator(`#myBf .card[data-iid="${ids[0]}"]`).hover(); await page.waitForTimeout(200);
