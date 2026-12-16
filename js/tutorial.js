@@ -103,7 +103,7 @@
       target: s => ({ iid: s.bfCreatureIid }), done: (s, b) => s.bfCreaturesTapped > b.bfCreaturesTapped || !s.bfCreatures },
     { id: 'arrow', lesson: 4, phase: 4, kind: 'action', title: 'Aim an arrow at your opponent',
       text: 'To show who you are attacking, aim an arrow. Right-click your creature and choose "Send arrow to…", or point at it and press W, then click your opponent. Everyone at a real table sees the arrow.',
-      target: () => ({ selector: OPP }), demo: s => ({ from: { iid: s.bfCreatureIid }, to: { selector: OPP } }), done: s => s.arrowsToOpp > 0 || !s.oppPid },
+      target: () => ({ selector: OPP }), demo: s => ({ arrow: true, from: { iid: s.bfCreatureIid }, to: { selector: OPP } }), done: s => s.arrowsToOpp > 0 || !s.oppPid },
     { id: 'damage', lesson: 4, phase: 4, kind: 'action', title: 'Damage: the opponent loses life',
       text: 'The stand-in has no blockers, so the damage goes through. Your creature\'s power is the first number of its power/toughness. Press the minus button next to the opponent\'s life to take that much away (one press is one life).',
       target: () => ({ selector: OPP + ' [data-a="olife"][data-d="-1"]' }), done: (s, b) => s.oppLife < b.oppLife || !s.oppPid },
@@ -148,6 +148,7 @@
   }
 
   // The shadow: a see-through copy of the card (or a pointing hand when the start is not a card) that slides from the start to the drop spot.
+  // With demo.arrow it is an arrow drawn from the start to the target instead, because aiming an arrow does not move the card.
   function clearGhost() { if (ui && ui.ghost) { ui.ghost.hidden = true; ui.ghost.textContent = ''; } ghostKey = ''; }
   function ghost(demo) {
     if (!ui || !ui.ghost) return;
@@ -159,7 +160,9 @@
     const g = ui.ghost;
     if (ghostKey !== key) {
       g.textContent = '';
-      if (from.classList.contains('card')) {
+      g.classList.toggle('arrow', !!demo.arrow);
+      if (demo.arrow) g.appendChild(el('span', 'tut-arrow'));
+      else if (from.classList.contains('card')) {
         const copy = from.cloneNode(true);
         copy.removeAttribute('id'); copy.removeAttribute('data-iid'); copy.classList.remove('tut-ring', 'sel');
         copy.querySelectorAll('[data-iid], [id]').forEach(n => { n.removeAttribute('data-iid'); n.removeAttribute('id'); }); // the game must never mistake the shadow for the real card
@@ -174,6 +177,10 @@
     const sx = a.left + a.width / 2, sy = a.top + a.height / 2, dx = b.left + b.width / 2 - sx, dy = b.top + b.height / 2 - sy;
     g.style.left = Math.round(sx) + 'px'; g.style.top = Math.round(sy) + 'px';
     g.style.setProperty('--dx', Math.round(dx) + 'px'); g.style.setProperty('--dy', Math.round(dy) + 'px');
+    if (demo.arrow) { // length and angle of the drawn arrow
+      g.style.setProperty('--len', Math.round(Math.hypot(dx, dy)) + 'px');
+      g.style.setProperty('--ang', (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + 'deg');
+    }
   }
 
   function paintPhases(step) {

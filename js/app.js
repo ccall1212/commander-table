@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.127.0';
+const APP_VERSION = '0.128.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -5232,7 +5232,30 @@ function renderNow() {
     renderStats.count++; renderStats.lastMs = Math.round(ms * 10) / 10; renderStats.maxMs = Math.max(renderStats.maxMs, renderStats.lastMs);
   }
 }
+// Stage view: drag the edge of the right-hand column (game log, my piles) to make it narrower or wider. The boards refit by themselves.
+let stageResizeBuilt = false;
+function setupStageResize() {
+  stageResizeBuilt = true;
+  const bar = document.createElement('div');
+  bar.id = 'stageResize'; bar.title = 'Drag to make the game log narrower or wider (double-click to reset)';
+  document.body.append(bar);
+  const apply = w => { if (w) document.body.style.setProperty('--stage-w', w + 'px'); else document.body.style.removeProperty('--stage-w'); fitBoards(); };
+  const saved = +LS.get('ct.stageW', 0);
+  if (saved) document.body.style.setProperty('--stage-w', clamp(saved, 240, 560) + 'px');
+  bar.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); bar.setPointerCapture(e.pointerId); bar.classList.add('dragging');
+    const move = ev => apply(clamp(Math.round(innerWidth - ev.clientX), 240, 560));
+    const up = () => {
+      bar.classList.remove('dragging'); bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up);
+      LS.set('ct.stageW', parseInt(document.body.style.getPropertyValue('--stage-w'), 10) || 0);
+    };
+    bar.addEventListener('pointermove', move); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+  });
+  bar.addEventListener('dblclick', () => { LS.set('ct.stageW', 0); apply(0); });
+}
 function renderBody() {
+  if (!stageResizeBuilt) setupStageResize();
   pruneSelection();
   const idx = buildIndex();
   renderTop(); renderOpps(idx); renderMine(idx); renderLog();
@@ -5970,7 +5993,8 @@ function handSpread(n, bw) {
   return Math.round(step - cw);
 }
 // A local view control only. Never remove cards from a hand or change what another seat sees.
-let handFolded = false;
+// Remembered between turns and games: a lowered hand keeps the board roomy, and pointing at it raises it, larger, again.
+let handFolded = !!LS.get('ct.handFolded', false);
 function handFoldButton(grid = false) {
   if (!S.me.kept || S.role === 'spectator') return '';
   const count = grid ? ' · ' + S.me.zones.hand.length : '';
@@ -6101,8 +6125,12 @@ function renderMine(idx) {
   if (S.handHov) { const hc = [...$('#myHand').children].find(c => c.dataset.iid === S.handHov); if (hc) hc.classList.add('hov'); } // keep the lifted card up across re-renders
   const hn = vo ? $('#myHand').children.length : z.hand.length;
   const vp = vo ? viewOf(vo) : null;
-  if (!m.kept) handFolded = false;
-  $('#myRow').classList.toggle('ct-hand-folded', handFolded && !vo);
+  const folded = handFolded && m.kept && !vo; // never lowered while I am still deciding on my opening hand
+  $('#myRow').classList.toggle('ct-hand-folded', folded);
+  if (folded) { // how far the cards drop so that only a thin strip of them stays above the bottom edge
+    const top = $('#myHand').getBoundingClientRect().top + 10;
+    $('#myHand').style.setProperty('--hand-drop', Math.max(0, Math.round(innerHeight - top - 30)) + 'px');
+  }
   setHTML($('#handLabel'), vo ? `${esc(vp.name)} · HAND <b>${num(vp.hand)}</b>${vp.privateReveal ? ' · SHARED WITH YOU' : vp.revHand && vp.revHand.length ? ' · REVEALED' : (vp.revCards || []).length ? ` · ${vp.revCards.length} REVEALED` : ''}`
     : `${S.role === 'spectator' ? esc(m.name) + ' · ' : ''}HAND <b>${z.hand.length}</b>${shareTarget() ? ` · showing to ${esc(pname(shareTarget()))}` : ''}` + handFoldButton());
   $('#myHand').style.setProperty('--n', Math.max(1, hn)); // CSS overlaps cards so the hand never scrolls
@@ -7518,6 +7546,7 @@ function onButton(a, btn, e) {
     case 'peekout': toggleFocus(btn.dataset.pid); break;
     case 'foldhand':
       handFolded = !handFolded;
+      LS.set('ct.handFolded', handFolded);
       S.handHov = null;
       render();
       break;
@@ -8388,7 +8417,6 @@ function showLobby() {
   } else rb.classList.add('hidden');
 }
 function showGame() {
-  handFolded = false;
   $('#lobby').classList.add('hidden'); $('#game').classList.remove('hidden');
   setChatPanelOpen(false);
   seedTurnNotice(S.table);

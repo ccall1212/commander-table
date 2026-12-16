@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.128.0] - 2026-12-16
+
+### Changed
+- **Hide hand now slides your cards down** instead of making them vanish. Only a thin strip of them stays at the bottom of the screen. Point at the strip and the whole hand rises again, a little larger than usual, and drops back when you move away. Your choice is remembered between turns and games, so the board keeps its room without you pressing anything. (It still stays up while you decide on your opening hand.)
+- **Stage view: drag the left edge of the game log column** to make the log narrower or wider. The boards, which sit beside it, grow and shrink to match. Double-click the edge to put it back. The width is remembered.
+- **Learn to play:** the attack step now draws an arrow from your creature to the opponent, instead of sliding a copy of the card across the table, because aiming an arrow does not move the card.
+
 ## [0.127.0] - 2026-12-16
 
 ### Changed
@@ -964,7 +971,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.127.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.128.0...HEAD
+[0.128.0]: https://github.com/ccall1212/commander-table/compare/v0.127.0...v0.128.0
 [0.127.0]: https://github.com/ccall1212/commander-table/compare/v0.125.0...v0.127.0
 [0.125.0]: https://github.com/ccall1212/commander-table/compare/v0.124.1...v0.125.0
 [0.124.1]: https://github.com/ccall1212/commander-table/compare/v0.124.0...v0.124.1
