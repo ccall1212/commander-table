@@ -13,6 +13,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Stage view: drag the left edge of the game log column** to make the log narrower or wider. The boards, which sit beside it, grow and shrink to match. Double-click the edge to put it back. The width is remembered.
 - **Scry, Surveil and Cascade windows now show the enlarged card** when you point at a picture, just like the table does, and the magnifier (hold V) works over those pictures too. The enlarged card is removed when the window closes.
 - **Current P/T under the enlarged card.** The picture only shows the printed (base) power/toughness, so a "Current P/T" badge now sits right under it, adding up counters, Equipment and other bonuses the same way the badge on the board does. It turns gold when something changed it.
+- **Stage view: the piles (Library, Graveyard, Exile, Command) now grow and shrink with the log column.** Make the log narrower and the piles get bigger, arranged two by two, instead of staying tiny.
+- **The enlarged card no longer covers a raised hand.** When your hand is folded, the enlarged card appears above where the hand will rise. In Grid, pointing at a card now lifts the whole folded hand together instead of leaving the other cards flying upward.
 - **Learn to play:** the attack step now draws an arrow from your creature to the opponent, instead of sliding a copy of the card across the table, because aiming an arrow does not move the card.
 
 ## [0.127.0] - 2026-12-16

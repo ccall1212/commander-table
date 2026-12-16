@@ -5236,12 +5236,17 @@ function renderNow() {
 }
 // Stage view: drag the edge of the right-hand column (game log, my piles) to make it narrower or wider. The boards refit by themselves.
 let stageResizeBuilt = false;
+// A narrow log column would shrink my piles to nothing, so below this width they wrap into two rows of larger piles.
+function syncStageNarrow() {
+  const side = $('#side');
+  document.body.classList.toggle('stage-narrow', document.body.classList.contains('view-stage') && !!side && side.offsetWidth > 0 && side.offsetWidth < 292);
+}
 function setupStageResize() {
   stageResizeBuilt = true;
   const bar = document.createElement('div');
   bar.id = 'stageResize'; bar.title = 'Drag to make the game log narrower or wider (double-click to reset)';
   document.body.append(bar);
-  const apply = w => { if (w) document.body.style.setProperty('--stage-w', w + 'px'); else document.body.style.removeProperty('--stage-w'); fitBoards(); };
+  const apply = w => { if (w) document.body.style.setProperty('--stage-w', w + 'px'); else document.body.style.removeProperty('--stage-w'); syncStageNarrow(); fitBoards(); };
   const saved = +LS.get('ct.stageW', 0);
   if (saved) document.body.style.setProperty('--stage-w', clamp(saved, 240, 560) + 'px');
   bar.addEventListener('pointerdown', e => {
@@ -5258,6 +5263,7 @@ function setupStageResize() {
 }
 function renderBody() {
   if (!stageResizeBuilt) setupStageResize();
+  syncStageNarrow();
   pruneSelection();
   const idx = buildIndex();
   renderTop(); renderOpps(idx); renderMine(idx); renderLog();
@@ -6493,7 +6499,14 @@ function placePv() {
   const pm = pv.querySelector('.pv-marks'), w = pv.offsetWidth + (pm ? pm.offsetWidth + 10 : 0), h = pv.offsetHeight, gap = 18, m = 8;
   if (S.pvFix) { // a card in my hand: show the preview in a fixed spot just above the hand so it never covers the other hand cards
     const hr = S.pvFix.getBoundingClientRect();
-    const fx = clamp(hr.left + 8, m, Math.max(m, innerWidth - w - m)), fy = clamp(hr.top - h - 10, m, Math.max(m, innerHeight - h - m));
+    // A lowered hand rises when pointed at, so anchor the preview above where the raised cards WILL be, not where they are now.
+    let top = hr.top;
+    if (S.pvFix.closest('.ct-hand-folded')) {
+      const c = S.pvFix.querySelector('.card');
+      if (S.pvFix.classList.contains('thand')) top = hr.top - (c ? c.getBoundingClientRect().height : 90) * 1.15; // Grid: the tile hand rises and grows
+      else top = innerHeight - (c ? c.offsetHeight : 170) * 1.12 - 30; // Sidebar / Stage: raised cards end at the bottom of the screen
+    }
+    const fx = clamp(hr.left + 8, m, Math.max(m, innerWidth - w - m)), fy = clamp(top - h - 10, m, Math.max(m, innerHeight - h - m));
     pv.style.transform = `translate(${Math.round(fx)}px,${Math.round(fy)}px)`;
     return;
   }

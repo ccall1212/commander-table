@@ -2282,7 +2282,10 @@ html.anim-minimal.look-beta #mine.active::after, html.anim-off.look-beta #mine.a
    open in a column on the right, with your Library, Graveyard, Exile and Command zone in a row underneath it.
    It is drawn by the Sidebar code (#table has view-side too), so tiles, viewing another player and every rule are the
    same; only the placement below differs. --stage-n (set by the game) is the number of tiles in the top row. */
-body.view-stage { --stage-w: clamp(300px, 23vw, 400px); --stage-piles: calc((var(--stage-w) - 44px) / 4 * 1.4 + 58px); }
+body.view-stage { --stage-w: clamp(300px, 23vw, 400px); --stage-cw: calc((var(--stage-w) - 44px) / 4); --stage-rows: 1; --stage-piles: calc(var(--stage-cw) * 1.4 * var(--stage-rows) + (40px * var(--stage-rows)) + 18px); }
+/* Narrow log (dragged in): two rows of larger piles instead of four tiny ones. JS adds .stage-narrow. */
+body.view-stage.stage-narrow { --stage-cw: min(calc((var(--stage-w) - 44px) / 2), 88px); --stage-rows: 2; }
+body.view-stage.stage-narrow #myZones { flex-wrap: wrap; align-content: flex-start; row-gap: 6px; }
 body.view-stage #table { margin-right: var(--stage-w); }
 #table.view-stage.view-side { grid-template-columns: repeat(var(--stage-n, 1), minmax(0, 1fr)); grid-template-rows: minmax(0, 30fr) minmax(0, 70fr); gap: 4px; padding: 4px 4px 0; }
 #table.view-stage.view-side .opp { grid-column: auto; grid-row: 1; margin: 0; }
@@ -2298,7 +2301,7 @@ body.view-stage #sideBtn { display: none; }
 /* The piles: a row under the log. Same elements as before (so dragging a card onto a pile, the hover keys and the
    right-click menus work the same); only their place and size change. */
 body.view-stage #myZones { position: fixed; right: 0; bottom: 0; z-index: 61; width: var(--stage-w); height: var(--stage-piles); box-sizing: border-box;
-  --cw: calc((var(--stage-w) - 44px) / 4); gap: 8px; padding: 10px 10px 8px; justify-content: space-between; align-items: flex-start;
+  --cw: var(--stage-cw); gap: 8px; padding: 10px 10px 8px; justify-content: space-between; align-items: flex-start;
   background: var(--panel); border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
 body.view-stage #myRow { grid-template-columns: minmax(0, 1fr); }
 body.view-stage #myZones .zlabel { font-size: 10px; letter-spacing: .04em; }
@@ -2649,13 +2652,15 @@ html.look-beta #topbar .tb-right > [data-a="menu"] { background-color: var(--pan
 #myRow.ct-hand-folded #myHand .card { transform: translateY(var(--hand-drop, 90px)) rotate(var(--rot, 0deg)); transition: transform .32s ease; }
 /* The folded strip is smaller (smaller piles, lowered cards), so the battlefield above it grows. The raised hand is much larger than the
    everyday one and may cover the bottom of the zones while you point at it. */
-#myRow.ct-hand-folded:not(.viewing-opp) { height: 78px; }
-#myRow.ct-hand-folded:not(.viewing-opp) #myZones { --cw: 46px; }
+body:not(.view-stage) #myRow.ct-hand-folded:not(.viewing-opp) { height: 78px; }
+body:not(.view-stage) #myRow.ct-hand-folded:not(.viewing-opp) #myZones { --cw: 46px; }
 #myRow.ct-hand-folded:not(.viewing-opp) #myHand { --cw: 128px; }
 #myRow.ct-hand-folded #myHand:hover .card:not(:hover) { transform: translateY(calc(var(--hand-rise, 120px) * -1 + var(--arc, 0px))) rotate(var(--rot, 0deg)); }
 #myRow.ct-hand-folded #myHand .card:hover { transform: translateY(calc(var(--hand-rise, 120px) * -1 - 16px)) rotate(0deg) scale(1.12); z-index: 60 !important; box-shadow: 0 14px 34px rgba(0,0,0,.7); }
 .thand.mine.ct-hand-folded .card { transform: translateY(62%) rotate(var(--rot, 0deg)); transition: transform .32s ease; }
-.thand.mine.ct-hand-folded:has(.card:hover) .card:not(:hover) { transform: translateY(calc(-62% + var(--arc, 0px))) rotate(var(--rot, 0deg)) scale(1.35); transform-origin: 50% 100%; } /* only pointing at a card raises the hand, not the Hide/Show button */
+/* Only pointing at a card raises the hand (not the Hide/Show button). Every card rises together; the one under the pointer rises a little more. */
+.thand.mine.ct-hand-folded:has(.card:hover) .card { transform: translateY(calc(-70% + var(--arc, 0px))) rotate(var(--rot, 0deg)) scale(1.4); transform-origin: 50% 100%; }
+.thand.mine.ct-hand-folded:has(.card:hover) .card:hover { transform: translateY(calc(-80% + var(--arc, 0px))) rotate(0deg) scale(1.55); z-index: 60 !important; }
 @media (prefers-reduced-motion: reduce) { #myRow.ct-hand-folded #myHand .card, .thand.mine.ct-hand-folded .card { transition: none; } }
 #myRow.ct-hand-folded #handLabel { top: auto; bottom: 9px; background: var(--panel); border-radius: 16px; padding-left: 12px; }
 .thand.mine .ct-hand-fold { align-self: center; font-size: calc(12px * min(var(--inv, 1), 2.6)); padding: .38em .7em; border-radius: 2em; z-index: 62; }
