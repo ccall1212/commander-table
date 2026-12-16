@@ -1,6 +1,6 @@
 /* Real-browser check of the logo and the browser-tab icons (one player). Needs the page on 8107.
  *  - Every icon the pages point to exists, loads and is the size it claims; nothing fails to load.
- *  - The new logo shows above the title with the Beta look (and not in the normal look), and is not blank.
+ *  - The new logo shows by the title with the Beta look (and not in the normal look), and is not blank.
  *  - The Admin page uses the same icons. */
 'use strict';
 const assert = require('node:assert/strict');
@@ -54,17 +54,19 @@ const BASE = process.env.CT_TEST_BASE || 'http://127.0.0.1:8107/';
     await page.goto(BASE + 'admin.html');
     assert.equal(await page.locator('.brand-mark').evaluate(i => i.complete && i.naturalWidth === 256), true, 'the Admin page header shows the logo mark');
 
-    // The logo above the title: Beta look only
+    // The logo by the title: Beta look only
     await page.goto(BASE + 'index.html');
-    assert.equal(await page.locator('.hub-crest').isVisible(), false, 'normal look: no logo above the title');
+    assert.equal(await page.locator('.hub-crest').isVisible(), false, 'normal look: no logo by the title');
     await page.evaluate(() => CTPrefs.set('beta', true));
     const logo = page.locator('.hub-crest');
     await logo.waitFor();
     assert.equal(await logo.evaluate(i => i.complete && i.naturalWidth > 0), true, 'the logo loaded');
     const box = await logo.boundingBox(), title = await page.locator('.lob-head h1').boundingBox();
-    assert.ok(box.y + box.height <= title.y + 4 && box.width >= 150, `the logo sits above "Commander Table" (${Math.round(box.width)}px wide)`);
+    assert.ok(box.x + box.width <= title.x && box.y < title.y + title.height && box.y + box.height > title.y && box.width >= 108 && box.width <= 164, `the logo sits beside "Commander Table" (${Math.round(box.width)}px wide)`);
     await page.setViewportSize({ width: 390, height: 800 });
-    assert.ok((await logo.boundingBox()).width >= 140 && (await page.evaluate(() => document.getElementById('lobby').scrollWidth <= innerWidth + 1)), 'on a phone the logo is smaller and nothing scrolls sideways');
+    const phone = await logo.boundingBox();
+    assert.ok(phone.y + phone.height <= (await page.locator('.lob-head h1').boundingBox()).y + 4, 'on phones the crest stays above the title');
+    assert.ok(phone.width >= 140 && (await page.evaluate(() => document.getElementById('lobby').scrollWidth <= innerWidth + 1)), 'on a phone the logo stays visible and nothing scrolls sideways');
 
     // The small logo in the game's top bar, just left of the room code (a plain picture, not a button). It only shows when the bar still fits with it.
     const g = await browser.newPage({ viewport: { width: 1366, height: 800 } }); g.on('pageerror', e => errors.push(e.message));
@@ -95,6 +97,6 @@ const BASE = process.env.CT_TEST_BASE || 'http://127.0.0.1:8107/';
 
     assert.deepEqual(errors, [], 'no page errors: ' + errors.join(' | '));
     assert.deepEqual(failed, [], 'nothing failed to load: ' + failed.join(' | '));
-    console.log('PASS branding: icons exist and have the right sizes, logo shows above the title with the Beta look only, not blank, phone width fine, Admin page uses the same icons');
+    console.log('PASS branding: icons exist and have the right sizes, logo shows by the title with the Beta look only, not blank, phone width fine, Admin page uses the same icons');
   } finally { await browser.close(); }
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

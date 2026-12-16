@@ -1,32 +1,22 @@
-# Learn to play: starter decks, stand-in opponent, staged lesson and Jumpstart games (v0.125.0 test copy)
+# Commander Table 0.127.0 test copy
 
-Extract the ZIP and double-click **index.html**. You need an internet connection (cards come from Scryfall).
+Extract the ZIP and double-click index.html. Use a saved deck and start Practice solo, or host a room with friends using this same copy.
 
-## 1. The Learn area
-1. On the **Play** tab press **Learn the game** (gold card). A "Learn to play" screen opens with five colors. Nothing is typed or picked first.
-2. Press **White**. After a few seconds you are in a game as "Guest": 20 life, 7 cards (at least 3 lands and a cheap creature), no mulligan question, and a **Stand-in opponent** with 20 life at the right.
-3. Close the game and check your **Saved decks** list on the start screen: the lesson deck must NOT be in it.
+1. Keep your hand and start the game. Open Reminders from the top bar. Move the panel by its title and collapse it. The button should stay in the bar.
+2. Play two cards. Point at one, press W, then click the other card or an opponent's name. Check the line follows when you move a card, tap it, or switch layouts. Clear all should leave the Library accessible.
+3. In Stage, pass a few turns. The newest turn should open and the previous one fold. Reopen an earlier turn and hover a card name for a preview. It should stay open while you change life.
+4. Click minus ten times quickly, then plus ten times. Check that life returns to the starting total for everyone.
+5. Try a three-player game full screen on a 14-inch laptop. In Grid and Sidebar, have both opponents play a creature and lands. Compare the bottom edges of their zones. Play an artifact into the narrow empty area and watch it expand.
+6. Click Hide hand in each layout. The cards should slide down, leaving a thin strip at the bottom. Point at the strip: the hand rises, a bit larger. Move away: it drops. Reload the page: it should stay lowered. Show hand puts it back for good.
+6a. With the hand hidden, the battlefield should be taller than with it shown, and the raised hand should be large and may cover the bottom of the zones.
+6b. In Stage, drag the thin grip on the left edge of the game log column to the right: the log gets narrower and the boards beside it grow. Double-click the grip to reset.
+6c. In Learn to play, reach the "Aim an arrow" step: a cyan arrow should be drawn from your creature toward the opponent. No card should slide across.
+7. Compare Sidebar, Grid and Stage, especially the first creature and Library. Click an opponent to enlarge their board and return to yours.
+8. Narrow the window. Scroll the toolbar sideways and check the menu stays at the right edge. Try both the new and Legacy looks.
 
-## 2. The lesson (four parts)
-1. A blue tip card shows the seven turn steps (Untap, Upkeep, Draw, Main 1, Combat, Main 2, End) with the current one lit. The highlight ring is blue, not yellow.
-2. Follow the tips. For "play a land" and "cast a creature" a see-through shadow of the card slides from your hand to the battlefield. Double-click the card (or drag it).
-3. Look for the words: **Upkeep**, **Main 1**, **Combat**, **summoning sickness**, **vigilance**. Press **Skip this step** on one step and **Next** on the explanations.
-4. After your turn passes, the stand-in takes a very short turn and it is yours again.
-5. On turn three: tap your creature to attack, then aim an arrow (right-click the creature, **Send arrow to...**, or point at it and press **W**, then click the stand-in), then press **-** next to the stand-in's life.
-6. At the end, "You know how to play!" has **Try a Jumpstart game** and **Keep playing**. Also try **Skip all tips** and unticking **Show the guided lesson** before picking a color.
+- Scry, Surveil and Cascade: point at a card picture in the window. The enlarged card should appear and go away when you close the window. Hold V over a picture to magnify it.
+- Put a creature with a +1/+1 counter on the battlefield and point at it: a gold "Current P/T" badge (for example 3/3) sits right under the enlarged card.
 
-## 3. Jumpstart game
-1. **Build a Jumpstart deck** opens the picker on **Beginner picks** (10 packs). Check **All Foundations** and **Jumpstart 2022** still show all of them, and try the search.
-2. Pick two packs (or **Pick for me**), then **Play vs the stand-in**: a 20-life game with at least 3 lands in the opening hand. Saved decks must still not contain it.
-3. **Copy my code**, then paste it into **Pair code from a friend** and press **Use code**. **Host a game for a friend** should start hosting with that deck.
+6d. **Opponent piles (Sidebar and Grid, two players).** Point at the top card of another player's Graveyard or Exile in their small board: it should show enlarged. Click it: that pile's list opens, and your view does not jump to their board.
 
-## 4. Other
-- **Ignore, don't show this again** hides the card; the small line under the Play buttons brings it back.
-- Open the page with `?join=ABCDE` on the end while you have no saved decks: **No deck yet? Use a starter deck** appears and adds the White deck.
-- Your normal Commander decks still start at 40 life.
-
-## Not in this copy
-Avatar packs, a Preferences switch for the beginner card, and changes to the Practice solo button.
-
-## Checked automatically
-Unit tests (46 files) and browser tests with a stand-in for Scryfall: the Learn area, the whole lesson with real clicks, and the pack picker.
+6e. **Attached cards.** Put a creature on the battlefield and attach two or three Equipment to it. Point at each strip below it, one after another: the strip should get a bright dashed yellow outline (around the whole card) and show enlarged, and the others should stay where they are. Press and hold one: it comes to the front.

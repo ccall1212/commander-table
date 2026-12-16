@@ -92,6 +92,35 @@ const mkDeck = who => ({
     await host.setViewportSize({ width: 1366, height: 768 });
     await host.evaluate(() => { CT.S.view = 'grid'; CT.render(); });
     const sonPid = await pidOf(pages[1]);
+    // Force a table refresh while the mouse is held. Replacing the bar between
+    // down and up loses that click. Repeat at a fixed point like real rapid taps.
+    async function burst(selector, player, delta) {
+      const initial = await player.evaluate(() => CT.S.me.life);
+      const btn = host.locator(selector);
+      await btn.waitFor();
+      await btn.click({ trial: true }); // let any join notification clear the button first
+      const box = await btn.boundingBox();
+      await host.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      for (let i = 0; i < 8; i++) {
+        await host.mouse.down();
+        if (i === 0) await host.evaluate(() => new Promise(resolve => {
+          CT.render(); requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }));
+        await host.mouse.up();
+      }
+      const expected = initial + 8 * delta;
+      await player.waitForFunction(n => CT.S.me.life === n, expected);
+      const pid = await pidOf(player);
+      for (const pg of pages) await pg.waitForFunction(({ pid, expected }) =>
+        CT.S.players[pid]?.life === expected, { pid, expected });
+      assert.equal(await btn.locator('..').locator('.lifeN').textContent(), String(expected));
+    }
+    await host.evaluate(() => { CT.S.view = 'side'; CT.render(); });
+    await burst('#myBar .life-adjust[data-d="1"]', host, 1);
+    await burst(`.opp[data-opp="${sonPid}"] .life-adjust[data-d="-1"]`, pages[1], -1);
+    await host.evaluate(() => { CT.S.view = 'grid'; CT.render(); });
+    await burst('.mytile .life-adjust[data-d="-1"]', host, -1);
+    await burst(`.opp[data-opp="${sonPid}"] .life-adjust[data-d="1"]`, pages[1], 1);
     const before = await pages[1].evaluate(() => CT.S.me.life);
     await host.locator(`.opp.tile[data-opp="${sonPid}"] .hlife button[data-d="-1"]`).click();
     await pages[1].waitForFunction(b => CT.S.me.life === b - 1, before);

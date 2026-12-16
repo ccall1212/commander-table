@@ -53,6 +53,10 @@ console.log('jumpstart deck format: life, packs to deck list, deck-health notes 
   const hidden = D.save({ name: 'Lesson deck', format: 'jumpstart', hidden: true, commanders: [], cards: [{ def: {}, qty: 30 }], source: 'learn:white' });
   assert.deepEqual(Array.from(D.list(), d => d.name), ['My deck'], 'the hidden deck is not in Saved decks');
   assert.deepEqual(Array.from(D.list({ all: true }), d => d.name).sort(), ['Lesson deck', 'My deck'], 'list({ all: true }) includes it');
+  assert.deepEqual(Array.from(D.sources()), ['x']);
+  assert.equal(D.bySource('x').id, shown.id);
+  assert.equal(D.bySource('learn:white'), null);
+  assert.equal(D.bySource('learn:white', { all: true }).id, hidden.id);
   assert.equal(D.get(hidden.id).name, 'Lesson deck', 'it can still be found by id');
   assert.ok(D.get(shown.id) && !D.get(shown.id).hidden);
   // A plain [count, name] list (a ready-made starter deck) is read like a pasted deck.

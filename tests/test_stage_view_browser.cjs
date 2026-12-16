@@ -47,7 +47,22 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
 
     for (const [p, who] of [[dad, 'Beta'], [son, 'normal look']]) {
       assert.equal(await p.locator('#topbar .viewsw [data-a="view"]').count(), 3, who + ': three layouts to choose from');
-      await p.locator('#topbar [data-a="view"][data-v="stage"]').click();
+      for (const view of ['side', 'grid', 'stage']) {
+        await p.locator('#topbar [data-a="view"][data-v="' + view + '"]').click();
+        const hand = p.locator('#myHand .card:visible,.thand.mine .card:visible');
+        const fold = p.locator('.ct-hand-fold:visible').first();
+        await hand.first().waitFor();
+        await p.waitForTimeout(600); // let the new layout settle before measuring where the cards sit
+        const count = await hand.count();
+        const before = await hand.first().boundingBox();
+        await fold.click();
+        // A folded hand slides DOWN (it is not removed): the first card ends up clearly lower than it was.
+        await p.waitForFunction(y => { const c = document.querySelector('#myHand .card, .thand.mine .card'); return c && c.getBoundingClientRect().y > y + 25; }, before.y);
+        assert.equal(await hand.count(), count, who + ' keeps every card in the hand while it is folded in ' + view);
+        await fold.click();
+        await p.waitForFunction(y => { const c = document.querySelector('#myHand .card, .thand.mine .card'); return c && Math.abs(c.getBoundingClientRect().y - y) < 12; }, before.y);
+        assert.equal(await hand.count(), count, who + ' restores the hand in ' + view);
+      }
       await p.waitForFunction(() => document.body.classList.contains('view-stage') && document.querySelector('#table').classList.contains('view-side'));
       await p.waitForTimeout(500);
       const opp = await box(p, '#opps .opp:not(.youtile)'), mine = await box(p, '#mine'), log = await box(p, '#side'), piles = await box(p, '#myZones');
@@ -57,6 +72,14 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
       assert.ok(log.x >= mine.x + mine.width - 2 && Math.abs(log.x + log.width - 1440) <= 1, `${who}: the log is a column on the right, beside my board`);
       assert.ok(piles.y >= log.y + log.height - 2 && piles.x >= log.x - 1, `${who}: my piles are under the log`);
       assert.ok(Math.abs(piles.y + piles.height - 860) <= 1, who + ': the piles reach the bottom of the screen');
+      // Dragging the edge of the log column makes it narrower, and the opponents' row gets wider by the same amount.
+      const handle = await box(p, '#stageResize'), boardBefore = await box(p, '#mine');
+      await p.mouse.move(handle.x + handle.width / 2, handle.y + 200); await p.mouse.down(); await p.mouse.move(handle.x + handle.width / 2 + 110, handle.y + 200, { steps: 6 }); await p.mouse.up();
+      const logNarrow = await box(p, '#side'), boardAfter = await box(p, '#mine');
+      assert.ok(logNarrow.width < log.width - 80, `${who}: dragging the handle makes the log narrower (${Math.round(log.width)} to ${Math.round(logNarrow.width)})`);
+      assert.ok(boardAfter.width > boardBefore.width + 80, `${who}: the boards get wider when the log is narrower`);
+      await p.locator('#stageResize').dblclick();
+      assert.ok(Math.abs((await box(p, '#side')).width - log.width) <= 2, `${who}: double-clicking the handle puts the log back`);
       for (const k of ['library', 'graveyard', 'exile']) {
         const z = await box(p, `#myZones [data-pile="${k}"]`);
         assert.ok(z.x >= piles.x - 1 && z.x + z.width <= piles.x + piles.width + 1, `${who}: the ${k} pile fits inside the column`);

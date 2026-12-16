@@ -60,6 +60,11 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
       else if (id === 'arrow') {
         await settle();
         assert.equal(await page.locator('.tut-ghost:not([hidden])').count(), 1, 'the shadow shows how to aim the arrow');
+        // Aiming an arrow does not move the card: the shadow is a drawn arrow, never a copy of the creature.
+        assert.equal(await page.locator('.tut-ghost.arrow .tut-arrow').count(), 1, 'the arrow step shows an arrow');
+        assert.equal(await page.locator('.tut-ghost .card').count(), 0, 'the arrow step does not drag a card');
+        const len = await page.evaluate(() => parseInt(getComputedStyle(document.querySelector('.tut-ghost')).getPropertyValue('--len'), 10));
+        assert.ok(len > 40, 'the drawn arrow reaches toward the opponent (' + len + 'px)');
         const iid = (await snap()).bfCreatureIid;
         await page.locator(`.card[data-iid="${iid}"]`).first().hover(); await page.keyboard.press('w');
         await page.locator('.opp[data-opp="standin"]').first().click();

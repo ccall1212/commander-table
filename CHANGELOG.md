@@ -6,6 +6,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.128.0] - 2026-12-16
+
+### Changed
+- **Hide hand now slides your cards down** instead of making them vanish. Only a thin strip of them stays at the bottom of the screen, and the strip under the board gets smaller (smaller piles too), so your battlefield grows taller. Point at the strip and the whole hand rises again, much larger than the everyday hand, and may cover the bottom of your zones while you look at it. It drops back when you move away. Your choice is remembered between turns and games, so the board keeps its room without you pressing anything. (It still stays up while you decide on your opening hand.)
+- **Stage view: drag the left edge of the game log column** to make the log narrower or wider. The boards, which sit beside it, grow and shrink to match. Double-click the edge to put it back. The width is remembered.
+- **Scry, Surveil and Cascade windows now show the enlarged card** when you point at a picture, just like the table does, and the magnifier (hold V) works over those pictures too. The enlarged card is removed when the window closes.
+- **Current P/T under the enlarged card.** The picture only shows the printed (base) power/toughness, so a "Current P/T" badge now sits right under it, adding up counters, Equipment and other bonuses the same way the badge on the board does. It turns gold when something changed it. Under it, a small line says WHAT changed the numbers (for example "2 +1/+1 counters" or the name of the card giving the bonus). Every reason is listed (a repeat is folded into "×2"), in small chips, and the enlarged card is kept fully on screen.
+- **Stage view: the piles (Library, Graveyard, Exile, Command) now grow and shrink with the log column.** Make the log narrower and the piles get bigger, arranged two by two, instead of staying tiny.
+- **Grid: a raised hand is drawn in front of your lands and creatures**, not behind them.
+- **The enlarged card for a hand card is centered over the card you point at**, instead of sitting at the far left of the screen. If it is too tall to fit above the hand (a short Grid tile), it appears beside the hand instead of on top of it.
+- **Opponents' Graveyard and Exile in Sidebar and Grid:** point at the top card to see it enlarged, and click it to open that pile, without switching to their board (Stage already worked this way).
+- **The Current P/T number now looks like the printed power/toughness box:** white with black lettering. A changed value gets a gold ring.
+- **Stage: an opponent's name and life total sit together in the middle of their bar** (like Grid), instead of the life total being pushed to the right edge.
+- **Every pile gets the yellow hover highlight in Grid and in the opponents' small boards** (Library, Graveyard and Exile, yours and theirs), the same as the Sidebar piles and the cards.
+- **Empty zones only shrink on opponents' small boards.** Your own board keeps its Lands and Artifacts / Enchantments zones at their normal size even when one is empty, so nothing jumps around when you play your first card.
+- **Attached cards (Equipment, Auras) stay in their place when you point at them.** They no longer jump in front of the stack, so you can move up and down the stack without leaving it. The one you point at gets a bright, dashed yellow outline with a soft glow (drawn around the whole card, even the part hidden behind its host) and the enlarged card shows as usual. Pressing it still brings it to the front so it can be picked up.
+- **The enlarged card no longer covers a raised hand.** When your hand is folded, the enlarged card appears above where the hand will rise. In Grid, pointing at a card now lifts the whole folded hand together instead of leaving the other cards flying upward.
+- **Learn to play:** the attack step now draws an arrow from your creature to the opponent, instead of sliding a copy of the card across the table, because aiming an arrow does not move the card.
+
+## [0.127.0] - 2026-12-16
+
+### Changed
+- The Reminders button and targeting arrow controls now sit on the top bar, clear of the cards and Library. Scroll sideways when space is tight. The menu stays visible.
+- The game log opens the newest turn in gold and folds completed turns. Click any heading to review it.
+- Grid and Sidebar fit automatic zones to each board. Empty zones give more space to occupied ones. Hide and restore your hand in all three layouts.
+- Rapid life changes update the number directly and keep the buttons in place during redraws.
+- A shorter desktop title area brings the deck and room controls higher on the start screen.
+- Stationary arrows stop repainting when the table settles. Deck lookups and Reminders read the collection fewer times.
+
 ## [0.125.0] - 2026-12-16
 
 ### Added
@@ -954,7 +983,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.125.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.128.0...HEAD
+[0.128.0]: https://github.com/ccall1212/commander-table/compare/v0.127.0...v0.128.0
+[0.127.0]: https://github.com/ccall1212/commander-table/compare/v0.125.0...v0.127.0
 [0.125.0]: https://github.com/ccall1212/commander-table/compare/v0.124.1...v0.125.0
 [0.124.1]: https://github.com/ccall1212/commander-table/compare/v0.124.0...v0.124.1
 [0.124.0]: https://github.com/ccall1212/commander-table/compare/v0.123.1...v0.124.0

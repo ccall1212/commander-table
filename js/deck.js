@@ -991,6 +991,9 @@
     fetchById: fetchById,
     list: list,
     get: get,
+    sources: () => readAll().filter(d => !d.hidden).map(d => d.source),
+    bySource: (source, opts) => readAll().filter(d => (opts?.all || !d.hidden) && d.source === source)
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0] || null,
     save: save,
     remove: remove,
     rename: rename,
