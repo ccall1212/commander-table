@@ -756,8 +756,11 @@
     return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   }
 
-  function list() {
-    return readAll().map(function (d) {
+  // Decks made for the "Learn to play" area carry hidden: true. They stay out of the Saved decks list (and everything built from it);
+  // list({ all: true }) includes them, and get(id) finds them by id as usual.
+  function list(opts) {
+    const all = !!(opts && opts.all);
+    return readAll().filter(function (d) { return all || !d.hidden; }).map(function (d) {
       const cmd = d.commanders || [];
       const count = (d.cards || []).reduce(function (n, r) { return n + (r.qty || 0); }, 0) + cmd.length;
       return {
@@ -770,6 +773,8 @@
         // True while the deck still has the name it was given automatically (its commanders' names).
         autoNamed: cmd.length > 0 && d.name === defaultName(cmd.map(function (c) { return c.name; })),
         count: count,
+        // Optional deck format: 'jumpstart' = a 40-card deck from two 20-card packs, no commander, 20 life. Anything else is Commander.
+        format: d.format === 'jumpstart' ? 'jumpstart' : 'commander',
         createdAt: d.createdAt
       };
     }).sort(function (a, b) {
@@ -921,6 +926,51 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Deck formats. A saved deck may carry format: 'jumpstart' (40 cards, no commander, 20 life); no format means Commander.    */
+
+  const JUMPSTART_LIFE = 20, COMMANDER_LIFE = 40;
+
+  function isJumpstart(deck) {
+    return !!deck && deck.format === 'jumpstart';
+  }
+
+  // The life total a player starts a game with when playing this deck.
+  function startingLife(deck) {
+    return isJumpstart(deck) ? JUMPSTART_LIFE : COMMANDER_LIFE;
+  }
+
+  // Joins one or more 20-card packs ({ theme, cards: [[count, name], ...] }, see js/jumpstart.js) into a deck list that parse() reads.
+  // The same card in two packs (usually basic lands) becomes one line with the counts added together.
+  function packsToText(packs) {
+    const counts = new Map();
+    (packs || []).forEach(function (pack) {
+      (pack.cards || []).forEach(function (c) { counts.set(c[1], (counts.get(c[1]) || 0) + c[0]); });
+    });
+    return 'Deck\n' + Array.from(counts, function (e) { return e[1] + ' ' + e[0]; }).join('\n');
+  }
+
+  // The deck name for a set of packs: "Angels + Elves" (a repeated theme is not repeated in the name).
+  function packsName(packs) {
+    const names = [];
+    (packs || []).forEach(function (pack) { if (names.indexOf(pack.theme) < 0) names.push(pack.theme); });
+    return names.join(' + ');
+  }
+
+  // parse() output for the packs, ready for resolve(): no commanders, and the name set. Resolve it, then save it with format: 'jumpstart'.
+  function parsePacks(packs) {
+    const parsed = parse(packsToText(packs));
+    parsed.name = packsName(packs) || parsed.name;
+    return parsed;
+  }
+
+  // parse() output for a plain [count, name] card list (a ready-made starter deck), ready for resolve().
+  function parseCardList(name, cards) {
+    const parsed = parse('Deck\n' + (cards || []).map(function (c) { return c[0] + ' ' + c[1]; }).join('\n'));
+    parsed.name = name || parsed.name;
+    return parsed;
+  }
+
+  /* ------------------------------------------------------------------ */
 
   window.Deck = {
     parse: parse,
@@ -944,6 +994,12 @@
     save: save,
     remove: remove,
     rename: rename,
-    buildLibrary: buildLibrary
+    buildLibrary: buildLibrary,
+    isJumpstart: isJumpstart,
+    startingLife: startingLife,
+    packsToText: packsToText,
+    packsName: packsName,
+    parsePacks: parsePacks,
+    parseCardList: parseCardList
   };
 })();

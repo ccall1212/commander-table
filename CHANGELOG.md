@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.125.0] - 2026-12-16
+
+### Added
+- **New: a "Learn to play" area for first-time players (new look).** A gold card at the top of the Play tab ("New to Magic? Learn the game") opens its own screen, separate from Saved decks. **Nothing made there is added to your Saved decks.**
+  - **Five one-color starter decks** (White, Red, Green, Black, Blue), 30 cards each, built from the simple lists Wizards prints for new players. The cards are plain names; pictures load live like any deck.
+  - **A stand-in opponent:** a second seat with 20 life and an empty board that passes its own turns a second after they start, so there is someone to aim arrows at and take life from.
+  - **A staged guided lesson in four parts** (the table, a first turn, creatures, attacking) that uses the real terms: all seven turn steps (Untap, Upkeep, Draw, Main 1, Combat, Main 2, End) shown in a row that lights the current one, **summoning sickness**, tapping, mana, attacking, aiming an arrow at the opponent, and taking life. The next tip appears when the player does the real action, a **shadow** of the card slides from where to start to where to drop, and a cyan ring (not gold, which the game already uses for areas) points at the target. Each tip has **Skip this step**, and there is **Skip all tips**. The lesson's turn-step row is for learning only; it does not change the game.
+  - **A friendly opening hand:** the lesson's hand is kept automatically (no mulligan question) and always has at least 3 lands and a cheap creature. Draw and untap are manual so each tip matches what the player does.
+  - **Then a Jumpstart game:** pick two small 20-card packs, shuffled into one 40-card deck at 20 life with no commander, and play the stand-in or host a game for a friend. The pack picker opens on a short **Beginner picks** list of ten packs chosen because their cards have the shortest rules text in each color (Jumpstart packs are written for experienced players, so the rest are still there under **All Foundations** and **Jumpstart 2022**). Search, hover a pack to see its cards, **Pick for me**, and copyable **pair codes** such as `angels1_j25+elves1_j25` let a friend build the same deck.
+- **"Ignore, don't show this again"** hides the card for good in this browser. A small line under the Play buttons then reads "New to Magic? Learn the game in 5 minutes · Show the beginner card again".
+- **Invite links for newcomers.** Someone with no deck who opens a friend's invite link sees **No deck yet? Use a starter deck**, which adds the White starter deck as a normal saved deck.
+- **A "Jumpstart" deck format.** A deck can be marked Jumpstart: 20 starting life, no commander. A deck can also be marked hidden, which keeps it out of the Saved decks list (the Learn area uses this).
+- **New tools and data.** `tools/build-jumpstart.py` builds `js/jumpstart.js` (363 twenty-card packs from MTGJSON, plain names only, loaded only when needed) and `tools/build-starter-decks.py` builds `js/starter-decks.js` (the five starter decks).
+
 ## [0.124.1] - 2026-12-16
 
 ### Fixed
@@ -940,7 +954,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.124.1...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.125.0...HEAD
+[0.125.0]: https://github.com/ccall1212/commander-table/compare/v0.124.1...v0.125.0
 [0.124.1]: https://github.com/ccall1212/commander-table/compare/v0.124.0...v0.124.1
 [0.124.0]: https://github.com/ccall1212/commander-table/compare/v0.123.1...v0.124.0
 [0.123.1]: https://github.com/ccall1212/commander-table/compare/v0.123.0...v0.123.1

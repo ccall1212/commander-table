@@ -62,7 +62,7 @@
   function updateHealth(deck) {
     if (!healthSummary) return;
     const result = CTDeckHealth.checks(deck);
-    healthCount.textContent = result.total + ' cards including commander' + (result.commanderCount === 1 ? '' : 's') +
+    healthCount.textContent = result.total + (result.format === 'jumpstart' ? ' cards' : ' cards including commander' + (result.commanderCount === 1 ? '' : 's')) +
       ' · ' + (result.messages.length ? result.messages.length + ' common issue' + (result.messages.length === 1 ? '' : 's') : 'no common issues found');
     healthDetails.querySelector('summary').textContent = result.messages.length ? 'Review notes (not a full legality check)' : '';
     healthMessages.textContent = '';
@@ -435,7 +435,7 @@
       headerExtra: summary,
       actions: [
         { key: 'printing', label: 'Change printing…' },
-        { key: 'commander', label: 'Set as commander' },
+        ...(deck.format === 'jumpstart' ? [] : [{ key: 'commander', label: 'Set as commander' }]), // a Jumpstart deck has no commander
         { key: 'remove', label: 'Remove from deck' }
       ],
       footer: [
