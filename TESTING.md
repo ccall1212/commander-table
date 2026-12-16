@@ -19,4 +19,4 @@ Extract the ZIP and double-click index.html. Use a saved deck and start Practice
 
 6d. **Opponent piles (Sidebar and Grid, two players).** Point at the top card of another player's Graveyard or Exile in their small board: it should show enlarged. Click it: that pile's list opens, and your view does not jump to their board.
 
-6e. **Attached cards.** Put a creature on the battlefield and attach two or three Equipment to it. Point at each strip below it, one after another: the strip should get a dotted yellow outline (around the whole card) and show enlarged, and the others should stay where they are. Press and hold one: it comes to the front.
+6e. **Attached cards.** Put a creature on the battlefield and attach two or three Equipment to it. Point at each strip below it, one after another: the strip should get a bright dashed yellow outline (around the whole card) and show enlarged, and the others should stay where they are. Press and hold one: it comes to the front.

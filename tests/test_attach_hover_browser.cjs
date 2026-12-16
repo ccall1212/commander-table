@@ -37,19 +37,23 @@ const deck = { id: 'deck-t', name: 'T deck', tokens: [], createdAt: '2026-11-02'
     await page.waitForTimeout(900); // let the cards settle in place before aiming at one
     const before = await info();
     const mid = page.locator('#myBf .card.att').nth(1), box = await mid.boundingBox();
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height - 8); await page.waitForTimeout(300);
+    // The table redraws often and a redraw can drop the hover until the pointer moves again, so wiggle the pointer until the card is hovered.
+    for (let i = 0; i < 6; i++) {
+      await page.mouse.move(box.x + box.width / 2 + (i % 2 ? 3 : -3), box.y + box.height - 8); await page.waitForTimeout(200);
+      if ((await info())[1].outline === 'dashed') break;
+    }
     const hov = await info(), hovered = hov[1];
     assert.equal(hovered.z, before[1].z, 'pointing at an attached card keeps its place in the stack (z-index ' + before[1].z + ' -> ' + hovered.z + ')');
-    assert.equal(hovered.outline, 'dotted', 'the pointed-at attached card gets a dotted outline');
-    assert.ok(hov.filter((c, i) => i !== 1).every(c => c.outline !== 'dotted'), 'only the pointed-at card is outlined');
+    assert.equal(hovered.outline, 'dashed', 'the pointed-at attached card gets a dashed outline');
+    assert.ok(hov.filter((c, i) => i !== 1).every(c => c.outline !== 'dashed'), 'only the pointed-at card is outlined');
     assert.ok(await page.evaluate(() => { const p = document.getElementById('pv'); return !!p && !p.classList.contains('hidden'); }), 'the enlarged card still shows');
     await page.mouse.move(5, 5); await page.waitForTimeout(200);
-    assert.notEqual((await info())[1].outline, 'dotted', 'the outline goes away when the pointer leaves');
+    assert.notEqual((await info())[1].outline, 'dashed', 'the outline goes away when the pointer leaves');
     await page.mouse.move(box.x + box.width / 2, box.y + box.height - 8); await page.mouse.down(); await page.waitForTimeout(150);
     assert.equal((await info())[1].z, '900', 'pressing an attached card brings it to the front');
     await page.mouse.up();
     assert.deepEqual(errors, [], 'no page errors: ' + errors.join(' | '));
-    console.log('PASS attached cards: pointing keeps the card in its place with a dotted outline, the enlarged card shows, pressing brings it to the front');
+    console.log('PASS attached cards: pointing keeps the card in its place with a dashed outline, the enlarged card shows, pressing brings it to the front');
     process.exit(0);
   } catch (e) { console.log('FAIL', e.message.slice(0, 400)); process.exit(1); }
 })();
