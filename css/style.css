@@ -464,9 +464,9 @@ body.lens-on #pv { display: none; }
   .brand { display: none; }
 }
 
-/* Narrow windows: the topbar never scrolls, and the phase buttons go. */
+/* Narrow windows: compact the controls and keep the menu pinned. */
 @media (max-width: 900px) {
-  #topbar { overflow: hidden; gap: 6px; padding: 0 6px; }
+  #topbar { gap: 6px; padding: 0 6px; }
   .tb-left, .tb-right { gap: 4px; }
   .brand { display: none; }
   .room { padding: 3px 6px; letter-spacing: 1px; }
@@ -1372,8 +1372,8 @@ body.touch-mode #myBar .ctrpanel {
 #ct-target-arrow .ct-arrow-source-outline { fill:none; stroke:currentColor; stroke-width:2; opacity:.85; pointer-events:none; }
 #ct-target-arrow .ct-arrow-target-outline { fill:none; stroke:currentColor; stroke-width:3; opacity:.95; pointer-events:none; filter:drop-shadow(0 0 4px currentColor); }
 #ct-target-arrow .ct-arrow-source { fill:currentColor; stroke:#080b10; stroke-width:2; pointer-events:none; }
-#ct-arrow-controls { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:610; display:flex; align-items:center; gap:10px; max-width:calc(100vw - 24px); padding:5px 8px; border:1px solid #566176; border-radius:8px; background:#141a24ee; color:#eef1f6; font-size:13px; }
-#ct-arrow-controls button { min-height:36px; white-space:nowrap; }
+#ct-arrow-controls { flex:none; display:flex; align-items:center; gap:5px; white-space:nowrap; padding:0 0 0 8px; border:1px solid #566176; border-radius:8px; background:#141a24ee; color:#eef1f6; font-size:13px; }
+#ct-arrow-controls button { min-height:30px; padding:3px 6px; white-space:nowrap; }
 .touch-mode #ct-arrow-controls button { min-height:44px; }
 .ct-arrow-picking #game .card[data-zone="battlefield"], .ct-arrow-picking #game [data-phead], .ct-arrow-picking #game .boardwrap { cursor:crosshair; outline:1px dashed #e0a33a; outline-offset:2px; }
 
@@ -1588,7 +1588,7 @@ body.me-out #myBf .board { filter: grayscale(.9) brightness(.45); }
 .concede-clear input { margin-top: 3px; }
 
 /* ---- Trigger reminders panel ---- */
-.rem-tab { position: fixed; z-index: 700; padding: 4px 12px; border-radius: 99px; border: 1px solid #e0a33a; background: rgba(18,22,31,.94); color: #ffd36b; font-weight: 700; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.5); cursor: pointer; }
+.rem-tab { flex: none; white-space: nowrap; padding: 4px 12px; border-radius: 99px; border: 1px solid #e0a33a; background: rgba(18,22,31,.94); color: #ffd36b; font-weight: 700; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.5); cursor: pointer; }
 .rem-panel { position: fixed; z-index: 700; box-sizing: border-box; width: 320px; max-width: calc(100vw - 16px); max-height: min(70vh, 560px); display: flex; flex-direction: column; overflow: hidden; color: #e8ecf5; font-size: 13px; line-height: 1.3; background: rgba(18,22,31,.97); border: 1px solid #3a4358; border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,.55); }
 .rem-panel *, .rem-panel *::before, .rem-panel *::after { box-sizing: border-box; }
 .rem-panel[hidden], .rem-tab[hidden] { display: none; }
@@ -2577,3 +2577,37 @@ html.anim-minimal .tut-ring, html.anim-off .tut-ring { animation: none; }
 .pack-summary { flex: 1 1 260px; font-weight: 600; color: #f3e9cf; }
 .pack-code, .pack-go { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pack-code input { width: 200px; padding: 8px 10px; font-size: 13px; border-radius: 8px; }
+
+
+/* Table controls stay outside the playing surface, including when zoomed in. */
+#topbar { min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+#topbar > *, #topbar .tb-right > * { flex: none; }
+#topbar { scroll-padding-right: 52px; }
+#topbar .tb-right { padding-right: 46px; }
+#topbar [data-a="menu"] {
+  position: fixed; right: calc(5px + env(safe-area-inset-right)); top: calc(3px + env(safe-area-inset-top));
+  z-index: 20; width: 40px; height: 40px; background-color: var(--panel); box-shadow: 7px 0 0 3px var(--panel);
+}
+html.look-beta #topbar .tb-right > [data-a="menu"] { background-color: var(--panel); }
+#topbar #remTab { box-shadow: none; border-radius: 8px; padding: 5px 8px; }
+#topbar #ct-arrow-controls { color: #9ae4ff; border-color: #36637c; }
+#topbar #ct-arrow-controls [data-arrow-dismiss] { min-width: 26px; }
+@media (max-width: 1280px) {
+  html.look-beta #topbar, #topbar, .tb-right { gap: 5px; }
+  #topbar .brand { display: none; }
+}
+#log .log-turn { margin: 4px 0 8px; }
+#log .log-turn summary {
+  cursor: pointer; padding: 6px 8px; border-left: 2px solid #69748b; border-radius: 3px;
+  background: #202938; color: #d8e1ee; font-weight: 650; overflow-wrap: anywhere;
+}
+#log .log-turn:first-child summary { color: var(--accent); background: #30291e; border-color: var(--accent); }
+#log .log-turn summary:hover { text-decoration: underline; }
+#log .log-turn .le { overflow-wrap: anywhere; }
+
+@media (max-width: 1550px) {
+  #topbar .brand, #topbar .turn-actions .tgl, #topbar .turn-actions .ad-label { display: none; }
+  #topbar .tb-left, #topbar .tb-right, #topbar .turn-actions, #topbar #turnBox { gap: 4px; }
+  #topbar button:not([data-a="menu"]) { padding-inline: 5px; }
+}
+@media (max-width: 1850px) { #topbar .brand { display: none; } #topbar { gap: 7px; } }

@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.126.0] - 2026-12-16
+
+### Changed
+- The Reminders button and targeting arrow controls now sit on the top bar, clear of the cards and Library. Scroll sideways when space is tight. The menu stays visible.
+- The game log groups actions under collapsible turn headings, with the newest turn in gold.
+- Stationary arrows stop repainting when the table settles. Deck lookups and Reminders read the collection fewer times.
+
 ## [0.125.0] - 2026-12-16
 
 ### Added
@@ -954,7 +961,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.125.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.126.0...HEAD
+[0.126.0]: https://github.com/ccall1212/commander-table/compare/v0.125.0...v0.126.0
 [0.125.0]: https://github.com/ccall1212/commander-table/compare/v0.124.1...v0.125.0
 [0.124.1]: https://github.com/ccall1212/commander-table/compare/v0.124.0...v0.124.1
 [0.124.0]: https://github.com/ccall1212/commander-table/compare/v0.123.1...v0.124.0

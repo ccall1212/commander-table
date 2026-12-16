@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.125.0';
+const APP_VERSION = '0.126.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -1068,6 +1068,7 @@ function tableOp(op, from) {
           if (activeIndexBefore === liveBefore.length - 1) T.turn++;
           T.turnSeq = Math.max(1, num(T.turnSeq, num(T.turn))) + 1;
           T.phase = 3;
+          if (live.length > 1) sysLog(`Round ${T.turn}: ${pname(T.active)}'s turn`);
         }
       }
       break;
@@ -2026,14 +2027,15 @@ function ensureRemPanel() {
       <div class="rem-bar"><button type="button" data-rem="show-add">+ Add reminder</button><button type="button" data-rem="show-opts" aria-label="Options" title="Options">⚙</button></div>
       <div class="rem-form" hidden><input type="text" class="rem-text" maxlength="240" placeholder="Remember… e.g. Landfall: draw 2 cards" aria-label="New reminder"><div class="rem-form-row"><input type="text" class="rem-when" maxlength="24" placeholder="when (optional)" aria-label="When it applies (optional)"><button type="button" data-rem="add">Add</button><button type="button" data-rem="cancel">Cancel</button></div></div>
       <div class="rem-opts" hidden><span>Opponents' triggers</span><button type="button" data-rem="opp" aria-pressed="true">On</button></div></div>`;
-  game.append(tab, panel);
+  $('#turnActions').after(tab);
+  game.append(panel);
   const place = () => {
     // Stage: start just below the opponents' row (their name bars are two rows tall), not on top of their piles.
     const oppsBox = S.view === 'stage' && document.getElementById('opps') ? document.getElementById('opps').getBoundingClientRect() : null;
     const stageY = oppsBox && oppsBox.height > 20 ? Math.round(oppsBox.bottom + 8) : Math.round(innerHeight * 0.36);
     const pos = LS.get('ct.remPos', null) || { x: 18, y: S.view === 'stage' ? stageY : 96 };
     const x = clamp(+pos.x || 18, 0, Math.max(0, innerWidth - 60)), y = clamp(+pos.y || 96, 40, Math.max(40, innerHeight - 60));
-    [tab, panel].forEach(el => { el.style.left = x + 'px'; el.style.top = y + 'px'; });
+    panel.style.left = x + 'px'; panel.style.top = y + 'px';
   };
   place(); window.addEventListener('resize', place); remUI.place = place; // renderOpps calls this again after the table is laid out
   const setOpen = on => { LS.set('ct.remOpen', !!on); remUI.sig = ''; renderReminders(); };
@@ -2069,15 +2071,14 @@ function ensureRemPanel() {
   panel.addEventListener('dblclick', e => { const row = e.target.closest('.rem-play'); if (row && !e.target.closest('button') && findCard(row.dataset.iid)) doMove(row.dataset.iid, 'battlefield'); });
   panel.addEventListener('mouseover', e => { const row = e.target.closest('.rem-play'); const f = row && findCard(row.dataset.iid); const d = f && defOf(f.card); if (d) preview(d); });
   panel.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.rem-text, .rem-when')) { e.preventDefault(); addReminder(); } if (e.key === 'Escape' && e.target.matches('.rem-text, .rem-when')) { panel.querySelector('.rem-form').hidden = true; } e.stopPropagation(); });
-  // Drag the panel (or the tab) by its title to put it where it is out of the way.
-  const drag = (handle, moveEls) => handle.addEventListener('pointerdown', e => {
+  // Drag the panel by its title to put it where it is out of the way.
+  panel.querySelector('.rem-head').addEventListener('pointerdown', e => {
     if (e.button !== 0 || e.target.closest('button, input, label')) return;
     const r = panel.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; let moved = false;
-    const mv = ev => { moved = true; const x = clamp(ev.clientX - dx, 0, innerWidth - 60), y = clamp(ev.clientY - dy, 40, innerHeight - 60); moveEls.forEach(el => { el.style.left = x + 'px'; el.style.top = y + 'px'; }); };
+    const mv = ev => { moved = true; const x = clamp(ev.clientX - dx, 0, innerWidth - 60), y = clamp(ev.clientY - dy, 40, innerHeight - 60); panel.style.left = x + 'px'; panel.style.top = y + 'px'; };
     const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); if (moved) LS.set('ct.remPos', { x: parseInt(panel.style.left, 10), y: parseInt(panel.style.top, 10) }); };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   });
-  drag(panel.querySelector('.rem-head'), [tab, panel]);
 }
 function renderReminders() {
   const game = $('#game');
@@ -2085,7 +2086,7 @@ function renderReminders() {
   if (!show) { if (remUI.built) { $('#remTab').hidden = true; $('#remPanel').hidden = true; } return; }
   ensureRemPanel();
   const tab = $('#remTab'), panel = $('#remPanel'); if (!tab || !panel) return;
-  const open = !!LS.get('ct.remOpen', false), list = remList(), trig = tableTriggers(), deck = remDeck();
+  const open = !!LS.get('ct.remOpen', false), deck = remDeck(), list = CTReminders.cleanList(deck && deck.reminders), trig = tableTriggers();
   const left = list.length + trig.length;
   const sig = JSON.stringify([open, list, trig.map(t => t.key + t.count + (t.iid || '') + (t.ownerColor || '') + (t.phase || '')), remShowOpp(), deck && deck.name]);
   tab.hidden = open; panel.hidden = !open;
@@ -5224,7 +5225,6 @@ function renderBody() {
   fitBoards();
   fitTypeRows();
   renderOppPanel();
-  refreshTargeting();
   renderReminders();
   S.viewers.forEach(v => { try { v.refresh(); } catch (e) { console.error(e); } });
 }
@@ -5405,7 +5405,7 @@ function computeFit(W, H, N, bh0, mode, extra) {
   return { dw: Math.round(clamp(W / s, CW * 3, 3000)), dh: Math.round(dh) };
 }
 function fitBoards() {
-  if (remUI.place && !LS.get('ct.remPos', null)) remUI.place(); // a Reminders tab nobody has moved follows the opponents' row
+  if (remUI.place && !LS.get('ct.remPos', null)) remUI.place(); // the default Reminders panel follows the opponents' row
   document.querySelectorAll('.boardwrap').forEach(w => {
     const b = w.firstElementChild; if (!b) return;
     const W = w.clientWidth, H = w.clientHeight; if (!W || !H) return;
@@ -6201,6 +6201,9 @@ function positionMulliganBar() {
   mb.style.top = Math.max(8, r.top - 26 - mb.offsetHeight) + 'px';
 }
 
+// Key collapsed turns by entry identity. Log indices shift when old history is trimmed.
+const foldedTurns = new WeakSet();
+const logClock = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' });
 let logLen = -1, logLast = null;
 function renderLog() {
   const box = $('#log');
@@ -6208,16 +6211,38 @@ function renderLog() {
   if (logLen === S.log.length && logLast === last && box.childElementCount) return;
   logLen = S.log.length; logLast = last;
   const atTop = box.scrollTop < 40;
-  box.innerHTML = S.log.slice(-200).reverse().map((e, i) => {
-    const li = S.log.length - 1 - i;
-    const time = new Date(e.ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const groups = [];
+  let rows = [];
+  for (let li = S.log.length - 1; li >= Math.max(0, S.log.length - 200); li--) {
+    const e = S.log[li];
+    const time = Number.isFinite(+e.ts) ? logClock.format(+e.ts) : '';
+    if (!e.pid && /^(Round [0-9]+: .*'s turn|Game started! Turn order: |.+ takes an extra turn)/.test(e.text)) {
+      groups.push({ entry: e, rows });
+      rows = [];
+      continue;
+    }
     const text = esc(e.text).replace(/\{(\d)\}/g, (m0, n) => {
       const c = e.cards && e.cards[+n];
       return c ? `<span class="cref" data-li="${li}" data-ci="${n}">${esc(c.name)}</span>` : '';
     });
-    return e.pid ? `<div class="le"><span class="ts">${time}</span><b style="color:${colorOf(e.pid)}">${esc(e.name)}</b> ${text}</div>`
-      : `<div class="le sys"><span class="ts">${time}</span>${text}</div>`;
-  }).join('');
+    rows.push(e.pid ? `<div class="le"><span class="ts">${time}</span><b style="color:${colorOf(e.pid)}">${esc(e.name)}</b> ${text}</div>`
+      : `<div class="le sys"><span class="ts">${time}</span>${text}</div>`);
+  }
+  // Entries run newest first, so each heading belongs above the rows we just collected.
+  const focused = box.contains(document.activeElement) && document.activeElement.closest('details')?.turnEntry;
+  box.innerHTML = groups.map(({ entry, rows }) => {
+    const title = entry.text.startsWith('Game started!') ? 'Round 1 · Game started' : entry.text;
+    const order = title === entry.text ? '' : '<div class="le sys">' + esc(entry.text) + '</div>';
+    return `<details class="log-turn"${foldedTurns.has(entry) ? '' : ' open'}><summary>${esc(title)}</summary>${rows.join('')}${order}</details>`;
+  }).join('') + rows.join('');
+  box.querySelectorAll('.log-turn').forEach((section, i) => {
+    const entry = section.turnEntry = groups[i].entry;
+    section.ontoggle = () => {
+      if (!section.isConnected) return;
+      if (section.open) foldedTurns.delete(entry); else foldedTurns.add(entry);
+    };
+    if (entry === focused) section.querySelector('summary').focus({ preventScroll: true });
+  });
   if (atTop) box.scrollTop = 0;
 }
 
@@ -6550,11 +6575,13 @@ function refreshTargeting() {
       controls.innerHTML = '<span role="status"></span><button type="button" data-arrow-clear></button><button type="button" data-arrow-dismiss aria-label="Hide arrow controls" title="Hide controls without removing arrows; reopen from the table menu">×</button>';
       controls.querySelector('[data-arrow-clear]').addEventListener('click', () => S.arrowPick ? endTargeting() : clearTargetArrows());
       controls.querySelector('[data-arrow-dismiss]').addEventListener('click', hideTargetingControls);
-      $('#game').appendChild(controls);
+      $('#turnActions').after(controls);
     }
+    const count = S.targetArrows.length;
     controls.querySelector('span').textContent = picking
-      ? (S.arrowPick.from ? (S.arrowPick.more && S.arrowPick.more.length ? `Arrows from ${S.arrowPick.more.length + 1} cards: move the pointer, then click a target card, board, or name.` : 'Move the pointer, then click a target card, board, or name.') : 'Choose a starting card or player.')
-      : `${S.targetArrows.length} targeting arrow${S.targetArrows.length === 1 ? '' : 's'} · click a line to remove it`;
+      ? (S.arrowPick.from ? 'Choose target' : 'Choose source')
+      : count + (count === 1 ? ' arrow' : ' arrows');
+    controls.title = picking ? 'Click a card, board or player name' : 'Click a line to remove one arrow';
     controls.querySelector('[data-arrow-clear]').textContent = picking ? 'Cancel' : 'Clear all';
   } else if (controls) controls.remove();
   if (!active || !S.targetArrows.length) {
@@ -6563,6 +6590,13 @@ function refreshTargeting() {
     const svg = $('#ct-target-arrow'); if (svg) svg.remove();
     return;
   }
+  wakeArrows();
+}
+// Keep following moving cards through CSS transitions, then sleep until the table changes.
+let arrowUntil = 0;
+function wakeArrows() {
+  if (!S.targetArrows.length || !S.me) return;
+  arrowUntil = performance.now() + 450;
   if (!arrowFrame) arrowFrame = requestAnimationFrame(drawTargetArrows);
 }
 function drawTargetArrows(time) {
@@ -6622,7 +6656,7 @@ function drawTargetArrows(time) {
     }
   });
   present.forEach(el => el.remove());
-  arrowFrame = requestAnimationFrame(drawTargetArrows);
+  if (time < arrowUntil) arrowFrame = requestAnimationFrame(drawTargetArrows);
 }
 
 // =====================================================================
@@ -6631,6 +6665,10 @@ function drawTargetArrows(time) {
 let drag = null; // a card being dragged with the pointer
 let selectionDrag = null; // a temporary selection rectangle
 function bindGame() {
+  for (const event of ['resize', 'scroll', 'transitionrun', 'transitionend', 'animationstart', 'animationend', 'pointerover', 'pointerout']) {
+    window.addEventListener(event, wakeArrows, { capture: true, passive: true });
+  }
+  window.addEventListener('pointermove', e => { if (e.buttons) wakeArrows(); }, { passive: true });
   const g = $('#game');
   for (const type of ['pointerdown', 'click', 'dblclick', 'contextmenu']) g.addEventListener(type, e => {
     if (boardTransferLock && !e.target.closest('#chatPanel, #chatBtn')) { e.preventDefault(); e.stopImmediatePropagation(); }
@@ -8355,7 +8393,7 @@ function renderDeckList() {
 // is in its source ("precon:<id>"), so picking it again selects the saved copy instead of making a second one.
 const readyDecks = () => (typeof CTPrecons !== 'undefined' && Array.isArray(CTPrecons) ? CTPrecons : []);
 const readySource = p => 'precon:' + p.id;
-const savedReadySources = () => new Set(Deck.list().map(d => (Deck.get(d.id) || {}).source));
+const savedReadySources = () => new Set(Deck.sources());
 let readyBusy = false;
 function renderReadyDecks() {
   const box = $('#readyDecks'); if (!box) return;
@@ -8430,7 +8468,7 @@ function entryBannerHTML(role) {
 async function addReadyDeck(id) {
   const p = readyDecks().find(x => x.id === id);
   if (!p || readyBusy) return;
-  const have = Deck.list().map(d => Deck.get(d.id)).find(d => d && d.source === readySource(p));
+  const have = Deck.bySource(readySource(p));
   if (have) { // already added: just select it instead of making a second copy
     selDeck = have.id; LS.set('ct.selDeck', selDeck); renderDeckList();
     UI.toast(`“${p.name}” is already in your decks, so it is selected.`);
@@ -8497,7 +8535,7 @@ const loadTutorial = () => loadScriptOnce('tutorial.js', () => !!window.CTTutori
 // Decks made by the Learn area are saved hidden (hidden: true), so they never appear in Saved decks. A copy is kept (found again by its
 // source) so a second game starts without another card lookup.
 async function ensureHiddenDeck(parsed, source, name, onProgress) {
-  const have = Deck.list({ all: true }).map(d => Deck.get(d.id)).find(d => d && d.source === source);
+  const have = Deck.bySource(source, { all: true });
   if (have) return have;
   const res = await Deck.resolve(parsed, onProgress);
   if (res.notFound.length) throw new Error('Some cards could not be found right now. Please try again in a moment.');

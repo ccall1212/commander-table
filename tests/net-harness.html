@@ -244,7 +244,9 @@ Query options: <code>?relay=&lt;http(s) url of a relay&gt;</code> (only honoured
       if (!CT.S.table.started || startOrder.length !== 3 || new Set(startOrder).size !== 3 || CT.S.table.active !== startOrder[0]) throw new Error('Start game did not use its d20 roll order');
       CT.S.table = { room: 'TEST1', seats: ['H', 'A', 'B'], order: ['H', 'A', 'B'], active: 'H', turn: 2, turnSeq: 4, phase: 3, started: true, monarch: null, initiative: null, out: {}, rev: 10 };
       CT.hostRecv({ t: 'op', op: { k: 'pass', turn: 4, turnSeq: 4 } }, 'A');
-      CT.hostRecv({ t: 'op', op: { k: 'pass', turn: 4, turnSeq: 4 } }, 'B');   // duplicate pass is stale
+      if (CT.S.table.active !== 'H' || CT.S.table.turnSeq !== 4) throw new Error('inactive guest passed for the host');
+      CT.hostRecv({ t: 'op', op: { k: 'pass', turn: 4, turnSeq: 4 } }, 'H');
+      CT.hostRecv({ t: 'op', op: { k: 'pass', turn: 4, turnSeq: 4 } }, 'A');   // now active, but duplicate pass is stale
       let T = CT.S.table;
       if (T.turn !== 2 || T.turnSeq !== 5 || T.active !== 'A') throw new Error('round advanced before every player had a turn');
       CT.hostRecv({ t: 'op', op: { k: 'pass', turn: 5, turnSeq: 5 } }, 'A');
