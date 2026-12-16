@@ -6,7 +6,7 @@
   var DEFAULT_R = 90, MIN_R = 40, MAX_R = 260;
   var MAX_TILES = 16, GAP = 8, MARGIN = 12, MAX_TILE_W = 672;
   var ASPECT = 488 / 680;
-  var SELECTOR = '#table .card, #myHand .card, #myZones .card';
+  var SELECTOR = '#table .card, #myHand .card, #myZones .card, .w-scry .scry-pic'; // .w-scry: the Scry / Surveil / Cascade windows
 
   var radius = DEFAULT_R;
   try {
@@ -227,7 +227,7 @@
       if (!window.CTHotkeys || !CTHotkeys.matches(e, 'lens')) return;
       if (e.repeat) { if (active) e.preventDefault(); return; }
       if (active) return;
-      if (!gameVisible() || document.querySelector('.w-backdrop') || typing() || dragging()) return;
+      if (!gameVisible() || document.querySelector('.w-backdrop:not(:has(.w-scry))') || typing() || dragging()) return;
       e.preventDefault();
       activeCode = e.code || e.key;
       activate();

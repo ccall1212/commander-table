@@ -1525,6 +1525,10 @@ body.touch-mode #myBar .ctrpanel {
 .card .cwords .mark-word { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .card .cmark { pointer-events: auto; cursor: default; }
 /* Beside the hover preview: enlarged, and entirely off the card so its text can be read. */
+/* Current power/toughness, right under the picture (whose own printed P/T is the base). Gold when something changed it. */
+#pv .pv-now { display: flex; justify-content: flex-end; align-items: baseline; gap: 8px; margin: 6px 4px 0; font: 600 12px/1.2 system-ui, sans-serif; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+#pv .pv-now b { font-size: 20px; color: var(--text); letter-spacing: 0; padding: 1px 12px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid var(--border); }
+#pv .pv-now.mod b { color: #ffd66b; border-color: #d4a72c; background: rgba(212,167,44,.16); }
 #pv .pv-marks { --cw: 290px; position: absolute; left: calc(100% + 10px); top: 0; display: flex; gap: 10px; align-items: flex-start; }
 #pv .pv-marks .cstat { position: static; flex-wrap: nowrap; max-height: none; pointer-events: none; }
 #pv .pv-marks .cstat.words { align-items: flex-start; }
@@ -2643,10 +2647,15 @@ html.look-beta #topbar .tb-right > [data-a="menu"] { background-color: var(--pan
 #myRow.ct-hand-folded { grid-template-rows: minmax(0, 1fr); }
 /* The folded hand slides down until only a thin strip of the cards shows at the bottom; pointing at it slides it back up. */
 #myRow.ct-hand-folded #myHand .card { transform: translateY(var(--hand-drop, 90px)) rotate(var(--rot, 0deg)); transition: transform .32s ease; }
-#myRow.ct-hand-folded #myHand:hover .card:not(:hover) { transform: translateY(calc(-14% + var(--arc, 0px))) rotate(var(--rot, 0deg)) scale(1.12); } /* raised hand: larger than usual */
-#myRow.ct-hand-folded #myHand .card:hover { transform: translateY(-34%) rotate(0deg) scale(1.3); z-index: 60 !important; box-shadow: 0 14px 34px rgba(0,0,0,.7); }
+/* The folded strip is smaller (smaller piles, lowered cards), so the battlefield above it grows. The raised hand is much larger than the
+   everyday one and may cover the bottom of the zones while you point at it. */
+#myRow.ct-hand-folded:not(.viewing-opp) { height: 78px; }
+#myRow.ct-hand-folded:not(.viewing-opp) #myZones { --cw: 46px; }
+#myRow.ct-hand-folded:not(.viewing-opp) #myHand { --cw: 128px; }
+#myRow.ct-hand-folded #myHand:hover .card:not(:hover) { transform: translateY(calc(var(--hand-rise, 120px) * -1 + var(--arc, 0px))) rotate(var(--rot, 0deg)); }
+#myRow.ct-hand-folded #myHand .card:hover { transform: translateY(calc(var(--hand-rise, 120px) * -1 - 16px)) rotate(0deg) scale(1.12); z-index: 60 !important; box-shadow: 0 14px 34px rgba(0,0,0,.7); }
 .thand.mine.ct-hand-folded .card { transform: translateY(62%) rotate(var(--rot, 0deg)); transition: transform .32s ease; }
-.thand.mine.ct-hand-folded:has(.card:hover) .card:not(:hover) { transform: translateY(var(--arc, 0px)) rotate(var(--rot, 0deg)); } /* only pointing at a card raises the hand, not the Hide/Show button */
+.thand.mine.ct-hand-folded:has(.card:hover) .card:not(:hover) { transform: translateY(calc(-62% + var(--arc, 0px))) rotate(var(--rot, 0deg)) scale(1.35); transform-origin: 50% 100%; } /* only pointing at a card raises the hand, not the Hide/Show button */
 @media (prefers-reduced-motion: reduce) { #myRow.ct-hand-folded #myHand .card, .thand.mine.ct-hand-folded .card { transition: none; } }
 #myRow.ct-hand-folded #handLabel { top: auto; bottom: 9px; background: var(--panel); border-radius: 16px; padding-left: 12px; }
 .thand.mine .ct-hand-fold { align-self: center; font-size: calc(12px * min(var(--inv, 1), 2.6)); padding: .38em .7em; border-radius: 2em; z-index: 62; }

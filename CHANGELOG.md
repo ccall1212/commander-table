@@ -9,8 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [0.128.0] - 2026-12-16
 
 ### Changed
-- **Hide hand now slides your cards down** instead of making them vanish. Only a thin strip of them stays at the bottom of the screen. Point at the strip and the whole hand rises again, a little larger than usual, and drops back when you move away. Your choice is remembered between turns and games, so the board keeps its room without you pressing anything. (It still stays up while you decide on your opening hand.)
+- **Hide hand now slides your cards down** instead of making them vanish. Only a thin strip of them stays at the bottom of the screen, and the strip under the board gets smaller (smaller piles too), so your battlefield grows taller. Point at the strip and the whole hand rises again, much larger than the everyday hand, and may cover the bottom of your zones while you look at it. It drops back when you move away. Your choice is remembered between turns and games, so the board keeps its room without you pressing anything. (It still stays up while you decide on your opening hand.)
 - **Stage view: drag the left edge of the game log column** to make the log narrower or wider. The boards, which sit beside it, grow and shrink to match. Double-click the edge to put it back. The width is remembered.
+- **Scry, Surveil and Cascade windows now show the enlarged card** when you point at a picture, just like the table does, and the magnifier (hold V) works over those pictures too. The enlarged card is removed when the window closes.
+- **Current P/T under the enlarged card.** The picture only shows the printed (base) power/toughness, so a "Current P/T" badge now sits right under it, adding up counters, Equipment and other bonuses the same way the badge on the board does. It turns gold when something changed it.
 - **Learn to play:** the attack step now draws an arrow from your creature to the opponent, instead of sliding a copy of the card across the table, because aiming an arrow does not move the card.
 
 ## [0.127.0] - 2026-12-16

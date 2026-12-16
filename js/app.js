@@ -3910,6 +3910,7 @@ async function scryTop(n, surveil = false) {
   const group = (cls, title, note, list, where, empty) => `<div class="scry-group ${cls}"><h3>${title} <span class="muted small">(${list.length})${note ? ' · ' + note : ''}</span></h3><div class="scry-row" data-group="${where}">${list.length ? list.map((id, i) => cardHTML(id, i, list, where)).join('') : `<span class="scry-empty muted small">${empty}</span>`}</div></div>`;
   const dlg = UI.modal({ title: `${word} ${n}`, className: 'w-scry', wide: true, html: '<div class="scry-body"></div>' });
   const body = dlg.el.querySelector('.scry-body');
+  bindModalPreview(dlg, iid => { const c = cardOf(iid); return c && defOf(c); });
   const draw = () => {
     body.innerHTML = `<p class="muted small">Click a card to move it between <b>Keep on top</b> and <b>${surveil ? 'Put in the graveyard' : 'Put on the bottom'}</b>. Use ← → to set the order inside the top group${surveil ? '' : ' (and the bottom group)'}.</p>
       ${group('', 'Keep on top', 'leftmost is the top card', top, 'top', 'Nothing stays on top')}
@@ -3969,12 +3970,13 @@ async function cascadeFlow(value) {
   }
   if (!hit && !passed.length) { UI.toast('Your library is empty.', { kind: 'warn' }); return; }
   const hitDef = hit && defOf(hit), isSpell = hitDef && /\b(Instant|Sorcery)\b/.test(hitDef.type || '');
-  const pic = (c, cls) => { const d = defOf(c); return `<div class="scry-card"><div class="scry-pic ${cls}" title="${esc(dname(d))} — mana value ${num(d.cmc)}">${IMG_OK(d.img) ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="scry-name">${esc(dname(d))}</span>`}</div><span class="muted small">MV ${num(d.cmc)}</span></div>`; };
+  const pic = (c, cls) => { const d = defOf(c); return `<div class="scry-card" data-iid="${esc(c.iid)}"><div class="scry-pic ${cls}" title="${esc(dname(d))} — mana value ${num(d.cmc)}">${IMG_OK(d.img) ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="scry-name">${esc(dname(d))}</span>`}</div><span class="muted small">MV ${num(d.cmc)}</span></div>`; };
   const dlg = UI.modal({ title: `Cascade ${mv}`, className: 'w-scry', wide: true, html: `<div class="scry-body">
     <p class="muted small">${hit ? `Passed over ${plural(passed.length, 'card')}, then found <b>${esc(dname(hitDef))}</b> (mana value ${num(hitDef.cmc)}).` : `No nonland card with a mana value below ${mv} was left, so every card goes to the bottom.`}</p>
     <div class="scry-group"><h3>Exiled <span class="muted small">(${passed.length + (hit ? 1 : 0)})</span></h3><div class="scry-row">${passed.map(c => pic(c, 'cas-skip')).join('')}${hit ? pic(hit, 'cas-hit') : ''}</div></div>
     <div class="modal-actions">${hit ? `<button type="button" class="primary" data-a="cas-cast">Cast it free${isSpell ? ' (to graveyard)' : ' (to battlefield)'}</button><button type="button" data-a="cas-skip">Don't cast it</button>` : '<button type="button" class="primary" data-a="cas-skip">Done</button>'}
     <label class="muted small"><input type="checkbox" data-r="again"> Cascade again afterward (same mana value)</label></div></div>` });
+  bindModalPreview(dlg, iid => { const c = (hit && hit.iid === iid) ? hit : passed.find(x => x.iid === iid); return c && defOf(c); });
   dlg.el.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b || !/^cas-/.test(b.dataset.a)) return;
     const cast = b.dataset.a === 'cas-cast', again = !!dlg.el.querySelector('[data-r="again"]').checked;
@@ -6127,9 +6129,13 @@ function renderMine(idx) {
   const vp = vo ? viewOf(vo) : null;
   const folded = handFolded && m.kept && !vo; // never lowered while I am still deciding on my opening hand
   $('#myRow').classList.toggle('ct-hand-folded', folded);
-  if (folded) { // how far the cards drop so that only a thin strip of them stays above the bottom edge
-    const top = $('#myHand').getBoundingClientRect().top + 10;
-    $('#myHand').style.setProperty('--hand-drop', Math.max(0, Math.round(innerHeight - top - 30)) + 'px');
+  if (folded) {
+    // --hand-drop: how far the cards drop so that only a thin strip of them stays above the bottom edge.
+    // --hand-rise: how far they go back up so that a whole (larger) card shows when I point at the hand.
+    const hb = $('#myHand'), first = hb.querySelector('.card');
+    const natural = innerHeight - (hb.getBoundingClientRect().top + 10); // how much of a card shows when it rests in its normal place
+    hb.style.setProperty('--hand-drop', Math.max(0, Math.round(natural - 30)) + 'px');
+    hb.style.setProperty('--hand-rise', Math.max(0, Math.round((first ? first.offsetHeight : 170) - natural + 14)) + 'px');
   }
   setHTML($('#handLabel'), vo ? `${esc(vp.name)} · HAND <b>${num(vp.hand)}</b>${vp.privateReveal ? ' · SHARED WITH YOU' : vp.revHand && vp.revHand.length ? ' · REVEALED' : (vp.revCards || []).length ? ` · ${vp.revCards.length} REVEALED` : ''}`
     : `${S.role === 'spectator' ? esc(m.name) + ' · ' : ''}HAND <b>${z.hand.length}</b>${shareTarget() ? ` · showing to ${esc(pname(shareTarget()))}` : ''}` + handFoldButton());
@@ -6498,18 +6504,42 @@ function placePv() {
   pv.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
 }
 function hidePreview() { const pv = $('#pv'); if (pv) pv.classList.add('hidden'); }
-function preview(def, hidden, tag, st) {
+// Pointing at a card picture in a Scry / Surveil / Cascade window shows the same enlarged card as on the table. These windows sit
+// outside the table, so they follow the pointer themselves. defFor(iid) returns the card's definition.
+function bindModalPreview(dlg, defFor) {
+  const el = dlg.el, cardAt = t => t && t.closest && t.closest('.scry-card');
+  el.addEventListener('mouseover', e => {
+    const c = cardAt(e.target), d = c && defFor(c.dataset.iid);
+    if (!d) return;
+    S.pvFix = null; S.hover = null; pvMouse = { x: e.clientX, y: e.clientY };
+    const pvBox = $('#pv'); if (pvBox) pvBox.classList.remove('compact');
+    preview(d);
+  });
+  el.addEventListener('mousemove', e => { if (cardAt(e.target)) { pvMouse = { x: e.clientX, y: e.clientY }; placePv(); } });
+  el.addEventListener('mouseout', e => { const c = cardAt(e.target); if (c && cardAt(e.relatedTarget) !== c) hidePreview(); });
+  el.addEventListener('click', hidePreview);
+  // Closing the window (Done, Esc, X) must not leave the enlarged card behind.
+  const gone = new MutationObserver(() => { if (!document.body.contains(el)) { hidePreview(); gone.disconnect(); } });
+  gone.observe(document.body, { childList: true, subtree: true });
+}
+// "Current P/T" under the enlarged card: the card picture only shows the printed (base) power/toughness, so counters, Equipment and
+// other bonuses are added up here, with the same sum as the badge on the board. now = { text, modified } from effPT.
+function nowPTHTML(now) {
+  if (!now || !/^-?\d+\/-?\d+/.test(String(now.text))) return '';
+  return `<div class="pv-now${now.modified ? ' mod' : ''}"><span>Current P/T</span><b>${esc(now.text)}</b></div>`;
+}
+function preview(def, hidden, tag, st, now) {
   const pv = $('#pv');
   if (!def || !pv) return;
   pv.classList.remove('hidden');
   setTimeout(placePv, 0);
-  if (hidden) { pv.innerHTML = `<div class="pv-imgs">${UI.cardBackHTML()}</div><div class="pv-tag">Face-down card</div>` + previewMarksHTML(st) + (S.touchMode && S.touchPreview ? `<button class="ct-touch-actions" type="button" data-touch-actions="${esc(S.touchPreview.iid)}">Actions</button>` : ''); return; }
+  if (hidden) { pv.innerHTML = `<div class="pv-imgs">${UI.cardBackHTML()}</div><div class="pv-tag">Face-down card</div>` + nowPTHTML(now) + previewMarksHTML(st) + (S.touchMode && S.touchPreview ? `<button class="ct-touch-actions" type="button" data-touch-actions="${esc(S.touchPreview.iid)}">Actions</button>` : ''); return; }
   const imgs = [def.img, def.imgBack].filter(IMG_OK);
   // The card image carries its own text; only show text when there's no image (or a COPY / attached tag).
   pv.innerHTML = (imgs.length
     ? `<div class="pv-imgs ${imgs.length > 1 ? 'two' : ''}">${imgs.map(u => pvImgHTML(u, def, u === def.img)).join('')}</div>`
     : `<div class="pv-txt"><b>${esc(def.name || '')}</b>${def.mana ? ' ' + esc(def.mana) : ''}${def.type ? `<br><span class="muted">${esc(def.type)}</span>` : ''}${def.oracle ? `<br>${esc(def.oracle)}` : ''}${def.pt ? `<br><b>${esc(def.pt)}</b>` : ''}</div>`) +
-    (tag ? `<div class="pv-tag"><span class="tag ${tag === 'Copy' ? 'cp' : ''}">${esc(tag.toUpperCase())}</span></div>` : '') + previewMarksHTML(st) +
+    nowPTHTML(now) + (tag ? `<div class="pv-tag"><span class="tag ${tag === 'Copy' ? 'cp' : ''}">${esc(tag.toUpperCase())}</span></div>` : '') + previewMarksHTML(st) +
     (S.touchMode && S.touchPreview ? `<button class="ct-touch-actions" type="button" data-touch-actions="${esc(S.touchPreview.iid)}">Actions</button>` : '');
 }
 // One picture in the hover preview. A sideways one (split card, Room, a Battle's front) is shown turned upright in a landscape frame.
@@ -6538,12 +6568,16 @@ function previewFromEl(cardEl) {
     if (f) {
       let tag = tagOf(f.card);
       if (f.card.att) { const h = hostInfo(f.card.att.p, f.card.att.i); if (h) tag = (tag ? tag + ' · ' : '') + 'attached to ' + dname(h.def); }
-      preview(defOf(f.card), false, tag, f.zone === 'battlefield' ? withGrants(pid, f.card) : null);
+      const d = defOf(f.card), onBf = f.zone === 'battlefield';
+      preview(d, false, tag, onBf ? withGrants(pid, f.card) : null, onBf ? effPT(f.card, d, ptGrantFor(pid, f.card), cdaFor(pid, f.card, d)) : null);
     }
     return;
   }
   const f = oppCard(pid, iid);
-  if (f) preview(f.def || { name: 'Face-down card' }, !f.def, tagOf(f.c), cardEl.dataset.zone === 'battlefield' ? withGrants(pid, f.c) : null);
+  if (f) {
+    const onBf = cardEl.dataset.zone === 'battlefield';
+    preview(f.def || { name: 'Face-down card' }, !f.def, tagOf(f.c), onBf ? withGrants(pid, f.c) : null, onBf && f.def ? effPT(f.c, f.def, ptGrantFor(pid, f.c), cdaFor(pid, f.c, f.def)) : null);
+  }
 }
 
 // =====================================================================

@@ -8,7 +8,11 @@ Extract the ZIP and double-click index.html. Use a saved deck and start Practice
 4. Click minus ten times quickly, then plus ten times. Check that life returns to the starting total for everyone.
 5. Try a three-player game full screen on a 14-inch laptop. In Grid and Sidebar, have both opponents play a creature and lands. Compare the bottom edges of their zones. Play an artifact into the narrow empty area and watch it expand.
 6. Click Hide hand in each layout. The cards should slide down, leaving a thin strip at the bottom. Point at the strip: the hand rises, a bit larger. Move away: it drops. Reload the page: it should stay lowered. Show hand puts it back for good.
+6a. With the hand hidden, the battlefield should be taller than with it shown, and the raised hand should be large and may cover the bottom of the zones.
 6b. In Stage, drag the thin grip on the left edge of the game log column to the right: the log gets narrower and the boards beside it grow. Double-click the grip to reset.
 6c. In Learn to play, reach the "Aim an arrow" step: a cyan arrow should be drawn from your creature toward the opponent. No card should slide across.
 7. Compare Sidebar, Grid and Stage, especially the first creature and Library. Click an opponent to enlarge their board and return to yours.
 8. Narrow the window. Scroll the toolbar sideways and check the menu stays at the right edge. Try both the new and Legacy looks.
+
+- Scry, Surveil and Cascade: point at a card picture in the window. The enlarged card should appear and go away when you close the window. Hold V over a picture to magnify it.
+- Put a creature with a +1/+1 counter on the battlefield and point at it: a gold "Current P/T" badge (for example 3/3) sits right under the enlarged card.
