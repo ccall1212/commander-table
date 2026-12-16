@@ -1935,6 +1935,24 @@ html.anim-minimal.look-beta #hostBtn:hover, html.anim-off.look-beta #hostBtn:hov
   html.look-beta .deck-tile, html.look-beta .deck-tile .dart, html.look-beta #hostBtn, html.look-beta #joinBtn, html.look-beta #soloBtn { transition: none; }
 }
 
+/* Desktop lobby: put the crest beside the title so the deck list and room actions start higher. */
+@media (min-width: 861px) {
+  html.look-beta .lob-head {
+    display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center;
+    column-gap: 18px; padding: 0 0 14px;
+  }
+  html.look-beta .hub-crest { grid-row: 1 / 3; width: clamp(108px, 14vh, 164px); margin: 0; }
+  html.look-beta .lob-head h1 { font-size: clamp(48px, min(6vw, 6.5vh), 72px); align-self: end; }
+  html.look-beta .hub-tagline { margin-top: 4px; align-self: start; font-size: 17px; }
+  html.look-beta .hub-steps { grid-column: 1 / -1; margin-top: 12px; }
+  html.look-beta .lob-head::after { display: none; }
+  html.look-beta #lobNav { margin-bottom: 14px; padding: 4px; }
+  html.look-beta .hub-banner { height: clamp(104px, 12vh, 150px); margin-bottom: 12px; }
+  html.look-beta .hub-banner:has(.hub-banner-empty) { height: auto; min-height: 84px; }
+  html.look-beta .hub-banner-empty { position: relative; min-height: inherit; padding: 10px; color: #d6d0bd; z-index: 1; }
+  html.look-beta #deckList:empty::after { padding: 16px; }
+}
+
 @media (max-width: 860px) {
   html.look-beta .lob-wrap { grid-template-columns: minmax(0, 1fr); padding-inline: 14px;
     grid-template-areas: "head" "nav" "learn" "resume" "invite" "deck" "play" "look" "foot" "hubfoot"; }
@@ -2611,3 +2629,21 @@ html.look-beta #topbar .tb-right > [data-a="menu"] { background-color: var(--pan
   #topbar button:not([data-a="menu"]) { padding-inline: 5px; }
 }
 @media (max-width: 1850px) { #topbar .brand { display: none; } #topbar { gap: 7px; } }
+
+/* Local hand fold. The piles and the opening-hand controls stay in place. */
+.ct-hand-fold { pointer-events: auto; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 14px;
+  font: 600 12px/1.2 system-ui, sans-serif; padding: 4px 10px; margin-left: 8px; white-space: nowrap; }
+#myRow.ct-hand-folded { grid-template-rows: minmax(0, 1fr); }
+#myRow.ct-hand-folded #myHand, .thand.mine.ct-hand-folded .card { display: none; }
+#myRow.ct-hand-folded #handLabel { top: auto; bottom: 9px; background: var(--panel); border-radius: 16px; padding-left: 12px; }
+.thand.mine .ct-hand-fold { align-self: center; font-size: calc(12px * min(var(--inv, 1), 2.6)); padding: .38em .7em; border-radius: 2em; z-index: 62; }
+.thand.mine.ct-hand-folded { align-self: flex-end; padding-bottom: 8px; }
+
+/* Compact board labels stay above the first row of cards at miniature scales. */
+.board[data-auto] .region .rlabel { font-size: min(18px, calc(12px * var(--inv))); }
+.board[data-auto] .region { overflow: hidden; }
+#table.view-side:not(.view-stage):not(.noopps) { grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 560px); }
+body.view-stage #myRow.ct-hand-folded { height: 44px; }
+
+#log .log-setup summary { cursor: pointer; padding: 5px 8px; color: var(--muted); }
+#myBf .board[data-auto] .rlabel { font-size: min(18px, calc(11px * var(--inv))); }

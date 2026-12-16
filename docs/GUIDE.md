@@ -89,7 +89,11 @@ To keep the same decks on more than one computer without exporting and importing
 
 ## Playing a game
 
-**Game log.** Open Log or choose Stage. The newest turn is at the top in gold. Click a turn heading to fold or reopen its actions. Point at a card name in an entry for a preview. Folded turns stay closed as new actions arrive during this session.
+**Game log.** Open Log or choose Stage. The newest turn is at the top in gold. Click a turn heading to fold or reopen its actions. Point at a card name in an entry for a preview. Completed turns fold automatically. A turn you reopen stays open as new actions arrive during this session.
+
+**Table space.** With automatic zones, an empty row shrinks to a drop target. Lands and Artifacts / Enchantments can borrow width from each other. Play a card there to expand the zone again. Manually arranged zones keep their positions.
+
+**Hand.** Use **Hide hand** to tuck your cards away on your screen. **Show hand** brings them back. Your piles stay accessible. Stage gives the extra height to your battlefield.
 
 **Top bar.** On narrow screens, scroll the bar sideways to reach more controls. The menu stays at the right edge. When the automatic turn switches aren't shown, use **☰ → On my turn**.
 

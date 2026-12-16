@@ -112,14 +112,21 @@ const mkDeck = who => ({
     await son.waitForFunction(() => !CT.S.targetArrows.length);
     await dad.locator('[data-v="stage"]').click();
     const firstTurn = dad.locator('#log .log-turn').last();
-    await firstTurn.locator('summary').click();
-    await dad.waitForFunction(() => document.querySelector('#log .log-turn:not([open])'));
+    assert.equal(await firstTurn.evaluate(el => el.open), true);
     await dad.evaluate(() => {
       CT.S.log.push({ ts: Date.now(), text: "Round 2: Dad's turn", cards: [] });
       CT.render();
     });
     await dad.waitForFunction(() => document.querySelectorAll('#log .log-turn').length >= 2);
-    assert.equal(await firstTurn.evaluate(el => el.open), false, 'new entries leave older turns folded');
+    assert.equal(await firstTurn.evaluate(el => el.open), false, 'a new turn folds the previous turn');
+    assert.equal(await dad.locator('#log .log-turn').first().evaluate(el => el.open), true);
+    await firstTurn.locator('summary').click();
+    await dad.waitForFunction(() => document.querySelectorAll('#log .log-turn[open]').length === 2);
+    await dad.evaluate(() => {
+      CT.S.log.push({ ts: Date.now(), text: 'Life changed', cards: [] });
+      CT.render();
+    });
+    assert.equal(await firstTurn.evaluate(el => el.open), true, 'a reopened turn stays open');
     assert.deepEqual(errors, [], 'no page errors in any browser');
     console.log('PASS arrow click (two real browsers): an arrow can be aimed at an opponent board or card with a steady click, a slightly moving mouse, a redraw while the button is down, a guest aiming at the host, and a drag');
   } finally {

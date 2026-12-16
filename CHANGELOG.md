@@ -6,11 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [0.126.0] - 2026-12-16
+## [0.127.0] - 2026-12-16
 
 ### Changed
 - The Reminders button and targeting arrow controls now sit on the top bar, clear of the cards and Library. Scroll sideways when space is tight. The menu stays visible.
-- The game log groups actions under collapsible turn headings, with the newest turn in gold.
+- The game log opens the newest turn in gold and folds completed turns. Click any heading to review it.
+- Grid and Sidebar fit automatic zones to each board. Empty zones give more space to occupied ones. Hide and restore your hand in all three layouts.
+- Rapid life changes update the number directly and keep the buttons in place during redraws.
+- A shorter desktop title area brings the deck and room controls higher on the start screen.
 - Stationary arrows stop repainting when the table settles. Deck lookups and Reminders read the collection fewer times.
 
 ## [0.125.0] - 2026-12-16
@@ -961,8 +964,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.126.0...HEAD
-[0.126.0]: https://github.com/ccall1212/commander-table/compare/v0.125.0...v0.126.0
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.127.0...HEAD
+[0.127.0]: https://github.com/ccall1212/commander-table/compare/v0.125.0...v0.127.0
 [0.125.0]: https://github.com/ccall1212/commander-table/compare/v0.124.1...v0.125.0
 [0.124.1]: https://github.com/ccall1212/commander-table/compare/v0.124.0...v0.124.1
 [0.124.0]: https://github.com/ccall1212/commander-table/compare/v0.123.1...v0.124.0

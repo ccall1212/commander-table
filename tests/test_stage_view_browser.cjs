@@ -47,7 +47,18 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
 
     for (const [p, who] of [[dad, 'Beta'], [son, 'normal look']]) {
       assert.equal(await p.locator('#topbar .viewsw [data-a="view"]').count(), 3, who + ': three layouts to choose from');
-      await p.locator('#topbar [data-a="view"][data-v="stage"]').click();
+      for (const view of ['side', 'grid', 'stage']) {
+        await p.locator('#topbar [data-a="view"][data-v="' + view + '"]').click();
+        const hand = p.locator('#myHand .card:visible,.thand.mine .card:visible');
+        const fold = p.locator('.ct-hand-fold:visible').first();
+        await hand.first().waitFor();
+        const count = await hand.count();
+        await fold.click();
+        await hand.first().waitFor({state:'hidden'});
+        await fold.click();
+        await hand.first().waitFor();
+        assert.equal(await hand.count(), count, who + ' restores the hand in ' + view);
+      }
       await p.waitForFunction(() => document.body.classList.contains('view-stage') && document.querySelector('#table').classList.contains('view-side'));
       await p.waitForTimeout(500);
       const opp = await box(p, '#opps .opp:not(.youtile)'), mine = await box(p, '#mine'), log = await box(p, '#side'), piles = await box(p, '#myZones');

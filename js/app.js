@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.126.0';
+const APP_VERSION = '0.127.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -522,7 +522,11 @@ function act(fn, opts) {
   }
   if (S.undo.length > 40) S.undo.shift();
   if (Array.isArray(r) && r[0]) say(r[0], r[1]);
-  commit();
+  if (opts && opts.lifeOnly) {
+    // Publish already coalesces rapid changes and refreshes the full table on receipt.
+    updateLifeTotal(S.pid, S.me.life);
+    publish(); saveSoon();
+  } else commit();
 }
 function commit() { publish(); saveSoon(); render(); }
 function restorePersonalEntry(entry) {
@@ -3621,13 +3625,24 @@ function returnControl(iid) {
 
 // --- life & counters (life changes are logged once the clicking stops)
 const lifeLog = { from: null, timer: null, by: '' };
+function updateLifeTotal(pid, life) {
+  // Keep the button under the pointer through the entire press, even across network updates.
+  for (const el of document.querySelectorAll('.lifebox .lifeN')) {
+    if (el.dataset.pid !== pid) continue;
+    el.textContent = String(life);
+    // An immediate Undo can restore the last cached HTML before the next full render.
+    const bar = el.closest('.ohead, #myBar');
+    if (bar) bar.__h = null;
+  }
+  if (pid === S.pid) for (const el of document.querySelectorAll('.life-ro b')) el.textContent = String(life);
+}
 function changeLife(d, by) {
   const before = S.me.life;
   act(() => {
     if (lifeLog.from == null) lifeLog.from = S.me.life;
     if (by) lifeLog.by = by;
     S.me.life += d;
-  }, { noUndo: !!by });
+  }, { noUndo: !!by, lifeOnly: true });
   const after = S.me.life;
   clearTimeout(lifeLog.timer);
   lifeLog.timer = setTimeout(() => {
@@ -5220,8 +5235,9 @@ function renderNow() {
 function renderBody() {
   pruneSelection();
   const idx = buildIndex();
-  { const row = $('#myRow'), h = row && row.offsetHeight; if (h) $('#table').style.setProperty('--stripH', h + 'px'); }
   renderTop(); renderOpps(idx); renderMine(idx); renderLog();
+  const strip = $('#myRow').offsetHeight;
+  if (strip) $('#table').style.setProperty('--stripH', strip + 'px');
   fitBoards();
   fitTypeRows();
   renderOppPanel();
@@ -5333,32 +5349,70 @@ function buildIndex() {
   return { entries, atts };
 }
 // Auto-fit ("squish"): a board is drawn in a display space DW x DH instead of its stored 1000 x bh, with cards keeping their
-// size. Zones and card positions are mapped linearly, so the stored layout never changes (and drops map back, see storedPos).
+// size. Fit each automatic zone locally. Dragging reverses the mapping in storedPos.
 // Used for opponent miniatures and for the big board in Top / Grid, where it lets cards be as large as the cards fit.
 function fitKey(pid, mode) { return mode + ':' + pid; }
 function fitSizeFor(pid, mode, bh0) {
   const f = mode && S.fit[fitKey(pid, mode)];
   return f ? { dw: f.dw, dh: Math.max(f.dh, 120) } : { dw: BW, dh: bh0 };
 }
+// Default layouts can have different heights on different computers. Use the
+// available rectangle here, keeping the same proportions for equally occupied seats.
+function displayZones(layout, cards, dw, dh) {
+  const occupied = key => {
+    const region = regionOf(layout, key);
+    return cards.some(c => !c.att && centerIn(c, region));
+  };
+  const top = occupied('creatures'), lands = occupied('lands'), other = occupied('permanents');
+  const gap = 6, label = 40;
+  const split = !top && (lands || other) ? label : top && !lands && !other ? dh - label - gap : Math.round((dh - gap) * .47);
+  const narrow = Math.min(220, Math.round(dw * .24));
+  const left = lands === other ? Math.round((dw - gap) * .54) : lands ? dw - narrow - gap : narrow;
+  return layout.map(r => {
+    const lower = r.k !== 'creatures', right = r.k === 'permanents';
+    const x = right ? left + gap : 0, y = lower ? split + gap : 0;
+    return { ...r, x, y, w: right ? dw - x : lower ? left : dw, h: lower ? dh - y : split };
+  });
+}
+// Preserve the label margin and scale the remaining travel of the card inside the zone.
+function zonePoint(x, y, from, to) {
+  const map = (v, start, end, size, dest, card, pad) => {
+    const span = Math.max(1, size - card - pad);
+    const room = Math.max(0, dest - card - pad);
+    const offset = v - start;
+    return end + clamp(offset <= pad ? offset : pad + (offset - pad) * room / span, 0, Math.max(0, dest - card));
+  };
+  return { x: map(x, from.x, to.x, from.w, to.w, CW, 6), y: map(y, from.y, to.y, from.h, to.h, CH, 34) };
+}
 function boardHTML(pid, idx, mode) {
   const mine = pid === S.pid;
   const p = mine ? null : S.players[pid];
   const layout = mine ? S.me.layout : (p.layout || DEFAULT_LAYOUT);
   const editing = mine && S.arrange;
+  // The public layout contains geometry only. Recognize scaled defaults from older clients too.
+  const auto = !editing && (mine ? S.me.layoutAuto : layout.length === 3 && DEFAULT_LAYOUT.every(d => {
+    const r = layout.find(a => a.k === d.k);
+    return r && r.x === d.x && r.w === d.w && Math.abs(r.y - d.y * layout[0].h / 170) < 5 && Math.abs(r.h - d.h * layout[0].h / 170) < 5;
+  }));
+  if (auto && !mode) mode = 'full';
   if (editing) mode = null; // arranging zones by hand always shows the real layout
   const tile = mode === 'tile';
   const bh0 = mine ? myBH() : ((p && p.bh) || BH);
   const { dw, dh } = fitSizeFor(pid, mode, bh0);
   const fitted = !!mode && (dw !== BW || dh !== bh0);
-  const rx = fitted ? dw / BW : 1, ry = fitted ? dh / bh0 : 1;
+  const rx = fitted && !auto ? dw / BW : 1, ry = fitted && !auto ? dh / bh0 : 1;
   const cx = fitted ? (dw - CW) / (BW - CW) : 1, cy = fitted && bh0 > CH ? Math.max(0.05, (dh - CH) / (bh0 - CH)) : 1;
-  let html = layout.map(r => `<div class="region" data-region="${esc(r.k)}" style="left:${Math.round(num(r.x) * rx)}px;top:${Math.round(num(r.y) * ry)}px;width:${Math.round(num(r.w) * rx)}px;height:${Math.round(num(r.h) * ry)}px">
-    <span class="rlabel">${esc(r.label)}</span>${editing ? ['nw', 'ne', 'sw', 'se'].map(c => `<span class="grip ${c}" data-c="${c}" title="Drag to resize"></span>`).join('') : ''}</div>`).join('');
+  const zones = auto ? displayZones(layout, (mine ? S.me : p).zones.battlefield, dw, dh) : layout;
+  let html = zones.map(r => `<div class="region" data-region="${esc(r.k)}" style="left:${Math.round(num(r.x) * rx)}px;top:${Math.round(num(r.y) * ry)}px;width:${Math.round(num(r.w) * rx)}px;height:${Math.round(num(r.h) * ry)}px">
+    <span class="rlabel" title="${esc(r.label)}">${esc(auto && r.k === 'permanents' && r.w < 340 && r.label === 'Artifacts / Enchantments' ? 'Art. / Ench.' : r.label)}</span>${editing ? ['nw', 'ne', 'sw', 'se'].map(c => `<span class="grip ${c}" data-c="${c}" title="Drag to resize"></span>`).join('') : ''}</div>`).join('');
   let z = 10;
-  const place = (e, zone, x, y, zi) => cardHTML(e.c, e.def, { mine: e.ctrl === S.pid, pid, ctrl: e.ctrl, zone, style: `left:${Math.round(x * cx)}px;top:${Math.round(y * cy)}px;z-index:${zi};--zi:${zi}` });
+  const place = (e, zone, x, y, zi) => cardHTML(e.c, e.def, { mine: e.ctrl === S.pid, pid, ctrl: e.ctrl, zone, style: `left:${Math.round(x)}px;top:${Math.round(y)}px;z-index:${zi};--zi:${zi}` });
   for (const e of idx.entries) {
     if (e.ctrl !== pid || (e.c.att && !e.orphan)) continue;
-    const x = num(e.c.x, 10), y = num(e.c.y, 20);
+    const src = auto && layout.find(r => centerIn(e.c, r));
+    const point = src ? zonePoint(e.c.x, e.c.y, src, regionOf(zones, src.k))
+      : { x: num(e.c.x, 10) * cx, y: num(e.c.y, 20) * cy };
+    const x = clamp(point.x, 0, dw - CW), y = clamp(point.y, 0, dh - CH);
     const list = idx.atts.get(pid + '|' + e.c.iid) || [];
     const up = y >= 22 * list.length; // attachments peek out above the host (or below if there's no room)
     list.forEach((a, k) => { html += place(a, 'battlefield', x, up ? y - 22 * (k + 1) : y + 22 * (k + 1), z + list.length - k); });
@@ -5368,41 +5422,36 @@ function boardHTML(pid, idx, mode) {
   if (tile) html += tileOverlayHTML(pid, dh, dw);
   html += turnNoticeHTML(pid);
   const bw = mode ? dw : BW;
-  return `<div class="board${editing ? ' arrange' : ''}${tile ? ' tile-display' : ''}" data-pid="${esc(pid)}"${mode ? ` data-fit="${mode}" data-dw="${dw}" data-dh="${dh}" data-bh0="${bh0}"` : ''} style="width:${bw}px;height:${(mode ? dh : bh0) + (tile ? TILE_STRIP : 0)}px">${html}</div>`;
+  return `<div class="board${editing ? ' arrange' : ''}${tile ? ' tile-display' : ''}" data-pid="${esc(pid)}"${mode ? ` data-fit="${mode}" data-dw="${dw}" data-dh="${dh}" data-bh0="${bh0}"${auto ? ' data-auto="1"' : ''}` : ''} style="width:${bw}px;height:${(mode ? dh : bh0) + (tile ? TILE_STRIP : 0)}px">${html}</div>`;
 }
 // A point on a fitted board's display space -> where that card's top-left corner belongs in the stored 1000 x bh space.
 function storedPos(board, x, y) {
   if (!board || !board.dataset.fit) return { x, y };
   const dw = +board.dataset.dw, dh = +board.dataset.dh, bh0 = +board.dataset.bh0;
+  if (board.dataset.auto) {
+    const owner = board.dataset.pid === S.pid ? S.me : S.players[board.dataset.pid];
+    if (owner?.layout) {
+      const zones = displayZones(owner.layout, owner.zones.battlefield, dw, dh);
+      const zone = zones.find(r => centerIn({ x, y }, r));
+      if (zone) {
+        const to = regionOf(owner.layout, zone.k);
+        const point = zonePoint(x, y, zone, to);
+        if (zone.h < CH) point.y = to.y + 34;
+        return point;
+      }
+    }
+  }
   return { x: dw > CW ? x * (BW - CW) / (dw - CW) : x, y: dh > CH ? y * (bh0 - CH) / (dh - CH) : y };
 }
-// Untouched default zones follow the board's shape in the current view: zones and the cards in them
-// spread vertically (cards keep their size), so switching Top / Sidebar / Grid never shrinks the cards.
 // True while my board is drawn in the Stage view (opponents present). Its board area has a different shape from Sidebar's.
 const stageBoard = () => S.view === 'stage' && oppPids().length > 0;
-function stretchAutoLayout(W, H) {
-  if (S.role === 'spectator') return;
-  const m = S.me, bottom = Math.max(...m.layout.map(r => r.y + r.h));
-  const target = clamp(Math.round(Math.min(BW * H / W, 800)), BH, BH_MAX);
-  if (!bottom || Math.abs(target - bottom) <= 4) return;
-  clearUndo(); // old snapshots use the previous board geometry
-  const f = target / bottom;
-  m.layout.forEach(r => { r.y = Math.round(r.y * f); r.h = Math.round(r.h * f); });
-  m.zones.battlefield.forEach(c => { if (c.y != null && !c.att) c.y = clamp(Math.round(c.y * f), 0, target - CH); });
-  m.bh = 0;
-  saveSoon(); publish(); setTimeout(render, 0);
-}
-// Auto-fit sizing: the largest cards that still fit this many cards in the area (never smaller than the natural scale).
-function computeFit(W, H, N, bh0, mode, extra) {
-  const sNat = Math.min(W / BW, H / (bh0 + extra));
-  const capPx = mode === 'tile' ? 56 : 150;
-  const sOcc = Math.sqrt(0.5 * W * H / (Math.max(N, 6) * CW * CH * 0.6)); // allow ~40% overlap when crowded
-  let s = Math.max(sNat, Math.min(sOcc, capPx / CW));
-  const dhMin = CH * (mode === 'tile' ? 2.8 : 2.4); // keep ~2-3 rows of cards, so boards never look flattened
-  let dh = Math.max(H / s - extra, dhMin);
-  s = Math.min(s, H / (dh + extra));
-  dh = Math.max(H / s - extra, dhMin);
-  return { dw: Math.round(clamp(W / s, CW * 3, 3000)), dh: Math.round(dh) };
+// Keep equal seats at the same scale. Leave room for the hand, piles and two labelled rows.
+function computeFit(W, H, mode, extra) {
+  const tile = mode === 'tile';
+  const minWidth = tile ? (S.view === 'side' ? 710 : 760) : BW;
+  const cap = tile ? (S.view === 'grid' ? 96 : 66) : 150;
+  const scale = Math.min(W / minWidth, H / (340 + extra), cap / CW);
+  return { dw: Math.round(W / scale), dh: Math.round(H / scale - extra) };
 }
 function fitBoards() {
   if (remUI.place && !LS.get('ct.remPos', null)) remUI.place(); // the default Reminders panel follows the opponents' row
@@ -5411,14 +5460,16 @@ function fitBoards() {
     const W = w.clientWidth, H = w.clientHeight; if (!W || !H) return;
     const thumb = w.classList.contains('thumb'), pid = thumb ? w.dataset.board.slice(6) : w.dataset.board;
     const mode = b.dataset.fit || null;
-    if (!mode && pid === S.pid && !thumb && S.me && S.me.layoutAuto && !S.arrange && !S.dragging && !stageBoard()) stretchAutoLayout(W, H);
+    if (b.dataset.auto && pid === S.pid && !S.me.bh) {
+      S.me.bh = Math.max(BH, ...S.me.layout.map(r => r.y + r.h));
+      publish();
+    }
     const bh = pid === S.pid && S.me ? (thumb || mode ? myBH() : myBoardHeight(W, H)) : ((S.players[pid] && S.players[pid].bh) || BH);
     let dw = BW, dh = bh;
     const extra = mode === 'tile' && !w.closest('.opp.nostrip') ? TILE_STRIP : 0; // Stage view: no strip under an opponent's board
     if (mode) { // size the board to this area; redraw if the chosen size changed
-      const bf = pid === S.pid ? S.me.zones.battlefield : ((S.players[pid] && S.players[pid].zones.battlefield) || []);
-      const want = computeFit(W, H, bf.length, bh, mode, extra), key = fitKey(pid, mode), cur = S.fit[key];
-      if (!cur || Math.abs(cur.dw - want.dw) > 8 || Math.abs(cur.dh - want.dh) > 8) { S.fit[key] = want; setTimeout(render, 0); }
+      const want = computeFit(W, H, mode, extra), key = fitKey(pid, mode), cur = S.fit[key];
+      if (!cur || Math.abs(cur.dw - want.dw) > 2 || Math.abs(cur.dh - want.dh) > 2) { S.fit[key] = want; setTimeout(render, 0); }
       dw = num(b.dataset.dw, BW); dh = num(b.dataset.dh, bh);
     }
     const tot = dh + extra;
@@ -5794,8 +5845,10 @@ function renderOpps(idx) {
   tbl.dataset.n = pids.length;
   tbl.classList.toggle('has-focus', !!S.focus);
   document.querySelectorAll('.viewsw [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === (S.view || 'side')));
-  // keep one stable element per opponent
-  const have = new Map([...box.children].filter(el => !el.classList.contains('mytile')).map(el => [el.dataset.opp, el]));
+  // Leave the YOU tile and stable opponent buttons in place. Moving the pressed
+  // button between pointerdown and pointerup can cancel a life adjustment.
+  const offset = box.firstElementChild?.classList.contains('youtile') ? 1 : 0;
+  const have = new Map([...box.children].filter(el => el.dataset.opp).map(el => [el.dataset.opp, el]));
   pids.forEach((pid, i) => {
     let el = have.get(pid);
     if (!el) {
@@ -5803,7 +5856,7 @@ function renderOpps(idx) {
       el.innerHTML = '<div class="ohead"></div><div class="obody"><div class="obf"></div></div>';
     }
     const oldStrip = el.querySelector('.ohand'); if (oldStrip) oldStrip.remove(); // (bottom hand strip retired)
-    if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
+    if (box.children[i + offset] !== el) box.insertBefore(el, box.children[i + offset] || null);
     have.delete(pid);
     renderOpp(el, pid, idx);
   });
@@ -5916,6 +5969,13 @@ function handSpread(n, bw) {
   const step = clamp((avail - cw) / (n - 1), 20, cw * 1.05);
   return Math.round(step - cw);
 }
+// A local view control only. Never remove cards from a hand or change what another seat sees.
+let handFolded = false;
+function handFoldButton(grid = false) {
+  if (!S.me.kept || S.role === 'spectator') return '';
+  const count = grid ? ' · ' + S.me.zones.hand.length : '';
+  return `<button type="button" class="ct-hand-fold" data-a="foldhand" aria-expanded="${!handFolded}">${handFolded ? '▴ Show hand' : '▾ Hide hand'}${count}</button>`;
+}
 function myTileOverlayHTML(bh, bw) {
   const m = S.me, z = m.zones, pi = pileInfo(S.pid);
   const n = z.hand.length, mid = (n - 1) / 2, step = n > 1 ? Math.min(4, 30 / n) : 0;
@@ -5923,7 +5983,7 @@ function myTileOverlayHTML(bh, bw) {
   const hand = z.hand.map((c, i) => cardHTML(c, defOf(c), { mine: true, pid: S.pid, zone: 'hand', style: fan(i) })).join('');
   const pile = (k, label) => `<div class="tpile" data-pile="${k}" data-pid="${esc(S.pid)}" data-drop="${k}" title="${esc(pi[k].tip)}"><div class="tpcard">${pi[k].face || ''}</div><div class="tplabel">${label} <b class="${k === 'library' && pi[k].n === 0 ? 'lib-empty' : ''}">${pi[k].n}</b></div></div>`;
   const cmd = z.command.map(c => cardHTML(c, defOf(c), { mine: true, pid: S.pid, zone: 'command' })).join('');
-  return `<div class="tstrip" style="top:${bh}px;width:${bw}px"><div class="thand mine" data-drop="hand" style="--hm:${handSpread(n, bw)}px">${hand}${n ? `<b class="thn">${n}</b>` : ''}</div>
+  return `<div class="tstrip" style="top:${bh}px;width:${bw}px"><div class="thand mine${handFolded && m.kept ? ' ct-hand-folded' : ''}" data-drop="hand" style="--hm:${handSpread(n, bw - 160)}px">${hand}${handFoldButton(true) || (n ? `<b class="thn">${n}</b>` : '')}</div>
       <div class="tpiles">${pile('library', 'LIB')}${pile('graveyard', 'GY')}${pile('exile', 'EXILE')}<div class="tpile tcmd" data-drop="command"><div class="tpcard">${cmd}</div><div class="tplabel">CMD</div></div></div></div>`;
 }
 function renderMyTile(el, idx) {
@@ -6019,11 +6079,11 @@ function renderMine(idx) {
   const o = { mine: true, pid: S.pid };
   $('#mine').classList.toggle('active', T.active === S.pid);
   // --- bar: name, life box (+ counters panel), colored commander-damage tags, actions
-  $('#myBar').innerHTML = `<span class="dot" style="--pc:${colorOf(S.pid)}"></span>${pfaceHTML(S.pid)}<span class="pname" data-phead="${esc(S.pid)}" title="Right-click for options">${esc(m.name)}</span>
+  setHTML($('#myBar'), `<span class="dot" style="--pc:${colorOf(S.pid)}"></span>${pfaceHTML(S.pid)}<span class="pname" data-phead="${esc(S.pid)}" title="Right-click for options">${esc(m.name)}</span>
     ${T.monarch === S.pid ? '<span title="Monarch">👑</span>' : ''}${T.initiative === S.pid ? '<span title="Initiative">🏰</span>' : ''}
     ${lifeBoxHTML(S.pid)}
     ${S.arrange ? `<span class="mb-actions"><button data-a="tidy" title="Put every card back into its zone">Tidy cards</button><button data-a="resetzones">Reset zones</button>
-      <button data-a="arrange" class="primary" title="Finish moving and resizing your zones">✓ Done arranging</button></span>` : ''}`;
+      <button data-a="arrange" class="primary" title="Finish moving and resizing your zones">✓ Done arranging</button></span>` : ''}`);
   // --- battlefield, hand, bottom-right zones
   $('#myBf').style.cssText = appearanceBoardStyleFor(S.pid); // art continues behind the hand / piles strip
   setHTML($('#myBf'), `<div class="boardwrap" data-board="${esc(S.pid)}">${boardHTML(S.pid, idx, bigMode())}</div>`);
@@ -6041,8 +6101,10 @@ function renderMine(idx) {
   if (S.handHov) { const hc = [...$('#myHand').children].find(c => c.dataset.iid === S.handHov); if (hc) hc.classList.add('hov'); } // keep the lifted card up across re-renders
   const hn = vo ? $('#myHand').children.length : z.hand.length;
   const vp = vo ? viewOf(vo) : null;
-  $('#handLabel').innerHTML = vo ? `${esc(vp.name)} · HAND <b>${num(vp.hand)}</b>${vp.privateReveal ? ' · SHARED WITH YOU' : vp.revHand && vp.revHand.length ? ' · REVEALED' : (vp.revCards || []).length ? ` · ${vp.revCards.length} REVEALED` : ''}`
-    : `${S.role === 'spectator' ? esc(m.name) + ' · ' : ''}HAND <b>${z.hand.length}</b>${shareTarget() ? ` · showing to ${esc(pname(shareTarget()))}` : ''}`;
+  if (!m.kept) handFolded = false;
+  $('#myRow').classList.toggle('ct-hand-folded', handFolded && !vo);
+  setHTML($('#handLabel'), vo ? `${esc(vp.name)} · HAND <b>${num(vp.hand)}</b>${vp.privateReveal ? ' · SHARED WITH YOU' : vp.revHand && vp.revHand.length ? ' · REVEALED' : (vp.revCards || []).length ? ` · ${vp.revCards.length} REVEALED` : ''}`
+    : `${S.role === 'spectator' ? esc(m.name) + ' · ' : ''}HAND <b>${z.hand.length}</b>${shareTarget() ? ` · showing to ${esc(pname(shareTarget()))}` : ''}` + handFoldButton());
   $('#myHand').style.setProperty('--n', Math.max(1, hn)); // CSS overlaps cards so the hand never scrolls
   setHTML($('#myZones'), vo ? oppZonesHTML(vo) : myZonesHTML());
   const mb = $('#mullBar');
@@ -6202,7 +6264,7 @@ function positionMulliganBar() {
 }
 
 // Key collapsed turns by entry identity. Log indices shift when old history is trimmed.
-const foldedTurns = new WeakSet();
+const turnVisibility = new WeakMap();
 const logClock = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' });
 let logLen = -1, logLast = null;
 function renderLog() {
@@ -6229,17 +6291,24 @@ function renderLog() {
       : `<div class="le sys"><span class="ts">${time}</span>${text}</div>`);
   }
   // Entries run newest first, so each heading belongs above the rows we just collected.
+  if (groups.length && rows.length) {
+    const setup = rows.join('');
+    const open = box.querySelector('.log-setup[open]') ? ' open' : '';
+    rows = [`<details class="log-setup"${open}><summary>Earlier activity</summary>${setup}</details>`];
+  }
   const focused = box.contains(document.activeElement) && document.activeElement.closest('details')?.turnEntry;
-  box.innerHTML = groups.map(({ entry, rows }) => {
+  box.innerHTML = groups.map(({ entry, rows }, i) => {
     const title = entry.text.startsWith('Game started!') ? 'Round 1 · Game started' : entry.text;
     const order = title === entry.text ? '' : '<div class="le sys">' + esc(entry.text) + '</div>';
-    return `<details class="log-turn"${foldedTurns.has(entry) ? '' : ' open'}><summary>${esc(title)}</summary>${rows.join('')}${order}</details>`;
+    return `<details class="log-turn"${(turnVisibility.get(entry) ?? i === 0) ? ' open' : ''}><summary>${esc(title)}</summary>${rows.join('')}${order}</details>`;
   }).join('') + rows.join('');
   box.querySelectorAll('.log-turn').forEach((section, i) => {
     const entry = section.turnEntry = groups[i].entry;
     section.ontoggle = () => {
       if (!section.isConnected) return;
-      if (section.open) foldedTurns.delete(entry); else foldedTurns.add(entry);
+      // Opening the current turn in markup also fires toggle. Only remember actual overrides.
+      if (section.open === (i === 0)) turnVisibility.delete(entry);
+      else turnVisibility.set(entry, section.open);
     };
     if (entry === focused) section.querySelector('summary').focus({ preventScroll: true });
   });
@@ -7447,6 +7516,11 @@ function onButton(a, btn, e) {
     case 'mull': mulligan(); break;
     case 'viewrevhand': viewRevealedHand(btn.dataset.pid); break;
     case 'peekout': toggleFocus(btn.dataset.pid); break;
+    case 'foldhand':
+      handFolded = !handFolded;
+      S.handHov = null;
+      render();
+      break;
     case 'ohmin': openHandMin = true; render(); break;
     case 'ohopen': openHandMin = false; render(); break;
     case 'start': toHost({ t: 'op', op: { k: 'start' } }); break;
@@ -8314,6 +8388,7 @@ function showLobby() {
   } else rb.classList.add('hidden');
 }
 function showGame() {
+  handFolded = false;
   $('#lobby').classList.add('hidden'); $('#game').classList.remove('hidden');
   setChatPanelOpen(false);
   seedTurnNotice(S.table);
@@ -8623,9 +8698,18 @@ function standInRequest(req) {
   if (req.k === 'life') d = clamp(num(req.d), -100, 100);
   else if (req.k === 'life-set' && Number.isInteger(req.life)) d = clamp(req.life, -9999, 9999) - p.life;
   if (!d) return;
+  const seat = S.standIn;
+  if (seat.lifeFrom == null) seat.lifeFrom = p.life;
   p.life += d;
-  broadcast({ t: 'pub', p });
-  sysLog(`Stand-in opponent ${d < 0 ? 'lost' : 'gained'} ${Math.abs(d)} life (now ${p.life}).`);
+  updateLifeTotal(STANDIN_PID, p.life);
+  // This seat only exists in solo practice. Log a burst as one change, like personal life.
+  clearTimeout(seat.lifeTimer);
+  seat.lifeTimer = setTimeout(() => {
+    if (S.standIn !== seat || S.players[STANDIN_PID] !== p) return;
+    const delta = p.life - seat.lifeFrom;
+    seat.lifeFrom = null;
+    if (delta) sysLog(`Stand-in opponent ${delta < 0 ? 'lost' : 'gained'} ${Math.abs(delta)} life (now ${p.life}).`);
+  }, 1400);
   if (p.life <= 0) UI.toast('The stand-in opponent is at 0 life: you win this practice game! 🎉');
 }
 // The learning hand: three lands (from the "three lands" opening rule) plus, if the first seven cards had none, a cheap creature, so the
