@@ -971,6 +971,7 @@ body.lens-on #pv { display: none; }
 .tstrip .thand.mine, .tstrip .tpile[data-pile] { pointer-events: auto; }
 .thand.mine .card:hover { z-index: 60 !important; transform: translateY(-16px) scale(1.4); transition: transform .12s ease; }
 .tpile[data-pile] { cursor: pointer; }
+.tpile[data-pile]:hover .tpcard { outline: 2px solid var(--accent); } /* the same yellow highlight the Sidebar piles and the cards give, for every pile in Grid and in the opponents' small boards */
 .tpile.dropok .tpcard { outline: 2px dashed var(--accent); }
 .tplabel .ad-control { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; transform: scale(var(--inv, 1)); transform-origin: left center; }
 .tplabel .tgl { pointer-events: auto; }
@@ -2370,8 +2371,8 @@ body.view-stage #myBar { pointer-events: auto; }
 #table.view-stage .opp.tile .hlife .cdface i { width: 13px; height: 13px; border-width: 1px; }
 #table.view-stage .opp.tile .hlife .cdface { font-size: 11px; }
 body.view-stage #myBar .pname { flex: 1 1 auto; }
-#table.view-stage .opp.tile .ohead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 4px 6px 5px; min-width: 0; max-width: 100%; box-sizing: border-box; }
-#table.view-stage .opp.tile .ohead .pname { flex: 1 1 0; min-width: 4.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#table.view-stage .opp.tile .ohead { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; padding: 4px 6px 5px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+#table.view-stage .opp.tile .ohead .pname { flex: 0 1 auto; min-width: 4.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #table.view-stage .opp.tile .ohead .hlife { flex: none; }
 /* Row 2: the piles strip takes the whole row and spreads its items out evenly. */
 #table.view-stage .opp.tile .hzones { flex: 1 0 100%; margin-left: 0; box-sizing: border-box; justify-content: space-between; gap: 4px; padding: 3px 10px; }

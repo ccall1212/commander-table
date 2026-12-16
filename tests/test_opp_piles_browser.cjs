@@ -51,6 +51,7 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
         const img = son.locator(`.opp.tile .tpile[data-pile="${pile}"] img[data-pvid]`).first();
         await img.waitFor({ timeout: 8000 });
         await img.hover(); await son.waitForTimeout(400);
+        assert.equal(await son.evaluate(sel => getComputedStyle(document.querySelector(sel)).outlineWidth, `.opp.tile .tpile[data-pile="${pile}"] .tpcard`), '2px', `${view}: the opponent's ${pile} gets the yellow highlight`);
         assert.ok(await son.evaluate(() => { const p = document.getElementById('pv'); return !!p && !p.classList.contains('hidden'); }), `${view}: pointing at the opponent's ${pile} top card shows it enlarged`);
         await son.mouse.move(5, 300); await son.waitForTimeout(200);
         await img.click(); await son.waitForTimeout(500);
@@ -58,6 +59,16 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
         await son.keyboard.press('Escape'); await son.waitForTimeout(300);
       }
     }
+    // Grid: every pile of my own (not only the Commander) gets the same highlight.
+    await son.locator('#topbar [data-a="view"][data-v="grid"]').click(); await son.waitForTimeout(900); await son.mouse.move(5, 300);
+    for (const pile of ['library', 'graveyard', 'exile']) {
+      await son.locator(`.opp.mytile .tpile[data-pile="${pile}"] .tpcard`).hover(); await son.waitForTimeout(200);
+      assert.equal(await son.evaluate(sel => getComputedStyle(document.querySelector(sel)).outlineWidth, `.opp.mytile .tpile[data-pile="${pile}"] .tpcard`), '2px', `Grid: my own ${pile} gets the yellow highlight`);
+    }
+    // Stage: an opponent's life total is not pushed against the right edge of the name bar.
+    await son.locator('#topbar [data-a="view"][data-v="stage"]').click(); await son.waitForTimeout(900); await son.mouse.move(5, 300);
+    const gap = await son.evaluate(() => { const h = document.querySelector('.view-stage .opp.tile .ohead'), l = h.querySelector('.hlife'); return Math.round(h.getBoundingClientRect().right - l.getBoundingClientRect().right); });
+    assert.ok(gap > 15, 'Stage: the opponent life total sits in the middle of the name bar (' + gap + 'px from the right edge)');
     assert.deepEqual(errors, [], 'no page errors: ' + errors.join(' | '));
     console.log('PASS opponent piles: in Sidebar and Grid the opponent\'s Graveyard and Exile top cards can be pointed at (enlarged) and clicked (viewer opens)');
     process.exit(0);

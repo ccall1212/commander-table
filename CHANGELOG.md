@@ -18,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **The enlarged card for a hand card is centered over the card you point at**, instead of sitting at the far left of the screen. If it is too tall to fit above the hand (a short Grid tile), it appears beside the hand instead of on top of it.
 - **Opponents' Graveyard and Exile in Sidebar and Grid:** point at the top card to see it enlarged, and click it to open that pile, without switching to their board (Stage already worked this way).
 - **The Current P/T number now looks like the printed power/toughness box:** white with black lettering. A changed value gets a gold ring.
+- **Stage: an opponent's name and life total sit together in the middle of their bar** (like Grid), instead of the life total being pushed to the right edge.
+- **Every pile gets the yellow hover highlight in Grid and in the opponents' small boards** (Library, Graveyard and Exile, yours and theirs), the same as the Sidebar piles and the cards.
 - **The enlarged card no longer covers a raised hand.** When your hand is folded, the enlarged card appears above where the hand will rise. In Grid, pointing at a card now lifts the whole folded hand together instead of leaving the other cards flying upward.
 - **Learn to play:** the attack step now draws an arrow from your creature to the opponent, instead of sliding a copy of the card across the table, because aiming an arrow does not move the card.
 
