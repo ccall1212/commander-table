@@ -324,6 +324,10 @@ body.side-open #side { display: grid; }
 /* Lands pile up (top to bottom): pointing at one keeps it in its place so the cards below it stay visible; pressing it (click or grab) brings it to the front. */
 .board .card.land:hover { z-index: var(--zi, 900) !important; }
 .board .card.land:active { z-index: 900 !important; }
+/* Attached cards (Equipment, Auras) stack under their host. Pointing at one keeps it in its place, so the cards above and below it stay reachable
+   without moving the pointer off the whole stack; it just gets a dotted yellow outline. The enlarged card shows as usual. Pressing it (click or grab) brings it to the front. */
+.board .card.att:hover { z-index: var(--zi, 900) !important; outline: 2px dotted var(--accent); outline-offset: 1px; }
+.board .card.att:active { z-index: 900 !important; }
 .board .card.att { filter: brightness(.92); }
 .card.dragging { opacity: .25; }
 .card.ghost { position: fixed; pointer-events: none; z-index: 3000; opacity: .92; margin: 0; transition: none;
