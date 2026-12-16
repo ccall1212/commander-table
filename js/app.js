@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.127.0';
+const APP_VERSION = '0.128.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -3363,10 +3363,18 @@ function effPT(c, def, gp, cda) {
   const tp = c.tp || 0, tt = c.tt || 0, temp = !!(tp || tt || c.tb); // temporary changes that end when the turn passes
   const dp = (c.dp || 0) + cnt + tp + (gp ? gp.dp : 0) + (cda ? cda.dp : 0), dt = (c.dt || 0) + cnt + tt + (gp ? gp.dt : 0) + (cda ? cda.dt : 0);
   const modified = !!(c.tb || c.pb || dp || dt || (gp && gp.base));
-  if (stats) return { text: `${stats[0] + dp}/${stats[1] + dt}`, modified, temp };
-  if (!modified) return { text: base, modified, temp };
   const sg = v => (v >= 0 ? '+' + v : String(v));
-  return { text: base ? `${base} (${sg(dp)}/${sg(dt)})` : `${sg(dp)}/${sg(dt)}`, modified, temp };
+  // What changed the numbers, for the enlarged card's "why" line: counters, hand edits, "until end of turn", and other permanents.
+  const why = [];
+  if (cnt) why.push(`${Math.abs(cnt)} ${cnt > 0 ? '+1/+1' : '-1/-1'} counter${Math.abs(cnt) > 1 ? 's' : ''}`);
+  if (c.dp || c.dt) why.push(`adjusted by hand ${sg(c.dp || 0)}/${sg(c.dt || 0)}`);
+  if (c.pb || c.tb) why.push('base set by hand');
+  if (tp || tt) why.push(`until end of turn ${sg(tp)}/${sg(tt)}`);
+  if (gp && gp.from) gp.from.forEach(f => why.push(`${typeof f.from === 'string' ? f.from : (f.from && f.from.name) || 'another permanent'}${f.base ? ' (base ' + f.base + ')' : ' ' + sg(f.dp) + '/' + sg(f.dt)}`));
+  if (cda && (cda.dp || cda.dt)) why.push(`counted by the card ${sg(cda.dp)}/${sg(cda.dt)}`);
+  if (stats) return { text: `${stats[0] + dp}/${stats[1] + dt}`, modified, temp, why };
+  if (!modified) return { text: base, modified, temp, why };
+  return { text: base ? `${base} (${sg(dp)}/${sg(dt)})` : `${sg(dp)}/${sg(dt)}`, modified, temp, why };
 }
 function changePT(iid, dp, dt) {
   const f = findCard(iid); if (!f || f.zone !== 'battlefield') return;
@@ -3910,6 +3918,7 @@ async function scryTop(n, surveil = false) {
   const group = (cls, title, note, list, where, empty) => `<div class="scry-group ${cls}"><h3>${title} <span class="muted small">(${list.length})${note ? ' · ' + note : ''}</span></h3><div class="scry-row" data-group="${where}">${list.length ? list.map((id, i) => cardHTML(id, i, list, where)).join('') : `<span class="scry-empty muted small">${empty}</span>`}</div></div>`;
   const dlg = UI.modal({ title: `${word} ${n}`, className: 'w-scry', wide: true, html: '<div class="scry-body"></div>' });
   const body = dlg.el.querySelector('.scry-body');
+  bindModalPreview(dlg, iid => { const c = cardOf(iid); return c && defOf(c); });
   const draw = () => {
     body.innerHTML = `<p class="muted small">Click a card to move it between <b>Keep on top</b> and <b>${surveil ? 'Put in the graveyard' : 'Put on the bottom'}</b>. Use ← → to set the order inside the top group${surveil ? '' : ' (and the bottom group)'}.</p>
       ${group('', 'Keep on top', 'leftmost is the top card', top, 'top', 'Nothing stays on top')}
@@ -3969,12 +3978,13 @@ async function cascadeFlow(value) {
   }
   if (!hit && !passed.length) { UI.toast('Your library is empty.', { kind: 'warn' }); return; }
   const hitDef = hit && defOf(hit), isSpell = hitDef && /\b(Instant|Sorcery)\b/.test(hitDef.type || '');
-  const pic = (c, cls) => { const d = defOf(c); return `<div class="scry-card"><div class="scry-pic ${cls}" title="${esc(dname(d))} — mana value ${num(d.cmc)}">${IMG_OK(d.img) ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="scry-name">${esc(dname(d))}</span>`}</div><span class="muted small">MV ${num(d.cmc)}</span></div>`; };
+  const pic = (c, cls) => { const d = defOf(c); return `<div class="scry-card" data-iid="${esc(c.iid)}"><div class="scry-pic ${cls}" title="${esc(dname(d))} — mana value ${num(d.cmc)}">${IMG_OK(d.img) ? `<img src="${esc(d.img)}" alt="${esc(dname(d))}" draggable="false">` : `<span class="scry-name">${esc(dname(d))}</span>`}</div><span class="muted small">MV ${num(d.cmc)}</span></div>`; };
   const dlg = UI.modal({ title: `Cascade ${mv}`, className: 'w-scry', wide: true, html: `<div class="scry-body">
     <p class="muted small">${hit ? `Passed over ${plural(passed.length, 'card')}, then found <b>${esc(dname(hitDef))}</b> (mana value ${num(hitDef.cmc)}).` : `No nonland card with a mana value below ${mv} was left, so every card goes to the bottom.`}</p>
     <div class="scry-group"><h3>Exiled <span class="muted small">(${passed.length + (hit ? 1 : 0)})</span></h3><div class="scry-row">${passed.map(c => pic(c, 'cas-skip')).join('')}${hit ? pic(hit, 'cas-hit') : ''}</div></div>
     <div class="modal-actions">${hit ? `<button type="button" class="primary" data-a="cas-cast">Cast it free${isSpell ? ' (to graveyard)' : ' (to battlefield)'}</button><button type="button" data-a="cas-skip">Don't cast it</button>` : '<button type="button" class="primary" data-a="cas-skip">Done</button>'}
     <label class="muted small"><input type="checkbox" data-r="again"> Cascade again afterward (same mana value)</label></div></div>` });
+  bindModalPreview(dlg, iid => { const c = (hit && hit.iid === iid) ? hit : passed.find(x => x.iid === iid); return c && defOf(c); });
   dlg.el.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b || !/^cas-/.test(b.dataset.a)) return;
     const cast = b.dataset.a === 'cas-cast', again = !!dlg.el.querySelector('[data-r="again"]').checked;
@@ -5232,7 +5242,36 @@ function renderNow() {
     renderStats.count++; renderStats.lastMs = Math.round(ms * 10) / 10; renderStats.maxMs = Math.max(renderStats.maxMs, renderStats.lastMs);
   }
 }
+// Stage view: drag the edge of the right-hand column (game log, my piles) to make it narrower or wider. The boards refit by themselves.
+let stageResizeBuilt = false;
+// A narrow log column would shrink my piles to nothing, so below this width they wrap into two rows of larger piles.
+function syncStageNarrow() {
+  const side = $('#side');
+  document.body.classList.toggle('stage-narrow', document.body.classList.contains('view-stage') && !!side && side.offsetWidth > 0 && side.offsetWidth < 292);
+}
+function setupStageResize() {
+  stageResizeBuilt = true;
+  const bar = document.createElement('div');
+  bar.id = 'stageResize'; bar.title = 'Drag to make the game log narrower or wider (double-click to reset)';
+  document.body.append(bar);
+  const apply = w => { if (w) document.body.style.setProperty('--stage-w', w + 'px'); else document.body.style.removeProperty('--stage-w'); syncStageNarrow(); fitBoards(); };
+  const saved = +LS.get('ct.stageW', 0);
+  if (saved) document.body.style.setProperty('--stage-w', clamp(saved, 240, 560) + 'px');
+  bar.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); bar.setPointerCapture(e.pointerId); bar.classList.add('dragging');
+    const move = ev => apply(clamp(Math.round(innerWidth - ev.clientX), 240, 560));
+    const up = () => {
+      bar.classList.remove('dragging'); bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up);
+      LS.set('ct.stageW', parseInt(document.body.style.getPropertyValue('--stage-w'), 10) || 0);
+    };
+    bar.addEventListener('pointermove', move); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+  });
+  bar.addEventListener('dblclick', () => { LS.set('ct.stageW', 0); apply(0); });
+}
 function renderBody() {
+  if (!stageResizeBuilt) setupStageResize();
+  syncStageNarrow();
   pruneSelection();
   const idx = buildIndex();
   renderTop(); renderOpps(idx); renderMine(idx); renderLog();
@@ -5358,8 +5397,10 @@ function fitSizeFor(pid, mode, bh0) {
 }
 // Default layouts can have different heights on different computers. Use the
 // available rectangle here, keeping the same proportions for equally occupied seats.
-function displayZones(layout, cards, dw, dh) {
+// fixed = my own board: its zones keep their normal sizes even when empty (only opponents' small boards give empty zones' room away).
+function displayZones(layout, cards, dw, dh, fixed = false) {
   const occupied = key => {
+    if (fixed) return true;
     const region = regionOf(layout, key);
     return cards.some(c => !c.att && centerIn(c, region));
   };
@@ -5402,7 +5443,7 @@ function boardHTML(pid, idx, mode) {
   const fitted = !!mode && (dw !== BW || dh !== bh0);
   const rx = fitted && !auto ? dw / BW : 1, ry = fitted && !auto ? dh / bh0 : 1;
   const cx = fitted ? (dw - CW) / (BW - CW) : 1, cy = fitted && bh0 > CH ? Math.max(0.05, (dh - CH) / (bh0 - CH)) : 1;
-  const zones = auto ? displayZones(layout, (mine ? S.me : p).zones.battlefield, dw, dh) : layout;
+  const zones = auto ? displayZones(layout, (mine ? S.me : p).zones.battlefield, dw, dh, mine) : layout;
   let html = zones.map(r => `<div class="region" data-region="${esc(r.k)}" style="left:${Math.round(num(r.x) * rx)}px;top:${Math.round(num(r.y) * ry)}px;width:${Math.round(num(r.w) * rx)}px;height:${Math.round(num(r.h) * ry)}px">
     <span class="rlabel" title="${esc(r.label)}">${esc(auto && r.k === 'permanents' && r.w < 340 && r.label === 'Artifacts / Enchantments' ? 'Art. / Ench.' : r.label)}</span>${editing ? ['nw', 'ne', 'sw', 'se'].map(c => `<span class="grip ${c}" data-c="${c}" title="Drag to resize"></span>`).join('') : ''}</div>`).join('');
   let z = 10;
@@ -5431,7 +5472,7 @@ function storedPos(board, x, y) {
   if (board.dataset.auto) {
     const owner = board.dataset.pid === S.pid ? S.me : S.players[board.dataset.pid];
     if (owner?.layout) {
-      const zones = displayZones(owner.layout, owner.zones.battlefield, dw, dh);
+      const zones = displayZones(owner.layout, owner.zones.battlefield, dw, dh, board.dataset.pid === S.pid);
       const zone = zones.find(r => centerIn({ x, y }, r));
       if (zone) {
         const to = regionOf(owner.layout, zone.k);
@@ -5970,7 +6011,8 @@ function handSpread(n, bw) {
   return Math.round(step - cw);
 }
 // A local view control only. Never remove cards from a hand or change what another seat sees.
-let handFolded = false;
+// Remembered between turns and games: a lowered hand keeps the board roomy, and pointing at it raises it, larger, again.
+let handFolded = !!LS.get('ct.handFolded', false);
 function handFoldButton(grid = false) {
   if (!S.me.kept || S.role === 'spectator') return '';
   const count = grid ? ' · ' + S.me.zones.hand.length : '';
@@ -6013,7 +6055,8 @@ function tileOverlayHTML(pid, bh, bw) {
           return c ? cardHTML(c, c.id && defs[c.id], { mine: false, pid, ctrl: pid, zone: 'hand', style: fan(i) }) : backAt(i);
         }).join('')
       : Array.from({ length: n }, (_, i) => backAt(i)).join('');
-  const pile = (k, label) => `<div class="tpile"${k === 'library' ? ` data-fx="library" data-pid="${esc(pid)}"` : ''}><div class="tpcard">${pi[k].face || ''}</div><div class="tplabel">${label} <b class="${k === 'library' && pi[k].n === 0 ? 'lib-empty' : ''}">${pi[k].n}</b></div></div>`;
+  // Graveyard and Exile carry data-pile/data-pid so pointing at one shows its top card and clicking opens that pile, without switching to this player's board.
+  const pile = (k, label) => `<div class="tpile"${k === 'library' ? ` data-fx="library" data-pile="library" data-pid="${esc(pid)}"` : ` data-pile="${k}" data-pid="${esc(pid)}"`} title="${esc(pi[k].tip)}"><div class="tpcard">${pi[k].face || ''}</div><div class="tplabel">${label} <b class="${k === 'library' && pi[k].n === 0 ? 'lib-empty' : ''}">${pi[k].n}</b></div></div>`;
   const cmd = (p.zones.command || []).map(c => cardHTML(c, c.id && defs[c.id], { mine: false, pid, ctrl: pid, zone: 'command' })).join('');
   return `<div class="tstrip" style="top:${bh}px;width:${bw}px"><div class="thand" style="--hm:${handSpread(n, bw)}px">${hand}${handN ? `<b class="thn">${handN}</b>` : ''}</div>
       <div class="tpiles">${pile('library', 'LIB')}${pile('graveyard', 'GY')}${pile('exile', 'EXILE')}<div class="tpile tcmd"><div class="tpcard">${cmd}</div><div class="tplabel">CMD</div></div></div></div>`;
@@ -6101,8 +6144,16 @@ function renderMine(idx) {
   if (S.handHov) { const hc = [...$('#myHand').children].find(c => c.dataset.iid === S.handHov); if (hc) hc.classList.add('hov'); } // keep the lifted card up across re-renders
   const hn = vo ? $('#myHand').children.length : z.hand.length;
   const vp = vo ? viewOf(vo) : null;
-  if (!m.kept) handFolded = false;
-  $('#myRow').classList.toggle('ct-hand-folded', handFolded && !vo);
+  const folded = handFolded && m.kept && !vo; // never lowered while I am still deciding on my opening hand
+  $('#myRow').classList.toggle('ct-hand-folded', folded);
+  if (folded) {
+    // --hand-drop: how far the cards drop so that only a thin strip of them stays above the bottom edge.
+    // --hand-rise: how far they go back up so that a whole (larger) card shows when I point at the hand.
+    const hb = $('#myHand'), first = hb.querySelector('.card');
+    const natural = innerHeight - (hb.getBoundingClientRect().top + 10); // how much of a card shows when it rests in its normal place
+    hb.style.setProperty('--hand-drop', Math.max(0, Math.round(natural - 30)) + 'px');
+    hb.style.setProperty('--hand-rise', Math.max(0, Math.round((first ? first.offsetHeight : 170) - natural + 14)) + 'px');
+  }
   setHTML($('#handLabel'), vo ? `${esc(vp.name)} · HAND <b>${num(vp.hand)}</b>${vp.privateReveal ? ' · SHARED WITH YOU' : vp.revHand && vp.revHand.length ? ' · REVEALED' : (vp.revCards || []).length ? ` · ${vp.revCards.length} REVEALED` : ''}`
     : `${S.role === 'spectator' ? esc(m.name) + ' · ' : ''}HAND <b>${z.hand.length}</b>${shareTarget() ? ` · showing to ${esc(pname(shareTarget()))}` : ''}` + handFoldButton());
   $('#myHand').style.setProperty('--n', Math.max(1, hn)); // CSS overlaps cards so the hand never scrolls
@@ -6459,7 +6510,26 @@ function placePv() {
   const pm = pv.querySelector('.pv-marks'), w = pv.offsetWidth + (pm ? pm.offsetWidth + 10 : 0), h = pv.offsetHeight, gap = 18, m = 8;
   if (S.pvFix) { // a card in my hand: show the preview in a fixed spot just above the hand so it never covers the other hand cards
     const hr = S.pvFix.getBoundingClientRect();
-    const fx = clamp(hr.left + 8, m, Math.max(m, innerWidth - w - m)), fy = clamp(hr.top - h - 10, m, Math.max(m, innerHeight - h - m));
+    // A lowered hand rises when pointed at, so anchor the preview above where the raised cards WILL be, not where they are now.
+    let top = hr.top;
+    if (S.pvFix.closest('.ct-hand-folded')) {
+      const c = S.pvFix.querySelector('.card');
+      if (S.pvFix.classList.contains('thand')) top = hr.top - (c ? c.getBoundingClientRect().height : 90) * 1.15; // Grid: the tile hand rises and grows
+      else top = innerHeight - (c ? c.offsetHeight : 170) * 1.12 - 30; // Sidebar / Stage: raised cards end at the bottom of the screen
+    }
+    // Horizontally: centered over the card being pointed at (not stuck at the left edge). Vertically: above the hand when it fits.
+    const cards = [...S.pvFix.querySelectorAll('.card')], cur = S.pvFix.querySelector('.card:hover') || cards[0];
+    let handL = Infinity, handR = -Infinity;
+    cards.forEach(c => { const b = c.getBoundingClientRect(); handL = Math.min(handL, b.left); handR = Math.max(handR, b.right); });
+    if (!isFinite(handL)) { handL = hr.left; handR = hr.right; }
+    const cr = cur ? cur.getBoundingClientRect() : hr, centerX = cr.left + cr.width / 2;
+    let fx = clamp(centerX - w / 2, m, Math.max(m, innerWidth - w - m)), fy = top - h - 10;
+    if (fy < m) { // too tall to fit above (a short Grid tile): put it beside the fan of cards instead of on top of them
+      fy = clamp(hr.bottom - h, m, Math.max(m, innerHeight - h - m));
+      if (innerWidth - handR - m >= w + 24) fx = handR + 24;
+      else if (handL - m >= w + 24) fx = handL - w - 24;
+      else fy = m;
+    }
     pv.style.transform = `translate(${Math.round(fx)}px,${Math.round(fy)}px)`;
     return;
   }
@@ -6470,18 +6540,46 @@ function placePv() {
   pv.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
 }
 function hidePreview() { const pv = $('#pv'); if (pv) pv.classList.add('hidden'); }
-function preview(def, hidden, tag, st) {
+// Pointing at a card picture in a Scry / Surveil / Cascade window shows the same enlarged card as on the table. These windows sit
+// outside the table, so they follow the pointer themselves. defFor(iid) returns the card's definition.
+function bindModalPreview(dlg, defFor) {
+  const el = dlg.el, cardAt = t => t && t.closest && t.closest('.scry-card');
+  el.addEventListener('mouseover', e => {
+    const c = cardAt(e.target), d = c && defFor(c.dataset.iid);
+    if (!d) return;
+    S.pvFix = null; S.hover = null; pvMouse = { x: e.clientX, y: e.clientY };
+    const pvBox = $('#pv'); if (pvBox) pvBox.classList.remove('compact');
+    preview(d);
+  });
+  el.addEventListener('mousemove', e => { if (cardAt(e.target)) { pvMouse = { x: e.clientX, y: e.clientY }; placePv(); } });
+  el.addEventListener('mouseout', e => { const c = cardAt(e.target); if (c && cardAt(e.relatedTarget) !== c) hidePreview(); });
+  el.addEventListener('click', hidePreview);
+  // Closing the window (Done, Esc, X) must not leave the enlarged card behind.
+  const gone = new MutationObserver(() => { if (!document.body.contains(el)) { hidePreview(); gone.disconnect(); } });
+  gone.observe(document.body, { childList: true, subtree: true });
+}
+// "Current P/T" under the enlarged card: the card picture only shows the printed (base) power/toughness, so counters, Equipment and
+// other bonuses are added up here, with the same sum as the badge on the board. now = { text, modified } from effPT.
+function nowPTHTML(now) {
+  if (!now || !/^-?\d+\/-?\d+/.test(String(now.text))) return '';
+  // Every reason is shown (the same reason twice is folded into "x2"), so nobody has to guess what changed the numbers.
+  const counts = new Map(); ((now.modified && now.why) || []).forEach(w => counts.set(w, (counts.get(w) || 0) + 1));
+  const reasons = [...counts].map(([w, n]) => (n > 1 ? `${w} ×${n}` : w));
+  const line = reasons.length ? `<div class="pv-why">${reasons.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : '';
+  return `<div class="pv-nowbox"><div class="pv-now${now.modified ? ' mod' : ''}"><span>Current P/T</span><b>${esc(now.text)}</b></div>${line}</div>`;
+}
+function preview(def, hidden, tag, st, now) {
   const pv = $('#pv');
   if (!def || !pv) return;
   pv.classList.remove('hidden');
   setTimeout(placePv, 0);
-  if (hidden) { pv.innerHTML = `<div class="pv-imgs">${UI.cardBackHTML()}</div><div class="pv-tag">Face-down card</div>` + previewMarksHTML(st) + (S.touchMode && S.touchPreview ? `<button class="ct-touch-actions" type="button" data-touch-actions="${esc(S.touchPreview.iid)}">Actions</button>` : ''); return; }
+  if (hidden) { pv.innerHTML = `<div class="pv-imgs">${UI.cardBackHTML()}</div><div class="pv-tag">Face-down card</div>` + nowPTHTML(now) + previewMarksHTML(st) + (S.touchMode && S.touchPreview ? `<button class="ct-touch-actions" type="button" data-touch-actions="${esc(S.touchPreview.iid)}">Actions</button>` : ''); return; }
   const imgs = [def.img, def.imgBack].filter(IMG_OK);
   // The card image carries its own text; only show text when there's no image (or a COPY / attached tag).
   pv.innerHTML = (imgs.length
     ? `<div class="pv-imgs ${imgs.length > 1 ? 'two' : ''}">${imgs.map(u => pvImgHTML(u, def, u === def.img)).join('')}</div>`
     : `<div class="pv-txt"><b>${esc(def.name || '')}</b>${def.mana ? ' ' + esc(def.mana) : ''}${def.type ? `<br><span class="muted">${esc(def.type)}</span>` : ''}${def.oracle ? `<br>${esc(def.oracle)}` : ''}${def.pt ? `<br><b>${esc(def.pt)}</b>` : ''}</div>`) +
-    (tag ? `<div class="pv-tag"><span class="tag ${tag === 'Copy' ? 'cp' : ''}">${esc(tag.toUpperCase())}</span></div>` : '') + previewMarksHTML(st) +
+    nowPTHTML(now) + (tag ? `<div class="pv-tag"><span class="tag ${tag === 'Copy' ? 'cp' : ''}">${esc(tag.toUpperCase())}</span></div>` : '') + previewMarksHTML(st) +
     (S.touchMode && S.touchPreview ? `<button class="ct-touch-actions" type="button" data-touch-actions="${esc(S.touchPreview.iid)}">Actions</button>` : '');
 }
 // One picture in the hover preview. A sideways one (split card, Room, a Battle's front) is shown turned upright in a landscape frame.
@@ -6510,12 +6608,16 @@ function previewFromEl(cardEl) {
     if (f) {
       let tag = tagOf(f.card);
       if (f.card.att) { const h = hostInfo(f.card.att.p, f.card.att.i); if (h) tag = (tag ? tag + ' · ' : '') + 'attached to ' + dname(h.def); }
-      preview(defOf(f.card), false, tag, f.zone === 'battlefield' ? withGrants(pid, f.card) : null);
+      const d = defOf(f.card), onBf = f.zone === 'battlefield';
+      preview(d, false, tag, onBf ? withGrants(pid, f.card) : null, onBf ? effPT(f.card, d, ptGrantFor(pid, f.card), cdaFor(pid, f.card, d)) : null);
     }
     return;
   }
   const f = oppCard(pid, iid);
-  if (f) preview(f.def || { name: 'Face-down card' }, !f.def, tagOf(f.c), cardEl.dataset.zone === 'battlefield' ? withGrants(pid, f.c) : null);
+  if (f) {
+    const onBf = cardEl.dataset.zone === 'battlefield';
+    preview(f.def || { name: 'Face-down card' }, !f.def, tagOf(f.c), onBf ? withGrants(pid, f.c) : null, onBf && f.def ? effPT(f.c, f.def, ptGrantFor(pid, f.c), cdaFor(pid, f.c, f.def)) : null);
+  }
 }
 
 // =====================================================================
@@ -7518,6 +7620,7 @@ function onButton(a, btn, e) {
     case 'peekout': toggleFocus(btn.dataset.pid); break;
     case 'foldhand':
       handFolded = !handFolded;
+      LS.set('ct.handFolded', handFolded);
       S.handHov = null;
       render();
       break;
@@ -8388,7 +8491,6 @@ function showLobby() {
   } else rb.classList.add('hidden');
 }
 function showGame() {
-  handFolded = false;
   $('#lobby').classList.add('hidden'); $('#game').classList.remove('hidden');
   setChatPanelOpen(false);
   seedTurnNotice(S.table);

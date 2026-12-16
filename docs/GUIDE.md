@@ -93,7 +93,11 @@ To keep the same decks on more than one computer without exporting and importing
 
 **Table space.** With automatic zones, an empty row shrinks to a drop target. Lands and Artifacts / Enchantments can borrow width from each other. Play a card there to expand the zone again. Manually arranged zones keep their positions.
 
-**Hand.** Use **Hide hand** to tuck your cards away on your screen. **Show hand** brings them back. Your piles stay accessible. Stage gives the extra height to your battlefield.
+**Hand.** Use **Hide hand** to lower your cards: they slide down until only a thin strip shows at the bottom of the screen, and the strip under the board shrinks so the battlefield grows taller. Point at the strip and the hand rises again, much larger than usual (it may cover the bottom of your zones while you look), and drops back when you move away. **Show hand** keeps it up. Your choice is remembered, and your piles stay accessible.
+
+**Enlarged cards.** Pointing at a card shows it enlarged beside the pointer. For a creature on the battlefield, a **Current P/T** badge sits right under the picture (the picture itself shows the printed, base power/toughness). The enlarged card also appears when you point at a card in the Scry, Surveil and Cascade windows, and holding **V** magnifies them there too.
+
+**Stage view: resizing the game log.** Drag the left edge of the log column (a thin grip near the middle of it) to make it narrower or wider. The boards beside it grow or shrink to match. Double-click the grip to put it back.
 
 **Top bar.** On narrow screens, scroll the bar sideways to reach more controls. The menu stays at the right edge. When the automatic turn switches aren't shown, use **☰ → On my turn**.
 

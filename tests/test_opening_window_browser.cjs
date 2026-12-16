@@ -161,7 +161,8 @@ const mkDeck = who => ({ id: 'deck-' + who, name: who + ' deck', tokens: [], cre
 
     // In-game Beta look: a calmer top bar. Nothing is removed from the game: the same buttons work, as icons; the Auto switches are in the menu.
     assert.equal(await dad.locator('#topbar .turn-actions .tgl').first().isVisible(), false, 'Beta: the Auto switches are not in the top bar');
-    assert.equal(await son.locator('#topbar .turn-actions .tgl').first().isVisible(), true, 'normal look: the Auto switches stay in the top bar');
+    // On a screen up to 1550px wide (this test uses 1366) the compact top bar moves the Auto switches into the menu in both looks, so the bar never overflows.
+    assert.equal(await son.locator('#topbar .turn-actions .tgl').first().isVisible(), false, 'normal look: on a compact screen the Auto switches move into the menu');
     const pill = await dad.locator('#netPill').boundingBox();
     assert.ok(pill.width <= 12 && pill.height <= 12, 'Beta: "Connected" is a small dot');
     for (const sel of ['#sideBtn', '#chatBtn', '#topbar [data-a="dice"]', '#topbar [data-a="undo"]']) {

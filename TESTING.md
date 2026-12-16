@@ -7,6 +7,16 @@ Extract the ZIP and double-click index.html. Use a saved deck and start Practice
 3. In Stage, pass a few turns. The newest turn should open and the previous one fold. Reopen an earlier turn and hover a card name for a preview. It should stay open while you change life.
 4. Click minus ten times quickly, then plus ten times. Check that life returns to the starting total for everyone.
 5. Try a three-player game full screen on a 14-inch laptop. In Grid and Sidebar, have both opponents play a creature and lands. Compare the bottom edges of their zones. Play an artifact into the narrow empty area and watch it expand.
-6. Click Hide hand and Show hand in each layout. Your Library should stay accessible. In Stage, hiding the hand should give the board more height.
+6. Click Hide hand in each layout. The cards should slide down, leaving a thin strip at the bottom. Point at the strip: the hand rises, a bit larger. Move away: it drops. Reload the page: it should stay lowered. Show hand puts it back for good.
+6a. With the hand hidden, the battlefield should be taller than with it shown, and the raised hand should be large and may cover the bottom of the zones.
+6b. In Stage, drag the thin grip on the left edge of the game log column to the right: the log gets narrower and the boards beside it grow. Double-click the grip to reset.
+6c. In Learn to play, reach the "Aim an arrow" step: a cyan arrow should be drawn from your creature toward the opponent. No card should slide across.
 7. Compare Sidebar, Grid and Stage, especially the first creature and Library. Click an opponent to enlarge their board and return to yours.
 8. Narrow the window. Scroll the toolbar sideways and check the menu stays at the right edge. Try both the new and Legacy looks.
+
+- Scry, Surveil and Cascade: point at a card picture in the window. The enlarged card should appear and go away when you close the window. Hold V over a picture to magnify it.
+- Put a creature with a +1/+1 counter on the battlefield and point at it: a gold "Current P/T" badge (for example 3/3) sits right under the enlarged card.
+
+6d. **Opponent piles (Sidebar and Grid, two players).** Point at the top card of another player's Graveyard or Exile in their small board: it should show enlarged. Click it: that pile's list opens, and your view does not jump to their board.
+
+6e. **Attached cards.** Put a creature on the battlefield and attach two or three Equipment to it. Point at each strip below it, one after another: the strip should get a bright dashed yellow outline (around the whole card) and show enlarged, and the others should stay where they are. Press and hold one: it comes to the front.
