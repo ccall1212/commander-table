@@ -1527,8 +1527,8 @@ body.touch-mode #myBar .ctrpanel {
 /* Beside the hover preview: enlarged, and entirely off the card so its text can be read. */
 /* Current power/toughness, right under the picture (whose own printed P/T is the base). Gold when something changed it. */
 #pv .pv-now { display: flex; justify-content: flex-end; align-items: baseline; gap: 8px; margin: 6px 4px 0; font: 600 12px/1.2 system-ui, sans-serif; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
-#pv .pv-now b { font-size: 20px; color: var(--text); letter-spacing: 0; padding: 1px 12px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid var(--border); }
-#pv .pv-now.mod b { color: #ffd66b; border-color: #d4a72c; background: rgba(212,167,44,.16); }
+#pv .pv-now b { font-size: 20px; color: #14110c; letter-spacing: 0; padding: 1px 12px; border-radius: 6px; background: #f4f0e6; border: 1px solid #14110c; } /* like the printed power/toughness box: white with black lettering */
+#pv .pv-now.mod b { box-shadow: 0 0 0 2px #d4a72c, 0 0 10px rgba(212,167,44,.55); } /* a changed value gets a gold ring */
 #pv .pv-nowbox { max-width: 100%; }
 #pv .pv-why { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin: 4px 4px 0; }
 #pv .pv-why span { font: 500 11px/1.25 system-ui, sans-serif; color: var(--muted); padding: 1px 7px; border-radius: 9px; background: rgba(255,255,255,.06); border: 1px solid var(--border); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
