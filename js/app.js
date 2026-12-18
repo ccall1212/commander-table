@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.128.0';
+const APP_VERSION = '0.129.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);

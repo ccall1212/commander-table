@@ -1,6 +1,14 @@
-# Commander Table 0.127.0 test copy
+# Commander Table 0.129.0 test copy
 
-Extract the ZIP and double-click index.html. Use a saved deck and start Practice solo, or host a room with friends using this same copy.
+Extract the ZIP and double-click index.html.
+
+1. Open a saved deck with a commander and choose Deck Builder. The commander should have a gold outline, a gold COMMANDER ribbon and a gold name, and sit first in the list. Try the Sort box: it should stay first.
+2. Click or right-click the commander. The menu should show "Remove as commander (keep in deck)" and not "Set as commander". Choose it. The ribbon should go away and the card should now be in the deck as a normal card.
+3. Click or right-click that card (or any legendary creature) and choose "Set as commander". The ribbon returns.
+4. Right-click an ordinary card: the menu should show "Set as commander" and not "Remove as commander".
+5. Start a game with the deck. Your commander should still be in the Command zone as before.
+
+Earlier test items for 0.128.0 still apply:
 
 1. Keep your hand and start the game. Open Reminders from the top bar. Move the panel by its title and collapse it. The button should stay in the bar.
 2. Play two cards. Point at one, press W, then click the other card or an opponent's name. Check the line follows when you move a card, tap it, or switch layouts. Clear all should leave the Library accessible.
