@@ -106,6 +106,13 @@ The normal flow for game changes is:
 - Keyboard shortcuts already in use (don't reuse these letters without checking the in-game Hotkey list): T taps/untaps a battlefield card or plays a hovered hand card onto the battlefield tapped, F flip, Z face-down, G graveyard, E exile, H hand, B battlefield, A attach, J counter, D draw, U untap all, S shuffles when hovering your Library, X mills one card when hovering your Library, L opens Search Library, I info, V magnifier, R calls In response!, Space pass turn, Ctrl+Z undo.
 - UI preferences Chris has stated: subdued, readable, nothing that scrolls on the table, no card-specific
   buttons, EDHPlay is the reference look.
+- **Suggest related ideas.** When Chris proposes a feature, suggest related ideas that would improve the
+  experience of the user, if you believe they are a good idea. Chris wants only genuinely helpful
+  improvements, not filler: for example, when he asks for "remove as commander", suggest an "Add as partner /
+  second commander" option and a partner-pairing check. Check the code first so a suggestion doesn't claim
+  something is missing when it already exists, keep the list short (about three to six, easiest first), and
+  only suggest what you would actually recommend. Suggestions are ideas for Chris to choose from; don't build
+  them without his OK.
 
 ## How the table is built (things that commonly break)
 
