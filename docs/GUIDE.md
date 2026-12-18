@@ -34,14 +34,33 @@ During a game a small **📝 Reminders** button sits on the top bar. Click it to
 
 Before starting a game, use **Your look** on the opening screen to choose from 12 painted card backs and 10 illustrated play-area backgrounds. To upload your own JPG, PNG, or WebP image, open the small **Upload your own images** control. Card backs should be at least 250 × 350 pixels (5:7 portrait recommended); backgrounds should be at least 1280 × 720 pixels (16:9 recommended). Uploads up to 10 MB are optimized and saved only in your browser, so they remain available after you reopen the page in that browser and are not sent to other players. A saved **Your upload** tile shows the actual image and whether it is selected. Choose a preset without deleting your saved upload, or click **Your upload** to use it again. Use the remove button inside the upload panel only when you want to delete a saved image. Preset choices remain shared with the table. Click a background thumbnail to select it; double-click it to enlarge the complete image without the gameplay dark overlay. This also works for a saved **Your upload**. With a keyboard, focus a thumbnail and press **Shift+Enter** to preview it without changing your selection; Enter or Space selects it. Close the preview with **Close preview**, the ×, Escape, or a click outside the dialog. Backgrounds fill the play area and may crop at the edges; a dark overlay helps keep cards readable.
 
-## New to Magic? Learn to play
+## Play Jumpstart
 
-In the new look, the top of the **Play** tab has a gold card: **New to Magic? Learn the game**. It opens a screen of its own. **Nothing you pick there is added to your Saved decks.**
+**Play Commander** opens first in a new tab. **Play Jumpstart** has its own combinations and practice table. In Legacy view, use the **Play Jumpstart** button.
 
-1. **Learn the basics.** Pick one of five simple one-color decks (White is the easiest). You play against a **stand-in opponent** who has 20 life and does nothing, and a four-part lesson walks you through it. The lesson shows the seven steps of a turn in a row (Untap, Upkeep, Draw, Main 1, Combat, Main 2, End) and lights the current one. It teaches playing a land, mana and tapping, casting a creature, **summoning sickness**, attacking, aiming an arrow at your opponent, taking life and the graveyard. A cyan ring points at what to click, and a see-through shadow of a card slides from where to start to where to drop. **Skip this step** moves on, **Skip all tips** stops the lesson, and untick **Show the guided lesson** to play with no tips. Your hand always has at least 3 lands and a cheap creature, and it is kept for you (no mulligan question).
-2. **Try a Jumpstart game.** Press **Build a Jumpstart deck** (or the button at the end of the lesson). Pick two small 20-card packs: they are shuffled into one 40-card deck, with no commander and 20 life. The picker opens on **Beginner picks**, ten packs with simple cards. **All Foundations** and **Jumpstart 2022** show every pack. Search by theme or card, hover a pack to see its cards, or press **Pick for me**. **Play vs the stand-in** starts a game, and **Host a game for a friend** hosts one with that deck. **Copy my code** gives a pair code like `angels1_j25+elves1_j25`; a friend pastes it into **Pair code from a friend** to build the same deck.
+### Your first game
 
-**Ignore, don't show this again** on the card hides it in this browser. A small line under the Play buttons brings it back. **Invite links:** a newcomer with no deck who opens an invite link sees **No deck yet? Use a starter deck**, which adds the White starter deck.
+Press **My first game** to start immediately. If you haven’t chosen a beginner pair, you’ll get Soldiers and Angels. The bot starts with Beasts and Elves. The opening follows the same order each time, but the bot responds to what you do. Turn **Tips** on or off at any time.
+
+Use **Choose two packs** to try another deck. Each custom **Beginner** pack has 12 spells and eight basic lands. For an easier start try two packs of the same color. **Use this deck** saves the combination in Jumpstart. **Practice vs bot** shuffles your pair and picks two other packs for the bot. Both players start at 20 life with a seven-card hand that includes at least three lands, both colors if needed, and an inexpensive creature. You go first and skip the first draw. Both bot games work without a connection after extraction, though the pictures load online.
+
+### Playing the bot
+
+Your playmat and library use the choices from **Your look**. Your hand sits at the bottom, beside your library and graveyard. On desktop, point at a card to see it enlarged in the side panel. During blocking and the damage preview, the combat details take priority. Tapped cards turn sideways automatically.
+
+1. Select a highlighted land in your hand. You can play one each turn. Select a highlighted spell to cast it. The game spends mana, taps the lands and resolves the spell. If a target is needed, choose a highlighted creature. A creature entering with a counter ability can select itself.
+2. Choose **Attack**, select one or more ready creatures and press **Send attackers**. The bot chooses legal blocks. New creatures can block right away and can attack on your next turn. Tapped creatures can’t block. In these packs only flyers can block flyers.
+3. When the bot attacks, choose an attacker from each blocker’s menu or leave **Don’t block** selected. You can put several blockers on one attacker. Choose **Preview damage** and use **Change blocks** to revise your choices.
+4. Check which creatures will die and how much life will change. **Resolve damage** applies the result once. An attacker facing several blockers deals damage to the one with the least remaining toughness first. Unblocked creatures hit the player. Surviving creatures lose marked damage at the end of the turn. Counters stay.
+5. You can play more cards after attacking. **End turn** passes to the bot after you discard down to seven if necessary. Untapping and drawing happen automatically. The game ends when someone runs out of life or has to draw from an empty library.
+
+**Pause & leave** keeps the game in this tab. Use **Resume bot game** before refreshing or closing it. The bot supports the ten custom packs only. It uses simple combat and spell choices and can make mistakes.
+
+### Free play
+
+The original **Foundations** and **Jumpstart 2022** packs, older saved pairs and the new Beginner packs work in free play. Official pack lookups need an internet connection. Choose a saved pair or remove it with **✕**. **Practice solo** gives you a stand-in that passes its turns. To play a friend, enter your name, **Host a game** and send them the invite. They pick a deck and **Join**. Each mulligan costs one card when you keep. Jumpstart turns on automatic untapping and drawing. Players handle attacks, blocks, spells and damage themselves, just like at the Commander table.
+
+A **pair code** such as `learn_soldiers+learn_angels` shares your combination. Use the five-character **room code** to join a game.
 
 ## Pre-con decks (no deck yet?)
 

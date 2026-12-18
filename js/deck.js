@@ -760,7 +760,7 @@
   // list({ all: true }) includes them, and get(id) finds them by id as usual.
   function list(opts) {
     const all = !!(opts && opts.all);
-    return readAll().filter(function (d) { return all || !d.hidden; }).map(function (d) {
+    return readAll().filter(function (d) { return all || (!d.hidden && !isJumpstart(d)); }).map(function (d) {
       const cmd = d.commanders || [];
       const count = (d.cards || []).reduce(function (n, r) { return n + (r.qty || 0); }, 0) + cmd.length;
       return {

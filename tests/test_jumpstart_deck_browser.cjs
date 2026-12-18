@@ -23,8 +23,11 @@ const cmdr = { id: 'deck-cmd', name: 'Alpha deck', tokens: [], createdAt: '2026-
         localStorage.setItem('ct.entryAuto', JSON.stringify({ autoDraw: false, autoUntap: false, skip: true }));
       }, { decks: [jump, cmdr], sel: sel.id });
       await page.goto(BASE);
-      const tile = page.locator('.deck-tile[data-deck="deck-jump"] .dct');
-      if (which === 'jump') assert.equal((await tile.innerText()).trim(), 'Jumpstart · 40 cards', 'the deck tile says Jumpstart');
+      assert.equal(await page.locator('.deck-tile[data-deck="deck-jump"]').count(), 0);
+      if (which === 'jump') {
+        await page.locator('[data-hub-tab="jumpstart"]').click();
+        assert.equal(await page.locator('#hubDeckBanner .dct').innerText(), 'Jumpstart · 40 cards');
+      }
       await page.locator('#soloBtn').click();
       await page.waitForFunction(() => CT.S.me && CT.S.me.zones.hand.length === 7);
       const life = () => page.evaluate(() => CT.S.me.life);

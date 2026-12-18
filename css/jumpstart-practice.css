@@ -1,0 +1,151 @@
+/* The bot table is a separate modal reached only through Play Jumpstart. */
+#jumpPractice { display: none; }
+#lobby[data-hub="jumpstart"] #jumpPractice { display: block; }
+#jumpPractice h3 { margin: 14px 0 5px; color: var(--accent); }
+#jumpPractice p { margin: 0 0 10px; color: #c7c6be; }
+.jump-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.jump-modes button { padding: 11px 4px; white-space: normal; font: bold 17px var(--hub-serif, Georgia, serif); }
+.jump-modes small { display: block; font: 12px/1.5 system-ui, sans-serif; }
+#jumpResume { margin-top: 8px; width: 100%; }
+#jumpPractice + #nameField, #jumpPractice + .row { margin-top: 12px; }
+#lobby[data-hub="jumpstart"] #secPlay { position: static; }
+.pack-blurb { color: #c6c8ce; line-height: 1.35; }
+#jumpDuel {
+  --gold: #f3d387; --soft: #c5cbd2; --green: #92e7c9; --line: #ffffff25;
+  --serif: var(--hub-serif, Georgia, serif);
+  position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  padding: 0; background: linear-gradient(130deg, #0c171bea, #0c1319e8 55%, #0a1119fa),
+    url('../assets/backgrounds/into-nature.webp') center / cover; border: none;
+  color: #f5f0e2; overflow: auto; overscroll-behavior: contain; color-scheme: dark;
+}
+#jumpDuel::backdrop { background: #0b1114; }
+#jumpDuel button:focus-visible, #jumpDuel select:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+#jumpDuel .jb-top, #jumpDuel .jb-playerbar, #jumpDuel .jb-buttons, #jumpDuel .jb-mana {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 9px;
+}
+#jumpDuel .jb-top { background: var(--panel); border-bottom: 1px solid var(--border); padding: 6px 10px; }
+#jumpDuel .jb-turn { margin-right: auto; color: var(--gold); }
+#jumpDuel .jb-top .brand { color: var(--accent); font-size: 15px; }
+#jumpDuel .jb-top div { margin-right: auto; }
+#jumpDuel .jb-top span { font-size: 13px; color: var(--soft); }
+#jumpDuel .jb-top label { margin-right: 12px; }
+#jumpDuel .jb-layout { display: grid; grid-template-columns: minmax(0,1fr) clamp(280px,24vw,385px);
+  align-items: start; gap: 8px; max-width: 1850px; margin: auto; padding: 6px; }
+#jumpDuel .jb-table { display: grid; gap: 5px; min-width: 0; }
+#jumpDuel .jb-hand { align-self: end; }
+#jumpDuel .jb-player { display: flex; flex-direction: column; }
+#jumpDuel .jb-side0 .jb-lands { order: 3; padding: 0 14px 8px; }
+#jumpDuel .jb-player, #jumpDuel .jb-hand, #jumpDuel aside {
+  border: 1px solid var(--line); border-radius: 6px; background: var(--panel); min-width: 0; overflow: hidden;
+}
+#jumpDuel .jb-playerbar { padding: 8px 14px; background: #111720ad; font-size: 13px; border-bottom: 1px solid var(--line); }
+#jumpDuel .jb-playerbar strong { font: 700 18px var(--serif); }
+#jumpDuel .jb-side0 { background: linear-gradient(125deg, #143932b0, #17272894); border-color: #65c9ad69; }
+#jumpDuel .jb-side1 { background: linear-gradient(125deg, #40282895, #241e2290); border-color: #edab8966; }
+#jumpDuel .jb-life { color: var(--green); font-size: 20px; font-variant-numeric: tabular-nums; margin-right: 5px; }
+#jumpDuel .jb-side1 .jb-life { color: #ffaf98; }
+#jumpDuel .jb-lands { display: flex; flex-wrap: wrap; align-items: center; padding: 8px 14px 0; gap: 5px; }
+#jumpDuel .jb-land { display: grid; place-items: center; width: 31px; height: 40px; border: 1px solid #dcd0a9aa;
+  background: #273748 center / cover; border-radius: 4px; box-shadow: 0 2px 5px #0007; }
+#jumpDuel .jb-spent { transform: rotate(90deg); margin: 0 5px; opacity: .62; }
+#jumpDuel .jb-counts { color: var(--soft); font-size: 12px; }
+#jumpDuel .jb-mana { margin-left: auto; font-size: 12px; color: var(--soft); }
+#jumpDuel .jb-mana span { white-space: nowrap; color: #fff; }
+#jumpDuel .jb-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(108px,8.6vw,146px),1fr));
+  align-items: start; min-height: clamp(104px,14vh,175px); gap: 9px; padding: 12px; }
+#jumpDuel .jb-empty { grid-column: 1 / -1; align-self: center; justify-self: center; font: italic 18px var(--serif); color: #dad5c391; }
+#jumpDuel .jb-hand h3 { color: var(--gold); font: bold 18px var(--serif); margin: 12px 14px 0; }
+#jumpDuel .jb-hand h3 span { color: var(--soft); }
+#jumpDuel .jb-card { text-align: left; white-space: normal; padding: 0; border-radius: 9px; overflow: hidden;
+  border: 1px solid #586274; background: #111722; box-shadow: 0 4px 8px #0005; }
+#jumpDuel .jb-card.jb-ready { box-shadow: 0 0 0 2px #8fe7c1,0 0 18px #5dfec948; border-color: #092721; }
+#jumpDuel .jb-card.jb-chosen { box-shadow: 0 0 0 2px var(--gold), 0 0 14px #ffcf6650; border-color: #52381b; }
+#jumpDuel .jb-card:hover { border-color: #fff; }
+#jumpDuel .jb-art { display: block; position: relative; aspect-ratio: 5/7; background: #273748; }
+#jumpDuel .jb-face, #jumpDuel .jb-grave img { width: 100%; height: 100%; display: block; }
+#jumpDuel img[hidden], #jumpDuel .jb-loaded .jb-cost { display: none; }
+#jumpDuel .jb-loaded .jb-caption > :not(.jb-status) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+#jumpDuel .jb-loaded .jb-caption { padding: 0; }
+#jumpDuel .jb-loaded .jb-status { margin: 0; padding: 3px; text-align: center; font-size: 11px; }
+#jumpDuel .jb-card { position: relative; width: clamp(76px, 10.4vh, 110px); }
+#jumpDuel .jb-tapped.jb-loaded { width: clamp(106px, 14.56vh, 154px); }
+#jumpDuel .jb-tapped.jb-loaded .jb-art { aspect-ratio: 7/5; overflow: hidden; }
+#jumpDuel .jb-tapped .jb-face { width: 71.43%; height: 140%; position: absolute; left: 14.285%; top: -20%; transform: rotate(90deg); }
+#jumpDuel .jb-art:has(.jb-face[hidden]) { aspect-ratio: auto; height: 48px; }
+@media (min-width: 901px) {
+  #jumpDuel .jb-table { min-height: calc(100dvh - 58px); grid-template-rows: auto auto max-content; }
+  #jumpDuel .jb-hand .jb-held .jb-cards { flex-wrap: nowrap; }
+  #jumpDuel .jb-held .jb-card { min-width: 0; }
+  #jumpDuel .jb-held .jb-card:not(.jb-loaded) { overflow-wrap: anywhere; }
+}
+#jumpDuel .jb-player .jb-cards, #jumpDuel .jb-held .jb-cards { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; }
+#jumpDuel .jb-player .jb-cards { min-height: clamp(138px, 20vh, 255px); flex: 1; }
+#jumpDuel .jb-hand { display: flex; align-items: center; }
+#jumpDuel .jb-held { min-width: 0; flex: 1; }
+#jumpDuel .jb-hand .jb-card { width: clamp(82px, 12.5vh, 125px); }
+#jumpDuel .jb-hand .jb-card:is(:hover,:focus-visible) { transform: translateY(-9px) scale(1.07); z-index: 2; }
+#jumpDuel .jb-piles { display: flex; gap: 10px; text-align: center; color: var(--soft); font-size: 12px; padding: 10px; }
+#jumpDuel .jb-piles span { display: block; margin: 0 auto 6px; width: clamp(63px, 9vh, 96px); aspect-ratio: 5/7; border: 1px dashed #727e91; border-radius: 6px; overflow: hidden; }
+#jumpDuel .jb-piles .jb-library { border: 1px solid #7f8796; box-shadow: 2px 2px #000, 3px 3px #808799; }
+#jumpDuel .jb-zoom { display: block; width: min(88%, 29vh); margin: 10px auto; border-radius: 10px; }
+#jumpDuel .jb-zoom:not([src]), #jumpDuel:is([data-phase=block],[data-phase=preview]) .jb-zoom { display: none; }
+#jumpDuel .jb-caption { display: block; padding: 6px 7px; font-size: 13px; line-height: 1.2; }
+#jumpDuel .jb-caption small { display: block; margin-top: 4px; font-size: 12px; color: var(--soft); }
+#jumpDuel .jb-caption .jb-status { color: var(--gold); }
+#jumpDuel .jb-cost, #jumpDuel .jb-pt { position: absolute; display: flex; align-items: center; gap: 2px;
+  padding: 2px 5px; background: #081018e8; border-radius: 6px; color: white; font-size: 12px; }
+#jumpDuel .jb-cost { top: 4px; left: 4px; }
+#jumpDuel .jb-pt { right: 4px; bottom: 3px; font: bold 16px var(--serif); }
+#jumpDuel .jb-pip { display: inline-grid; place-items: center; background: #c8c9c9; color: #101820;
+  font: bold 11px/1 system-ui; width: 17px; height: 17px; border-radius: 50%; }
+#jumpDuel .jb-White { background: #ffefbe; }
+#jumpDuel .jb-Blue { background: #82d1fa; }
+#jumpDuel .jb-Black { background: #c7b2de; }
+#jumpDuel .jb-Red { background: #ff997d; }
+#jumpDuel .jb-Green { background: #93d69e; }
+#jumpDuel aside { position: sticky; top: 10px; max-height: calc(100dvh - 20px); overflow: auto; border-color: #d5ad5b5e; }
+#jumpDuel .jb-actions { padding: 18px; background: linear-gradient(#2725219c,#161c23); }
+#jumpDuel .jb-kicker { text-transform: uppercase; font-size: 11px; letter-spacing: .18em; color: var(--gold); }
+#jumpDuel h2 { font: bold 26px var(--serif); margin: 6px 0 8px; }
+#jumpDuel .jb-detail { color: #d7d6d2; }
+#jumpDuel .jb-buttons { margin-top: 14px; }
+#jumpDuel .jb-buttons button { flex: 1; min-height: 44px; white-space: normal; font-weight: 650; }
+#jumpDuel .jb-tip { margin: 12px 0 0; color: #f8e3b6; font-size: 14px; line-height: 1.5; }
+#jumpDuel [role="alert"], #jumpDuel .jb-match em { font-style: normal; color: #ffb49d; }
+#jumpDuel .jb-inspect, #jumpDuel .jb-log { border-top: 1px solid var(--line); padding: 14px 18px; color: var(--soft); font-size: 13px; }
+#jumpDuel .jb-inspect strong, #jumpDuel .jb-log summary { color: var(--green); }
+#jumpDuel .jb-log { max-height: 32vh; overflow: auto; }
+#jumpDuel .jb-log summary { cursor: pointer; font-weight: bold; }
+#jumpDuel .jb-log div { padding: 7px 0; border-bottom: 1px solid #ffffff12; }
+#jumpDuel .jb-match, #jumpDuel .jb-block { display: block; font-size: 13px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+#jumpDuel .jb-block select { display: block; width: 100%; margin-top: 4px; }
+#jumpDuel .jb-block small { display: block; color: var(--soft); }
+#jumpDuel .jb-result { color: var(--gold); margin: 10px 0 0; font-size: 18px; font-weight: 700; }
+@media (max-width: 900px) {
+  #jumpDuel .jb-layout { grid-template-columns: 1fr; padding: 8px; gap: 8px; }
+  #jumpDuel aside { position: static; max-height: none; grid-row: 1; }
+  #jumpDuel .jb-log { max-height: 130px; }
+  #jumpDuel .jb-actions { padding: 12px; }
+  #jumpDuel .jb-top { padding: 8px; }
+  #jumpDuel .jb-top span { display: none; }
+  #jumpDuel .jb-top label { margin: 0; }
+  #jumpDuel .jb-cards { grid-template-columns: repeat(auto-fill, minmax(100px,1fr)); padding: 9px; gap: 7px; min-height: 60px; }
+  #jumpDuel .jb-playerbar { padding: 6px 10px; }
+  #jumpDuel .jb-counts { font-size: 11px; }
+  #jumpDuel .jb-mana { margin-left: 0; }
+  #jumpDuel .jb-land { width: 22px; height: 29px; }
+  #jumpDuel .jb-spent { margin: 0 4px; }
+  #jumpDuel .jb-zoom { display: none; }
+  #jumpDuel .jb-hand { flex-direction: column; }
+  #jumpDuel .jb-turn { font-size: 12px; }
+  #jumpDuel .jb-top .tb-logo { width: 22px; height: 22px; }
+}
+#jumpDuel .jb-side0 .jb-cards { position: relative; min-height: max(185px, 20vh); }
+#jumpDuel .jb-placed { position: absolute; translate: -50% -50%; z-index: 1; }
+#jumpDuel:is([data-phase=main],[data-phase=second]) :is(.jb-hand,.jb-side0) .jb-card { touch-action: none; user-select: none; cursor: grab; }
+#jumpDuel:is([data-phase=main],[data-phase=second]) .jb-side0 .jb-land { touch-action: none; cursor: grab; }
+#jumpDuel .jb-land.ghost { transform: none; margin: 0; }
+#jumpDuel .jb-drag-source { opacity: .25; }
+#jumpDuel .jb-lands .jb-land { width: clamp(45px, 5.8vh, 65px); height: auto; aspect-ratio: 5/7; background-size: 100% 100%; }
+#jumpDuel .jb-lands .jb-spent { margin: 0 10px; }
+#jumpDuel .jb-lands .jb-pip { box-shadow: 0 0 0 2px #121720; }

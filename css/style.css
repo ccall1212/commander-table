@@ -2600,8 +2600,8 @@ html.anim-minimal .tut-ring, html.anim-off .tut-ring { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tut-ring { animation: none; } .tut-ghost { animation: none; opacity: .75; } }
 
 /* "Build a deck from two packs" screen (reuses the pre-con gallery frame). */
-.pack-picker { display: grid; gap: 12px; }
-.pack-sets { display: inline-flex; gap: 6px; }
+.pack-picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pack-sets { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .pack-set.on { background: var(--hub-gold, #c9972a); color: #2a1d04; border-color: transparent; font-weight: 700; }
 .pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
 .pack-tile { display: grid; gap: 6px; text-align: left; white-space: normal; padding: 12px; min-height: 74px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14);
@@ -2689,3 +2689,29 @@ body.view-stage #stageResize { display: block; }
 
 #log .log-setup summary { cursor: pointer; padding: 5px 8px; color: var(--muted); }
 #myBf .board[data-auto] .rlabel { font-size: min(18px, calc(11px * var(--inv))); }
+
+/* Jumpstart shares the play controls while keeping deck selection independent. */
+#secJump, .jump-tagline, html.look-beta #legacyFormat,
+#lobby[data-hub="jumpstart"] #secDeck,
+html.look-beta #lobby[data-hub="jumpstart"] :is(#secLook, #hubTagline) { display: none; }
+#lobby[data-hub="jumpstart"] #secJump { display: block; grid-area: deck; }
+html.look-beta #lobby[data-hub="jumpstart"] .jump-tagline { display: block; margin: 0; font: italic 18px var(--hub-serif); color: #d5c9a5; }
+#secJump p { line-height: 1.55; }
+.jump-rules { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; color: var(--accent); }
+#jumpBuild { width: 100%; padding: 16px; font: bold 19px var(--hub-serif, Georgia, serif); }
+#jumpList > div { display: flex; gap: 8px; margin-top: 8px; }
+#jumpList button:first-child { flex: 1; text-align: left; white-space: normal; padding: 14px; }
+#jumpList [aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+html.look-beta #lobby[data-hub="jumpstart"] #soloBtn::after { content: 'Practice against a stand-in that takes no turns'; }
+html.look-beta #lobby[data-hub="jumpstart"] #hostBtn::after { content: 'Share the room code with one friend'; }
+.jumpstart-game .cmdbox, .jumpstart-game .cmdz, .jumpstart-game .tcmd { display: none !important; }
+@media (max-width: 700px) {
+  .pack-picker .precon-tools { position: static; }
+  .pack-picker .pack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pack-picker .pack-tile { overflow-wrap: anywhere; padding: 9px; }
+  .pack-picker .pack-code { order: 3; }
+  .pack-picker .pack-bar { position: static; }
+  .pack-picker .pack-go, .pack-picker #packUse { width: 100%; }
+  html.look-beta #lobNav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 20px; }
+  html.look-beta #lobNav button { padding: 9px 6px; letter-spacing: 0; white-space: normal; }
+}

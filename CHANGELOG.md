@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.130.0] - 2026-12-18
+
+### Added
+- **Play Jumpstart** lets you pick two 20-card packs, keep your combinations separately and play a friend at 20 life. Practice solo with a stand-in or share an invite to a two-player room.
+- **Ten custom Beginner packs** use simple creatures, flying and one-time effects. Mix any two for a 40-card deck.
+- **My first game** teaches a predictable opening and **Practice vs bot** gives you shuffled games. Choose attackers and blockers, preview damage and let the game handle life, mana and cards. Bot turns are confined to Jumpstart practice. The practice table uses full card faces, your selected playmat and card back, and a bottom hand beside your library and graveyard.
+
+### Changed
+- **Play Commander** stays first on the start screen. The tutorial card and lesson links are hidden for now.
+
 ## [0.129.0] - 2026-12-18
 
 ### Added
@@ -992,7 +1002,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.129.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.130.0...HEAD
+[0.130.0]: https://github.com/ccall1212/commander-table/compare/v0.129.0...v0.130.0
 [0.129.0]: https://github.com/ccall1212/commander-table/compare/v0.128.0...v0.129.0
 [0.128.0]: https://github.com/ccall1212/commander-table/compare/v0.127.0...v0.128.0
 [0.127.0]: https://github.com/ccall1212/commander-table/compare/v0.125.0...v0.127.0
