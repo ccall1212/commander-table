@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.129.0';
+const APP_VERSION = '0.130.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -44,7 +44,12 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const num = (v, d = 0) => (Number.isFinite(+v) ? clamp(Math.round(+v), -9999, 9999) : d);
 const isObj = o => o && typeof o === 'object' && !Array.isArray(o);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const openingModeName = mode => ({ london: 'London (7; first free)', 'three-lands': 'At least 3 lands', 'ten-bottom-three': 'Draw 10, bottom 3' })[CTMulligan.normalizeMode(mode)];
+const openingModeName = mode => ({ london: S.table?.jumpstart ? 'London (7)' : 'London (7; first free)', 'three-lands': 'At least 3 lands', 'ten-bottom-three': 'Draw 10, bottom 3' })[CTMulligan.normalizeMode(mode)];
+// Unlike multiplayer Commander, a two-player London mulligan costs a card from the first redraw.
+function openingBottomCount(mode, mulligans, handSize) {
+  if (mode === 'london' && S.table?.jumpstart) return Math.min(mulligans, handSize);
+  return CTMulligan.bottomCount(mode, mulligans, handSize);
+}
 const openingModeShort = mode => ({ london: 'London', 'three-lands': '3 Lands', 'ten-bottom-three': '10 → 7' })[CTMulligan.normalizeMode(mode)];
 const openingMulliganLimit = pid => CTMulligan.limit((S.table && S.table.openingMode) || 'london',
   (S.table && S.table.openingAllowances && S.table.openingAllowances[pid]) || 0);
@@ -333,7 +338,7 @@ function colorOf(pid) {
 // =====================================================================
 function newPlayer(deck, name, prev, mode = 'london', dealId = null) {
   const m = {
-    pid: S.pid, name, appearance: CTAppearance.getPrefs(), life: Deck.startingLife(deck), poison: 0, ctr: {}, cmdDmg: {}, casts: {}, mull: 0, kept: false,
+    pid: S.pid, jumpstart: deck.format === 'jumpstart' && deck.cards.reduce((n, row) => n + row.qty, 0) === 40, name, appearance: CTAppearance.getPrefs(), life: Deck.startingLife(deck), poison: 0, ctr: {}, cmdDmg: {}, casts: {}, mull: 0, kept: false,
     openingDeal: dealId,
     revealHand: false, revealTop: false, revealTopOnce: null, seq: 0, lastTurn: 0, lastTurnSeq: 0,
     autoUntap: !!(prev && prev.autoUntap), autoDraw: !!(prev && prev.autoDraw),
@@ -641,7 +646,7 @@ function publicView() {
     return p;
   });
   return {
-    pid: m.pid, bw: BW, name: m.name, openingDeal: m.openingDeal, appearance: CTAppearance.normalizePrefs(m.appearance), life: m.life, poison: m.poison, ctr: m.ctr, cmdDmg: m.cmdDmg, cmdrs: m.cmdrs,
+    pid: m.pid, jumpstart: !!m.jumpstart, bw: BW, name: m.name, openingDeal: m.openingDeal, appearance: CTAppearance.normalizePrefs(m.appearance), life: m.life, poison: m.poison, ctr: m.ctr, cmdDmg: m.cmdDmg, cmdrs: m.cmdrs,
     casts: m.casts, hand: z.hand.length, lib: z.library.length, kept: m.kept, mullCount: m.mull, layout: m.layout, bh: myBH(),
     zones: { battlefield: take(z.battlefield), graveyard: take(z.graveyard), exile: take(z.exile), command: take(z.command) },
     revHand: m.revealHand ? take(z.hand) : null,
@@ -722,9 +727,15 @@ function sendChat(text) {
 // ----- host side -----
 function newTable(room, openingMode = 'london', openingDeal = uid()) {
   S.chat = []; S.chatOpen = false; S.chatUnread = 0; S.seatKeys = {}; S.pendingSeats = {}; S.boardBackups = {}; roomBackupSent.clear();
-  return { room, seats: [S.pid], colorVersion: 1, colors: {}, order: [], active: null, turn: 0, turnSeq: 0, phase: 3, started: false, monarch: null, initiative: null, out: {}, hostPid: S.pid, mods: [], kicked: [], locked: false, askJoin: false, blockedNames: [], handoffs: {},
+  return { room, jumpstart: !!S.me?.jumpstart, seats: [S.pid], colorVersion: 1, colors: {}, order: [], active: null, turn: 0, turnSeq: 0, phase: 3, started: false, monarch: null, initiative: null, out: {}, hostPid: S.pid, mods: [], kicked: [], locked: false, askJoin: false, blockedNames: [], handoffs: {},
     openingMode: CTMulligan.normalizeMode(openingMode), openingDeal, openingAllowances: {} };
 }
+function checkRoomFormat(pid, player) {
+  if (!!S.table.jumpstart === player.jumpstart) return true;
+  refuseJoin(pid, S.table.jumpstart ? 'jumpstart' : 'commander');
+  return false;
+}
+function seatLimit(table) { return table.jumpstart ? 2 : 6; }
 function hostRecv(msg, from) {
   if (!msg || typeof msg.t !== 'string' || !S.table) return;
   if ((S.table.kicked || []).includes(from)) { directPlayer(from, { t: 'moderation-exit', reason: 'Your seat was removed by a moderator.' }); setTimeout(() => Net.drop(from), 400); return; }
@@ -732,7 +743,7 @@ function hostRecv(msg, from) {
   if (handleHostBoardTransfer(msg, from)) return;
   switch (msg.t) {
     case 'pub': {
-      const p = cleanPub(msg.p, from); if (!p) return;
+      const p = cleanPub(msg.p, from); if (!p || !checkRoomFormat(from, p)) return;
       // A client on an older or modified page must not introduce battlefield
       // cards while everyone is still choosing opening hands.
       if (!S.table.started) p.zones.battlefield = [];
@@ -740,6 +751,7 @@ function hostRecv(msg, from) {
         if (isBlockedName(p.name)) { refuseJoin(from, 'blocked'); return; }
         const duplicate = S.table.seats.find(pid => pid !== from && S.players[pid] && samePlayerName(S.players[pid].name, p.name));
         if (duplicate) { S.pendingSeats = S.pendingSeats || {}; S.pendingSeats[from] = { p, claimSource: duplicate }; directPlayer(from, { t: 'seat-conflict', name: p.name, pid: duplicate }); return; }
+        if (S.table.jumpstart && S.table.seats.length >= 2) { refuseJoin(from, 'duelFull'); return; }
         if (S.table.colorVersion >= 1 && !S.table.colors?.[from]) { S.pendingSeats = S.pendingSeats || {}; S.pendingSeats[from] = { p, selectingColor: true }; return; }
       }
       S.players[from] = p;
@@ -826,7 +838,7 @@ function hostRecv(msg, from) {
       // reloaded before its last change was saved), adopt it; otherwise ignore it.
       const t = cleanTable(msg.table);
       if (!t || t.room !== S.table.room || t.rev <= (S.table.rev || 0) || !t.seats.includes(S.pid)) return;
-      if (!S.table.started && t.started && openingPending(S.table).length) {
+      if (!S.table.started && t.started && (waitingForOpponent(S.table) || openingPending(S.table).length)) {
         t.started = false; t.order = []; t.active = null; t.turn = 0; t.turnSeq = 0;
       }
       t.seats = S.table.seats.slice(); t.out = { ...S.table.out };
@@ -834,6 +846,7 @@ function hostRecv(msg, from) {
       t.locked = !!S.table.locked; t.askJoin = !!S.table.askJoin; t.blockedNames = S.table.blockedNames || [];
       // Recovery can restore host table changes, but only the host may choose the
       // opening policy or advance its deal epoch.
+      t.jumpstart = !!S.table.jumpstart;
       t.openingMode = S.table.openingMode;
       t.openingDeal = S.table.openingDeal;
       t.openingAllowances = S.table.openingAllowances || {};
@@ -852,7 +865,7 @@ function hostRecv(msg, from) {
 }
 function seat(pid, assignedColors) {
   const T = S.table;
-  if (T.seats.includes(pid) || T.seats.length >= 6) return;
+  if (T.seats.includes(pid) || T.seats.length >= seatLimit(T)) return;
   T.seats.push(pid);
   T.colors = CTPlayerColors.normalize(T.seats, assignedColors || T.colors, !(T.colorVersion >= 1));
   if (T.started && !T.order.includes(pid)) T.order.push(pid);
@@ -876,7 +889,7 @@ function cleanTable(t) {
     ? Object.fromEntries(Object.entries(t.openingAllowances).filter(([pid]) => seats.includes(pid)).slice(0, 8)
       .map(([pid, n]) => [pid.slice(0, 40), CTMulligan.extraLimit(n)])) : {};
   return {
-    room: String(t.room || '').slice(0, 8), seats, colorVersion: 1,
+    jumpstart: t.jumpstart === true, room: String(t.room || '').slice(0, 8), seats, colorVersion: 1,
     colors: CTPlayerColors.normalize(seats, t.colors, colorVersion < 1), order: ids(t.order), active: str(t.active),
     turn: Math.max(0, num(t.turn)), turnSeq: Math.max(0, num(t.turnSeq, num(t.turn))), phase: clamp(num(t.phase, 3), 0, PHASES.length - 1), started: !!t.started,
     monarch: str(t.monarch), initiative: str(t.initiative),
@@ -905,6 +918,9 @@ function rollFirstPlayer(T, live) {
   sysLog(`Roll for first player (d20): ${T.order.map(p => `${pname(p)} rolled ${rolls.get(p)}`).join(' · ')}. ${pname(T.order[0])} goes first.`);
 }
 
+function waitingForOpponent(T) {
+  return T.jumpstart && S.role !== 'solo' && T.seats.filter(pid => !T.out[pid]).length < 2;
+}
 function openingPending(T = S.table) {
   if (!T) return [];
   return T.seats.filter(pid => !T.out[pid]).filter(pid => {
@@ -953,7 +969,8 @@ function tableOp(op, from) {
     case 'joincolor': {
       if (T.colors && T.colors[from]) return;
       const alreadySeated = T.seats.includes(from);
-      if (!alreadySeated && T.seats.length >= 6) {
+      if (!alreadySeated && T.seats.length >= seatLimit(T)) {
+        if (T.jumpstart) { refuseJoin(from, 'duelFull'); return; }
         broadcast({ t: 'colorerror', pid: from, reason: 'full' });
         return;
       }
@@ -1007,7 +1024,7 @@ function tableOp(op, from) {
       break;
     }
     case 'start': {
-      if (!isHost || T.started) return;
+      if (!isHost || T.started || waitingForOpponent(T)) return;
       const live = T.seats.filter(p => !T.out[p]);
       if (!live.length) return;
       const pending = openingPending(T);
@@ -1140,6 +1157,7 @@ function tableOp(op, from) {
       Object.assign(T, { order: [], active: null, turn: 0, turnSeq: 0, phase: 3, started: false, monarch: null, initiative: null, out: {} });
       T.openingDeal = uid();
       T.openingAllowances = {};
+      if (S.role === 'solo' && T.seats.includes(STANDIN_PID)) addStandIn();
       pushTable();
       broadcast({ t: 'newgame', openingMode: T.openingMode, openingDeal: T.openingDeal });
       sysLog(`New game — everyone reshuffled and used ${openingModeName(T.openingMode)}.`);
@@ -1175,7 +1193,7 @@ function cleanPub(p, from) {
     if (Array.isArray(p.layout)) p.layout = p.layout.map(r => (isObj(r) ? Object.assign({}, r, { x: num(r.x) * k, w: num(r.w) * k }) : r));
   }
   return {
-    pid: from, name: String(p.name || 'Player').slice(0, 24), appearance: CTAppearance.normalizePrefs(p.appearance), life: num(p.life, 40), poison: num(p.poison),
+    pid: from, jumpstart: p.jumpstart === true, name: String(p.name || 'Player').slice(0, 24), appearance: CTAppearance.normalizePrefs(p.appearance), life: num(p.life, 40), poison: num(p.poison),
     ctr: numMap(p.ctr), cmdDmg: numMap(p.cmdDmg), casts: numMap(p.casts),
     cmdrs: Array.isArray(p.cmdrs) ? p.cmdrs.slice(0, 3).filter(isObj).map(c => ({ iid: String(c.iid).slice(0, 40), name: String(c.name || '').slice(0, 80) })) : [],
     hand: num(p.hand), lib: num(p.lib), openingDeal: typeof p.openingDeal === 'string' ? p.openingDeal.slice(0, 40) : null,
@@ -1510,6 +1528,10 @@ function clientRecv(msg) {
   if (handleClientModeration(msg)) return;
   if (msg.t === 'snap') {
     closeJoinWaiting();
+    if (!!msg.table?.jumpstart !== !!S.me?.jumpstart) {
+      exitModerated(msg.table?.jumpstart ? JOIN_REFUSED.jumpstart : JOIN_REFUSED.commander);
+      return;
+    }
     S.table = msg.table; S.players = msg.players || {}; S.log = msg.log || []; S.online = msg.online || {}; noteOnline(); S.boardBackups = msg.boardBackups || {}; S.chat = cleanChatHistory(msg.chat);
     reconcileOpeningDeal(S.table);
     seedTurnNotice(S.table);
@@ -1936,6 +1958,7 @@ function showVictory(pid) {
   row.appendChild(leave);
   const note = document.createElement('div'); note.className = 'victory-note';
   note.textContent = host ? 'Choose my deck picks the deck you play next game. Esc lets you look at the table.' : 'Waiting for the host to start a new game. Choose my deck picks the deck you play next. Esc lets you look at the table.';
+  if (S.table.jumpstart) note.textContent = 'A new game reshuffles the same packs. Leave to choose another pair.';
   panel.append(title, tile, who, cmdLine, sub, row, note);
   o.appendChild(panel);
   if (!reduce) {
@@ -2276,7 +2299,7 @@ function afterTable() {
 }
 // Choosing a different deck between games. Before the game has started the new deck is dealt straight away (a fresh shuffle and opening hand, same as a
 // new game); after a game has ended (Victory screen) it is only remembered, and used when the host starts the next game.
-function canChooseDeck() { return !!(S.me && S.role !== 'spectator' && S.table); }
+function canChooseDeck() { return !!(S.me && S.role !== 'spectator' && S.table && !S.table.jumpstart); }
 function chooseMyDeck(deckId, { dealNow }) {
   const deck = Deck.get(deckId);
   if (!deck) { UI.toast('That deck could not be found in this browser.', { kind: 'error' }); return false; }
@@ -3732,7 +3755,7 @@ function keepHand() {
   const possibleLands = lands + CTMulligan.landCount(S.me.zones.library, S.me.defs);
   const grants = (S.table && S.table.openingAllowances && S.table.openingAllowances[S.pid]) || 0;
   if (!CTMulligan.canKeep(mode, lands, possibleLands, S.me.mull, grants)) return;
-  const n = CTMulligan.bottomCount(mode, S.me.mull, S.me.zones.hand.length);
+  const n = openingBottomCount(mode, S.me.mull, S.me.zones.hand.length);
   if (!n) {
     act(() => { S.me.kept = true; return [`kept their opening hand${S.me.mull ? ` after ${plural(S.me.mull, 'mulligan')}` : ''}`]; });
     if (mode === 'three-lands' && lands < 3 && possibleLands < 3) UI.toast('This deck has fewer than 3 lands available. You may keep any hand.', { kind: 'warn', ms: 6000 });
@@ -3788,6 +3811,7 @@ const MOVE_ACTIONS = [
   { key: 'shufflebottom', label: 'Shuffle library, then put on bottom' },
   { key: 'command', label: 'Command zone' }
 ];
+function moveActions() { return S.me?.jumpstart ? MOVE_ACTIONS.filter(a => a.key !== 'command') : MOVE_ACTIONS; }
 function moveHotkey(key) { return CTHotkeys.key(({ hand: 'hand', battlefield: 'battlefield', graveyard: 'graveyard', exile: 'exile' })[key]); }
 function shuffleThenBottom(iids) {
   const found = iids.map(findCard).filter(Boolean);
@@ -3850,7 +3874,7 @@ function viewZone(pid, zone) {
     }
     return newestFirst ? list.reverse() : list;
   };
-  const actions = mine ? MOVE_ACTIONS.filter(a => a.key !== zone && !(zone === 'library' && (a.key === 'top' || a.key === 'bottom'))).map(a => ({ ...a, hint: moveHotkey(a.key) })) : [];
+  const actions = mine ? moveActions().filter(a => a.key !== zone && !(zone === 'library' && (a.key === 'top' || a.key === 'bottom'))).map(a => ({ ...a, hint: moveHotkey(a.key) })) : [];
   if (zone !== 'library') actions.push({ key: 'copy', label: 'Copy this card', hint: CTHotkeys.key('copy') });
   if (mine) actions.push({ key: 'printing', label: 'Switch printing…' });
   actions.push({ key: 'info', label: 'View information' });
@@ -4142,7 +4166,7 @@ function cardMenu(x, y, iid) {
   items.push({ sep: true });
   if (d.id) items.push({ label: 'View information', hint: CTHotkeys.key('info'), onClick: () => viewInfo(d) });
   if (!c.fd && d.name) items.push({ label: 'Switch printing…', onClick: () => switchPrinting(iid) });
-  const moves = MOVE_ACTIONS.filter(a => a.key !== z && !(z === 'battlefield' && a.key === 'bftapped'));
+  const moves = moveActions().filter(a => a.key !== z && !(z === 'battlefield' && a.key === 'bftapped'));
   items.push({ label: 'Move to', sub: moves.map(a => ({ label: a.label, hint: moveHotkey(a.key), onClick: () => runMove(a.key, iid) })) });
   if (c.tok && c.id !== 'ct-daynight') items.push({ label: c.cp ? 'Remove copy' : 'Remove token', danger: true, onClick: () => doMove(iid, 'graveyard') });
   UI.menu(x, y, items);
@@ -4831,7 +4855,7 @@ function pickRandom(zone, pool, label, x, y) {
   preview(d);
   UI.menu(x, y, [
     { label: `Picked: ${dname(d)}`, disabled: true }, { sep: true },
-    ...MOVE_ACTIONS.filter(a => a.key !== zone).map(a => ({ label: a.label, onClick: () => runMove(a.key, c.iid) })),
+    ...moveActions().filter(a => a.key !== zone).map(a => ({ label: a.label, onClick: () => runMove(a.key, c.iid) })),
     { label: 'Create a token copy', onClick: () => copyCard(d) },
     { label: 'Create a tapped token copy', onClick: () => copyCard(d, false, true) },
     { label: 'Leave it where it is', onClick: () => {} }
@@ -4842,7 +4866,7 @@ function pileMenu(x, y, zone) {
   const name = zone === 'graveyard' ? 'graveyard' : 'exile';
   const list = S.me.zones[zone], top = list[list.length - 1];
   const topItems = top ? [
-    { label: `Top card: ${dname(defOf(top))}`, sub: MOVE_ACTIONS.filter(a => a.key !== zone).map(a => ({ label: a.label, onClick: () => runMove(a.key, top.iid) })) },
+    { label: `Top card: ${dname(defOf(top))}`, sub: moveActions().filter(a => a.key !== zone).map(a => ({ label: a.label, onClick: () => runMove(a.key, top.iid) })) },
     { label: 'Pick at random', sub: randomPickItems(zone, x, y) },
     { sep: true }
   ] : [];
@@ -4906,7 +4930,7 @@ function showColorPicker(message) {
   const T = S.table, colors = T ? CTPlayerColors.normalize(T.seats, T.colors, false) : {};
   const taken = Object.keys(colors).filter(pid => pid !== S.pid).map(pid => colors[pid]);
   const defaultId = CTPlayerColors.PALETTE.find(c => !taken.includes(c.id))?.id;
-  const hasRoom = !!(T && (T.seats.includes(S.pid) || T.seats.length < 6));
+  const hasRoom = !!(T && (T.seats.includes(S.pid) || T.seats.length < seatLimit(T)));
   const status = message || (S.colorRequestPending ? 'Sending your choice to the host…' : !T ? 'Waiting for room details…' : !hasRoom || !defaultId ? 'This room has no open color slots.' : 'Choose an available color to finish joining the table.');
   const options = T ? CTPlayerColors.PALETTE.map(c => {
     const owner = Object.keys(colors).find(pid => pid !== S.pid && colors[pid] === c.id);
@@ -5234,6 +5258,7 @@ function render() {
 const renderStats = { count: 0, lastMs: 0, maxMs: 0 };
 function renderNow() {
   if (!S.me || $('#game').classList.contains('hidden')) return;
+  document.body.classList.toggle('jumpstart-game', !!(S.table?.jumpstart || S.me.jumpstart));
   grantEpoch++;
   if (document.querySelector('#markTip:not([hidden])') && !document.querySelector('.cmark[data-by]:hover')) document.querySelector('#markTip').hidden = true; // its icon was redrawn or removed
   const t0 = performance.now();
@@ -5693,7 +5718,7 @@ function lifeBoxHTML(pid, noPanel) {
     : cd.max ? `<span class="cdbadge${cd.max >= 21 ? ' lethal' : ''}" title="Highest commander damage taken">⚔${cd.max}</span> ` : '';
   return `<span class="lifebox" title="Life${mine ? ' (Shift-click: ±5)' : ` — changing it asks ${esc(p.name)}'s game to apply it`}">
       <button class="life-adjust" type="button" data-a="${a}" data-pid="${esc(pid)}" data-d="-1" aria-label="Decrease life total">−</button><button class="lifeN life-edit" type="button" data-a="setlife" data-pid="${esc(pid)}" title="Click to set life total directly" aria-label="Set life total">${life}</button><button class="life-adjust" type="button" data-a="${a}" data-pid="${esc(pid)}" data-d="1" aria-label="Increase life total">+</button>
-      <button class="more" data-a="ctrs" data-pid="${esc(pid)}" title="Commander damage, poison, energy, experience, rad, tickets">${cdBadge}${any ? esc(any) + ' ' : ''}▾</button></span>` +
+      <button class="more" data-a="ctrs" data-pid="${esc(pid)}" title="${S.table?.jumpstart ? 'Poison' : 'Commander damage, poison'}, energy, experience, rad, tickets">${cdBadge}${any ? esc(any) + ' ' : ''}▾</button></span>` +
     (open && !noPanel ? ctrPanelHTML(pid) : '');
 }
 // Opponent miniatures can't hold the menu (their tile clips it), so it floats next to the tile instead.
@@ -5711,6 +5736,7 @@ function renderOppPanel() {
 }
 // Commander damage `victim` has taken from each other player's commander(s), grouped by player (colored in the life menu).
 function cmdDmgInfo(victim) {
+  if (S.table?.jumpstart) return { groups: [], max: 0 };
   const vMine = victim === S.pid;
   const dmg = vMine ? S.me.cmdDmg : ((S.players[victim] || {}).cmdDmg || {});
   const sources = ((S.table && S.table.seats) || []).filter(p => p !== victim && (p === S.pid ? S.me.cmdrs.length : S.players[p]));
@@ -5775,7 +5801,7 @@ function renderTop() {
   pill.title = quiet ? '' : (S.net.text || '');
   let html;
   const rule = T ? CTMulligan.normalizeMode(T.openingMode) : 'london';
-  const ruleControl = T && !T.started ? (S.role === 'client' || S.role === 'spectator'
+  const ruleControl = T && !T.started && !T.jumpstart ? (S.role === 'client' || S.role === 'spectator'
     ? `<span class="muted ct-opening-rule" title="${esc(openingModeName(rule))}">${esc(openingModeShort(rule))}</span>`
     : `<button class="ct-opening-rule" data-a="openingrule" title="Change opening-hand rule">Opening: ${esc(openingModeShort(rule))}</button>`)
     : '';
@@ -5783,7 +5809,7 @@ function renderTop() {
   else if (!T.started) {
     const pending = openingPending(T);
     const total = T.seats.filter(pid => !T.out[pid]).length;
-    html = `${ruleControl}<button data-a="openingstatus" aria-haspopup="dialog" title="View opening-hand readiness">Hands ready: ${total - pending.length}/${total}</button>` +
+    html = waitingForOpponent(T) ? '<span class="muted">Jumpstart · Waiting for an opponent…</span>' : `${ruleControl}<button data-a="openingstatus" aria-haspopup="dialog" title="View opening-hand readiness">Hands ready: ${total - pending.length}/${total}</button>` +
       (S.role !== 'client' && S.role !== 'spectator' && pending.length ? ` <button class="primary" data-a="start" title="Everyone must keep an opening hand first" disabled>Start game</button>` : ''); // once everyone is ready, the big Start button in the middle of the screen takes over
   } else if (!T.active) {
     html = `${ruleControl}<span class="muted">No active player · everyone has conceded</span>`;
@@ -5828,7 +5854,7 @@ function fitTopLogo() {
 // Once everyone has kept an opening hand, the host gets a large Start button in the middle of the screen (other players see that the host can start).
 function renderStartPrompt() {
   const T = S.table, game = $('#game');
-  const ready = !!(T && !T.started && S.role !== 'spectator' && T.seats.length && S.me && T.seats.includes(S.pid) && !openingPending(T).length);
+  const ready = !!(T && !T.started && !waitingForOpponent(T) && S.role !== 'spectator' && T.seats.length && S.me && T.seats.includes(S.pid) && !openingPending(T).length);
   let box = $('#startPrompt');
   if (!ready) { if (box) box.remove(); return; }
   const host = S.role !== 'client';
@@ -6166,10 +6192,10 @@ function renderMine(idx) {
     const grants = (S.table && S.table.openingAllowances && S.table.openingAllowances[S.pid]) || 0;
     const limit = openingMulliganLimit(S.pid);
     const landBlocked = !CTMulligan.canKeep(mode, lands, possibleLands, m.mull, grants);
-    const bottom = CTMulligan.bottomCount(mode, m.mull, z.hand.length);
+    const bottom = openingBottomCount(mode, m.mull, z.hand.length);
     const keepLabel = bottom ? `Keep ${z.hand.length} (bottom ${bottom})` : `Keep ${z.hand.length}`;
     const next = mode === 'london'
-      ? (m.mull === 0 ? 'first mulligan is free' : `bottom ${Math.max(0, m.mull - 1)} after keeping`)
+      ? (S.table?.jumpstart ? (bottom ? `bottom ${bottom} after keeping` : 'a mulligan costs one card') : m.mull === 0 ? 'first mulligan is free' : `bottom ${Math.max(0, m.mull - 1)} after keeping`)
       : mode === 'three-lands' ? `${lands}/3 lands${possibleLands < 3 ? ' · fewer than 3 in deck' : m.mull >= limit && lands < 3 ? ' · limit reached, keep allowed' : ''}`
         : `bottom ${Math.min(3, Math.max(0, z.hand.length - 1))} after keeping`;
     const canMull = CTMulligan.canMulligan(m.mull, mode, grants);
@@ -7681,7 +7707,7 @@ function showConcedeDialog(message, title) {
     const dlg = UI.modal({
       title: title || 'Concede game', className: 'w-concede-dialog', onClose: () => finish({ ok: false, clear: true }),
       html: `<div class="concede-box"><p class="w-confirm-text"></p>
-        <label class="concede-clear"><input type="checkbox" checked><span>Also put my cards back: hand, battlefield, graveyard and exile go to my library, my commander to the command zone</span></label>
+        <label class="concede-clear"><input type="checkbox" checked><span>Also put my cards back: hand, battlefield, graveyard and exile go to my library${S.me.jumpstart ? '' : ', my commander to the command zone'}</span></label>
         <div class="w-btnrow"><button type="button" class="w-btn" data-concede="no">Cancel</button><button type="button" class="w-btn w-btn-danger" data-concede="yes">Concede game</button></div></div>`
     });
     dlg.el.querySelector('.w-confirm-text').textContent = message;
@@ -7705,7 +7731,7 @@ function clearMyCards() {
   act(() => {
     ids.forEach(iid => { const f = findCard(iid); if (f) moveCard(iid, f.card.cmd ? 'command' : 'library'); });
     S.me.revealTopOnce = null; shuffle(S.me.zones.library);
-    return ['conceded: all their cards went back to their library and their commander to the command zone'];
+    return ['conceded: all their cards went back to their library' + (S.me.jumpstart ? '' : ' and their commander to the command zone')];
   }, { label: 'Conceded' });
 }
 function concedeGame(clear = true) {
@@ -7734,6 +7760,7 @@ function inviteLink(room) {
   const u = new URL(location.href);
   u.search = ''; u.hash = '';
   u.searchParams.set('join', room);
+  if (S.table?.jumpstart) u.searchParams.set('format', 'jumpstart');
   const net = new URLSearchParams(location.search).get('net');
   if (net) u.searchParams.set('net', net);
   return u.href;
@@ -7910,7 +7937,7 @@ function startNet() {
     },
     onAdminJoinRequest: async id => {
       if (S.role !== 'host' || !S.table || S.net.state !== 'online') return;
-      if (S.table.seats.length >= 6) { Net.adminJoinDecision(id, false); UI.toast('The site admin asked to join, but this table is full.'); return; }
+      if (S.table.seats.length >= seatLimit(S.table)) { Net.adminJoinDecision(id, false); UI.toast('The site admin asked to join, but this table is full.'); return; }
       if (S.table.locked) { Net.adminJoinDecision(id, false); UI.toast('The site admin asked to join, but the room is locked. Unlock it in ☰ → Room access… if you want them to be able to join.', { ms: 10000 }); return; }
       const allow = await UI.confirm('The site admin asks to join this game as a normal player. Allow them to open your room link?',
         { title: 'Admin join request', okLabel: 'Allow', cancelLabel: 'Decline' });
@@ -8046,6 +8073,9 @@ function samePlayerName(a, b) { return String(a || '').trim().toLocaleLowerCase(
 
 // What a player sees when the host does not let them in.
 const JOIN_REFUSED = {
+  jumpstart: 'This is a Jumpstart room. Choose Play Jumpstart, pick two packs and join again.',
+  commander: 'This is a Commander room. Choose Play Commander and join with a Commander deck.',
+  duelFull: 'Both seats in this Jumpstart game are taken.',
   locked: 'This room is locked. Ask the host to unlock it, then try joining again.',
   blocked: 'You cannot join this room.',
   declined: 'The host did not let you in.'
@@ -8134,7 +8164,7 @@ function admitJoin(pid, msg) {
 function handleUnadmittedPub(from, msg) {
   const T = S.table;
   if (!T || !isObj(msg) || typeof msg.seatKey !== 'string' || !/^[a-f0-9]{32}$/.test(msg.seatKey)) return;
-  const p = cleanPub(msg.p, from); if (!p) return;
+  const p = cleanPub(msg.p, from); if (!p || !checkRoomFormat(from, p)) return;
   if ((T.kicked || []).includes(from) || isBlockedName(p.name)) { refuseJoin(from, 'blocked'); return; }
   if (T.locked) { refuseJoin(from, 'locked'); return; }
   if (!T.askJoin) { admitJoin(from, msg); return; } // the settings changed while they were connecting
@@ -8247,7 +8277,7 @@ function cleanTransferDeck(raw) {
   const cards = raw.cards.map(r => ({ def: def(r && r.def), qty: num(r && r.qty) }));
   const commanders = raw.commanders.map(def);
   if (cards.some(r => !r.def || r.qty < 1 || r.qty > 250) || commanders.some(d => !d) || cards.reduce((n, r) => n + r.qty, 0) > 600) return null;
-  return { name: String(raw.name || 'Transferred deck').slice(0, 100), cards, commanders, tokens: (Array.isArray(raw.tokens) ? raw.tokens.slice(0, 100).map(def).filter(Boolean) : []) };
+  return { ...(raw.format === 'jumpstart' ? { format: 'jumpstart', hidden: true } : {}), name: String(raw.name || 'Transferred deck').slice(0, 100), cards, commanders, tokens: (Array.isArray(raw.tokens) ? raw.tokens.slice(0, 100).map(def).filter(Boolean) : []) };
 }
 function beginBoardTransfer(source, target, moderator) {
   const T = S.table;
@@ -8362,7 +8392,7 @@ function handleClientModeration(msg) {
     if (!S.me) return true;
     const me = cleanPrivateBoard(msg.me, S.pid, S.pid), deck = cleanTransferDeck(msg.deck);
     let savedDeck;
-    try { if (me && deck && archiveBoard()) savedDeck = Deck.save(deck); } catch (_) {}
+    try { if (me && deck && !!me.jumpstart === !!S.table?.jumpstart && (deck.format === 'jumpstart') === !!S.table?.jumpstart && archiveBoard()) savedDeck = Deck.save(deck); } catch (_) {}
     if (!savedDeck || !LS.set(boardPendingKey(), { id: msg.id, me, deckId: savedDeck.id })) { toHost({ t: 'board-failed', id: msg.id }); return true; }
     boardTransferLock = true;
     clearTimeout(boardTransferTimer); boardTransferTimer = setTimeout(() => { boardTransferLock = false; }, 30000);
@@ -8428,7 +8458,10 @@ function resume(sess) {
   showGame();
   startNet();
   if (S.role === 'client') showColorPicker();
-  else if (ownColorLocked()) publish(true);
+  else if (S.role === 'solo') {
+    if (S.table?.seats.includes(STANDIN_PID) && S.players[STANDIN_PID]) runStandIn();
+    publish(true);
+  } else if (ownColorLocked()) publish(true);
   else showColorPicker();
   UI.toast(S.role === 'solo' ? 'Practice game restored.' : `Rejoined room ${S.room} — your game was restored.`);
 }
@@ -8465,6 +8498,8 @@ function showLobby() {
   $('#nameIn').value = LS.get('ct.name', '') || '';
   renderAppearancePickers();
   selDeck = LS.get('ct.selDeck', null);
+  selectedJump = LS.get('ct.jumpDeck', null);
+  if (isJumpLobby() && !CTPrefs.get().beta) renderFormat();
   renderDeckList();
   if (window.CTPrefs) CTPrefs.onChange(() => renderDeckList()); // the deck list changes shape with the Beta look
   if (window.CTPrefs) CTPrefs.onChange(() => { if (S.me && !$('#game').classList.contains('hidden')) render(); }); // a Preferences change shows on the table at once
@@ -8474,8 +8509,7 @@ function showLobby() {
   const ib = $('#inviteBox');
   if (inv.length === 5) {
     $('#joinIn').value = inv;
-    ib.innerHTML = `<b>You're invited to room ${esc(inv)}.</b><span class="muted">Enter your name and pick a deck, then press <b>Join</b>.</span>`;
-    if (!Deck.list().length) ib.innerHTML += ' <button type="button" id="inviteStarter" class="primary">No deck yet? Use a starter deck</button>';
+    ib.innerHTML = `<b>You're invited to ${isJumpLobby() ? 'Jumpstart' : 'Commander'} room ${esc(inv)}.</b><span class="muted">Enter your name and pick a deck, then press <b>Join</b>.</span>`;
     ib.classList.remove('hidden');
   } else ib.classList.add('hidden');
   renderLearnCard();
@@ -8539,9 +8573,35 @@ function deckPipsHTML(d) {
   return `<span class="ci-gems" title="Color identity: ${ci.map(k => names[k] || 'colorless').join(', ')}">${ci.map(k => `<i class="ci-gem g${k}"></i>`).join('')}</span>`;
 }
 // Beta look: the Play panel shows the deck you are about to play, with its commander artwork.
-function renderDeckBanner(decks) {
+const isJumpLobby = () => $('#lobby').dataset.hub === 'jumpstart';
+let selectedJump = null;
+function renderFormat() {
+  const jump = isJumpLobby();
+  $('#legacyFormat').textContent = jump ? 'Switch to Commander' : 'Play Jumpstart';
+  $('.hub-steps li').innerHTML = jump ? '<b>1</b> Pick two packs' : '<b>1</b> Choose a deck';
+  if (!jump) {
+    $('.hub-steps li:last-child').innerHTML = '<b>3</b> Send friends the room code';
+    renderDeckBanner(Deck.list()); return;
+  }
+  $('.hub-steps li:last-child').innerHTML = '<b>3</b> Share the room code';
+  const decks = Deck.list({ all: true }).filter(d => d.format === 'jumpstart' && d.count === 40 && !d.commanderNames.length);
+  if (!decks.some(d => d.id === selectedJump)) selectedJump = decks[0]?.id || null;
+  LS.set('ct.jumpDeck', selectedJump);
+  $('#jumpList').innerHTML = decks.length ? '<h3>Your combinations</h3>' + decks.map(d =>
+    `<div data-jump="${esc(d.id)}"><button type="button" aria-pressed="${d.id === selectedJump}">${d.id === selectedJump ? '✓ ' : ''}${esc(d.name)}</button>
+     <button type="button" data-remove aria-label="Remove ${esc(d.name)}">✕</button></div>`).join('') : '';
+  const d = decks.find(d => d.id === selectedJump);
+  if (!d) {
+    $('#hubDeckBanner').innerHTML = '<div class="hub-banner-empty"><b>Start with two packs</b><span>Choose your favorites or use “Pick for me”.</span></div>';
+    return;
+  }
+  const spells = Deck.get(d.id).cards.filter(c => !/Land/.test(c.def.type) && c.def.img);
+  d.commanderImgs = [spells[0]?.def.img, spells.at(-1)?.def.img].filter(Boolean);
+  renderDeckBanner(decks, selectedJump);
+}
+function renderDeckBanner(decks, selected = selDeck) {
   const box = $('#hubDeckBanner'); if (!box) return;
-  const d = decks.find(x => x.id === selDeck);
+  const d = decks.find(x => x.id === selected);
   if (!d) { box.innerHTML = '<div class="hub-banner-empty"><b>No deck yet</b><span>Choose a pre-con deck or import one on the left to begin.</span></div>'; return; }
   const arts = (d.commanderImgs || []).map(artCropOf).filter(Boolean).slice(0, 2);
   box.innerHTML = `<div class="hub-banner-art" aria-hidden="true">${arts.length ? arts.map(u => `<i style="background-image:url('${esc(u)}')"></i>`).join('') : '<i class="noart"></i>'}</div>
@@ -8553,7 +8613,7 @@ function renderDeckList() {
   if (!selDeck && decks.length) selDeck = decks[0].id;
   if (window.CTPrefs && CTPrefs.get().beta) {
     $('#deckList').innerHTML = decks.map(deckTileHTML).join('');
-    renderDeckBanner(decks);
+    renderFormat();
     renderReadyDecks();
     return;
   }
@@ -8686,11 +8746,8 @@ let learnBusy = false;
 function renderLearnCard() {
   const card = $('#learnCard'), line = $('#learnLine');
   if (!card || !line) return;
-  const beta = !!(window.CTPrefs && CTPrefs.get().beta);
-  const inviteOnly = !$('#inviteBox').classList.contains('hidden'); // someone who opened a friend's invite link came to join, not to learn
-  const dismissed = LS.get(LEARN_HIDE_KEY, false) === true;
-  card.hidden = !(beta && !dismissed && !inviteOnly);
-  line.hidden = !(beta && dismissed);
+  // Keep the lesson available for future work, without changing anyone's dismissal preference.
+  card.hidden = line.hidden = true;
 }
 // Loads one of the big optional scripts (the pack list, the tips) only when it is first needed; most visits never use them.
 const loadedScripts = {};
@@ -8771,20 +8828,24 @@ async function startLearning(starter, tips = true) {
 // A second seat that only exists in a Learn-area game: it has 20 life, nothing on its board, and its turn passes by itself a moment after
 // it starts. The lesson and Jumpstart games use it so there is someone to aim arrows at and take life from. It never takes a real turn.
 function addStandIn() {
-  if (!S.table || S.table.seats.includes(STANDIN_PID)) return;
-  const raw = { name: 'Stand-in opponent', life: 20, hand: 7, lib: 23, kept: true, mullCount: 0, openingDeal: S.table.openingDeal || null,
+  if (!S.table || S.role !== 'solo') return;
+  const raw = { name: 'Stand-in opponent', jumpstart: !!S.table.jumpstart, life: 20, hand: 7, lib: S.table.jumpstart ? 33 : 23, kept: true, mullCount: 0, openingDeal: S.table.openingDeal || null,
     zones: { battlefield: [], graveyard: [], exile: [], command: [] } };
   const p = cleanPub(raw, STANDIN_PID); if (!p) return;
   S.players[STANDIN_PID] = p;
   seat(STANDIN_PID);
   broadcast({ t: 'pub', p });
+  runStandIn();
+}
+function runStandIn() {
+  stopStandIn();
   S.standIn = { pid: STANDIN_PID, timer: setInterval(standInTurn, 500), passAt: 0 };
 }
 function stopStandIn() { if (S.standIn && S.standIn.timer) clearInterval(S.standIn.timer); S.standIn = null; }
 // Its turn: wait about a second so the player sees whose turn it is, then pass it back.
 function standInTurn() {
   const T = S.table;
-  if (!S.standIn || !T || !T.started || !S.players[STANDIN_PID]) return;
+  if (!S.standIn || !T || !T.started || !S.players[STANDIN_PID] || victoryWinner(T)) return;
   if (T.active !== STANDIN_PID) { S.standIn.passAt = 0; return; }
   if (!S.standIn.passAt) { S.standIn.passAt = Date.now() + 1000; return; }
   if (Date.now() < S.standIn.passAt) return;
@@ -8812,7 +8873,8 @@ function standInRequest(req) {
     seat.lifeFrom = null;
     if (delta) sysLog(`Stand-in opponent ${delta < 0 ? 'lost' : 'gained'} ${Math.abs(delta)} life (now ${p.life}).`);
   }, 1400);
-  if (p.life <= 0) UI.toast('The stand-in opponent is at 0 life: you win this practice game! 🎉');
+  if (p.life <= 0 && S.table?.jumpstart && S.table.started) tableOp({ k: 'concede' }, STANDIN_PID);
+  else if (p.life <= 0) UI.toast('The stand-in opponent is at 0 life: you win this practice game! 🎉');
 }
 // The learning hand: three lands (from the "three lands" opening rule) plus, if the first seven cards had none, a cheap creature, so the
 // tips about lands and casting a first creature always work. A card from the hand swaps places with the creature in the library.
@@ -8850,9 +8912,10 @@ function learnSnapshot() {
 // Called right after a Learn-area game is set up: keep the hand for the player, seat the stand-in opponent, start the table, then (if
 // the player wants the lesson) show the tips.
 function beginLearn(tips) {
+  const practice = S.table;
   keepHand();
   setTimeout(() => {
-    if (!S.me || !S.table) return;
+    if (!S.me || !S.table || S.role !== 'solo' || S.table.openingDeal !== practice.openingDeal) return;
     addStandIn();
     if (!S.table.started) toHost({ t: 'op', op: { k: 'start' } });
     if (!tips) return;
@@ -8889,52 +8952,57 @@ async function openPackPicker() {
   const inSet = (p, set) => set === BEGINNER_SET ? BEGINNER_PACKS.includes(p.id) : p.set === set;
   const tile = p => {
     const variants = offered.filter(x => inSet(x, state.set) && x.set === p.set && x.theme === p.theme).length;
+    const color = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
+    const colorName = p.colors.split('').map(c => color[c]).filter(Boolean).join(' / ');
     const cards = p.cards.filter(c => !/^(Plains|Island|Swamp|Mountain|Forest)$/.test(c[1])).map(c => c[1]).join(', ');
     return `<button type="button" class="pack-tile" data-pack="${esc(p.id)}" data-find="${esc((p.theme + ' ' + cards).toLowerCase())}" title="${esc(cards)}">
       <span class="pn">${esc(p.theme)}${variants > 1 ? ` <small>(${p.variant})</small>` : ''}</span>
-      <span class="pc">${deckPipsHTML({ commanderNames: [p.theme], ci: p.colors.split('') }) || '<i class="pip" style="background:#9a9a9a"></i>'}<small>${plural(p.lands, 'land')}</small></span></button>`;
+      <span class="pc">${deckPipsHTML({ commanderNames: [p.theme], ci: p.colors.split('') }) || '<i class="pip" style="background:#9a9a9a"></i>'}<small>${esc(colorName)} · ${plural(p.lands, 'land')}</small></span></button>`;
   };
   const m = UI.modal({ title: 'Build your deck: pick two packs', wide: true, className: 'w-precon-dialog', html: `<div class="pack-picker">
-      <p class="muted">Each pack is 20 cards on a theme. Pick any two: they are shuffled together into one 40-card deck (no commander, 20 life). Hover a pack to see its cards. This deck is for this game only and is not added to your Saved decks.</p>
+      <p class="muted">Each pack is 20 cards on a theme. Pick any two: they are shuffled together into one 40-card deck (no commander, 20 life). Hover a pack to see its cards. Your combination stays here in Jumpstart.</p>
       <div class="precon-tools"><span class="pack-sets" role="group" aria-label="Pack set"><button type="button" class="pack-set" data-set="${BEGINNER_SET}">⭐ Beginner picks</button>${PICKER_SETS.map(x => `<button type="button" class="pack-set" data-set="${x.code}">${x.code === 'J25' ? 'All Foundations' : esc(x.name)}</button>`).join('')}</span>
         <input type="search" id="packFind" placeholder="Search by theme or card…" aria-label="Search packs" autocomplete="off">
         <button type="button" id="packRandom">🎲 Pick for me</button></div>
       <div class="pack-grid" id="packGrid"></div>
       <div class="pack-bar"><span id="packSummary" class="pack-summary" role="status"></span>
         <span class="pack-code"><input id="packCode" placeholder="Pair code from a friend" aria-label="Paste a pair code" autocomplete="off" spellcheck="false"><button type="button" id="packCodeUse">Use code</button><button type="button" id="packCodeCopy">Copy my code</button></span>
-        <span class="pack-go"><button type="button" id="packUse" class="primary">Play vs the stand-in</button><button type="button" id="packPlay">Host a game for a friend</button></span></div></div>` });
+        <span class="pack-go"><button type="button" id="packUse" class="primary">Use this deck</button></span></div></div>` });
   const el = m.el, grid = el.querySelector('#packGrid'), find = el.querySelector('#packFind'), sum = el.querySelector('#packSummary');
   const chosenPacks = () => state.chosen.map(id => byId.get(id)).filter(Boolean);
   function paint() {
+    el.querySelectorAll('.pack-picker button, .pack-picker input').forEach(control => { control.disabled = pickerBusy; });
     const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
     grid.innerHTML = offered.filter(p => inSet(p, state.set)).map(tile).join('');
     grid.querySelectorAll('.pack-tile').forEach(t => {
       t.classList.toggle('on', state.chosen.includes(t.dataset.pack));
+      t.setAttribute('aria-pressed', String(state.chosen.includes(t.dataset.pack)));
       t.classList.toggle('hidden', !words.every(w => t.dataset.find.includes(w)));
     });
     el.querySelectorAll('.pack-set').forEach(b => b.classList.toggle('on', b.dataset.set === state.set));
     const packs = chosenPacks();
     sum.textContent = packs.length === 2 ? packSummary(packs).text : `Pick ${2 - packs.length} more pack${packs.length === 1 ? '' : 's'}${packs.length ? ' (chosen: ' + Deck.packsName(packs) + ')' : ''}`;
-    el.querySelector('#packUse').disabled = el.querySelector('#packPlay').disabled = el.querySelector('#packCodeCopy').disabled = packs.length !== 2 || pickerBusy;
+    el.querySelector('#packUse').disabled = el.querySelector('#packCodeCopy').disabled = packs.length !== 2 || pickerBusy;
   }
   const choose = id => { state.chosen = state.chosen.includes(id) ? state.chosen.filter(x => x !== id) : [...state.chosen, id].slice(-2); paint(); };
-  async function use(play) {
+  async function use() {
     const packs = chosenPacks();
     if (packs.length !== 2 || pickerBusy) return;
     pickerBusy = true; paint();
     try {
       const deck = await ensurePackDeck(packs, 'jumpstart:' + pairCodeOf(packs), Deck.packsName(packs), (done, total) => { sum.textContent = `Looking up cards… ${done}/${total}`; });
+      if (!el.isConnected) return;
       m.close();
-      // The deck is hidden: it is for this game only and is not added to Saved decks.
-      if (!$('#nameIn').value.trim()) $('#nameIn').value = 'Guest';
-      if (play === 'host') begin('host', { deck });
-      else begin('solo', { learn: true, deck, tips: false });
+      selectedJump = deck.id;
+      CTStartHub.show('jumpstart');
+      $('#secPlay').scrollIntoView({ block: 'nearest' });
     } catch (e) {
       UI.toast((e && e.message) || 'Card lookup failed', { kind: 'error' });
     } finally { pickerBusy = false; if (el.isConnected) paint(); }
   }
   el.addEventListener('click', e => {
     const t = e.target.closest('.pack-tile'), set = e.target.closest('.pack-set');
+    if (pickerBusy) return;
     if (t) choose(t.dataset.pack);
     else if (set) { state.set = set.dataset.set; paint(); }
   });
@@ -8944,35 +9012,17 @@ async function openPackPicker() {
     const others = pool.filter(p => p.theme !== a.theme);
     state.chosen = [a.id, others[Math.floor(Math.random() * others.length)].id]; paint();
   };
-  el.querySelector('#packUse').onclick = () => use('solo');
-  el.querySelector('#packPlay').onclick = () => use('host');
+  el.querySelector('#packUse').onclick = use;
   el.querySelector('#packCodeCopy').onclick = () => {
     const code = pairCodeOf(chosenPacks());
     (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => UI.toast('Pair code copied. Send it to a friend so they can build the same deck.'), () => UI.toast('Your pair code: ' + code, { ms: 12000 }));
   };
   el.querySelector('#packCodeUse').onclick = () => {
     const ids = el.querySelector('#packCode').value.trim().toLowerCase().split('+').map(x => x.trim()).filter(Boolean);
-    if (ids.length !== 2 || !ids.every(id => byId.has(id))) { UI.toast('That pair code is not one this game knows. It looks like angels1_j25+elves1_j25.', { kind: 'warn' }); return; }
+    if (ids.length !== 2 || ids[0] === ids[1] || !ids.every(id => byId.has(id))) { UI.toast('That pair code is not one this game knows. It looks like angels1_j25+elves1_j25.', { kind: 'warn' }); return; }
     state.chosen = ids; state.set = ids.every(id => BEGINNER_PACKS.includes(id)) ? BEGINNER_SET : byId.get(ids[0]).set; paint();
   };
   paint();
-}
-// A friend's invite link: someone with no deck yet can take the starter deck in one click.
-async function useStarterForInvite() {
-  const btn = $('#inviteStarter'); if (!btn || btn.disabled) return;
-  btn.disabled = true; const label = btn.textContent; btn.textContent = 'Getting your deck ready…';
-  try {
-    const starter = (await loadStarterDecks()).find(d => d.id === 'white');
-    const deck = await ensureStarterDeck(starter, (done, total) => { btn.textContent = `Getting your deck ready… ${done}/${total}`; });
-    // Someone joining a friend's game keeps this deck like any other, so it is saved (not hidden) and selected.
-    if (deck.hidden) { delete deck.hidden; Deck.save(deck); }
-    selDeck = deck.id; LS.set('ct.selDeck', selDeck); renderDeckList();
-    UI.toast('The White starter deck is added and selected. Enter your name and press Join.');
-    $('#inviteStarter').remove();
-  } catch (e) {
-    UI.toast((e && e.message) || 'Could not get the starter deck. Check your internet connection and try again.', { kind: 'error' });
-    btn.disabled = false; btn.textContent = label;
-  }
 }
 function bindLobby() {
   $('#ver').textContent = APP_VERSION;
@@ -9041,7 +9091,20 @@ function bindLobby() {
   };
   $('#soloBtn').onclick = () => begin('solo');
   $('#learnBtn').onclick = openLearnArea;
-  $('#inviteBox').addEventListener('click', e => { if (e.target.closest('#inviteStarter')) useStarterForInvite(); });
+  $('#lobby').addEventListener('hubchange', renderFormat);
+  $('#legacyFormat').onclick = () => CTStartHub.show(isJumpLobby() ? 'play' : 'jumpstart');
+  $('#jumpBuild').onclick = openPackPicker;
+  $('#jumpList').onclick = async e => {
+    const row = e.target.closest('[data-jump]');
+    if (!row) return;
+    const id = row.dataset.jump;
+    if (e.target.closest('[data-remove]')) {
+      const deck = Deck.get(id);
+      if (!deck || !await UI.confirm(`Remove “${deck.name}” from Jumpstart?`, { danger: true, okLabel: 'Remove' })) return;
+      Deck.remove(id);
+    } else selectedJump = id;
+    renderFormat();
+  };
   $('#learnLineGo').onclick = openLearnArea;
   $('#learnHide').onclick = () => { LS.set(LEARN_HIDE_KEY, true); renderLearnCard(); };
   $('#learnShow').onclick = () => { LS.del(LEARN_HIDE_KEY); renderLearnCard(); };
@@ -9057,7 +9120,11 @@ function bindLobby() {
     finally { joinStartPending = false; }
   };
   $('#joinBtn').onclick = joinGame;
-  $('#joinIn').addEventListener('input', e => { e.target.value = roomCodeFrom(e.target.value); });
+  $('#joinIn').addEventListener('input', e => {
+    const raw = e.target.value;
+    e.target.value = roomCodeFrom(raw);
+    if (e.target.value && /[?&]join=/i.test(raw)) CTStartHub.show(/[?&]format=jumpstart(?:&|$)/i.test(raw) ? 'jumpstart' : 'play');
+  });
   $('#joinIn').addEventListener('paste', e => { // pasting an invite link (or a code with spaces) fills in just the code
     const text = (e.clipboardData || window.clipboardData || {}).getData ? (e.clipboardData || window.clipboardData).getData('text') : '';
     if (!text) return;
@@ -9359,10 +9426,19 @@ function showImportResult(res, source, parsed) {
   };
 }
 async function begin(role, opts = {}) {
-  const name = $('#nameIn').value.trim();
+  const jump = isJumpLobby() && !opts.deck;
+  const name = $('#nameIn').value.trim() || (jump && role === 'solo' ? 'Guest' : '');
   if (!name) { UI.toast('Enter your name first.', { kind: 'warn' }); $('#nameIn').focus(); return; }
-  LS.set('ct.name', name);
-  const deck = opts.deck || (selDeck && Deck.get(selDeck));
+  if ($('#nameIn').value.trim()) LS.set('ct.name', name);
+  const deck = opts.deck || Deck.get(jump ? selectedJump : selDeck);
+  if (!jump && !opts.deck && Deck.isJumpstart(deck)) {
+    renderDeckList();
+    UI.toast('Choose a Commander deck first.', { kind: 'warn' }); return;
+  }
+  if (jump && (!Deck.isJumpstart(deck) || deck.commanders.length || deck.cards.reduce((n, c) => n + c.qty, 0) !== 40)) {
+    UI.toast('Choose two packs first.', { kind: 'warn' }); openPackPicker(); return;
+  }
+  if (jump && role === 'solo') opts = { learn: true, tips: false };
   if (!deck) { UI.toast('Import or pick a deck first.', { kind: 'warn' }); return; }
   let room = null;
   if (role === 'client') {
@@ -9380,21 +9456,22 @@ async function begin(role, opts = {}) {
   if (role !== 'solo' && typeof Peer === 'undefined') { UI.toast('Online play needs an internet connection — try Practice solo.', { kind: 'error' }); return; }
   let openingMode = 'london';
   let autoActions = { autoDraw: false, autoUntap: false };
-  if (role === 'host') {
+  if (!jump && role === 'host') {
     const choices = await chooseHostOpeningMode();
     if (!choices) return;
     openingMode = choices.openingMode;
     autoActions = choices;
-  } else if (role === 'client') {
+  } else if (!jump && role === 'client') {
     const choices = await chooseJoinAutoActions();
     if (!choices) return;
     autoActions = choices;
   }
   if (opts.learn) { openingMode = 'three-lands'; autoActions = { autoDraw: false, autoUntap: false }; } // the learning game: 3+ lands in the opening hand
+  if (jump) autoActions = { autoDraw: true, autoUntap: true };
   if (role === 'host') room = Net.makeRoomCode();
   try { // the invite has done its job; keep any ?net= override
     const u = new URL(location.href);
-    if (u.searchParams.has('join')) { u.searchParams.delete('join'); history.replaceState(null, '', u.href); }
+    if (u.searchParams.has('join')) { u.searchParams.delete('join'); u.searchParams.delete('format'); history.replaceState(null, '', u.href); }
   } catch (e) { /* ignore */ }
   S.role = role; S.room = room; S.deckId = deck.id;
   S.players = {}; S.log = []; S.online = {}; S.undo = []; S.peeks = {};

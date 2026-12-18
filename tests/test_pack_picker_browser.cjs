@@ -1,8 +1,4 @@
-/* Real-browser check of the Jumpstart pack picker, opened from the Learn area (page on 8107, Scryfall answered by a stand-in):
- *  - the picker opens on a short Beginner picks list (10 packs), can show all Foundations packs or Jumpstart 2022, searches by theme, and takes at most two packs (a third replaces the oldest);
- *  - the summary shows the deck name, 40 cards, the land count and colors; "Pick for me" picks two packs of different themes;
- *  - a pair code can be pasted (and a wrong one is refused); "Play vs the stand-in" makes a hidden Jumpstart deck (40 cards, 20 life) once, NOT added to Saved decks, and starts a game with a stand-in opponent;
- *  - an invite-link visitor with no deck gets a one-click White starter deck, which is kept like a normal saved deck. */
+/* Build a pair, practice with it, reuse it, and open a Jumpstart invite. */
 'use strict';
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -17,7 +13,7 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     const page = await ctx.newPage(); page.setDefaultTimeout(30000);
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(BASE);
-    await page.locator('#learnBtn').click(); await page.locator('#learnJump').click();
+    await page.locator('[data-hub-tab="jumpstart"]').click(); await page.locator('#jumpBuild').click();
     await page.locator('.pack-picker').waitFor({ state: 'visible' });
     const tiles = page.locator('.pack-tile:not(.hidden)');
     assert.equal(await tiles.count(), 10, 'a first-time player sees only the short Beginner picks list');
@@ -57,6 +53,8 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     assert.ok(await page.locator('.pack-set[data-set="easy"]').getAttribute('class').then(c => c.includes('on')), 'a pair of beginner packs switches back to Beginner picks');
     // Use this deck.
     await page.locator('#packUse').click();
+    await page.locator('#jumpList [aria-pressed=true]').waitFor();
+    await page.locator('#soloBtn').click();
     await page.waitForFunction(() => window.CT && CT.S.role === 'solo' && CT.S.me && CT.S.me.zones.hand.length === 7);
     assert.equal(await page.evaluate(() => Deck.list().length), 0, 'the Jumpstart deck is NOT in Saved decks');
     await page.waitForFunction(() => !!CT.S.players.standin, null, { timeout: 5000 }); // a stand-in opponent is seated a moment after the game starts
@@ -70,22 +68,23 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     await page.close();
     // The same pair again reuses the stored deck (no second lookup).
     const page2 = await ctx.newPage(); page2.setDefaultTimeout(30000); page2.on('pageerror', e => errors.push(e.message));
-    await page2.goto(BASE); await page2.locator('#learnBtn').click(); await page2.locator('#learnJump').click();
+    await page2.goto(BASE); await page2.locator('[data-hub-tab="jumpstart"]').click(); await page2.locator('#jumpBuild').click();
     await page2.locator('#packCode').fill('angels1_j25+elves1_j25'); await page2.locator('#packCodeUse').click();
     await page2.locator('#packUse').click();
+    await page2.locator('#jumpList [aria-pressed=true]').waitFor();
+    await page2.locator('#soloBtn').click();
     await page2.waitForFunction(() => window.CT && CT.S.role === 'solo' && CT.S.me && CT.S.me.zones.hand.length === 7);
     assert.equal(await page2.evaluate(() => Deck.list({ all: true }).length), 1, 'still one stored deck');
     assert.equal(counter.lookups, 1, 'no second lookup');
 
-    // An invite link with no deck saved: one click gives the starter deck.
+    // A first-time visitor lands on the correct format.
     const ctx2 = await browser.newContext({ viewport: { width: 1366, height: 768 } }); await installScryfallStub(ctx2);
     const guest = await ctx2.newPage(); guest.setDefaultTimeout(30000); guest.on('pageerror', e => errors.push(e.message));
-    await guest.goto(BASE + '?join=ABCDE');
-    await guest.locator('#inviteStarter').click();
-    await guest.waitForFunction(() => Deck.list().length === 1 && !document.querySelector('#inviteStarter'));
-    assert.ok(/White/.test(await guest.evaluate(() => Deck.list()[0].name)), 'the invite visitor keeps the White starter deck as a normal saved deck');
+    await guest.goto(BASE + '?join=ABCDE&format=jumpstart');
+    assert.ok(await guest.locator('#secJump').isVisible());
+    assert.equal(await guest.locator('#joinIn').inputValue(), 'ABCDE');
     assert.equal(await guest.locator('#learnCard').isVisible(), false, 'the invite visitor still does not see the big card');
     assert.deepEqual(errors, [], 'no page errors');
-    console.log('PASS pack picker: lists, searches, takes two packs, pair codes, makes a hidden 20-life deck once, plays against a stand-in; invite visitors get a starter deck');
+    console.log('PASS pack picker: lists, searches, takes two packs, pair codes, makes a hidden 20-life deck once, plays against a stand-in; invite opens Jumpstart');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
