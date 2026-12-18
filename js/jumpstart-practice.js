@@ -19,6 +19,9 @@
     const saved = mode === 'resume' && paused;
     let s = saved ? saved.state : E.create({ packs: pair, guided: mode === 'guided' });
     let hints = saved ? saved.hints : s.guided;
+    const positions = saved?.positions || new Map();
+    const landOrder = saved?.landOrder || new Map();
+    let drag = null, suppressClick = false;
     let timer, targetSpell = null, error = '', inspecting = null;
     const prefs = CTAppearance.getPrefs(), custom = CTAppearance.getCustom();
     const mat = CTAppearance.boardBackgroundStyle(custom.backgroundActive ? 'custom-local' : prefs.background);
@@ -55,7 +58,7 @@
         data-card="${c.id}" type="button" title="${esc(label)}"
         ${s.phase === 'attack' && human ? 'aria-pressed="' + chosen + '"' : ''}>
         <span class="jb-art">
-          <img class="jb-face" src="${esc(d.img)}" alt="">
+          <img draggable="false" class="jb-face" src="${esc(d.img)}" alt="">
           ${hand ? '<span class="jb-cost">' + cost(d) + '</span>' : ''}
           ${d.type === 'creature' ? '<b class="jb-pt">' + pt(c) + '</b>' : ''}
         </span>
@@ -74,7 +77,7 @@
         const art = def(c).img;
         const label = c.name + (c.tapped ? ' · Tapped' : ' · Ready');
         return `<span data-card="${c.id}" class="jb-land${c.tapped ? ' jb-spent' : ''}" role="img" title="${esc(label)}" aria-label="${esc(label)}"
-          style="background-image:url('${esc(art)}')"><i class="jb-pip jb-${colors[def(c).color]}">${def(c).color}</i></span>`;
+          style="background-image:url('${esc(art)}');order:${side ? 0 : landOrder.get(c.id) || 0}"><i class="jb-pip jb-${colors[def(c).color]}">${def(c).color}</i></span>`;
       }).join('');
       return `<section class="jb-player jb-side${side}" aria-label="${side ? 'Bot' : 'Your'} battlefield">
         <div class="jb-playerbar">
@@ -115,7 +118,7 @@
         if (s.turn === 1 && spell) return 'Select ' + land.name + ' in your hand. It supplies the mana for ' + spell.name + '. We tap the land for you.';
         return 'Play one land from your hand. Each land pays for one mana of its color. We tap lands for you.';
       }
-      if (s.turn === 1 && p.hand.some(c => !E.playable(s, c.id))) return 'Play a highlighted creature. Its first number is the damage it deals. The second is how much damage it takes to kill it.';
+      if (s.turn === 1 && p.hand.some(c => !E.playable(s, c.id))) return 'Click a highlighted creature or drag it onto your battlefield. Its first number is the damage it deals. The second is how much damage it takes to kill it.';
       if (p.hand.some(c => !E.playable(s, c.id))) return 'Choose a highlighted card to play. Numbers cost any color. Letters need the matching land color.';
       if (s.phase === 'main' && ready().length) return 'Choose Attack to send creatures at the bot, or end your turn to keep them ready to block.';
       if (p.creatures.some(c => c.sick)) return 'New creatures can block, but must wait until your next turn to attack. End your turn when ready.';
@@ -218,7 +221,7 @@
           </main>
           <aside>${controls()}
             <img class="jb-zoom" alt="">
-            <div class="jb-inspect">Point at a card to preview it. Select a highlighted card to play.</div>
+            <div class="jb-inspect">Click or drag a hand card to play it. Drag creatures to arrange your battlefield.</div>
             <details class="jb-log" ${log ? 'open' : ''}><summary>Game log</summary>
               ${s.log.slice(-60).reverse().map(line => '<div>' + esc(line) + '</div>').join('')}
             </details>
@@ -228,6 +231,15 @@
       dialog.querySelector('.jb-side0').style.cssText = mat;
       dialog.querySelector('.jb-side1').style.cssText = botMat;
       if (s.players[0].library.length) dialog.querySelector('.jb-library').style.cssText = back;
+      const field = dialog.querySelector('.jb-side0 .jb-cards');
+      for (const [id, point] of positions) {
+        const card = field.querySelector('[data-card="' + id + '"]');
+        if (card) {
+          card.style.left = point.x + '%';
+          card.style.top = point.y + '%';
+          card.classList.add('jb-placed');
+        }
+      }
       if (inspecting) inspect(inspecting);
       if (focusId) dialog.querySelector('[data-card="' + focusId + '"]')?.focus({ preventScroll: true });
       if (s.phase === 'bot') timer = setTimeout(() => act({ type: 'step' }), 1000);
@@ -243,7 +255,7 @@
     }
     function leave() {
       clearTimeout(timer);
-      paused = s.phase === 'over' ? null : { state: s, hints };
+      paused = s.phase === 'over' ? null : { state: s, hints, positions, landOrder };
       dialog.close();
       dialog.remove();
       onClose();
@@ -259,12 +271,85 @@
       if (e.target.id === 'jbTips') { hints = e.target.checked; render(); }
       if (e.target.dataset.block) act({ type: 'block', id: +e.target.dataset.block, target: +e.target.value || null });
     });
+    dialog.addEventListener('pointerdown', e => {
+      suppressClick = false;
+      const node = e.target.closest('.jb-card, .jb-side0 .jb-land');
+      if (e.button !== 0 || !node || !isMain() || targetSpell ||
+          !node.closest('.jb-hand, .jb-side0')) return;
+      drag = { pointer: e.pointerId, node, x: e.clientX, y: e.clientY };
+    });
+    dialog.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.pointer) return;
+      if (!drag.ghost) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
+        const bounds = drag.node.getBoundingClientRect();
+        drag.offsetX = drag.x - bounds.left;
+        drag.offsetY = drag.y - bounds.top;
+        drag.ghost = drag.node.cloneNode(true);
+        drag.ghost.classList.add('card', 'ghost');
+        drag.ghost.removeAttribute('data-card');
+        drag.ghost.style.width = bounds.width + 'px';
+        drag.ghost.style.height = bounds.height + 'px';
+        drag.ghost.tabIndex = -1;
+        drag.ghost.setAttribute('aria-hidden', 'true');
+        dialog.append(drag.ghost);
+        drag.node.classList.add('jb-drag-source');
+        dialog.setPointerCapture(e.pointerId);
+      }
+      drag.ghost.style.left = (e.clientX - drag.offsetX) + 'px';
+      drag.ghost.style.top = (e.clientY - drag.offsetY) + 'px';
+    });
+    function finishDrag(e) {
+      if (!drag || e.pointerId !== drag.pointer) return;
+      const { ghost, node } = drag;
+      drag = null;
+      if (!ghost) return;
+      ghost.remove();
+      node.classList.remove('jb-drag-source');
+      suppressClick = true;
+      if (e.type !== 'pointerup') return;
+      const field = dialog.querySelector('.jb-side0 .jb-cards');
+      if (!document.elementFromPoint(e.clientX, e.clientY)?.closest('.jb-side0')) return;
+      const id = +node.dataset.card;
+      const rect = field.getBoundingClientRect();
+      if (node.classList.contains('jb-land')) {
+        const row = node.parentElement;
+        const lands = [...row.children].filter(land => land !== node)
+          .sort((a, b) => (landOrder.get(+a.dataset.card) || 0) - (landOrder.get(+b.dataset.card) || 0));
+        const index = lands.findIndex(land => {
+          const bounds = land.getBoundingClientRect();
+          return e.clientY < bounds.top || (e.clientY <= bounds.bottom && e.clientX < bounds.left + bounds.width / 2);
+        });
+        lands.splice(index < 0 ? lands.length : index, 0, node);
+        lands.forEach((land, i) => landOrder.set(+land.dataset.card, i - lands.length));
+        return render();
+      }
+      const clamp = n => Math.max(8, Math.min(92, n));
+      if (!node.closest('.jb-hand') || (def(find(id)).type === 'creature' && !E.playable(s, id))) {
+        positions.set(id, { x: clamp(100 * (e.clientX - rect.left) / rect.width),
+          y: clamp(100 * (e.clientY - rect.top) / rect.height) });
+      }
+      if (node.closest('.jb-hand')) selectHandCard(id);
+      else render();
+    }
+    dialog.addEventListener('pointerup', finishDrag);
+    dialog.addEventListener('pointercancel', finishDrag);
+    function selectHandCard(id) {
+      error = E.playable(s, id);
+      if (!error && !E.targets(s, id).length) return act({ type: 'play', id });
+      if (!error) targetSpell = id;
+      if (innerWidth <= 900) dialog.scrollTop = 0;
+      render();
+    }
     dialog.addEventListener('click', e => {
+      if (suppressClick) { suppressClick = false; return; }
       const b = e.target.closest('button');
       if (!b) return;
       const type = b.dataset.do;
       if (type === 'leave') return leave();
       if (type === 'again') {
+        positions.clear();
+        landOrder.clear();
         s = E.create({ packs: s.players[0].packs, guided: s.guided });
         error = ''; inspecting = null;
         return render();
@@ -280,10 +365,7 @@
       } else if (s.phase === 'attack') {
         return act({ type: 'toggle', id });
       } else if (isMain() && s.players[0].hand.some(c => c.id === id)) {
-        error = E.playable(s, id);
-        if (!error && !E.targets(s, id).length) return act({ type: 'play', id });
-        if (!error) targetSpell = id;
-        if (innerWidth <= 900) dialog.scrollTop = 0;
+        return selectHandCard(id);
       } else return;
       render();
     });

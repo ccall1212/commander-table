@@ -24,8 +24,25 @@ const url = process.env.CT_TEST_URL || require('node:url').pathToFileURL(require
     assert.equal(await page.locator('.jb-hand .jb-card').count(), 7);
     assert.ok(await page.locator('#jbTips').isChecked());
     assert.equal(await page.locator('.jb-hand .jb-ready').count(), 3);
-    await hand('Plains');
-    await hand('Elite Vanguard');
+    const field = await page.locator('.jb-side0 .jb-cards').boundingBox();
+    async function dragCard(locator, x, y) {
+      const b = await locator.boundingBox();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(x, y, { steps: 9 });
+      await page.mouse.up();
+    }
+    const playByDrag = name => dragCard(page.locator('.jb-hand .jb-card').filter({ hasText: name }).first(),
+      field.x + field.width / 3, field.y + field.height / 2);
+    await playByDrag('Plains');
+    assert.equal(await page.locator('.jb-side0 .jb-land').count(), 1);
+    await playByDrag('Elite Vanguard');
+    const placed = page.locator('.jb-side0 .jb-placed');
+    assert.equal(await placed.count(), 1);
+    assert.equal(await page.locator('.jb-side0 .jb-land.jb-spent').count(), 1);
+    const previous = await placed.boundingBox();
+    await dragCard(placed, field.x + field.width * .65, field.y + field.height / 2);
+    assert.ok((await placed.boundingBox()).x > previous.x + 100);
     assert.ok(await page.locator('[data-do=attack]').isDisabled());
     await act('end');
     await phase('main');

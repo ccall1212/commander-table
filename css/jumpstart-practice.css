@@ -140,3 +140,12 @@
   #jumpDuel .jb-turn { font-size: 12px; }
   #jumpDuel .jb-top .tb-logo { width: 22px; height: 22px; }
 }
+#jumpDuel .jb-side0 .jb-cards { position: relative; min-height: max(185px, 20vh); }
+#jumpDuel .jb-placed { position: absolute; translate: -50% -50%; z-index: 1; }
+#jumpDuel:is([data-phase=main],[data-phase=second]) :is(.jb-hand,.jb-side0) .jb-card { touch-action: none; user-select: none; cursor: grab; }
+#jumpDuel:is([data-phase=main],[data-phase=second]) .jb-side0 .jb-land { touch-action: none; cursor: grab; }
+#jumpDuel .jb-land.ghost { transform: none; margin: 0; }
+#jumpDuel .jb-drag-source { opacity: .25; }
+#jumpDuel .jb-lands .jb-land { width: clamp(45px, 5.8vh, 65px); height: auto; aspect-ratio: 5/7; background-size: 100% 100%; }
+#jumpDuel .jb-lands .jb-spent { margin: 0 10px; }
+#jumpDuel .jb-lands .jb-pip { box-shadow: 0 0 0 2px #121720; }
