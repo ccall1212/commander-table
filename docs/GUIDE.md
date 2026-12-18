@@ -46,6 +46,8 @@ Use **Choose two packs** to try another deck. Each custom **Beginner** pack has 
 
 ### Playing the bot
 
+Your playmat and library use the choices from **Your look**. Your hand sits at the bottom, beside your library and graveyard. On desktop, point at a card to see it enlarged in the side panel. During blocking and the damage preview, the combat details take priority. Tapped cards turn sideways automatically.
+
 1. Select a highlighted land in your hand. You can play one each turn. Select a highlighted spell to cast it. The game spends mana, taps the lands and resolves the spell. If a target is needed, choose a highlighted creature. A creature entering with a counter ability can select itself.
 2. Choose **Attack**, select one or more ready creatures and press **Send attackers**. The bot chooses legal blocks. New creatures can block right away and can attack on your next turn. Tapped creatures can’t block. In these packs only flyers can block flyers.
 3. When the bot attacks, choose an attacker from each blocker’s menu or leave **Don’t block** selected. You can put several blockers on one attacker. Choose **Preview damage** and use **Change blocks** to revise your choices.

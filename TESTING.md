@@ -5,7 +5,7 @@ Extract the ZIP and double-click index.html. Use the internet for first-time car
 1. Check Play Commander opens first in a fresh tab. The tutorial should be hidden.
 2. Open Play Jumpstart, choose two packs, try Soldiers and Angels, then Use this deck. Switch to Commander and back. The pair should only appear in Jumpstart.
 3. Try My first game. Play a Plains and Elite Vanguard, then End turn. Next turn choose Attack, select Elite Vanguard and Send attackers. The preview should show the bot going from 20 to 18. Resolve damage. On the bot’s third turn, choose a block, preview, change it and check life and graveyards after resolving.
-4. Try Pause & leave and Resume bot game in the same tab. Play Practice vs bot with a different beginner pair. Try a card that needs a target. Pick two official packs and check that shuffled bot play is unavailable.
+4. Check the full card faces, sideways tapped cards, hover preview and your selected playmat and card back. Try Pause & leave and Resume bot game in the same tab. Play Practice vs bot with a different beginner pair. Try a card that needs a target. Pick two official packs and check that shuffled bot play is unavailable.
 5. Choose Practice solo. Look for 20 life, seven cards, a 33-card library and no commander. The stand-in passes its turns. Try changing its life.
 6. In two separate browsers, choose different pairs and names. Host on one, then join with the room code on the other. Choose colors, keep both hands and start. Check Sidebar and Grid, pass a turn and verify the draw and untap.
 7. On a phone-sized screen check that all four menu options fit and you can reach Use this deck. Try Pick for me and remove a saved pair.

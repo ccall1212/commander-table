@@ -20,11 +20,15 @@
     let s = saved ? saved.state : E.create({ packs: pair, guided: mode === 'guided' });
     let hints = saved ? saved.hints : s.guided;
     let timer, targetSpell = null, error = '', inspecting = null;
+    const prefs = CTAppearance.getPrefs(), custom = CTAppearance.getCustom();
+    const mat = CTAppearance.boardBackgroundStyle(custom.backgroundActive ? 'custom-local' : prefs.background);
+    const botMat = CTAppearance.boardBackgroundStyle('into-nature');
+    const back = CTAppearance.cardBackStyle(custom.cardBackActive ? 'custom-local' : prefs.cardBack);
     const dialog = document.createElement('dialog');
     dialog.id = 'jumpDuel';
     dialog.setAttribute('aria-label', 'Jumpstart bot game');
     document.body.append(dialog);
-    const find = id => s.players.flatMap(p => [...p.creatures, ...p.hand, ...p.lands]).find(c => c.id === id);
+    const find = id => s.players.flatMap(p => [...p.creatures, ...p.hand, ...p.lands, ...p.graveyard]).find(c => c.id === id);
     const ready = () => s.players[0].creatures.filter(c => E.canAttack(s, c.id));
     const isMain = () => s.phase === 'main' || s.phase === 'second';
     const targets = () => targetSpell ? E.targets(s, targetSpell) : [];
@@ -45,12 +49,13 @@
       if (d.flying && !hand) tags.push('Flying');
       if (targetSpell === c.id) tags.push(available ? 'Target itself' : 'Casting');
       const status = tags.join(' · ');
-      const art = d.img.replace('/normal/', '/art_crop/');
+
       const label = [c.name, d.text, status].filter(Boolean).join(' · ');
-      return `<button class="jb-card${available ? ' jb-ready' : ''}${chosen || blocked ? ' jb-chosen' : ''}"
+      return `<button class="jb-card${c.tapped ? ' jb-tapped' : ''}${available ? ' jb-ready' : ''}${chosen || blocked ? ' jb-chosen' : ''}"
         data-card="${c.id}" type="button" title="${esc(label)}"
         ${s.phase === 'attack' && human ? 'aria-pressed="' + chosen + '"' : ''}>
-        <span class="jb-art" style="background-image:url('${esc(art)}')">
+        <span class="jb-art">
+          <img class="jb-face" src="${esc(d.img)}" alt="">
           ${hand ? '<span class="jb-cost">' + cost(d) + '</span>' : ''}
           ${d.type === 'creature' ? '<b class="jb-pt">' + pt(c) + '</b>' : ''}
         </span>
@@ -66,9 +71,9 @@
         return `<span><i class="jb-pip jb-${colors[cards[name].color]}">${cards[name].color}</i> ${esc(name)} ${group.filter(c => !c.tapped).length}/${group.length}</span>`;
       }).join('');
       const lands = p.lands.map(c => {
-        const art = def(c).img.replace('/normal/', '/art_crop/');
+        const art = def(c).img;
         const label = c.name + (c.tapped ? ' · Tapped' : ' · Ready');
-        return `<span class="jb-land${c.tapped ? ' jb-spent' : ''}" role="img" title="${esc(label)}" aria-label="${esc(label)}"
+        return `<span data-card="${c.id}" class="jb-land${c.tapped ? ' jb-spent' : ''}" role="img" title="${esc(label)}" aria-label="${esc(label)}"
           style="background-image:url('${esc(art)}')"><i class="jb-pip jb-${colors[def(c).color]}">${def(c).color}</i></span>`;
       }).join('');
       return `<section class="jb-player jb-side${side}" aria-label="${side ? 'Bot' : 'Your'} battlefield">
@@ -82,6 +87,14 @@
         <div class="jb-cards">${p.creatures.map(c => card(c, false)).join('') ||
           '<span class="jb-empty">' + (side ? 'Bot’s battlefield' : 'Your battlefield') + '</span>'}</div>
       </section>`;
+    }
+    function piles(p) {
+      const last = p.graveyard.at(-1);
+      return `<div class="jb-piles">
+        <div><span class="jb-library"></span>Library · ${p.library.length}</div>
+        <div><span class="jb-grave" ${last ? 'data-card="' + last.id + '" title="' + esc(last.name) + '"' : ''}>
+          ${last ? '<img src="' + esc(def(last).img) + '" alt="">' : ''}</span>Graveyard · ${p.graveyard.length}</div>
+      </div>`;
     }
     function help() {
       const p = s.players[0];
@@ -182,6 +195,8 @@
       const d = def(c);
       const text = d.type === 'land' ? 'Produces one ' + colors[d.color].toLowerCase() + ' mana.'
         : d.flying ? 'Flying. Only other flyers in these packs can block it.' : d.text || 'This creature has no extra abilities.';
+      const zoom = dialog.querySelector('.jb-zoom');
+      if (zoom.src !== d.img) zoom.src = d.img;
       dialog.querySelector('.jb-inspect').innerHTML = `<strong>${esc(c.name)}</strong> · ${esc(text)}${c.sick ? ' New this turn.' : ''}`;
     }
     function render() {
@@ -190,23 +205,29 @@
       const scroll = dialog.querySelector('aside')?.scrollTop || 0;
       const log = dialog.querySelector('.jb-log')?.open ?? (innerWidth > 900);
       dialog.dataset.phase = s.phase;
-      dialog.innerHTML = `<header class="jb-top"><div><b>Jumpstart</b> <span>${s.guided ? 'My first game' : 'Practice vs bot'}</span></div>
+      dialog.innerHTML = `<header class="jb-top"><div class="tb-left"><img class="tb-logo" src="assets/icon-256.png" width="30" height="30" alt="">
+        <span class="brand">Commander Table</span><strong>Jumpstart</strong><span class="pill">${s.guided ? 'My first game' : 'Practice vs bot'}</span></div>
+        <strong class="jb-turn">Turn ${s.turn} · ${s.phase === 'over' ? 'Game over' : s.active ? 'Bot’s turn' : 'Your turn'}</strong>
         <label><input type="checkbox" id="jbTips" ${hints ? 'checked' : ''}> Tips</label>
         ${button('leave', s.phase === 'over' ? 'Leave' : 'Pause & leave')}</header>
         <div class="jb-layout">
           <main class="jb-table">${player(1)}${player(0)}
-            <section class="jb-hand"><h3>Your hand <span>· ${s.players[0].hand.length}</span></h3>
-              <div class="jb-cards">${s.players[0].hand.map(c => card(c, true)).join('') || '<span class="jb-empty">Empty hand</span>'}</div>
+            <section class="jb-hand"><div class="jb-held"><h3>Your hand <span>· ${s.players[0].hand.length}</span></h3>
+              <div class="jb-cards">${s.players[0].hand.map(c => card(c, true)).join('') || '<span class="jb-empty">Empty hand</span>'}</div></div>${piles(s.players[0])}
             </section>
           </main>
           <aside>${controls()}
-            <div class="jb-inspect">Highlighted cards are ready to use.</div>
+            <img class="jb-zoom" alt="">
+            <div class="jb-inspect">Point at a card to preview it. Select a highlighted card to play.</div>
             <details class="jb-log" ${log ? 'open' : ''}><summary>Game log</summary>
               ${s.log.slice(-60).reverse().map(line => '<div>' + esc(line) + '</div>').join('')}
             </details>
           </aside>
         </div>`;
       if (s.phase === 'block' && dialog.querySelector('[data-block]')) dialog.querySelector('aside').scrollTop = scroll;
+      dialog.querySelector('.jb-side0').style.cssText = mat;
+      dialog.querySelector('.jb-side1').style.cssText = botMat;
+      if (s.players[0].library.length) dialog.querySelector('.jb-library').style.cssText = back;
       if (inspecting) inspect(inspecting);
       if (focusId) dialog.querySelector('[data-card="' + focusId + '"]')?.focus({ preventScroll: true });
       if (s.phase === 'bot') timer = setTimeout(() => act({ type: 'step' }), 1000);
@@ -227,6 +248,12 @@
       dialog.remove();
       onClose();
     }
+    // Keep the text, cost and stats playable when the card image is offline.
+    dialog.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.hidden = true; }, true);
+    dialog.addEventListener('load', e => {
+      if (e.target.classList?.contains('jb-face')) e.target.closest('button').classList.add('jb-loaded');
+      if (e.target.classList?.contains('jb-zoom')) e.target.hidden = false;
+    }, true);
     dialog.addEventListener('cancel', e => { e.preventDefault(); leave(); });
     dialog.addEventListener('change', e => {
       if (e.target.id === 'jbTips') { hints = e.target.checked; render(); }
