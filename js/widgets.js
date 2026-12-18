@@ -722,12 +722,12 @@
       const d = r.d, fd = !!r.c.faceDown;
       const posText = opts.ordered ? String(r.pos + 1) : '';
       const posLabel = opts.ordered && r.pos === 0 && opts.orderLabel ? opts.orderLabel : '';
-      const sig = [d.id, d.name, d.img, fd ? 1 : 0, posText, posLabel, opts.showQuantity ? r.c.qty : ''].join('|');
+      const sig = [d.id, d.name, d.img, fd ? 1 : 0, posText, posLabel, opts.showQuantity ? r.c.qty : '', r.c.commander ? 1 : 0].join('|');
       const cached = elCache.get(r.iid);
       if (cached && cached.sig === sig) return cached.el;
 
       const name = d.name || d.face || 'Unknown card';
-      const el = h('div', 'w-vcard' + (fd ? ' w-fd' : ''));
+      const el = h('div', 'w-vcard' + (fd ? ' w-fd' : '') + (r.c.commander ? ' w-commander' : ''));
       el.dataset.iid = r.iid;
       el.setAttribute('role', 'option');
       el.setAttribute('aria-label', name);
@@ -748,6 +748,7 @@
         art.appendChild(placeholder(d));
       }
       el.appendChild(art);
+      if (r.c.commander) el.appendChild(h('div', 'w-vcard-cmdr', '★ COMMANDER')); // a card flagged commander: gold frame + ribbon (the deck builder)
 
       if (opts.ordered || (opts.showQuantity && Number(r.c.qty) > 1)) {
         const badgeText = opts.ordered ? posText : '×' + String(r.c.qty);
@@ -836,6 +837,10 @@
       else if (sortKey === 'type') list.sort((a, b) => (typeRank(a) - typeRank(b)) || cmpName(a, b) || a.pos - b.pos);
       else if (sortKey === 'color') list.sort((a, b) => colorKey(a.d).localeCompare(colorKey(b.d)) || cmpName(a, b) || a.pos - b.pos);
       // 'zone': already in deck order
+      if (list.some((r) => r.c.commander)) { // commanders always stay in front, whatever the sort
+        const front = list.filter((r) => r.c.commander);
+        list.splice(0, list.length, ...front, ...list.filter((r) => !r.c.commander));
+      }
       displayed = list;
 
       const total = recs.length, n = displayed.length;
@@ -873,9 +878,12 @@
       if (r && typeof opts.onHover === 'function') opts.onHover(r.d, !!r.c.faceDown);
     }
 
+    // An action may carry when(card): it is only offered for cards where that returns true (the deck builder offers "Remove as commander" on the commander only).
     function openMenu(iid, x, y) {
-      if (!actions.length) return;
-      UI.menu(x, y, actions.map((a) => ({
+      const rec = recByIid.get(iid);
+      const offered = actions.filter((a) => typeof a.when !== 'function' || a.when(rec ? rec.c : null));
+      if (!offered.length) return;
+      UI.menu(x, y, offered.map((a) => ({
         label: a.label,
         hint: a.hint,
         onClick() { if (typeof opts.onAction === 'function') opts.onAction(a.key, iid); },

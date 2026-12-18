@@ -22,7 +22,7 @@
     const cards = [], meta = new Map();
     (deck.commanders || []).forEach((def, index) => {
       const iid = 'deck-commander-' + index;
-      cards.push({ iid, def: def || {}, qty: 1 });
+      cards.push({ iid, def: def || {}, qty: 1, commander: true });
       meta.set(iid, { kind: 'commander', index, def: def || {} });
     });
     (deck.cards || []).forEach((entry, index) => {
@@ -239,6 +239,18 @@
     deck.commanders = (deck.commanders || []).concat([def]);
     saveDeck(deck, 'Set ' + nameOf(def) + ' as a commander.');
   }
+  // "Remove as commander": the card stays in the deck as an ordinary card (unlike "Remove from deck", which deletes it).
+  function unsetCommander(iid) {
+    const meta = recordMeta.get(iid), deck = currentDeck();
+    if (!meta || !deck || meta.kind !== 'commander') return;
+    const def = (deck.commanders || [])[meta.index];
+    if (!def) return;
+    deck.commanders.splice(meta.index, 1);
+    const same = (deck.cards || []).find(e => nameOf(e.def) === nameOf(def) && (e.def && e.def.id) === def.id);
+    if (same) same.qty = quantity(same) + 1;
+    else deck.cards = (deck.cards || []).concat([{ def, qty: 1 }]);
+    saveDeck(deck, nameOf(def) + ' is no longer a commander. It is back in the deck as a normal card.');
+  }
   function savePrinting(iid, newDef, scope) {
     const meta = recordMeta.get(iid), deck = currentDeck();
     if (!meta || !deck || !newDef) return;
@@ -409,6 +421,7 @@
     if (key === 'printing') { changePrinting(iid); return; }
     if (key === 'remove') { removeOne(iid); return; }
     if (key === 'commander') setCommander(iid);
+    if (key === 'uncommander') unsetCommander(iid);
   }
   function open(deckId, onDeckSaved, options) {
     close();
@@ -435,7 +448,10 @@
       headerExtra: summary,
       actions: [
         { key: 'printing', label: 'Change printing…' },
-        ...(deck.format === 'jumpstart' ? [] : [{ key: 'commander', label: 'Set as commander' }]), // a Jumpstart deck has no commander
+        ...(deck.format === 'jumpstart' ? [] : [
+          { key: 'commander', label: 'Set as commander', when: c => !(c && c.commander) }, // a Jumpstart deck has no commander
+          { key: 'uncommander', label: 'Remove as commander (keep in deck)', when: c => !!(c && c.commander) }
+        ]),
         { key: 'remove', label: 'Remove from deck' }
       ],
       footer: [

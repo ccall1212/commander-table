@@ -383,6 +383,14 @@ body:has(#game.hidden) .w-toasts { top: 56px; left: 50%; transform: translateX(-
   pointer-events: none;
 }
 .w-vcard-pos small { margin-left: 4px; font-size: 10px; font-weight: 500; color: var(--accent, #7c9cff); }
+.w-vcard.w-commander .w-vcard-art { outline: 3px solid #f2c94c; outline-offset: 2px; box-shadow: 0 0 14px 2px rgba(242, 201, 76, .55); }
+.w-vcard.w-commander .w-vcard-name { color: #f6d981; font-weight: 700; }
+.w-vcard-cmdr {
+  position: absolute; left: 50%; bottom: 26px; z-index: 3; transform: translateX(-50%);
+  padding: 2px 9px; border-radius: 999px; white-space: nowrap; pointer-events: none;
+  background: linear-gradient(180deg, #f6d981, #c9971f); color: #1a1405; font-size: 11px; font-weight: 800; letter-spacing: .06em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .6);
+}
 .w-vcard-check {
   display: none;
   position: absolute;
