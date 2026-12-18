@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?r=2">
 <link rel="stylesheet" href="css/style.css?v=0.130.0">
 <link rel="stylesheet" href="css/widgets.css?v=0.130.0">
+<link rel="stylesheet" href="css/jumpstart-practice.css?v=0.130.0">
 </head>
 <body>
 
@@ -95,10 +96,10 @@
 
     <section class="box" id="secJump">
       <h2><span class="step">1</span> Your Jumpstart deck</h2>
-      <p>Choose two themed packs. Each has 20 cards, lands included. We shuffle them together for you.</p>
+      <p>Choose two 20-card packs, lands included. Pair two Beginner packs to play against the bot.</p>
       <div class="jump-rules"><b>40 cards</b><b>20 life</b><b>2 players</b></div>
       <button type="button" id="jumpBuild" class="primary">Choose two packs</button>
-      <p class="muted small">New to Magic? Try two packs of the same color. You’ll have an easier time casting your spells.</p>
+      <p class="muted small">Try two packs of the same color for an easier first game. You’ll only need one kind of land.</p>
       <p class="muted small">On your turn, we untap your cards and draw for you. The first player skips their first draw.</p>
       <div id="jumpList"></div>
     </section>
@@ -142,6 +143,16 @@
     <section class="box" id="secPlay">
       <h2><span class="step">3</span> Play</h2>
       <div id="hubDeckBanner" class="hub-banner"></div>
+      <div id="jumpPractice">
+        <h3>Play against the bot</h3>
+        <p class="small" id="jumpBotInfo"></p>
+        <div class="jump-modes">
+          <button type="button" id="jumpGuide" class="primary">My first game<small>Guided opening</small></button>
+          <button type="button" id="jumpBot">Practice vs bot<small>Shuffled decks</small></button>
+        </div>
+        <button type="button" id="jumpResume" hidden>Resume bot game in this tab</button>
+        <h3>Free play</h3>
+      </div>
       <div class="row wrap">
         <button id="hostBtn" class="primary">Host a game</button>
         <span class="or">or join:</span>
@@ -266,6 +277,7 @@
 <script src="js/prefs.js?v=0.130.0"></script>
 <script src="js/start-hub.js?v=0.130.0"></script>
 <script src="js/hotkeys.js?v=0.130.0"></script>
+<script src="js/jumpstart-beginner.js?v=0.130.0"></script>
 <script src="js/app.js?v=0.130.0"></script>
 <script src="js/dice3d.js?v=0.130.0"></script>
 <script src="js/lens.js?v=0.130.0"></script>

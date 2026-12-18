@@ -18,7 +18,7 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     const tiles = page.locator('.pack-tile:not(.hidden)');
     assert.equal(await tiles.count(), 10, 'a first-time player sees only the short Beginner picks list');
     assert.ok(await page.locator('.pack-set[data-set="easy"]').getAttribute('class').then(c => c.includes('on')), 'Beginner picks is the first view');
-    for (const id of ['cats1_j22', 'goblins1_j22', 'elves1_j25']) assert.equal(await page.locator(`.pack-tile[data-pack="${id}"]`).count(), 1, id + ' is among the beginner picks');
+    for (const id of await page.evaluate(() => CTBeginner.packs.map(p => p.id))) assert.equal(await page.locator(`.pack-tile[data-pack="${id}"]`).count(), 1, id + ' is among the beginner picks');
     await page.locator('#packRandom').click();
     assert.equal(await page.locator('.pack-tile.on').count(), 2, 'Pick for me works inside the short list');
     await page.locator('.pack-tile.on').first().click(); await page.locator('.pack-tile.on').first().click();
@@ -50,7 +50,7 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     await page.locator('#packCode').fill('angels1_j25+elves1_j25');
     await page.locator('#packCodeUse').click();
     assert.equal(await page.locator('#packSummary').innerText(), 'Angels + Elves · 40 cards · 17 lands · W G');
-    assert.ok(await page.locator('.pack-set[data-set="easy"]').getAttribute('class').then(c => c.includes('on')), 'a pair of beginner packs switches back to Beginner picks');
+    assert.ok(await page.locator('.pack-set[data-set="J25"]').getAttribute('class').then(c => c.includes('on')), 'official pairs are still available for free play');
     // Use this deck.
     await page.locator('#packUse').click();
     await page.locator('#jumpList [aria-pressed=true]').waitFor();

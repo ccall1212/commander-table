@@ -8580,10 +8580,12 @@ function renderFormat() {
   $('#legacyFormat').textContent = jump ? 'Switch to Commander' : 'Play Jumpstart';
   $('.hub-steps li').innerHTML = jump ? '<b>1</b> Pick two packs' : '<b>1</b> Choose a deck';
   if (!jump) {
+    $('.hub-steps li:nth-child(2)').innerHTML = '<b>2</b> Host a game or join one';
     $('.hub-steps li:last-child').innerHTML = '<b>3</b> Send friends the room code';
     renderDeckBanner(Deck.list()); return;
   }
-  $('.hub-steps li:last-child').innerHTML = '<b>3</b> Share the room code';
+  $('.hub-steps li:nth-child(2)').innerHTML = '<b>2</b> Choose a bot or a friend';
+  $('.hub-steps li:last-child').innerHTML = '<b>3</b> Bring their life to zero';
   const decks = Deck.list({ all: true }).filter(d => d.format === 'jumpstart' && d.count === 40 && !d.commanderNames.length);
   if (!decks.some(d => d.id === selectedJump)) selectedJump = decks[0]?.id || null;
   LS.set('ct.jumpDeck', selectedJump);
@@ -8591,6 +8593,12 @@ function renderFormat() {
     `<div data-jump="${esc(d.id)}"><button type="button" aria-pressed="${d.id === selectedJump}">${d.id === selectedJump ? '✓ ' : ''}${esc(d.name)}</button>
      <button type="button" data-remove aria-label="Remove ${esc(d.name)}">✕</button></div>`).join('') : '';
   const d = decks.find(d => d.id === selectedJump);
+  const supported = beginnerPair(d && Deck.get(d.id));
+  $('#jumpBotInfo').textContent = supported
+    ? 'Playing ' + d.name + '. The bot responds to your moves in both modes.'
+    : 'My first game uses Soldiers and Angels. For shuffled practice, choose any two Beginner packs.';
+  $('#jumpBot').disabled = !supported;
+  $('#jumpResume').hidden = !window.CTJumpPractice?.paused();
   if (!d) {
     $('#hubDeckBanner').innerHTML = '<div class="hub-banner-empty"><b>Start with two packs</b><span>Choose your favorites or use “Pick for me”.</span></div>';
     return;
@@ -8933,11 +8941,43 @@ function beginLearn(tips) {
 // The 2022 and Foundations packs have 8 or 9 lands each, so any two of them make a playable 40-card deck. The 2020 packs have only one to
 // three lands each, so they are not offered yet (a pair would need extra basic lands added).
 const PICKER_SETS = [{ code: 'J25', name: 'Foundations Jumpstart' }, { code: 'J22', name: 'Jumpstart 2022' }];
-// A first-time player sees only this short list at first, not all 121 packs. Jumpstart packs are written for experienced players, so these are
-// the ones whose cards have the shortest rules text in each color (checked against the real card text: few cards with more than about 22
-// words). The "All Foundations" and "Jumpstart 2022" chips still show everything.
-const BEGINNER_PACKS = ['cats1_j22', 'cats4_j22', 'angels1_j25', 'inventive3_j25', 'goblins1_j22', 'goblins2_j22', 'gross1_j22', 'zombies4_j22', 'elves1_j25', 'gigantic1_j22'];
+// The custom pool is the only one with a complete set of supported bot actions.
 const BEGINNER_SET = 'easy';
+function beginnerPair(deck) {
+  const ids = deck?.source?.match(/^jumpstart:([^+]+)\+([^+]+)$/)?.slice(1);
+  return ids && ids[0] !== ids[1] && ids.every(id => CTBeginner.packs.some(p => p.id === id)) ? ids : null;
+}
+
+async function openBotTable(mode) {
+  const pair = beginnerPair(Deck.get(selectedJump));
+  if (!pair && mode === 'practice') return openPackPicker();
+  try {
+    await loadScriptOnce('jumpstart-engine.js', () => !!window.CTJumpEngine);
+    await loadScriptOnce('jumpstart-practice.js', () => !!window.CTJumpPractice);
+    if (!isJumpLobby() || !$('#game').classList.contains('hidden')) return;
+    CTJumpPractice.open(mode, pair || CTBeginner.packs.filter(p => p.colors === 'W').map(p => p.id), renderFormat);
+  } catch (e) { UI.toast(e.message || 'Could not start practice.', { kind: 'error' }); }
+}
+
+// Use the bundled printings for the tabletop as well. This makes a beginner
+// pair playable offline, with the same cost, rules and stats in both modes.
+function saveBeginnerDeck(packs, source, name) {
+  const saved = Deck.bySource(source, { all: true });
+  if (saved) return saved;
+  const counts = new Map();
+  for (const pack of packs) for (const [qty, card] of pack.cards) counts.set(card, (counts.get(card) || 0) + qty);
+  const cards = Array.from(counts, ([key, qty]) => {
+    const c = CTBeginner.cards[key], symbols = c.cost.match(/\d+|[WUBRG]/g) || [];
+    const def = Deck.toDef({
+      id: c.id, name: c.name, type_line: c.typeLine, oracle_text: c.oracle, set: c.set, collector_number: c.cn,
+      mana_cost: symbols.map(v => '{' + v + '}').join(''), cmc: symbols.reduce((n, v) => n + (Number(v) || 1), 0),
+      colors: c.type === 'land' || c.color === 'C' ? [] : [c.color], color_identity: c.color === 'C' ? [] : [c.color], image_uris: { normal: c.img },
+      power: c.type === 'creature' ? c.power : null, toughness: c.type === 'creature' ? c.toughness : null
+    });
+    return { def, qty };
+  });
+  return Deck.save({ name, format: 'jumpstart', hidden: true, commanders: [], cards, tokens: [], source });
+}
 const pairCodeOf = packs => packs.map(p => p.id).join('+');
 const packSummary = packs => {
   const lands = packs.reduce((n, p) => n + p.lands, 0), colors = [...new Set(packs.flatMap(p => p.colors.split('')))].sort((a, b) => 'WUBRG'.indexOf(a) - 'WUBRG'.indexOf(b));
@@ -8947,9 +8987,9 @@ let pickerBusy = false;
 async function openPackPicker() {
   let all;
   try { all = await loadJumpstartPacks(); } catch (e) { UI.toast((e && e.message) || 'The pack list did not load.', { kind: 'error' }); return; }
-  const offered = all.filter(p => PICKER_SETS.some(x => x.code === p.set)), byId = new Map(offered.map(p => [p.id, p]));
+  const offered = CTBeginner.packs.concat(all.filter(p => PICKER_SETS.some(x => x.code === p.set))), byId = new Map(offered.map(p => [p.id, p]));
   const state = { set: BEGINNER_SET, q: '', chosen: [] };
-  const inSet = (p, set) => set === BEGINNER_SET ? BEGINNER_PACKS.includes(p.id) : p.set === set;
+  const inSet = (p, set) => set === BEGINNER_SET ? p.set === 'EASY' : p.set === set;
   const tile = p => {
     const variants = offered.filter(x => inSet(x, state.set) && x.set === p.set && x.theme === p.theme).length;
     const color = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
@@ -8957,11 +8997,12 @@ async function openPackPicker() {
     const cards = p.cards.filter(c => !/^(Plains|Island|Swamp|Mountain|Forest)$/.test(c[1])).map(c => c[1]).join(', ');
     return `<button type="button" class="pack-tile" data-pack="${esc(p.id)}" data-find="${esc((p.theme + ' ' + cards).toLowerCase())}" title="${esc(cards)}">
       <span class="pn">${esc(p.theme)}${variants > 1 ? ` <small>(${p.variant})</small>` : ''}</span>
-      <span class="pc">${deckPipsHTML({ commanderNames: [p.theme], ci: p.colors.split('') }) || '<i class="pip" style="background:#9a9a9a"></i>'}<small>${esc(colorName)} · ${plural(p.lands, 'land')}</small></span></button>`;
+      <span class="pc">${deckPipsHTML({ commanderNames: [p.theme], ci: p.colors.split('') }) || '<i class="pip" style="background:#9a9a9a"></i>'}<small>${esc(colorName)} · ${plural(p.lands, 'land')}</small></span>
+      ${p.blurb ? '<small class="pack-blurb">' + esc(p.blurb) + '</small>' : ''}</button>`;
   };
   const m = UI.modal({ title: 'Build your deck: pick two packs', wide: true, className: 'w-precon-dialog', html: `<div class="pack-picker">
-      <p class="muted">Each pack is 20 cards on a theme. Pick any two: they are shuffled together into one 40-card deck (no commander, 20 life). Hover a pack to see its cards. Your combination stays here in Jumpstart.</p>
-      <div class="precon-tools"><span class="pack-sets" role="group" aria-label="Pack set"><button type="button" class="pack-set" data-set="${BEGINNER_SET}">⭐ Beginner picks</button>${PICKER_SETS.map(x => `<button type="button" class="pack-set" data-set="${x.code}">${x.code === 'J25' ? 'All Foundations' : esc(x.name)}</button>`).join('')}</span>
+      <p class="muted">Pick two Beginner packs to play the bot. The original Foundations and Jumpstart 2022 packs are for free play. Hover over a pack to see its cards.</p>
+      <div class="precon-tools"><span class="pack-sets" role="group" aria-label="Pack set"><button type="button" class="pack-set" data-set="${BEGINNER_SET}">★ Beginner</button>${PICKER_SETS.map(x => `<button type="button" class="pack-set" data-set="${x.code}">${x.code === 'J25' ? 'All Foundations' : esc(x.name)}</button>`).join('')}</span>
         <input type="search" id="packFind" placeholder="Search by theme or card…" aria-label="Search packs" autocomplete="off">
         <button type="button" id="packRandom">🎲 Pick for me</button></div>
       <div class="pack-grid" id="packGrid"></div>
@@ -8982,6 +9023,7 @@ async function openPackPicker() {
     el.querySelectorAll('.pack-set').forEach(b => b.classList.toggle('on', b.dataset.set === state.set));
     const packs = chosenPacks();
     sum.textContent = packs.length === 2 ? packSummary(packs).text : `Pick ${2 - packs.length} more pack${packs.length === 1 ? '' : 's'}${packs.length ? ' (chosen: ' + Deck.packsName(packs) + ')' : ''}`;
+    el.querySelector('#packUse').textContent = packs.length === 2 && packs.some(p => p.set !== 'EASY') ? 'Use for free play' : 'Use this deck';
     el.querySelector('#packUse').disabled = el.querySelector('#packCodeCopy').disabled = packs.length !== 2 || pickerBusy;
   }
   const choose = id => { state.chosen = state.chosen.includes(id) ? state.chosen.filter(x => x !== id) : [...state.chosen, id].slice(-2); paint(); };
@@ -8990,7 +9032,9 @@ async function openPackPicker() {
     if (packs.length !== 2 || pickerBusy) return;
     pickerBusy = true; paint();
     try {
-      const deck = await ensurePackDeck(packs, 'jumpstart:' + pairCodeOf(packs), Deck.packsName(packs), (done, total) => { sum.textContent = `Looking up cards… ${done}/${total}`; });
+      const source = 'jumpstart:' + pairCodeOf(packs), name = Deck.packsName(packs);
+      const deck = packs.every(p => p.set === 'EASY') ? saveBeginnerDeck(packs, source, name)
+        : await ensurePackDeck(packs, source, name, (done, total) => { sum.textContent = `Looking up cards… ${done}/${total}`; });
       if (!el.isConnected) return;
       m.close();
       selectedJump = deck.id;
@@ -9020,7 +9064,7 @@ async function openPackPicker() {
   el.querySelector('#packCodeUse').onclick = () => {
     const ids = el.querySelector('#packCode').value.trim().toLowerCase().split('+').map(x => x.trim()).filter(Boolean);
     if (ids.length !== 2 || ids[0] === ids[1] || !ids.every(id => byId.has(id))) { UI.toast('That pair code is not one this game knows. It looks like angels1_j25+elves1_j25.', { kind: 'warn' }); return; }
-    state.chosen = ids; state.set = ids.every(id => BEGINNER_PACKS.includes(id)) ? BEGINNER_SET : byId.get(ids[0]).set; paint();
+    state.chosen = ids; state.set = ids.every(id => byId.get(id).set === 'EASY') ? BEGINNER_SET : byId.get(ids.find(id => byId.get(id).set !== 'EASY')).set; paint();
   };
   paint();
 }
@@ -9094,6 +9138,9 @@ function bindLobby() {
   $('#lobby').addEventListener('hubchange', renderFormat);
   $('#legacyFormat').onclick = () => CTStartHub.show(isJumpLobby() ? 'play' : 'jumpstart');
   $('#jumpBuild').onclick = openPackPicker;
+  $('#jumpGuide').onclick = () => openBotTable('guided');
+  $('#jumpBot').onclick = () => openBotTable('practice');
+  $('#jumpResume').onclick = () => openBotTable('resume');
   $('#jumpList').onclick = async e => {
     const row = e.target.closest('[data-jump]');
     if (!row) return;

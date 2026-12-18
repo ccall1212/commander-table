@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - **Play Jumpstart** lets you pick two 20-card packs, keep your combinations separately and play a friend at 20 life. Practice solo with a stand-in or share an invite to a two-player room.
+- **Ten custom Beginner packs** use simple creatures, flying and one-time effects. Mix any two for a 40-card deck.
+- **My first game** teaches a predictable opening and **Practice vs bot** gives you shuffled games. Choose attackers and blockers, preview damage and let the game handle life, mana and cards. Bot turns are confined to Jumpstart practice.
 
 ### Changed
 - **Play Commander** stays first on the start screen. The tutorial card and lesson links are hidden for now.
