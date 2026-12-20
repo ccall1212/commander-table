@@ -47,7 +47,7 @@
       render();
     }
     const cardLabel = c => c.name + ' ' + pt(c);
-    function card(c, hand) {
+    function card(c, hand, index) {
       const d = def(c), human = s.players[0].creatures.includes(c);
       const chosen = s.attackers.includes(c.id), blocked = s.blocks[c.id];
       const available = pending ? targets().includes(c.id)
@@ -67,7 +67,7 @@
 
       const label = [c.name, d.text, status].filter(Boolean).join(' · ');
       return `<button class="jb-card${loadedFaces.has(c.name) ? ' jb-loaded' : ''}${c.tapped ? ' jb-tapped' : ''}${available ? ' jb-ready' : ''}${chosen || blocked || pending?.target === c.id || pending?.id === c.id ? ' jb-chosen' : ''}"
-        data-card="${c.id}" type="button" title="${esc(label)}"
+        data-card="${c.id}" ${hand ? 'style="' + CTAppearance.handFanStyle(index, s.players[0].hand.length) + '"' : ''} type="button" title="${esc(label)}"
         ${s.phase === 'attack' && human ? 'aria-pressed="' + chosen + '"' : ''}>
         <span class="jb-art">
           <img draggable="false" class="jb-face" src="${esc(d.img)}" alt="">
@@ -80,6 +80,8 @@
     }
     function player(side) {
       const p = s.players[side];
+      const theme = packs.find(pack => pack.id === p.packs[0]);
+      const portrait = cards[theme.cards[0][1]].img;
       const landTypes = [...new Set(p.lands.map(c => c.name))];
       const mana = landTypes.map(name => {
         const group = p.lands.filter(c => c.name === name);
@@ -96,9 +98,10 @@
           style="background-image:url('${esc(art)}');order:${side ? 0 : landOrder.get(c.id) || 0}"><i class="jb-pip jb-${colors[def(c).color]}">${def(c).color}</i></${tag}>`;
       }).join('');
       return `<section class="jb-player jb-side${side}" aria-label="${side ? 'Bot' : 'Your'} battlefield">
-        <div class="jb-playerbar">
-          <b class="jb-life" aria-label="${p.life} life">♥ ${p.life}</b>
-          <div><strong>${side ? 'Bot' : 'You'}</strong> · ${esc(names(p))}</div>
+        <div class="jb-playerbar ${side ? 'ohead' : 'jb-mine'}">
+          <span class="pface" aria-hidden="true" style="background-image:url('${esc(portrait)}')"></span>
+          <b class="jb-life lifebox lifeN" aria-label="${p.life} life">♥ ${p.life}</b>
+          <div><strong class="pname">${side ? 'Bot' : 'You'}</strong> · ${esc(names(p))}</div>
           <div class="jb-mana">${mana ? 'Ready ' + mana : 'No lands yet'}</div>
           <div class="jb-counts">Hand ${p.hand.length}${side ? '' : ' · Library ' + p.library.length + ' · Graveyard ' + p.graveyard.length}</div>
           ${side ? piles(p) : ''}
@@ -161,7 +164,7 @@
           const hit = row.hits[id];
           return esc(cardLabel(find(id))) + (hit ? ' · takes ' + hit : '') + (row.dead.includes(id) ? ' <em>and dies</em>' : '');
         };
-        return `<div class="jb-match"><b>${body(row.attacker)}</b><div>${row.blockers.length
+        return `<div class="jb-match" data-attack="${row.attacker}"><b>${body(row.attacker)}</b><div>${row.blockers.length
           ? 'Blocked by ' + row.blockers.map(body).join(' + ') : 'Unblocked · ' + row.damage + ' damage'}</div></div>`;
       }).join('') + `<p class="jb-result">${s.active ? 'Your life' : 'Bot life'} · ${defender.life} → ${defender.life - result.damage}</p>`;
     }
@@ -181,7 +184,7 @@
           detail += `<div class="jb-pay">
             <button data-do="auto" aria-pressed="${!pending.manual}">Auto-pay</button>
             <button data-do="manual" aria-pressed="${!!pending.manual}">Manual</button></div>
-            <p>${pending.manual ? 'Select ready lands on your battlefield.' : 'Highlighted lands will tap when you confirm.'}</p>
+            <p>${pending.manual ? 'Select ready lands on your battlefield.' : 'Double-click the card to confirm payment.'}</p>
             <strong>${paid.length} / ${pending.auto.length} · ${esc(paid.join(', ') || 'Choose lands')}</strong>`;
           if (!valid && paid.length === pending.auto.length) detail += '<p role="alert">Choose a land that produces ' + colors[d.color].toLowerCase() + ' mana.</p>';
         }
@@ -243,26 +246,27 @@
       const log = dialog.querySelector('.jb-log')?.open ?? (innerWidth > 900);
       dialog.dataset.phase = s.phase;
       dialog.innerHTML = `<header class="jb-top"><div class="tb-left"><img class="tb-logo" src="assets/icon-256.png" width="30" height="30" alt="">
-        <span class="brand">Commander Table</span><strong>Jumpstart</strong><span class="pill">${s.guided ? 'My first game' : 'Practice vs bot'}</span></div>
+        <span class="brand">Commander Table</span><strong class="room">Jumpstart</strong><span class="pill">${s.guided ? 'My first game' : 'Practice vs bot'}</span></div>
         <strong class="jb-turn">Turn ${s.turn} · ${s.phase === 'over' ? 'Game over' : s.active ? 'Bot’s turn' : 'Your turn'}</strong>
         <label><input type="checkbox" id="jbTips" ${hints ? 'checked' : ''}> Tips</label>
         ${button('leave', s.phase === 'over' ? 'Leave' : 'Pause & leave')}</header>
         <div class="jb-layout">
-          <main class="jb-table">${player(1)}${player(0)}
-            <section class="jb-hand"><div class="jb-held"><h3>Your hand <span>· ${s.players[0].hand.length}</span></h3>
-              <div class="jb-cards">${s.players[0].hand.map(c => card(c, true)).join('') || '<span class="jb-empty">Empty hand</span>'}</div></div>${piles(s.players[0])}
-            </section>
+          <main class="jb-table">${player(1)}<div class="jb-mat">${player(0)}
+            <section class="jb-hand"><div class="jb-held"><h3 class="handlabel">Your hand <span>· ${s.players[0].hand.length}</span></h3>
+              <div class="jb-cards" style="--n:${s.players[0].hand.length}">${s.players[0].hand.map((c, i) => card(c, true, i)).join('') || '<span class="jb-empty">Empty hand</span>'}</div></div>${piles(s.players[0])}
+            </section></div>
           </main>
           <aside>${controls()}
             <img class="jb-zoom" alt="">
-            <div class="jb-inspect">Click or drag a hand card to play it. Drag creatures to arrange your battlefield.</div>
-            <details class="jb-log" ${log ? 'open' : ''}><summary>Game log</summary>
+            <div class="jb-inspect"></div>
+            <div class="jb-help"><b>Click</b> review · <b>Double-click</b> play/cast · <b>Drag</b> move cards</div>
+            <details class="jb-log" ${log ? 'open' : ''}><summary class="side-h">Game log</summary>
               ${s.log.slice(-60).reverse().map(line => '<div>' + esc(line) + '</div>').join('')}
             </details>
           </aside>
         </div>`;
       if (s.phase === 'block' && dialog.querySelector('[data-block]')) dialog.querySelector('aside').scrollTop = scroll;
-      dialog.querySelector('.jb-side0').style.cssText = mat;
+      dialog.querySelector('.jb-mat').style.cssText = mat;
       dialog.querySelector('.jb-side1').style.cssText = botMat;
       if (s.players[0].library.length) dialog.querySelector('.jb-hand .jb-library').style.cssText = back;
       if (s.players[1].library.length) dialog.querySelector('.jb-side1 .jb-library').style.cssText = CTAppearance.cardBackStyle('ruby-sigil');
@@ -285,7 +289,7 @@
       if (dialog.querySelector('.jb-layout').inert) return;
       if (action.type === 'resolve' && s.phase === 'preview') {
         CTJumpArrows.clear(dialog);
-        const motion = CTJumpMotion.strike(dialog, 1 - s.active, E.preview(s));
+        const motion = CTJumpMotion.strike(dialog, 1 - s.active, E.preview(s), s.players[1 - s.active].life);
         if (motion) {
           dialog.querySelector('.jb-layout').inert = true;
           dialog.querySelector('#jbTips').disabled = true;
@@ -405,11 +409,29 @@
       if (innerWidth <= 900) dialog.scrollTop = 0;
       render();
     }
+    // render() replaces the clicked node. Match the two clicks by instance
+    // instead of relying on a dblclick event on a now detached element.
+    let lastClick;
+    function confirmPlay() {
+      if (dialog.querySelector('[data-do="cast"]:enabled')) {
+        lastClick = null;
+        return act({ type: 'play', id: pending.id, target: pending.target, lands: planned() });
+      }
+    }
     dialog.addEventListener('click', e => {
       if (suppressClick) { suppressClick = false; return; }
       const b = e.target.closest('button');
       if (!b) return;
       const type = b.dataset.do;
+      const key = b.dataset.card || type;
+      const twice = e.detail && lastClick?.key === key && e.timeStamp - lastClick.time < 500;
+      lastClick = e.detail && !twice ? { key, time: e.timeStamp } : null;
+      if (pending && twice && (key === String(pending.id) || key === String(pending.target) ||
+          key === 'auto' || pending.manual?.includes(Number(key)))) {
+        if (dialog.querySelector('[data-do="cast"]:enabled')) return confirmPlay();
+        // A targeted spell still requires a deliberate target choice.
+        if (key === String(pending.id) && !targets().includes(pending.id)) return;
+      }
       if (type === 'leave') return leave();
       if (type === 'again') {
         positions.clear();
@@ -424,7 +446,7 @@
         error = '';
         return render();
       }
-      if (pending && type === 'cast') return act({ type: 'play', id: pending.id, target: pending.target, lands: planned() });
+      if (pending && type === 'cast') return confirmPlay();
       if (type) return act({ type });
       const id = +b.dataset.card;
       inspect(id);
@@ -433,7 +455,7 @@
         if (targets().includes(id)) {
           pending.target = id;
           error = '';
-        } else error = 'Confirm or cancel the selected card first.';
+        } else if (pending.id !== id) error = 'Confirm or cancel the selected card first.';
       } else if (s.phase === 'discard') {
         return act({ type: 'discard', id });
       } else if (s.phase === 'attack') {

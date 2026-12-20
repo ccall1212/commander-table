@@ -53,5 +53,12 @@
   }
   function renderCardBacks(selected){return renderChoices(BACKS,selected,cardBackStyle,'cardBack','cardback-thumb');}
   function renderBackgrounds(selected){return renderChoices(BACKGROUNDS,selected,backgroundPreviewStyle,'background','background-thumb');}
-  window.CTAppearance={backOptions:BACKS,backgroundOptions:BACKGROUNDS,normalizePrefs,getPrefs,savePrefs,getCustom,saveCustom,setCustomActive,clearCustom,cardBackStyle,backgroundPreviewStyle,boardBackgroundStyle,renderCardBacks,renderBackgrounds};
+  // Shared by the tabletop and local practice. Keep the outer cards within
+  // 12px of the middle of the fan even for unusually large hands.
+  function handFanStyle(i, count) {
+    const mid = (count - 1) / 2, off = i - mid;
+    const step = count > 1 ? Math.min(3, 28 / count) : 0;
+    return `--rot:${(off * step).toFixed(2)}deg;--arc:${(mid ? 12 * (off / mid) ** 2 : 0).toFixed(1)}px;z-index:${i + 1}`;
+  }
+  window.CTAppearance={handFanStyle,backOptions:BACKS,backgroundOptions:BACKGROUNDS,normalizePrefs,getPrefs,savePrefs,getCustom,saveCustom,setCustomActive,clearCustom,cardBackStyle,backgroundPreviewStyle,boardBackgroundStyle,renderCardBacks,renderBackgrounds};
 })();

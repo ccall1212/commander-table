@@ -165,10 +165,40 @@ const url = process.env.CT_TEST_URL || require('node:url').pathToFileURL(require
     await mana.nth(1).click();
     assert.ok(await page.locator('[data-do=cast]').isDisabled());
     await mana.nth(1).click();
-    await mana.nth(2).click();
-    await act('cast');
+    await mana.nth(2).dblclick();
     assert.equal(await page.locator('.jb-side0 .jb-spent').count(), 2);
     assert.match(await page.locator('.jb-side0 .jb-card').innerText(), /2\/3/);
+    await act('leave');
+    // Two open attackers should land separately, with an intermediate life total.
+    await page.evaluate(() => {
+      const create = CTJumpEngine.create;
+      CTJumpEngine.create = options => {
+        const state = create(options);
+        const p = state.players[0];
+        for (const name of ['Elite Vanguard', 'Glory Seeker']) {
+          const i = p.library.findIndex(c => c.name === name);
+          p.creatures.push(p.library.splice(i, 1)[0]);
+        }
+        return state;
+      };
+    });
+    await click('#jumpGuide');
+    const double = name => page.locator('.jb-hand .jb-ready').filter({ hasText: name }).first().dblclick();
+    await double('Plains');
+    await double('Elite Vanguard');
+    assert.equal(await page.locator('.jb-side0 .jb-spent').count(), 1);
+    await act('attack');
+    await page.locator('.jb-side0 .jb-ready').first().click();
+    await page.locator('.jb-side0 .jb-ready').last().click();
+    await act('confirm');
+    await act('resolve');
+    await page.getByText('Attack 1 of 2').waitFor();
+    assert.equal(await page.locator('.jb-strike').count(), 1);
+    await page.waitForFunction(() => document.querySelector('[data-do="resolve"]')?.textContent === 'Attack 2 of 2');
+    assert.equal(await life(1), '♥ 18');
+    assert.equal(await page.locator('.jb-strike').count(), 1);
+    await phase('second');
+    assert.equal(await life(1), '♥ 16');
     await act('leave');
     await click('[data-hub-tab=play]');
     assert.equal(await page.locator('#jumpPractice').isVisible(), false);

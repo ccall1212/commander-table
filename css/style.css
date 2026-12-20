@@ -752,9 +752,9 @@ body.lens-on #pv { display: none; }
 #myHand .card { transition: transform .14s ease, margin .14s ease; transform-origin: 50% 100%; }
 #myHand .card + .card { margin-left: min(4px, calc((100% - var(--n, 1) * var(--cw)) / max(1, var(--n, 1) - 1))); }
 /* Fanned + peeking: JS sets inline --rot, --arc and z-index per card; the row's bottom edge (#mine overflow:hidden) cuts them off. */
-#myHand .card { transform: translateY(calc(10% + var(--arc, 0px))) rotate(var(--rot, 0deg)); transform-origin: 50% 110%;
+#myHand .card, #jumpDuel .jb-held .jb-card { transform: translateY(calc(10% + var(--arc, 0px))) rotate(var(--rot, 0deg)); transform-origin: 50% 110%;
   transition: transform .18s ease, margin .18s ease, box-shadow .18s ease; box-shadow: 0 4px 14px rgba(0,0,0,.55); }
-#myHand .card.hov { transform: translateY(-18%) rotate(0deg) scale(1.15); z-index: 60 !important; box-shadow: 0 14px 34px rgba(0,0,0,.7); }
+#myHand .card.hov, #jumpDuel .jb-held .jb-card:is(:hover,:focus-visible) { transform: translateY(-18%) rotate(0deg) scale(1.15); z-index: 60 !important; box-shadow: 0 14px 34px rgba(0,0,0,.7); }
 #myHand .card.dragging { transform: none; }
 /* Command-zone cards follow the same peek/lift as the piles (they live inside .zcard.cmdcards, which already transforms) */
 .zbox.cmdbox .zcard.cmdcards .card { box-shadow: 0 4px 14px rgba(0,0,0,.5); }

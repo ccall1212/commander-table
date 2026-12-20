@@ -6157,15 +6157,12 @@ function renderMine(idx) {
   $('#myBf').style.cssText = appearanceBoardStyleFor(S.pid); // art continues behind the hand / piles strip
   setHTML($('#myBf'), `<div class="boardwrap" data-board="${esc(S.pid)}">${boardHTML(S.pid, idx, bigMode())}</div>`);
   // fan the hand: each card tilts a little away from the middle and dips on a gentle arc (CSS uses --rot / --arc)
-  const nh = z.hand.length, mid = (nh - 1) / 2, step = nh > 1 ? Math.min(3, 28 / nh) : 0;
   const vo = viewedOpp();
   $('#myRow').classList.toggle('viewing-opp', !!vo);
   if (vo) $('#myHand').removeAttribute('data-drop'); else $('#myHand').setAttribute('data-drop', 'hand');
   setHTML($('#myHand'), vo ? oppHandHTML(vo) : z.hand.map((c, i) => {
-    const off = i - mid;
     return cardHTML(c, defOf(c), Object.assign({}, o, { zone: 'hand',
-      // arc is normalised so the outermost cards dip at most ~12px however big the hand is
-      style: `--rot:${(off * step).toFixed(2)}deg;--arc:${(mid ? 12 * (off / mid) ** 2 : 0).toFixed(1)}px;z-index:${i + 1}` }));
+      style: CTAppearance.handFanStyle(i, z.hand.length) }));
   }).join(''));
   if (S.handHov) { const hc = [...$('#myHand').children].find(c => c.dataset.iid === S.handHov); if (hc) hc.classList.add('hov'); } // keep the lifted card up across re-renders
   const hn = vo ? $('#myHand').children.length : z.hand.length;

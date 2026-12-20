@@ -146,7 +146,7 @@
 
   // Animate the preview while both combatants are still on the field. Only the
   // engine applies damage, once, after the last card has recoiled.
-  function strike(dialog, defender, result) {
+  function strike(dialog, defender, result, startingLife) {
     if (reduced() || !dialog.animate) return null;
     clear(dialog);
     const run = { animations: new Set(), flyers: new Set() };
@@ -185,42 +185,70 @@
       ], { delay, duration: 540, fill: 'both' });
     }
     const direction = defender ? -1 : 1;
-    for (const row of result.rows) {
-      const source = card(row.attacker), from = bounds(source);
-      if (!from) continue;
-      const destinations = row.blockers.length ? row.blockers.map(card) : [life];
-      const copy = source.cloneNode(true);
-      copy.removeAttribute('data-card');
-      copy.classList.remove('jb-placed');
-      copy.classList.add('jb-strike');
-      copy.inert = true;
-      Object.assign(copy.style, { width: from.width + 'px', height: from.height + 'px' });
-      overlay(copy, from.x - from.width / 2, from.y - from.height / 2);
-      const frames = [{ transform: 'none' },
-        { transform: 'translateY(' + -direction * 13 + 'px) scale(1.08)', easing: 'ease-in' }];
-      for (const target of destinations) {
-        const to = bounds(target);
-        if (!to) continue;
-        const dx = to.x - from.x, dy = to.y - from.y;
-        const t = Math.max(0, 1 - (from.height + to.height) * .31 / Math.max(1, Math.hypot(dx, dy)));
-        frames.push({ transform: 'translate(' + dx*t + 'px,' + dy*t + 'px) scale(.96)', easing: 'ease-out' });
-        if (target !== life) impact(target, row.hits[target.dataset.card], (frames.length - 1) * 150, direction);
+    return sequence();
+    async function sequence() {
+      let remaining = startingLife;
+      const progress = dialog.querySelector('[data-do="resolve"]');
+      for (const [i, row] of result.rows.entries()) {
+        if (running.get(dialog) !== run) return false;
+        progress.textContent = 'Attack ' + (i + 1) + ' of ' + result.rows.length;
+        dialog.querySelector('.jb-current')?.classList.remove('jb-current');
+        const entry = dialog.querySelector('[data-attack="' + row.attacker + '"]');
+        entry.classList.add('jb-current');
+        const panel = dialog.querySelector('aside');
+        if (panel.scrollHeight > panel.clientHeight) panel.scrollTop += entry.getBoundingClientRect().top - panel.getBoundingClientRect().top - 60;
+        const source = card(row.attacker), from = bounds(source);
+        if (!from) continue;
+        const destinations = row.blockers.length ? row.blockers.map(card) : [life];
+        const copy = source.cloneNode(true);
+        copy.removeAttribute('data-card');
+        copy.classList.remove('jb-placed');
+        copy.classList.add('jb-strike');
+        copy.inert = true;
+        Object.assign(copy.style, { width: from.width + 'px', height: from.height + 'px' });
+        overlay(copy, from.x - from.width / 2, from.y - from.height / 2);
+        const frames = [{ transform: 'none' },
+          { transform: 'translateY(' + -direction * 13 + 'px) scale(1.08)', easing: 'ease-in' }];
+        for (const target of destinations) {
+          const to = bounds(target);
+          if (!to) continue;
+          const dx = to.x - from.x, dy = to.y - from.y;
+          const t = Math.max(0, 1 - (from.height + to.height) * .31 / Math.max(1, Math.hypot(dx, dy)));
+          frames.push({ transform: 'translate(' + dx*t + 'px,' + dy*t + 'px) scale(.96)', easing: 'ease-out' });
+          if (target !== life) impact(target, row.hits[target.dataset.card], (frames.length - 1) * 150, direction);
+        }
+        const contact = (frames.length - 1) * 150;
+        // Hold contact briefly so the flash and damage number meet the card.
+        const duration = contact + 390;
+        frames.forEach((frame, i) => { frame.offset = i * 150 / duration; });
+        frames.push({ transform: frames.at(-1).transform, offset: (contact + 90) / duration, easing: 'ease-out' },
+          { transform: 'translateY(' + direction * 12 + 'px) scale(1.04)' }, { transform: 'none' });
+        const flight = animate(run, copy, frames, { duration });
+        flight.finished.then(() => copy.remove(), () => copy.remove());
+        animate(run, source, [{ opacity: 0 }, { opacity: 0 }], { duration });
+        impact(source, row.hits[row.attacker], contact + 240, -direction);
+        if (row.damage) {
+          impact(life, row.damage, contact, direction);
+          // This running life display is cosmetic. Leaving cancels the entire
+          // preview and the engine still resolves all damage simultaneously.
+          animate(run, life, [{}, {}], { duration: contact + 150 }).finished.then(() => {
+            remaining -= row.damage;
+            life.textContent = '♥ ' + remaining;
+            life.setAttribute('aria-label', remaining + ' life');
+          }, () => {});
+        }
+        // Give beginners time to identify each source in a group attack.
+        if (result.rows.length > 1) {
+          for (const animation of run.animations) animation.playbackRate = .68;
+        }
+        const finished = await Promise.all(Array.from(run.animations, a => a.finished))
+          .then(() => true, () => false);
+        if (!finished || running.get(dialog) !== run) return false;
+        for (const el of run.flyers) el.remove();
+        run.flyers.clear();
       }
-      const contact = (frames.length - 1) * 150;
-      // Hold contact briefly so the flash and damage number meet the card.
-      const duration = contact + 390;
-      frames.forEach((frame, i) => { frame.offset = i * 150 / duration; });
-      frames.push({ transform: frames.at(-1).transform, offset: (contact + 90) / duration, easing: 'ease-out' },
-        { transform: 'translateY(' + direction * 12 + 'px) scale(1.04)' }, { transform: 'none' });
-      const flight = animate(run, copy, frames, { duration });
-      flight.finished.then(() => copy.remove(), () => copy.remove());
-      animate(run, source, [{ opacity: 0 }, { opacity: 0 }], { duration });
-      impact(source, row.hits[row.attacker], contact + 240, -direction);
+      return true;
     }
-    // Unblocked cards land together, so show one combined life loss.
-    impact(life, result.damage, 300, direction);
-    return Promise.all(Array.from(run.animations, a => a.finished))
-      .then(() => running.get(dialog) === run, () => false);
   }
 
   window.CTJumpMotion = { capture, play, clear, strike };
