@@ -281,7 +281,17 @@
       if (dialog.open && s.attackers.length) CTJumpArrows.draw(dialog, s);
       if (s.phase === 'bot') timer = setTimeout(() => act({ type: 'step' }), 1000);
     }
-    function act(action) {
+    async function act(action) {
+      if (dialog.querySelector('.jb-layout').inert) return;
+      if (action.type === 'resolve' && s.phase === 'preview') {
+        CTJumpArrows.clear(dialog);
+        const motion = CTJumpMotion.strike(dialog, 1 - s.active, E.preview(s));
+        if (motion) {
+          dialog.querySelector('.jb-layout').inert = true;
+          dialog.querySelector('#jbTips').disabled = true;
+          if (!await motion) return;
+        }
+      }
       const before = CTJumpMotion.capture(dialog, s);
       error = E.act(s, action);
       if (!error) {

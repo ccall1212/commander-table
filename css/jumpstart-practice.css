@@ -176,3 +176,15 @@
 @media (max-width: 650px) {
   #jumpDuel .jb-side1 .jb-piles span { width: 21px; }
 }
+
+/* Combat overlays sit above the playmats and leave both life totals readable. */
+#jumpDuel .jb-strike { z-index: 100; margin: 0; box-shadow: 0 8px 24px #000b, 0 0 14px #ffb647; }
+#jumpDuel .jb-spark {
+  z-index: 101; width: 96px; height: 96px; margin: -48px;
+  background: radial-gradient(circle, #fffbe1 4%, #ffce50 20%, #ff5718aa 43%, transparent 70%);
+  clip-path: polygon(50% 0,57% 33%,87% 9%,68% 41%,100% 50%,65% 55%,90% 93%,55% 66%,50% 100%,43% 68%,6% 90%,33% 56%,0 50%,32% 43%,10% 7%,43% 32%);
+}
+#jumpDuel .jb-damage {
+  z-index: 102; color: #fff6da; font: bold 34px/1 var(--serif);
+  text-shadow: 0 2px 3px #350400, 0 0 5px #ad1d00, 0 0 11px #f30;
+}
