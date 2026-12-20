@@ -31,7 +31,6 @@
 #jumpDuel .jb-top label { margin-right: 12px; }
 #jumpDuel .jb-layout { display: grid; grid-template-columns: minmax(0,1fr) clamp(280px,24vw,385px);
   align-items: start; gap: 8px; max-width: 1850px; margin: auto; padding: 6px; }
-#jumpDuel .jb-table { display: grid; gap: 5px; min-width: 0; }
 #jumpDuel .jb-hand { align-self: stretch; }
 #jumpDuel .jb-player { display: flex; flex-direction: column; }
 #jumpDuel .jb-side0 .jb-lands { order: 3; padding: 0 14px 8px; }
@@ -40,7 +39,6 @@
 }
 #jumpDuel .jb-playerbar { padding: 8px 14px; background: #111720ad; font-size: 13px; border-bottom: 1px solid var(--line); }
 #jumpDuel .jb-playerbar strong { font: 700 18px var(--serif); }
-#jumpDuel .jb-side0 { background: linear-gradient(125deg, #143932b0, #17272894); border-color: #65c9ad69; }
 #jumpDuel .jb-side1 { background: linear-gradient(125deg, #40282895, #241e2290); border-color: #edab8966; }
 #jumpDuel .jb-life { color: var(--green); font-size: 20px; font-variant-numeric: tabular-nums; margin-right: 5px; }
 #jumpDuel .jb-side1 .jb-life { color: #ffaf98; }
@@ -54,8 +52,6 @@
 #jumpDuel .jb-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(108px,8.6vw,146px),1fr));
   align-items: start; min-height: clamp(104px,14vh,175px); gap: 9px; padding: 12px; }
 #jumpDuel .jb-empty { grid-column: 1 / -1; align-self: center; justify-self: center; font: italic 18px var(--serif); color: #dad5c391; }
-#jumpDuel .jb-hand h3 { color: var(--gold); font: bold 18px var(--serif); margin: 12px 14px 0; }
-#jumpDuel .jb-hand h3 span { color: var(--soft); }
 #jumpDuel .jb-card { text-align: left; white-space: normal; padding: 0; border-radius: 9px; overflow: hidden;
   border: 1px solid #586274; background: #111722; box-shadow: 0 4px 8px #0005; }
 #jumpDuel .jb-card.jb-ready { box-shadow: 0 0 0 2px #8fe7c1,0 0 18px #5dfec948; border-color: #092721; }
@@ -73,14 +69,12 @@
 #jumpDuel .jb-tapped .jb-face { width: 71.43%; height: 140%; position: absolute; left: 14.285%; top: -20%; transform: rotate(90deg); }
 #jumpDuel .jb-art:has(.jb-face[hidden]) { aspect-ratio: auto; height: 48px; }
 @media (min-width: 901px) {
-  #jumpDuel .jb-table { min-height: calc(100dvh - 58px); grid-template-rows: auto auto max-content; }
   #jumpDuel .jb-hand .jb-held .jb-cards { flex-wrap: nowrap; }
   #jumpDuel .jb-held .jb-card { min-width: 0; }
   #jumpDuel .jb-held .jb-card:not(.jb-loaded) { overflow-wrap: anywhere; }
 }
 #jumpDuel .jb-player .jb-cards, #jumpDuel .jb-held .jb-cards { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; }
 #jumpDuel .jb-player .jb-cards { min-height: clamp(138px, 20vh, 255px); flex: 1; }
-#jumpDuel .jb-hand { display: flex; align-items: center; }
 #jumpDuel .jb-held { min-width: 0; flex: 1; }
 #jumpDuel .jb-hand .jb-card { width: clamp(82px, 12.5vh, 125px); }
 #jumpDuel .jb-hand .jb-card:is(:hover,:focus-visible) { transform: translateY(-9px) scale(1.07); z-index: 2; }
@@ -144,7 +138,6 @@
 @media (min-width: 901px) {
   #jumpDuel .jb-player .jb-cards { min-height: 17vh; padding-block: 6px; }
   #jumpDuel .jb-playerbar { padding-block: 4px; }
-  #jumpDuel .jb-hand h3 { margin-top: 5px; }
   #jumpDuel .jb-held .jb-cards { padding-block: 7px; }
   #jumpDuel .jb-side0 .jb-lands { padding-bottom: 6px; }
   #jumpDuel .jb-hand .jb-card { width: clamp(76px, 11.5vh, 125px); }
@@ -191,11 +184,7 @@
 
 /* Commander Table's opponent strip, playmat, floating stats and fanned hand. */
 #jumpDuel { background: var(--bg); color: var(--text); --serif: system-ui, sans-serif; }
-#jumpDuel .jb-mat { min-width: 0; display: flex; flex-direction: column; }
-#jumpDuel .jb-side0 { flex: 1; }
-#jumpDuel .jb-side0, #jumpDuel .jb-hand { background: transparent; border: 0; }
 #jumpDuel .jb-hand, #jumpDuel .jb-held { overflow: visible; }
-#jumpDuel .jb-hand h3.handlabel { position: static; font: 12px system-ui; color: var(--text); margin: 4px 14px; }
 #jumpDuel .jb-hand .jb-card { transform-origin: 50% 110%; }
 #jumpDuel .jb-held .jb-ready { box-shadow: 0 0 0 2px #8fe7c1, 0 4px 14px #000a; }
 #jumpDuel .jb-held .jb-chosen { box-shadow: 0 0 0 2px var(--accent), 0 0 14px #ffcf6650; }
@@ -203,8 +192,7 @@
 #jumpDuel .jb-playerbar .pname { font: bold 14px system-ui; cursor: default; }
 #jumpDuel .jb-playerbar .pface { background-size: 185%; background-position: center 28%; }
 #jumpDuel .jb-life { justify-content: center; }
-#jumpDuel .jb-mine { margin: 8px 8px 0 auto; max-width: calc(100% - 16px); gap: 6px; padding: 4px 8px;
-  background: rgba(11,14,19,.88); border: 1px solid var(--border); border-radius: 10px; }
+
 #jumpDuel .jb-mine .pface { width: 36px; height: 36px; }
 #jumpDuel .jb-help { padding: 10px 14px; color: var(--muted); font-size: 12px; }
 #jumpDuel .jb-help b { color: var(--text); }
@@ -215,15 +203,52 @@
 #jumpDuel .jb-current { background: #d4a72c22; box-shadow: inset 3px 0 var(--accent); padding-left: 10px; }
 @media (min-width: 901px) {
   #jumpDuel .jb-layout { padding: 0; gap: 0; max-width: none; grid-template-columns: minmax(0,1fr) clamp(264px,21vw,342px); }
-  #jumpDuel .jb-table { grid-template-rows: minmax(min-content, 32vh) auto; gap: 4px; min-height: calc(100dvh - 46px); overflow: hidden; }
   #jumpDuel .jb-player, #jumpDuel aside { border-radius: 0; }
   #jumpDuel aside { top: 0; height: calc(100dvh - 46px); max-height: none; }
-  #jumpDuel .jb-hand { --cw: clamp(82px, 11vh, 110px); padding: 0 0 24px; }
   #jumpDuel .jb-held .jb-cards { gap: 0; }
   #jumpDuel .jb-held .jb-card { flex: 0 0 var(--cw); }
   #jumpDuel .jb-held .jb-card + .jb-card { margin-left: min(4px, calc((100% - var(--n) * var(--cw)) / max(1, var(--n) - 1))); }
 }
 @media (max-width: 900px) {
   #jumpDuel .jb-held .jb-card, #jumpDuel .jb-held .jb-card:is(:hover,:focus-visible) { transform: none; }
-  #jumpDuel .jb-mine { margin: 4px; max-width: none; }
+}
+/* Practice mounts the same #table, #split, #mine and hand as free play.
+   Keep enough space for status labels and the automatic mana row. */
+#jumpDuel #table { grid-area: auto; min-width: 0; margin: 0; }
+#jumpDuel #mine { display: flex; flex-direction: column; min-width: 0; min-height: min-content; }
+#jumpDuel #myBar { position: relative; inset: auto; align-self: flex-end; margin: 6px 8px 0; }
+#jumpDuel .jb-mine { padding: 0; background: transparent; border: 0; }
+#jumpDuel #myBf { display: flex; flex: 1; position: relative; padding: 0; overflow: visible; }
+#jumpDuel #myBf .jb-player, #jumpDuel #myRow { background: transparent; border: 0; }
+#jumpDuel #myBf .jb-player { flex: 1; }
+#jumpDuel #myRow { position: relative; height: auto; grid-template-columns: minmax(0,1fr) auto; }
+#jumpDuel #myHand { height: auto; min-height: 0; padding: 5px 0 32px; }
+#jumpDuel #myZones { pointer-events: auto; }
+#jumpDuel #handLabel { position: static; margin: 0 6px; }
+#jumpDuel #opps { min-height: min-content; }
+#jumpDuel .jb-side1 { min-height: min-content; }
+#jumpDuel .jb-top .viewsw { margin-right: 0; }
+#jumpDuel .viewsw button { font-size: 13px; }
+@media (min-width: 901px) {
+  #jumpDuel #table { height: calc(100dvh - 46px); }
+  #jumpDuel #table.view-top { grid-template-rows: minmax(min-content,var(--top,42fr)) 6px minmax(min-content,var(--bot,58fr)); }
+  #jumpDuel #table.view-side { grid-template-rows: auto; }
+  #jumpDuel #myHand { margin-inline: 14px; }
+
+  #jumpDuel #table.view-side .jb-side1 .jb-cards { align-content: start; }
+  #jumpDuel #table.view-side .jb-side1 .jb-mana { margin-left: 0; }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  #jumpDuel #table.view-side { grid-template-columns: minmax(0,1fr) 258px; }
+  #jumpDuel #table.view-side #myRow { grid-template-columns: 1fr; }
+  #jumpDuel #table.view-side #myZones { justify-content: center; }
+}
+@media (max-width: 900px) {
+  #jumpDuel #table { display: flex; flex-direction: column; }
+  #jumpDuel .viewsw, #jumpDuel #split { display: none; }
+  #jumpDuel #myRow { display: flex; flex-direction: column; align-items: stretch; }
+  #jumpDuel #myHand { height: auto; padding: 8px; }
+  #jumpDuel #myZones { justify-content: center; }
+  #jumpDuel #handWrap { height: auto; padding: 0; }
+  #jumpDuel #table.view-side #opps { display: flex; }
 }

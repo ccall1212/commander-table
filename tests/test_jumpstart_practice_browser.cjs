@@ -19,8 +19,21 @@ const url = process.env.CT_TEST_URL || require('node:url').pathToFileURL(require
     const hand = name => page.locator('.jb-hand .jb-ready').filter({ hasText: name }).first().click();
     const life = side => page.locator('.jb-side' + side + ' .jb-life').textContent();
     await click('[data-hub-tab=jumpstart]');
+    const original = await page.evaluateHandle(() => document.querySelector('#game #table'));
     await click('#jumpGuide');
     await phase('main');
+    assert.ok(await page.evaluate(el => el === document.querySelector('#jumpDuel #table'), original));
+    assert.equal(await page.locator('#myHand .jb-card').count(), 7);
+    await click('[data-layout=side]');
+    assert.ok(await page.evaluate(() => document.querySelector('#opps .opp').getBoundingClientRect().left >=
+      document.querySelector('#mine').getBoundingClientRect().right));
+    await click('[data-layout=top]');
+    const split = await page.locator('#split').boundingBox();
+    await page.mouse.move(split.x + 50, split.y + 2);
+    await page.mouse.down();
+    await page.mouse.move(split.x + 50, split.y - 55, { steps: 5 });
+    await page.mouse.up();
+    assert.ok((await page.locator('#split').boundingBox()).y < split.y - 20);
     assert.equal(await page.locator('.jb-hand .jb-card').count(), 7);
     assert.ok(await page.locator('#jbTips').isChecked());
     assert.equal(await page.locator('.jb-hand .jb-ready').count(), 3);
@@ -73,6 +86,8 @@ const url = process.env.CT_TEST_URL || require('node:url').pathToFileURL(require
     await act('resolve');
     await page.waitForSelector('.jb-strike');
     await act('leave');
+    assert.ok(await page.evaluate(el => el === document.querySelector('#game #table'), original));
+    assert.equal(await page.locator('#game .jb-card').count(), 0);
     await click('#jumpResume');
     await phase('preview');
     assert.equal(await life(1), '♥ 20');
@@ -206,6 +221,6 @@ const url = process.env.CT_TEST_URL || require('node:url').pathToFileURL(require
     assert.equal(await page.evaluate(() => Deck.list({ all: true })[0].count), 40);
     assert.equal(await page.evaluate(() => CT.S.me == null), true);
     assert.deepEqual(errors, []);
-    console.log('PASS guided attacks, damage, pause, blocking both ways, mobile practice and Commander isolation');
+    console.log('PASS shared table, layouts, divider, casts, sequential attacks, damage, pause, blocking, mobile and Commander isolation');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

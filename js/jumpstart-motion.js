@@ -237,10 +237,8 @@
             life.setAttribute('aria-label', remaining + ' life');
           }, () => {});
         }
-        // Give beginners time to identify each source in a group attack.
-        if (result.rows.length > 1) {
-          for (const animation of run.animations) animation.playbackRate = .68;
-        }
+        // Keep one impact at a time, with the same quick cadence for a group.
+        for (const animation of run.animations) animation.playbackRate = 1.4;
         const finished = await Promise.all(Array.from(run.animations, a => a.finished))
           .then(() => true, () => false);
         if (!finished || running.get(dialog) !== run) return false;

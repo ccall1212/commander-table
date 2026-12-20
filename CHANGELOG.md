@@ -13,7 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Ten custom Beginner packs** use simple creatures, flying and one-time effects. Mix any two for a 40-card deck.
 - **My first game** teaches a predictable opening and **Practice vs bot** gives you shuffled games. Choose attackers and blockers, preview damage and let the game handle life, mana and cards. Bot turns are confined to Jumpstart practice. The practice table uses full card faces, your selected playmat and card back, and a bottom hand beside your library and graveyard.
 
-- Bot practice shares Commander’s fanned hand, playmat layout and life display. Double-click to confirm plays or manual mana. Combat highlights one attacker at a time and shows life loss per hit.
+- Bot practice uses the Commander table, hand, piles and adjustable divider. Choose Top or Sidebar on desktop. Combat and bot turns move faster. Double-click to confirm plays or manual mana. Combat highlights one attacker at a time and shows life loss per hit.
 - Review each land or spell, use Auto-pay or select the lands yourself, and follow orange attacks and teal blocks. Attackers strike blockers or the defending life total, with floating damage numbers. Cards animate as they enter play, turn sideways, untap, draw and move to the graveyard.
 
 ### Changed

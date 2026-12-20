@@ -32,6 +32,52 @@
     dialog.id = 'jumpDuel';
     dialog.setAttribute('aria-label', 'Jumpstart bot game');
     document.body.append(dialog);
+    // Borrow the live tabletop outside #game's free-play event delegation.
+    // Keep the actual nodes (including the split drag handler and hand size)
+    // and return them intact when practice closes.
+    const table = document.getElementById('table');
+    const home = document.createComment('table');
+    table.before(home);
+    const parts = {};
+    const restore = [];
+    for (const id of ['table', 'opps', 'mine', 'myBar', 'myBf', 'myRow', 'handWrap', 'handLabel', 'myHand', 'myZones']) {
+      const el = parts[id] = document.getElementById(id);
+      const classes = el.className, style = el.style.cssText;
+      const content = ['opps', 'myBar', 'myBf', 'handLabel', 'myHand', 'myZones'].includes(id) ? [...el.childNodes] : null;
+      restore.push(() => {
+        el.className = classes;
+        if (el !== table) el.style.cssText = style;
+        if (content) el.replaceChildren(...content);
+      });
+    }
+    let view = saved?.view || 'top';
+    dialog.innerHTML = '<header class="jb-top"></header><div class="jb-layout"><aside></aside></div>';
+    dialog.querySelector('.jb-layout').prepend(table);
+    parts.opps.className = 'n1';
+    parts.mine.className = '';
+    parts.myRow.className = 'jb-hand';
+    parts.handWrap.classList.add('jb-held');
+    parts.myHand.classList.add('jb-cards');
+    parts.myBar.className = 'jb-side0';
+    parts.mine.style.cssText = mat;
+    function returnTable() {
+      for (const reset of restore) reset();
+      home.replaceWith(table);
+    }
+    function drawTable() {
+      table.className = 'jb-table view-' + view;
+      parts.opps.innerHTML = player(1);
+      const opponent = parts.opps.firstElementChild;
+      opponent.classList.add('opp');
+      opponent.style.cssText = botMat;
+      parts.myBf.innerHTML = player(0);
+      parts.myBar.replaceChildren(parts.myBf.querySelector('.jb-playerbar'));
+      const hand = s.players[0].hand;
+      parts.handLabel.textContent = 'Your hand · ' + hand.length;
+      parts.myHand.style.setProperty('--n', hand.length);
+      parts.myHand.innerHTML = hand.map((c, i) => card(c, true, i)).join('');
+      parts.myZones.innerHTML = piles(s.players[0]);
+    }
     const find = id => s.players.flatMap(p => [...p.creatures, ...p.hand, ...p.lands, ...p.graveyard]).find(c => c.id === id);
     const ready = () => s.players[0].creatures.filter(c => E.canAttack(s, c.id));
     const isMain = () => s.phase === 'main' || s.phase === 'second';
@@ -245,29 +291,24 @@
       const scroll = dialog.querySelector('aside')?.scrollTop || 0;
       const log = dialog.querySelector('.jb-log')?.open ?? (innerWidth > 900);
       dialog.dataset.phase = s.phase;
-      dialog.innerHTML = `<header class="jb-top"><div class="tb-left"><img class="tb-logo" src="assets/icon-256.png" width="30" height="30" alt="">
+      dialog.querySelector('.jb-top').innerHTML = `<div class="tb-left"><img class="tb-logo" src="assets/icon-256.png" width="30" height="30" alt="">
         <span class="brand">Commander Table</span><strong class="room">Jumpstart</strong><span class="pill">${s.guided ? 'My first game' : 'Practice vs bot'}</span></div>
         <strong class="jb-turn">Turn ${s.turn} · ${s.phase === 'over' ? 'Game over' : s.active ? 'Bot’s turn' : 'Your turn'}</strong>
+        <div class="viewsw" aria-label="Table layout">
+          <button data-layout="side" class="${view === 'side' ? 'on' : ''}" aria-pressed="${view === 'side'}" title="Sidebar — bot on the right">▥ Sidebar</button>
+          <button data-layout="top" class="${view === 'top' ? 'on' : ''}" aria-pressed="${view === 'top'}" title="Bot above your board">▤ Top</button>
+        </div>
         <label><input type="checkbox" id="jbTips" ${hints ? 'checked' : ''}> Tips</label>
-        ${button('leave', s.phase === 'over' ? 'Leave' : 'Pause & leave')}</header>
-        <div class="jb-layout">
-          <main class="jb-table">${player(1)}<div class="jb-mat">${player(0)}
-            <section class="jb-hand"><div class="jb-held"><h3 class="handlabel">Your hand <span>· ${s.players[0].hand.length}</span></h3>
-              <div class="jb-cards" style="--n:${s.players[0].hand.length}">${s.players[0].hand.map((c, i) => card(c, true, i)).join('') || '<span class="jb-empty">Empty hand</span>'}</div></div>${piles(s.players[0])}
-            </section></div>
-          </main>
-          <aside>${controls()}
+        ${button('leave', s.phase === 'over' ? 'Leave' : 'Pause & leave')}`;
+      drawTable();
+      dialog.querySelector('aside').innerHTML = `${controls()}
             <img class="jb-zoom" alt="">
             <div class="jb-inspect"></div>
             <div class="jb-help"><b>Click</b> review · <b>Double-click</b> play/cast · <b>Drag</b> move cards</div>
             <details class="jb-log" ${log ? 'open' : ''}><summary class="side-h">Game log</summary>
               ${s.log.slice(-60).reverse().map(line => '<div>' + esc(line) + '</div>').join('')}
-            </details>
-          </aside>
-        </div>`;
+            </details>`;
       if (s.phase === 'block' && dialog.querySelector('[data-block]')) dialog.querySelector('aside').scrollTop = scroll;
-      dialog.querySelector('.jb-mat').style.cssText = mat;
-      dialog.querySelector('.jb-side1').style.cssText = botMat;
       if (s.players[0].library.length) dialog.querySelector('.jb-hand .jb-library').style.cssText = back;
       if (s.players[1].library.length) dialog.querySelector('.jb-side1 .jb-library').style.cssText = CTAppearance.cardBackStyle('ruby-sigil');
       const field = dialog.querySelector('.jb-side0 .jb-cards');
@@ -283,7 +324,7 @@
       else if (inspecting) inspect(inspecting);
       if (focusId) dialog.querySelector('[data-card="' + focusId + '"]')?.focus({ preventScroll: true });
       if (dialog.open && s.attackers.length) CTJumpArrows.draw(dialog, s);
-      if (s.phase === 'bot') timer = setTimeout(() => act({ type: 'step' }), 1000);
+      if (s.phase === 'bot') timer = setTimeout(() => act({ type: 'step' }), 650);
     }
     async function act(action) {
       if (dialog.querySelector('.jb-layout').inert) return;
@@ -294,6 +335,7 @@
           dialog.querySelector('.jb-layout').inert = true;
           dialog.querySelector('#jbTips').disabled = true;
           if (!await motion) return;
+          dialog.querySelector('.jb-layout').inert = false;
         }
       }
       const before = CTJumpMotion.capture(dialog, s);
@@ -310,7 +352,8 @@
       clearTimeout(timer);
       CTJumpArrows.clear(dialog);
       CTJumpMotion.clear(dialog);
-      paused = s.phase === 'over' ? null : { state: s, hints, positions, landOrder };
+      paused = s.phase === 'over' ? null : { state: s, hints, positions, landOrder, view };
+      returnTable();
       dialog.close();
       dialog.remove();
       onClose();
@@ -423,8 +466,8 @@
       const b = e.target.closest('button');
       if (!b) return;
       const type = b.dataset.do;
-      const key = b.dataset.card || type;
-      const twice = e.detail && lastClick?.key === key && e.timeStamp - lastClick.time < 500;
+      const key = b.dataset.card || type || b.dataset.layout;
+      const twice = e.detail && lastClick && lastClick.key === key && e.timeStamp - lastClick.time < 500;
       lastClick = e.detail && !twice ? { key, time: e.timeStamp } : null;
       if (pending && twice && (key === String(pending.id) || key === String(pending.target) ||
           key === 'auto' || pending.manual?.includes(Number(key)))) {
@@ -433,6 +476,11 @@
         if (key === String(pending.id) && !targets().includes(pending.id)) return;
       }
       if (type === 'leave') return leave();
+      if (b.dataset.layout) {
+        if (dialog.querySelector('.jb-layout').inert) return;
+        view = b.dataset.layout;
+        return render();
+      }
       if (type === 'again') {
         positions.clear();
         landOrder.clear();
@@ -469,8 +517,15 @@
       const id = e.target.closest('[data-card]')?.dataset.card;
       if (id && !pending) inspect(+id);
     });
-    render();
-    dialog.showModal();
+    try {
+      render();
+      dialog.showModal();
+    } catch (err) {
+      clearTimeout(timer);
+      returnTable();
+      dialog.remove();
+      throw err;
+    }
     if (s.attackers.length) CTJumpArrows.draw(dialog, s);
   }
   window.CTJumpPractice = { open, paused: () => !!paused };
