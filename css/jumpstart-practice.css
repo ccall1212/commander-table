@@ -140,7 +140,15 @@
   #jumpDuel .jb-turn { font-size: 12px; }
   #jumpDuel .jb-top .tb-logo { width: 22px; height: 22px; }
 }
-#jumpDuel .jb-side0 .jb-cards { position: relative; min-height: max(185px, 20vh); }
+#jumpDuel .jb-side0 .jb-cards { position: relative; }
+@media (min-width: 901px) {
+  #jumpDuel .jb-player .jb-cards { min-height: 17vh; padding-block: 6px; }
+  #jumpDuel .jb-playerbar { padding-block: 4px; }
+  #jumpDuel .jb-hand h3 { margin-top: 5px; }
+  #jumpDuel .jb-held .jb-cards { padding-block: 7px; }
+  #jumpDuel .jb-side0 .jb-lands { padding-bottom: 6px; }
+  #jumpDuel .jb-hand .jb-card { width: clamp(76px, 11.5vh, 125px); }
+}
 #jumpDuel .jb-placed { position: absolute; translate: -50% -50%; z-index: 1; }
 #jumpDuel:is([data-phase=main],[data-phase=second]) :is(.jb-hand,.jb-side0) .jb-card { touch-action: none; user-select: none; cursor: grab; }
 #jumpDuel:is([data-phase=main],[data-phase=second]) .jb-side0 .jb-land { touch-action: none; cursor: grab; }
@@ -149,3 +157,22 @@
 #jumpDuel .jb-lands .jb-land { width: clamp(45px, 5.8vh, 65px); height: auto; aspect-ratio: 5/7; background-size: 100% 100%; }
 #jumpDuel .jb-lands .jb-spent { margin: 0 10px; }
 #jumpDuel .jb-lands .jb-pip { box-shadow: 0 0 0 2px #121720; }
+
+/* Cast review and mana reservations only affect the local bot table. */
+#jumpDuel .jb-spell, #jumpDuel .jb-pay { display: flex; align-items: center; gap: 5px; }
+#jumpDuel .jb-spell strong { margin-right: auto; font: bold 17px var(--serif); color: var(--gold); }
+#jumpDuel .jb-spell .jb-pip { width: 23px; height: 23px; font-size: 14px; }
+#jumpDuel .jb-pay { margin-top: 14px; padding: 4px; background: #0b1018; border-radius: 9px; }
+#jumpDuel .jb-pay button { flex: 1; background: none; border-color: transparent; padding: 8px; }
+#jumpDuel .jb-pay [aria-pressed=true] { color: var(--gold); border-color: #bd995c99; background: #392f1e; }
+#jumpDuel .jb-side0 button.jb-land { padding: 0; cursor: pointer; outline: 1px solid var(--green); touch-action: manipulation; }
+#jumpDuel .jb-side0 button.jb-land[aria-pressed=true] {
+  outline: 3px solid var(--gold); box-shadow: 0 0 14px #ffcc5599; transform: translateY(-6px);
+}
+#jumpDuel button.jb-land[aria-pressed=true]::after { content: '✓'; position: absolute; top: -5px; right: -4px; color: #111; background: var(--gold); border-radius: 50%; width: 18px; }
+#jumpDuel .jb-side1 .jb-piles { padding: 0; font-size: 11px; gap: 8px; }
+#jumpDuel .jb-side1 .jb-piles span { width: 30px; display: inline-block; vertical-align: middle; margin: 0 5px 0 0; }
+#jumpDuel .jb-side1 .jb-piles > div { white-space: nowrap; }
+@media (max-width: 650px) {
+  #jumpDuel .jb-side1 .jb-piles span { width: 21px; }
+}

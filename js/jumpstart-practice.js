@@ -19,10 +19,11 @@
     const saved = mode === 'resume' && paused;
     let s = saved ? saved.state : E.create({ packs: pair, guided: mode === 'guided' });
     let hints = saved ? saved.hints : s.guided;
+    const loadedFaces = new Set();
     const positions = saved?.positions || new Map();
     const landOrder = saved?.landOrder || new Map();
     let drag = null, suppressClick = false;
-    let timer, targetSpell = null, error = '', inspecting = null;
+    let timer, pending = null, error = '', inspecting = null;
     const prefs = CTAppearance.getPrefs(), custom = CTAppearance.getCustom();
     const mat = CTAppearance.boardBackgroundStyle(custom.backgroundActive ? 'custom-local' : prefs.background);
     const botMat = CTAppearance.boardBackgroundStyle('into-nature');
@@ -34,12 +35,22 @@
     const find = id => s.players.flatMap(p => [...p.creatures, ...p.hand, ...p.lands, ...p.graveyard]).find(c => c.id === id);
     const ready = () => s.players[0].creatures.filter(c => E.canAttack(s, c.id));
     const isMain = () => s.phase === 'main' || s.phase === 'second';
-    const targets = () => targetSpell ? E.targets(s, targetSpell) : [];
+    const targets = () => pending ? E.targets(s, pending.id) : [];
+    const planned = () => pending?.manual ?? pending?.auto ?? [];
+    function chooseLand(id) {
+      const ids = pending.manual ||= [];
+      const index = ids.indexOf(id);
+      error = '';
+      if (index >= 0) ids.splice(index, 1);
+      else if (ids.length < pending.auto.length) ids.push(id);
+      else error = 'Deselect a land first to switch your payment.';
+      render();
+    }
     const cardLabel = c => c.name + ' ' + pt(c);
     function card(c, hand) {
       const d = def(c), human = s.players[0].creatures.includes(c);
       const chosen = s.attackers.includes(c.id), blocked = s.blocks[c.id];
-      const available = targetSpell ? targets().includes(c.id)
+      const available = pending ? targets().includes(c.id)
         : hand ? s.phase === 'discard' || (isMain() && !E.playable(s, c.id))
         : s.phase === 'attack' && human && E.canAttack(s, c.id);
       const tags = [];
@@ -50,11 +61,12 @@
       if (c.counters) tags.push('+' + c.counters + '/+' + c.counters);
       if (c.damage) tags.push(c.damage + ' damage');
       if (d.flying && !hand) tags.push('Flying');
-      if (targetSpell === c.id) tags.push(available ? 'Target itself' : 'Casting');
+      if (pending?.target === c.id) tags.push('Target');
+      else if (pending?.id === c.id) tags.push(available ? 'Target itself' : 'Selected');
       const status = tags.join(' · ');
 
       const label = [c.name, d.text, status].filter(Boolean).join(' · ');
-      return `<button class="jb-card${c.tapped ? ' jb-tapped' : ''}${available ? ' jb-ready' : ''}${chosen || blocked ? ' jb-chosen' : ''}"
+      return `<button class="jb-card${loadedFaces.has(c.name) ? ' jb-loaded' : ''}${c.tapped ? ' jb-tapped' : ''}${available ? ' jb-ready' : ''}${chosen || blocked || pending?.target === c.id || pending?.id === c.id ? ' jb-chosen' : ''}"
         data-card="${c.id}" type="button" title="${esc(label)}"
         ${s.phase === 'attack' && human ? 'aria-pressed="' + chosen + '"' : ''}>
         <span class="jb-art">
@@ -76,15 +88,20 @@
       const lands = p.lands.map(c => {
         const art = def(c).img;
         const label = c.name + (c.tapped ? ' · Tapped' : ' · Ready');
-        return `<span data-card="${c.id}" class="jb-land${c.tapped ? ' jb-spent' : ''}" role="img" title="${esc(label)}" aria-label="${esc(label)}"
-          style="background-image:url('${esc(art)}');order:${side ? 0 : landOrder.get(c.id) || 0}"><i class="jb-pip jb-${colors[def(c).color]}">${def(c).color}</i></span>`;
+        const paying = !side && pending?.auto.length && !c.tapped;
+        const tag = paying ? 'button' : 'span';
+        const selected = paying && planned().includes(c.id);
+        return `<${tag} data-card="${c.id}" class="jb-land${c.tapped ? ' jb-spent' : ''}" title="${esc(label)}" aria-label="${esc(label)}"
+          ${paying ? 'type="button" aria-pressed="' + !!selected + '"' : 'role="img"'}
+          style="background-image:url('${esc(art)}');order:${side ? 0 : landOrder.get(c.id) || 0}"><i class="jb-pip jb-${colors[def(c).color]}">${def(c).color}</i></${tag}>`;
       }).join('');
       return `<section class="jb-player jb-side${side}" aria-label="${side ? 'Bot' : 'Your'} battlefield">
         <div class="jb-playerbar">
           <b class="jb-life" aria-label="${p.life} life">♥ ${p.life}</b>
           <div><strong>${side ? 'Bot' : 'You'}</strong> · ${esc(names(p))}</div>
           <div class="jb-mana">${mana ? 'Ready ' + mana : 'No lands yet'}</div>
-          <div class="jb-counts">Hand ${p.hand.length} · Library ${p.library.length} · Graveyard ${p.graveyard.length}</div>
+          <div class="jb-counts">Hand ${p.hand.length}${side ? '' : ' · Library ' + p.library.length + ' · Graveyard ' + p.graveyard.length}</div>
+          ${side ? piles(p) : ''}
         </div>
         ${lands ? '<div class="jb-lands">' + lands + '</div>' : ''}
         <div class="jb-cards">${p.creatures.map(c => card(c, false)).join('') ||
@@ -102,21 +119,21 @@
     function help() {
       const p = s.players[0];
       if (!hints) return '';
-      if (targetSpell) return 'Pick a highlighted creature. The spell will resolve right away.';
+      if (pending) return '';
       if (s.phase === 'discard') return 'You can keep up to seven cards at the end of your turn. Choose one to put in your graveyard.';
       if (s.phase === 'block' && !s.players[0].creatures.some(c => s.attackers.some(id => E.canBlock(s, c.id, id)))) return 'No legal blocks this time. Preview the attack to see how much life you’ll lose.';
-      if (s.phase === 'block') return 'Use the menus for your creatures to block. Several creatures can block one attacker. A new creature can block.';
+      if (s.phase === 'block') return 'Orange arrows show attacks. Teal arrows show blocks. Use the menus for your creatures to block. Several creatures can block one attacker. A new creature can block.';
       if (s.phase === 'preview' && E.preview(s).rows.some(r => r.blockers.length > 1)) return 'The blockers hit together. The attacker deals damage to the blocker with the least remaining toughness first. That blocked attacker deals no damage to the player.';
       if (s.phase === 'preview' && !Object.keys(s.blocks).length) return 'No blockers. Each attacker deals its power (the first number) to the defending player.';
       if (s.phase === 'preview') return 'Creatures deal damage to each other at the same time. Unblocked creatures hit the defending player. Damage on survivors clears at the end of the turn.';
-      if (s.phase === 'attack') return 'Choose any ready creatures. Attacking taps them, so they won’t be able to block on the bot’s turn.';
+      if (s.phase === 'attack') return 'Choose ready creatures. Orange arrows show attacks. Attacking taps them, so they won’t be able to block on the bot’s turn.';
       if (s.phase === 'bot') return 'Watch the bot play. If it attacks, you’ll get to choose blockers.';
       if (s.phase === 'over') return '';
       if (!p.landPlayed && p.hand.some(c => def(c).type === 'land')) {
         const land = p.hand.find(c => def(c).type === 'land' && p.hand.some(spell => def(spell).cost === def(c).color)) || p.hand.find(c => def(c).type === 'land');
         const spell = p.hand.find(c => def(c).cost === def(land).color);
-        if (s.turn === 1 && spell) return 'Select ' + land.name + ' in your hand. It supplies the mana for ' + spell.name + '. We tap the land for you.';
-        return 'Play one land from your hand. Each land pays for one mana of its color. We tap lands for you.';
+        if (s.turn === 1 && spell) return 'Select ' + land.name + ' in your hand. It supplies the mana for ' + spell.name + '. Choose how to pay when you cast it.';
+        return 'Play one land from your hand. Each land pays for one mana of its color. You can choose which lands to tap.';
       }
       if (s.turn === 1 && p.hand.some(c => !E.playable(s, c.id))) return 'Click a highlighted creature or drag it onto your battlefield. Its first number is the damage it deals. The second is how much damage it takes to kill it.';
       if (p.hand.some(c => !E.playable(s, c.id))) return 'Choose a highlighted card to play. Numbers cost any color. Letters need the matching land color.';
@@ -150,10 +167,25 @@
     }
     function controls() {
       let title = '', detail = '', actions = '';
-      if (targetSpell) {
-        title = 'Choose a target';
-        detail = esc(find(targetSpell).name + ' · ' + def(find(targetSpell)).text);
-        actions = button('cancel', 'Cancel');
+      if (pending) {
+        const c = find(pending.id), d = def(c), land = d.type === 'land';
+        const needsTarget = targets().length && !pending.target;
+        const valid = land || E.payment(s.players[0], c, planned());
+        title = land ? 'Play land?' : 'Confirm cast';
+        detail = `<div class="jb-spell"><strong>${esc(c.name)}</strong> ${cost(d)}</div>`;
+        if (d.text) detail += '<p>' + esc(d.text) + '</p>';
+        if (needsTarget) detail += '<p>Choose a highlighted target.</p>';
+        if (pending.target) detail += '<p>Target · ' + esc(cardLabel(find(pending.target))) + '</p>';
+        if (!land) {
+          const paid = planned().map(id => find(id).name);
+          detail += `<div class="jb-pay">
+            <button data-do="auto" aria-pressed="${!pending.manual}">Auto-pay</button>
+            <button data-do="manual" aria-pressed="${!!pending.manual}">Manual</button></div>
+            <p>${pending.manual ? 'Select ready lands on your battlefield.' : 'Highlighted lands will tap when you confirm.'}</p>
+            <strong>${paid.length} / ${pending.auto.length} · ${esc(paid.join(', ') || 'Choose lands')}</strong>`;
+          if (!valid && paid.length === pending.auto.length) detail += '<p role="alert">Choose a land that produces ' + colors[d.color].toLowerCase() + ' mana.</p>';
+        }
+        actions = button('cast', land ? 'Play land' : 'Cast spell', true, !valid || needsTarget) + button('cancel', 'Cancel');
       } else if (isMain()) {
         title = s.phase === 'main' ? 'Your turn' : 'After combat';
         const canAttack = s.phase === 'main' && ready().length > 0;
@@ -204,6 +236,8 @@
     }
     function render() {
       clearTimeout(timer);
+      CTJumpArrows.clear(dialog);
+      CTJumpMotion.clear(dialog);
       const focusId = dialog.querySelector(':focus')?.dataset.card;
       const scroll = dialog.querySelector('aside')?.scrollTop || 0;
       const log = dialog.querySelector('.jb-log')?.open ?? (innerWidth > 900);
@@ -230,7 +264,8 @@
       if (s.phase === 'block' && dialog.querySelector('[data-block]')) dialog.querySelector('aside').scrollTop = scroll;
       dialog.querySelector('.jb-side0').style.cssText = mat;
       dialog.querySelector('.jb-side1').style.cssText = botMat;
-      if (s.players[0].library.length) dialog.querySelector('.jb-library').style.cssText = back;
+      if (s.players[0].library.length) dialog.querySelector('.jb-hand .jb-library').style.cssText = back;
+      if (s.players[1].library.length) dialog.querySelector('.jb-side1 .jb-library').style.cssText = CTAppearance.cardBackStyle('ruby-sigil');
       const field = dialog.querySelector('.jb-side0 .jb-cards');
       for (const [id, point] of positions) {
         const card = field.querySelector('[data-card="' + id + '"]');
@@ -240,21 +275,27 @@
           card.classList.add('jb-placed');
         }
       }
-      if (inspecting) inspect(inspecting);
+      if (pending) inspect(pending.id);
+      else if (inspecting) inspect(inspecting);
       if (focusId) dialog.querySelector('[data-card="' + focusId + '"]')?.focus({ preventScroll: true });
+      if (dialog.open && s.attackers.length) CTJumpArrows.draw(dialog, s);
       if (s.phase === 'bot') timer = setTimeout(() => act({ type: 'step' }), 1000);
     }
     function act(action) {
-      if (action.type === 'cancel' && targetSpell) { targetSpell = null; error = ''; }
-      else {
-        error = E.act(s, action);
-        if (!error) targetSpell = null;
+      const before = CTJumpMotion.capture(dialog, s);
+      error = E.act(s, action);
+      if (!error) {
+        if (pending?.point) positions.set(pending.id, pending.point);
+        pending = null;
       }
       render();
-      if (innerWidth <= 900 && action.type !== 'block' && (error || targetSpell || ['block', 'preview', 'over', 'discard'].includes(s.phase))) dialog.scrollTop = 0;
+      if (innerWidth <= 900 && action.type !== 'block' && (error || pending || ['block', 'preview', 'over', 'discard'].includes(s.phase))) dialog.scrollTop = 0;
+      if (!error) CTJumpMotion.play(dialog, s, before);
     }
     function leave() {
       clearTimeout(timer);
+      CTJumpArrows.clear(dialog);
+      CTJumpMotion.clear(dialog);
       paused = s.phase === 'over' ? null : { state: s, hints, positions, landOrder };
       dialog.close();
       dialog.remove();
@@ -263,10 +304,20 @@
     // Keep the text, cost and stats playable when the card image is offline.
     dialog.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.hidden = true; }, true);
     dialog.addEventListener('load', e => {
-      if (e.target.classList?.contains('jb-face')) e.target.closest('button').classList.add('jb-loaded');
+      if (e.target.classList?.contains('jb-face')) {
+        const node = e.target.closest('button');
+        if (!node?.dataset.card) return;
+        loadedFaces.add(find(+node.dataset.card).name);
+        node.classList.add('jb-loaded');
+      }
       if (e.target.classList?.contains('jb-zoom')) e.target.hidden = false;
     }, true);
-    dialog.addEventListener('cancel', e => { e.preventDefault(); leave(); });
+    function cancelCast() {
+      pending = null;
+      error = '';
+      render();
+    }
+    dialog.addEventListener('cancel', e => { e.preventDefault(); pending ? cancelCast() : leave(); });
     dialog.addEventListener('change', e => {
       if (e.target.id === 'jbTips') { hints = e.target.checked; render(); }
       if (e.target.dataset.block) act({ type: 'block', id: +e.target.dataset.block, target: +e.target.value || null });
@@ -274,7 +325,7 @@
     dialog.addEventListener('pointerdown', e => {
       suppressClick = false;
       const node = e.target.closest('.jb-card, .jb-side0 .jb-land');
-      if (e.button !== 0 || !node || !isMain() || targetSpell ||
+      if (e.button !== 0 || !node || !isMain() || pending ||
           !node.closest('.jb-hand, .jb-side0')) return;
       drag = { pointer: e.pointerId, node, x: e.clientX, y: e.clientY };
     });
@@ -325,19 +376,22 @@
         return render();
       }
       const clamp = n => Math.max(8, Math.min(92, n));
-      if (!node.closest('.jb-hand') || (def(find(id)).type === 'creature' && !E.playable(s, id))) {
-        positions.set(id, { x: clamp(100 * (e.clientX - rect.left) / rect.width),
-          y: clamp(100 * (e.clientY - rect.top) / rect.height) });
-      }
-      if (node.closest('.jb-hand')) selectHandCard(id);
-      else render();
+      const point = { x: clamp(100 * (e.clientX - rect.left) / rect.width),
+        y: clamp(100 * (e.clientY - rect.top) / rect.height) };
+      if (node.closest('.jb-hand')) return selectHandCard(id, point);
+      positions.set(id, point);
+      render();
     }
     dialog.addEventListener('pointerup', finishDrag);
     dialog.addEventListener('pointercancel', finishDrag);
-    function selectHandCard(id) {
+    function selectHandCard(id, point) {
       error = E.playable(s, id);
-      if (!error && !E.targets(s, id).length) return act({ type: 'play', id });
-      if (!error) targetSpell = id;
+      if (!error) {
+        const c = find(id);
+        pending = { id, point: def(c).type === 'creature' ? point : null,
+          auto: E.payment(s.players[0], c).map(l => l.id), manual: null, target: null };
+        inspecting = id;
+      }
       if (innerWidth <= 900) dialog.scrollTop = 0;
       render();
     }
@@ -354,12 +408,22 @@
         error = ''; inspecting = null;
         return render();
       }
+      if (pending && type === 'cancel') return cancelCast();
+      if (pending && (type === 'auto' || type === 'manual')) {
+        pending.manual = type === 'manual' ? [] : null;
+        error = '';
+        return render();
+      }
+      if (pending && type === 'cast') return act({ type: 'play', id: pending.id, target: pending.target, lands: planned() });
       if (type) return act({ type });
       const id = +b.dataset.card;
       inspect(id);
-      if (targetSpell) {
-        if (targets().includes(id)) return act({ type: 'play', id: targetSpell, target: id });
-        error = 'Choose a highlighted target or cancel.';
+      if (pending) {
+        if (b.classList.contains('jb-land')) return chooseLand(id);
+        if (targets().includes(id)) {
+          pending.target = id;
+          error = '';
+        } else error = 'Confirm or cancel the selected card first.';
       } else if (s.phase === 'discard') {
         return act({ type: 'discard', id });
       } else if (s.phase === 'attack') {
@@ -371,10 +435,11 @@
     });
     for (const event of ['mouseover', 'focusin']) dialog.addEventListener(event, e => {
       const id = e.target.closest('[data-card]')?.dataset.card;
-      if (id) inspect(+id);
+      if (id && !pending) inspect(+id);
     });
     render();
     dialog.showModal();
+    if (s.attackers.length) CTJumpArrows.draw(dialog, s);
   }
   window.CTJumpPractice = { open, paused: () => !!paused };
 })();

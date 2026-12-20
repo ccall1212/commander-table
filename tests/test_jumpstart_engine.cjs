@@ -32,6 +32,35 @@ const make = name => ({ id: serial++, name, tapped: false, sick: false, damage: 
 
 {
   const s = fresh(), [me, bot] = s.players;
+  const spell = make('Kujar Seedsculptor');
+  const [green, blue, white, tapped] = me.lands = ['Forest', 'Island', 'Plains', 'Forest'].map(make);
+  tapped.tapped = true;
+  bot.lands = [make('Forest')];
+  me.hand = [spell];
+  const cast = lands => E.act(s, { type: 'play', id: spell.id, target: spell.id, lands });
+  const before = JSON.stringify(s);
+  const auto = E.payment(me, spell);
+  assert.ok(auto.includes(green) && auto.includes(blue), 'automatic mana remains the default');
+  const chosen = [white.id, green.id];
+  const manual = E.payment(me, spell, chosen);
+  assert.ok(manual.includes(green) && manual.includes(white), 'preview returns the actual land instances');
+  assert.equal(JSON.stringify(s), before, 'payment previews do not spend mana');
+  for (const bad of [null, green.id, [], [green.id], [green.id, white.id, blue.id],
+    [green.id, green.id], [blue.id, white.id], [tapped.id, white.id],
+    [bot.lands[0].id, white.id], [green.id, 99999], [green.id, String(blue.id)]]) {
+    assert.equal(E.payment(me, spell, bad), null);
+    assert.ok(cast(bad));
+    assert.equal(JSON.stringify(s), before, 'invalid land selection is atomic');
+  }
+  assert.ok(E.act(s, { type: 'play', id: spell.id, target: 99999, lands: chosen }));
+  assert.equal(JSON.stringify(s), before, 'invalid target does not spend the chosen lands');
+  assert.equal(cast(chosen), '');
+  assert.ok(green.tapped && white.tapped && !blue.tapped, 'manual choice overrides automatic mana');
+  assert.equal(spell.counters, 1);
+}
+
+{
+  const s = fresh(), [me, bot] = s.players;
   assert.deepEqual(s, fresh(), 'first game is repeatable');
   assert.throws(() => E.create({ packs: ['learn_angels', 'angels1_j25'] }));
   assert.equal(me.hand.length, 7);

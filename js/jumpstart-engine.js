@@ -118,15 +118,22 @@
   }
 
   // Pay colored symbols first. Spend the more plentiful remaining color on generic mana.
-  function payment(p, card) {
-    const pool = p.lands.filter(c => !c.tapped), spent = [];
-    if (pool.length < mana(card)) return null;
+  function payment(p, card, landIds) {
+    const cost = mana(card), spent = [];
+    let pool = p.lands.filter(c => !c.tapped);
+    if (landIds !== undefined) {
+      if (!Array.isArray(landIds) || landIds.length !== cost) return null;
+      // Matching against our own untapped permanents rejects duplicates, foreign IDs,
+      // and lands already spent. Never fill a short manual selection automatically.
+      pool = pool.filter(c => landIds.includes(c.id));
+    }
+    if (pool.length < cost) return null;
     for (const color of def(card).cost.replace(/[0-9]/g, '')) {
       const i = pool.findIndex(c => def(c).color === color);
       if (i < 0) return null;
       spent.push(pool.splice(i, 1)[0]);
     }
-    while (spent.length < mana(card)) {
+    while (spent.length < cost) {
       const count = c => pool.filter(l => def(l).color === def(c).color).length;
       pool.sort((a, b) => count(b) - count(a));
       spent.push(pool.shift());
@@ -163,13 +170,15 @@
     creature.damage = creature.counters = 0;
     creature.sick = creature.tapped = false;
   }
-  function play(s, id, target) {
+  function play(s, id, target, landIds) {
     const reason = playable(s, id);
     if (reason) return reason;
     const choices = targets(s, id);
     if (choices.length && !choices.includes(target)) return 'Choose a highlighted target.';
     const p = s.players[s.active], c = byId(p.hand, id), d = def(c);
-    for (const l of payment(p, c)) l.tapped = true;
+    const spent = payment(p, c, landIds);
+    if (!spent) return 'Choose untapped lands that match the mana cost exactly.';
+    for (const l of spent) l.tapped = true;
     p.hand.splice(p.hand.indexOf(c), 1);
     add(s, who(s.active) + ' played ' + c.name + '.');
     if (land(c)) {
@@ -374,7 +383,7 @@
       if (s.attackers.length) declare(s);
       else pass(s);
     } else if (['main', 'second'].includes(phase) && type === 'play') {
-      return play(s, id, target);
+      return play(s, id, target, action.lands);
     } else if (['main', 'second'].includes(phase) && type === 'end') pass(s);
     else if (phase === 'discard' && type === 'discard') {
       const card = byId(s.players[0].hand, id);
@@ -404,5 +413,5 @@
     return '';
   }
 
-  root.CTJumpEngine = { create, act, playable, targets, canAttack, canBlock, power, toughness, preview };
+  root.CTJumpEngine = { create, act, playable, payment, targets, canAttack, canBlock, power, toughness, preview };
 })(window);

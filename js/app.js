@@ -8953,6 +8953,10 @@ async function openBotTable(mode) {
   if (!pair && mode === 'practice') return openPackPicker();
   try {
     await loadScriptOnce('jumpstart-engine.js', () => !!window.CTJumpEngine);
+    await Promise.all([
+      loadScriptOnce('jumpstart-arrows.js', () => !!window.CTJumpArrows),
+      loadScriptOnce('jumpstart-motion.js', () => !!window.CTJumpMotion)
+    ]);
     await loadScriptOnce('jumpstart-practice.js', () => !!window.CTJumpPractice);
     if (!isJumpLobby() || !$('#game').classList.contains('hidden')) return;
     CTJumpPractice.open(mode, pair || CTBeginner.packs.filter(p => p.colors === 'W').map(p => p.id), renderFormat);

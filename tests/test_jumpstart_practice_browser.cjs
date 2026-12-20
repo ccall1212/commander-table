@@ -35,8 +35,15 @@ const url = process.env.CT_TEST_URL || require('node:url').pathToFileURL(require
     const playByDrag = name => dragCard(page.locator('.jb-hand .jb-card').filter({ hasText: name }).first(),
       field.x + field.width / 3, field.y + field.height / 2);
     await playByDrag('Plains');
+    assert.equal(await page.locator('.jb-side0 .jb-land').count(), 0);
+    await act('cast');
     assert.equal(await page.locator('.jb-side0 .jb-land').count(), 1);
     await playByDrag('Elite Vanguard');
+    await act('cancel');
+    assert.equal(await page.locator('.jb-side0 .jb-spent').count(), 0);
+    assert.equal(await page.locator('.jb-side0 .jb-card').count(), 0);
+    await playByDrag('Elite Vanguard');
+    await act('cast');
     const placed = page.locator('.jb-side0 .jb-placed');
     assert.equal(await placed.count(), 1);
     assert.equal(await page.locator('.jb-side0 .jb-land.jb-spent').count(), 1);
@@ -47,9 +54,19 @@ const url = process.env.CT_TEST_URL || require('node:url').pathToFileURL(require
     await act('end');
     await phase('main');
     await hand('Plains');
+    await act('cast');
     await hand('Glory Seeker');
+    await act('manual');
+    const mana = page.locator('.jb-side0 button.jb-land');
+    await mana.first().click();
+    assert.ok(await page.locator('[data-do=cast]').isDisabled());
+    await mana.last().click();
+    assert.equal(await page.locator('.jb-side0 .jb-spent').count(), 0);
+    await act('cast');
+    assert.equal(await page.locator('.jb-side0 .jb-spent').count(), 2);
     await act('attack');
     await click('.jb-side0 .jb-ready');
+    assert.equal(await page.locator('.jb-attack-arrow').count(), 1);
     await act('confirm');
     assert.match(await page.locator('.jb-result').innerText(), /20 → 18/);
     assert.equal(await life(1), '♥ 20');
@@ -62,7 +79,9 @@ const url = process.env.CT_TEST_URL || require('node:url').pathToFileURL(require
     await act('end');
     await phase('main');
     await hand('Plains');
+    await act('cast');
     await hand('Loxodon Line Breaker');
+    await act('cast');
     await act('end');
     await phase('block');
     await act('confirm');
@@ -71,6 +90,7 @@ const url = process.env.CT_TEST_URL || require('node:url').pathToFileURL(require
     await page.locator('[data-block]').first().selectOption({ index: 1 });
     await act('confirm');
     assert.match(await page.locator('.jb-result').innerText(), /20 → 20/);
+    assert.equal(await page.locator('.jb-block-arrow').count(), 1);
     assert.equal(await page.locator('.jb-match em').count(), 2);
     await act('resolve');
     assert.equal(await life(0), '♥ 20');
@@ -93,6 +113,44 @@ const url = process.env.CT_TEST_URL || require('node:url').pathToFileURL(require
     assert.equal(await page.locator('#jbTips').isChecked(), false);
     assert.ok(await page.locator('#jumpDuel').evaluate(el => el.scrollWidth <= el.clientWidth));
     await hand('Forest');
+    await act('cast');
+    await act('leave');
+    // A mixed-color hand makes incorrect manual payment possible. Keep the
+    // guided opening and put a known targeted creature in the two-drop slot.
+    await page.setViewportSize({ width: 1366, height: 820 });
+    await click('#jumpBuild');
+    await click('[data-pack=learn_soldiers]');
+    await click('[data-pack=learn_elves]');
+    await click('#packUse');
+    await page.evaluate(() => {
+      const create = CTJumpEngine.create;
+      CTJumpEngine.create = options => {
+        const state = create(options);
+        const p = state.players[0];
+        const i = p.library.findIndex(c => c.name === 'Kujar Seedsculptor');
+        [p.hand[4], p.library[i]] = [p.library[i], p.hand[4]];
+        return state;
+      };
+    });
+    await click('#jumpGuide');
+    for (const land of ['Plains', 'Plains', 'Forest']) {
+      await hand(land);
+      await act('cast');
+      if (land === 'Forest') break;
+      await act('end');
+      await phase('main');
+    }
+    await hand('Kujar Seedsculptor');
+    await page.locator('.jb-hand .jb-ready').click();
+    await act('manual');
+    await mana.nth(0).click();
+    await mana.nth(1).click();
+    assert.ok(await page.locator('[data-do=cast]').isDisabled());
+    await mana.nth(1).click();
+    await mana.nth(2).click();
+    await act('cast');
+    assert.equal(await page.locator('.jb-side0 .jb-spent').count(), 2);
+    assert.match(await page.locator('.jb-side0 .jb-card').innerText(), /2\/3/);
     await act('leave');
     await click('[data-hub-tab=play]');
     assert.equal(await page.locator('#jumpPractice').isVisible(), false);
