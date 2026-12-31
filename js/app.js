@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.129.0';
+const APP_VERSION = '0.130.0';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -8441,7 +8441,6 @@ function leaveGame(opts = {}) {
       try { Net.stop(); } catch (e) { /* ignore */ }
       LS.del('ct.sess.' + S.pid); LS.del('ct.last');
       S.targetArrows = []; S.arrowControlsDismissed = false; endTargeting(); stopStandIn();
-      if (window.CTTutorial) CTTutorial.stop(true);
       S.me = null; S.table = null; S.players = {}; S.log = []; S.undo = []; S.selected.clear();
       S.viewers.forEach(v => v.v.close());
       showLobby();
@@ -8678,7 +8677,7 @@ function surpriseReadyDeck() {
 // ---- "New to Magic?" beginner path (start screen, new look) ---------------------------------------------------------------
 // The big card at the top of the Play tab starts a first game with a ready-made Jumpstart deck: two 20-card packs, 40 cards, 20 life,
 // no commander. The opening hand always has at least 3 lands and a cheap creature and is kept for the player (no mulligan to think
-// about), the table starts by itself, and short guided tips (js/tutorial.js) walk through one turn. "Ignore, don't show this again"
+// about), and the table starts by itself. "Ignore, don't show this again"
 // hides the card for good (kept in this browser) and a quiet line under the Play buttons takes over, with a link to bring it back.
 // "Build a Jumpstart deck" lets a player pick two packs of their own.
 const LEARN_HIDE_KEY = 'ct.learnHide';
@@ -8692,7 +8691,7 @@ function renderLearnCard() {
   card.hidden = !(beta && !dismissed && !inviteOnly);
   line.hidden = !(beta && dismissed);
 }
-// Loads one of the big optional scripts (the pack list, the tips) only when it is first needed; most visits never use them.
+// Loads one of the big optional scripts (the pack list and starter decks) only when it is first needed; most visits never use them.
 const loadedScripts = {};
 function loadScriptOnce(file, ready) {
   if (ready()) return Promise.resolve();
@@ -8708,7 +8707,6 @@ function loadScriptOnce(file, ready) {
   return loadedScripts[file];
 }
 const loadJumpstartPacks = () => loadScriptOnce('jumpstart.js', () => !!window.CTJumpstart).then(() => window.CTJumpstart);
-const loadTutorial = () => loadScriptOnce('tutorial.js', () => !!window.CTTutorial);
 // Decks made by the Learn area are saved hidden (hidden: true), so they never appear in Saved decks. A copy is kept (found again by its
 // source) so a second game starts without another card lookup.
 async function ensureHiddenDeck(parsed, source, name, onProgress) {
@@ -8723,8 +8721,7 @@ const loadStarterDecks = () => loadScriptOnce('starter-decks.js', () => !!window
 const ensureStarterDeck = (starter, onProgress) => ensureHiddenDeck(Deck.parseCardList(starter.name, starter.cards), 'learn:' + starter.id, starter.name, onProgress);
 
 // ---- The Learn to play area -------------------------------------------------------------------------------------------------------
-// A screen of its own (not the Saved decks list): pick one of five one-color starter decks and play a guided lesson against a stand-in
-// opponent, then try a Jumpstart game (pick two 20-card packs). Nothing made here is added to Saved decks.
+// Practice with a starter deck against the stand-in or build a Jumpstart deck from two packs.
 const STANDIN_PID = 'standin';
 const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
 async function openLearnArea() {
@@ -8734,22 +8731,21 @@ async function openLearnArea() {
   const tile = d => `<button type="button" class="learn-deck" data-starter="${esc(d.id)}">
       <span class="ld-name">${deckPipsHTML({ commanderNames: [d.name], ci: [d.color] })}<b>${esc(COLOR_NAMES[d.color] || d.name)}</b></span>
       <span class="ld-blurb">${esc(d.blurb)}</span></button>`;
-  const m = UI.modal({ title: 'Learn to play', wide: true, className: 'w-precon-dialog', html: `<div class="learn-area">
+  const m = UI.modal({ title: 'Starter decks & Jumpstart', wide: true, className: 'w-precon-dialog', html: `<div class="learn-area">
       <p class="muted">Nothing you pick here is added to your Saved decks.</p>
-      <h3>1 · Learn the basics</h3>
-      <p>Pick a color. Each one is a small, simple 30-card deck. You play against a stand-in opponent who does nothing, and a short lesson walks you through a turn step by step.</p>
+      <h3>Practice with a starter deck</h3>
+      <p>Pick a color. Each one is a small, simple 30-card deck. The stand-in opponent starts at 20 life and passes its turns.</p>
       <div class="learn-decks">${starters.map(tile).join('')}</div>
-      <label class="learn-tips"><input type="checkbox" id="learnTips" checked> Show the guided lesson</label>
-      <h3>2 · Then try a Jumpstart game</h3>
+      <h3>Jumpstart</h3>
       <p>Pick two small 20-card packs and shuffle them into one 40-card deck. Play the stand-in or host a game for a friend.</p>
       <button type="button" id="learnJump" class="primary">Build a Jumpstart deck</button></div>` });
   m.el.addEventListener('click', e => {
     const t = e.target.closest('.learn-deck');
-    if (t) { const tips = m.el.querySelector('#learnTips').checked; m.close(); startLearning(starters.find(d => d.id === t.dataset.starter), tips); }
+    if (t) { m.close(); startLearning(starters.find(d => d.id === t.dataset.starter)); }
   });
   m.el.querySelector('#learnJump').onclick = () => { m.close(); openPackPicker(); };
 }
-async function startLearning(starter, tips = true) {
+async function startLearning(starter) {
   if (learnBusy || !starter) return;
   const nameIn = $('#nameIn');
   if (!nameIn.value.trim()) nameIn.value = 'Guest'; // a beginner should not have to type anything first
@@ -8758,9 +8754,8 @@ async function startLearning(starter, tips = true) {
   btn.disabled = true; btn.textContent = 'Getting your deck ready…';
   try {
     const deck = await ensureStarterDeck(starter, (done, total) => { btn.textContent = `Getting your deck ready… ${done}/${total}`; });
-    if (tips) await loadTutorial();
     learnBusy = false; btn.disabled = false; btn.textContent = label;
-    begin('solo', { learn: true, deck, tips });
+    begin('solo', { learn: true, deck });
   } catch (e) {
     UI.toast((e && e.message) || 'Could not get the starter deck. Check your internet connection and try again.', { kind: 'error' });
   } finally {
@@ -8769,7 +8764,7 @@ async function startLearning(starter, tips = true) {
 }
 // ---- The stand-in opponent -----------------------------------------------------------------------------------------------------------
 // A second seat that only exists in a Learn-area game: it has 20 life, nothing on its board, and its turn passes by itself a moment after
-// it starts. The lesson and Jumpstart games use it so there is someone to aim arrows at and take life from. It never takes a real turn.
+// it starts. Starter deck and Jumpstart games use it so there is someone to aim arrows at and take life from. It never takes a real turn.
 function addStandIn() {
   if (!S.table || S.table.seats.includes(STANDIN_PID)) return;
   const raw = { name: 'Stand-in opponent', life: 20, hand: 7, lib: 23, kept: true, mullCount: 0, openingDeal: S.table.openingDeal || null,
@@ -8814,8 +8809,7 @@ function standInRequest(req) {
   }, 1400);
   if (p.life <= 0) UI.toast('The stand-in opponent is at 0 life: you win this practice game! 🎉');
 }
-// The learning hand: three lands (from the "three lands" opening rule) plus, if the first seven cards had none, a cheap creature, so the
-// tips about lands and casting a first creature always work. A card from the hand swaps places with the creature in the library.
+// Starter practice opens with three lands and a cheap creature. Swap in a creature from the library if needed.
 function ensureStarterHand(m) {
   const defOfCard = c => m.defs[c.id] || {};
   const isCreature = c => /\bCreature\b/.test(defOfCard(c).type || '');
@@ -8827,44 +8821,13 @@ function ensureStarterHand(m) {
   if (want < 0 || out < 0) return;
   [m.zones.hand[out], lib[want]] = [lib[want], m.zones.hand[out]];
 }
-// What the tips look at: plain numbers and card ids from my own side of the table.
-function learnSnapshot() {
-  const me = S.me, T = S.table;
-  if (!me || !T || !me.zones) return null;
-  const defs = me.defs, z = me.zones, def = c => defs[c.id] || {};
-  const isLand = c => CTMulligan.isLand(c, defs), isCreature = c => /\bCreature\b/.test(def(c).type || '') && !isLand(c);
-  const bfLands = z.battlefield.filter(isLand), bfCreatures = z.battlefield.filter(isCreature);
-  const budget = Math.max(2, bfLands.length);
-  const creaturesInHand = z.hand.filter(isCreature).sort((a, b) => (Number(def(a).cmc) || 0) - (Number(def(b).cmc) || 0));
-  const cheap = creaturesInHand.find(c => (Number(def(c).cmc) || 0) <= budget) || creaturesInHand[0];
-  const firstLand = z.hand.find(isLand), untappedLand = bfLands.find(c => !c.t), untappedCreature = bfCreatures.find(c => !c.t);
-  return { started: !!T.started, turn: num(T.turn), turnSeq: num(T.turnSeq), life: me.life, handCount: z.hand.length,
-    handLandIid: firstLand ? firstLand.iid : '', cheapCreatureIid: cheap ? cheap.iid : '',
-    bfLands: bfLands.length, bfLandsTapped: bfLands.filter(c => c.t).length, bfLandIid: untappedLand ? untappedLand.iid : (bfLands[0] ? bfLands[0].iid : ''),
-    bfCreatures: bfCreatures.length, bfCreaturesTapped: bfCreatures.filter(c => c.t).length, bfCreatureIid: untappedCreature ? untappedCreature.iid : (bfCreatures[0] ? bfCreatures[0].iid : ''),
-    graveyard: z.graveyard.length,
-    myTurn: T.active === S.pid,
-    oppPid: S.players[STANDIN_PID] ? STANDIN_PID : '', oppLife: S.players[STANDIN_PID] ? S.players[STANDIN_PID].life : 0,
-    arrowsToOpp: (S.targetArrows || []).filter(a => a.by === S.pid && a.to && a.to.kind === 'player' && a.to.pid === STANDIN_PID).length };
-}
-// Called right after a Learn-area game is set up: keep the hand for the player, seat the stand-in opponent, start the table, then (if
-// the player wants the lesson) show the tips.
-function beginLearn(tips) {
+// Start practice with a kept hand and an opponent.
+function beginLearn() {
   keepHand();
-  setTimeout(() => {
-    if (!S.me || !S.table) return;
-    addStandIn();
-    if (!S.table.started) toHost({ t: 'op', op: { k: 'start' } });
-    if (!tips) return;
-    // Starting the table plays the "roll for first player" screen; the tips wait until it has gone, because it covers the table.
-    let waited = 0;
-    const showTips = () => {
-      if (!S.me || !S.table || !$('#game') || $('#game').classList.contains('hidden')) return;
-      if (document.getElementById('firstRollOverlay') && waited++ < 50) { setTimeout(showTips, 400); return; }
-      CTTutorial.start({ snapshot: learnSnapshot, onPickPacks: () => { leaveGame({ gameOver: true }); setTimeout(openPackPicker, 700); } });
-    };
-    setTimeout(showTips, 500);
-  }, 250);
+  clearTimeout(pubTimer);
+  doPublish(); // The solo host needs the kept hand before it can start the game.
+  addStandIn();
+  if (!S.table.started) toHost({ t: 'op', op: { k: 'start' } });
 }
 // ---- Build a Jumpstart deck: pick two packs ----------------------------------------------------------------------------------
 // The 2022 and Foundations packs have 8 or 9 lands each, so any two of them make a playable 40-card deck. The 2020 packs have only one to
@@ -8928,7 +8891,7 @@ async function openPackPicker() {
       // The deck is hidden: it is for this game only and is not added to Saved decks.
       if (!$('#nameIn').value.trim()) $('#nameIn').value = 'Guest';
       if (play === 'host') begin('host', { deck });
-      else begin('solo', { learn: true, deck, tips: false });
+      else begin('solo', { learn: true, deck });
     } catch (e) {
       UI.toast((e && e.message) || 'Card lookup failed', { kind: 'error' });
     } finally { pickerBusy = false; if (el.isConnected) paint(); }
@@ -9413,7 +9376,7 @@ async function begin(role, opts = {}) {
   saveNow();
   if (role === 'host') UI.toast(`You're hosting room ${room}. Click the code at the top-left to copy an invite link for your friends.`, { ms: 8000 });
   if (role === 'solo') sysLog('Practice game started. Use “Start game” to begin turn tracking.');
-  if (opts.learn) beginLearn(opts.tips !== false);
+  if (opts.learn) beginLearn();
 }
 
 // =====================================================================
@@ -9519,7 +9482,6 @@ function boot() {
 // Expose a little for debugging from the console.
 window.CT = { S, act, showDeckPicker, scryTop, quickGrabBasicLand, render, dragState: () => drag, hostRecv, showFirstRoll, showRollPopup, roomCodeFrom, cleanTable, doMove, giveToExile, giveTopToExile, cardMenu, colorOf, clearTempOnTurnChange, giveControl, returnControl, handCheck, versusIntroWanted };
 window.CT.cascadeFlow = cascadeFlow;
-window.CT.learnSnapshot = learnSnapshot;
 window.CT.openLearnArea = openLearnArea;
 window.CT.openPackPicker = openPackPicker; // for the browser tests
 // ---- stay on one version -----------------------------------------------------------------------
