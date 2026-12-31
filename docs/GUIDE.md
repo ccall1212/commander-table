@@ -34,12 +34,11 @@ During a game a small **📝 Reminders** button sits on the top bar. Click it to
 
 Before starting a game, use **Your look** on the opening screen to choose from 12 painted card backs and 10 illustrated play-area backgrounds. To upload your own JPG, PNG, or WebP image, open the small **Upload your own images** control. Card backs should be at least 250 × 350 pixels (5:7 portrait recommended); backgrounds should be at least 1280 × 720 pixels (16:9 recommended). Uploads up to 10 MB are optimized and saved only in your browser, so they remain available after you reopen the page in that browser and are not sent to other players. A saved **Your upload** tile shows the actual image and whether it is selected. Choose a preset without deleting your saved upload, or click **Your upload** to use it again. Use the remove button inside the upload panel only when you want to delete a saved image. Preset choices remain shared with the table. Click a background thumbnail to select it; double-click it to enlarge the complete image without the gameplay dark overlay. This also works for a saved **Your upload**. With a keyboard, focus a thumbnail and press **Shift+Enter** to preview it without changing your selection; Enter or Space selects it. Close the preview with **Close preview**, the ×, Escape, or a click outside the dialog. Backgrounds fill the play area and may crop at the edges; a dark overlay helps keep cards readable.
 
-## Starter decks and Jumpstart
+## Starter decks
 
-On the **Play** tab in the new look, open **Starter decks & Jumpstart**. Decks you use here stay out of Saved decks.
+On the **Play** tab in the new look, open **Starter decks**. Decks you use here stay out of Saved decks.
 
-1. **Practice with a starter deck.** Pick one of five 30-card, one-color decks. Your opening hand has at least three lands and a cheap creature and is kept for you. The stand-in opponent starts at 20 life and passes its turns.
-2. **Try a Jumpstart game.** Press **Build a Jumpstart deck**. Pick two small 20-card packs: they are shuffled into one 40-card deck, with no commander and 20 life. The picker opens on **Beginner picks**, ten packs with simple cards. **All Foundations** and **Jumpstart 2022** show every pack. Search by theme or card, hover a pack to see its cards, or press **Pick for me**. **Play vs the stand-in** starts a game, and **Host a game for a friend** hosts one with that deck. **Copy my code** gives a pair code like `angels1_j25+elves1_j25`; a friend pastes it into **Pair code from a friend** to build the same deck.
+**Practice with a starter deck.** Pick one of five 30-card, one-color decks. Your opening hand has at least three lands and a cheap creature and is kept for you. The stand-in opponent starts at 20 life and passes its turns.
 
 **Ignore, don't show this again** on the card hides it in this browser. A small line under the Play buttons brings it back. **Invite links:** a newcomer with no deck who opens an invite link sees **No deck yet? Use a starter deck**, which adds the White starter deck.
 

@@ -8675,11 +8675,7 @@ function surpriseReadyDeck() {
   addReadyDeck(pool[Math.floor(Math.random() * pool.length)].id);
 }
 // ---- "New to Magic?" beginner path (start screen, new look) ---------------------------------------------------------------
-// The big card at the top of the Play tab starts a first game with a ready-made Jumpstart deck: two 20-card packs, 40 cards, 20 life,
-// no commander. The opening hand always has at least 3 lands and a cheap creature and is kept for the player (no mulligan to think
-// about), and the table starts by itself. "Ignore, don't show this again"
-// hides the card for good (kept in this browser) and a quiet line under the Play buttons takes over, with a link to bring it back.
-// "Build a Jumpstart deck" lets a player pick two packs of their own.
+// The Play tab offers starter-deck practice. Dismissal is remembered in this browser.
 const LEARN_HIDE_KEY = 'ct.learnHide';
 let learnBusy = false;
 function renderLearnCard() {
@@ -8721,7 +8717,7 @@ const loadStarterDecks = () => loadScriptOnce('starter-decks.js', () => !!window
 const ensureStarterDeck = (starter, onProgress) => ensureHiddenDeck(Deck.parseCardList(starter.name, starter.cards), 'learn:' + starter.id, starter.name, onProgress);
 
 // ---- The Learn to play area -------------------------------------------------------------------------------------------------------
-// Practice with a starter deck against the stand-in or build a Jumpstart deck from two packs.
+// Practice with a starter deck against the stand-in.
 const STANDIN_PID = 'standin';
 const COLOR_NAMES = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green' };
 async function openLearnArea() {
@@ -8731,19 +8727,15 @@ async function openLearnArea() {
   const tile = d => `<button type="button" class="learn-deck" data-starter="${esc(d.id)}">
       <span class="ld-name">${deckPipsHTML({ commanderNames: [d.name], ci: [d.color] })}<b>${esc(COLOR_NAMES[d.color] || d.name)}</b></span>
       <span class="ld-blurb">${esc(d.blurb)}</span></button>`;
-  const m = UI.modal({ title: 'Starter decks & Jumpstart', wide: true, className: 'w-precon-dialog', html: `<div class="learn-area">
+  const m = UI.modal({ title: 'Starter decks', wide: true, className: 'w-precon-dialog', html: `<div class="learn-area">
       <p class="muted">Nothing you pick here is added to your Saved decks.</p>
       <h3>Practice with a starter deck</h3>
       <p>Pick a color. Each one is a small, simple 30-card deck. The stand-in opponent starts at 20 life and passes its turns.</p>
-      <div class="learn-decks">${starters.map(tile).join('')}</div>
-      <h3>Jumpstart</h3>
-      <p>Pick two small 20-card packs and shuffle them into one 40-card deck. Play the stand-in or host a game for a friend.</p>
-      <button type="button" id="learnJump" class="primary">Build a Jumpstart deck</button></div>` });
+      <div class="learn-decks">${starters.map(tile).join('')}</div></div>` });
   m.el.addEventListener('click', e => {
     const t = e.target.closest('.learn-deck');
     if (t) { m.close(); startLearning(starters.find(d => d.id === t.dataset.starter)); }
   });
-  m.el.querySelector('#learnJump').onclick = () => { m.close(); openPackPicker(); };
 }
 async function startLearning(starter) {
   if (learnBusy || !starter) return;

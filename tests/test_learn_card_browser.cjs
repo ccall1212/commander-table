@@ -1,6 +1,6 @@
 /* Real-browser check of the "New to Magic?" card (new look; page on 8107, Scryfall answered by a stand-in so no internet is needed):
  *  - it shows at the top of the Play tab, not on the Your look tab, and not for someone who opened an invite link;
- *  - "Starter decks & Jumpstart" opens the Learn area with five one-color starter decks (nothing is added to Saved decks); picking White with no name typed starts a
+ *  - "Starter decks" opens the Learn area with five one-color starter decks (nothing is added to Saved decks); picking White with no name typed starts a
  *    Practice solo game against a stand-in opponent: 20 life, 7 cards, 23 in the library, no commander, a hidden deck;
  *  - picking it again reuses the hidden deck (no second lookup);
  *  - "Ignore, don't show this again" hides the card for good (also after a reload), a quiet line takes over, and its link brings the card back. */
@@ -21,7 +21,7 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     let page = await open(BASE);
     const card = page.locator('#learnCard');
     await card.waitFor({ state: 'visible' });
-    assert.ok(/Starter decks & Jumpstart/.test(await page.locator('#learnBtn').innerText()));
+    assert.ok(/Starter decks/.test(await page.locator('#learnBtn').innerText()));
     assert.equal(await page.locator('#learnLine').isVisible(), false, 'the quiet line is hidden while the card shows');
     await page.locator('[data-hub-tab="look"]').click();
     assert.equal(await card.isVisible(), false, 'not on the Your look tab');
@@ -37,7 +37,7 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     await page.locator('.learn-area').waitFor({ state: 'visible' });
     assert.equal(await page.locator('.learn-deck').count(), 5, 'five one-color starter decks');
     assert.equal(await page.locator('#learnTips').count(), 0, 'there is no guided lesson option');
-    assert.equal(await page.locator('#learnJump').count(), 1, 'a way on to the Jumpstart game');
+    assert.equal(await page.locator('#learnJump').count(), 0, 'there is no Jumpstart entry point');
     await page.locator('.learn-deck[data-starter="white"]').click();
     await page.waitForFunction(() => window.CT && CT.S.role === 'solo' && CT.S.me && CT.S.me.zones.hand.length === 7);
     const info = await page.evaluate(() => ({ life: CT.S.me.life, lib: CT.S.me.zones.library.length, cmdrs: CT.S.me.cmdrs.length, name: CT.S.me.name,

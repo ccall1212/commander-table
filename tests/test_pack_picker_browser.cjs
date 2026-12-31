@@ -17,7 +17,7 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     const page = await ctx.newPage(); page.setDefaultTimeout(30000);
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(BASE);
-    await page.locator('#learnBtn').click(); await page.locator('#learnJump').click();
+    await page.evaluate(() => { CT.openPackPicker(); });
     await page.locator('.pack-picker').waitFor({ state: 'visible' });
     const tiles = page.locator('.pack-tile:not(.hidden)');
     assert.equal(await tiles.count(), 10, 'a first-time player sees only the short Beginner picks list');
@@ -70,7 +70,7 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     await page.close();
     // The same pair again reuses the stored deck (no second lookup).
     const page2 = await ctx.newPage(); page2.setDefaultTimeout(30000); page2.on('pageerror', e => errors.push(e.message));
-    await page2.goto(BASE); await page2.locator('#learnBtn').click(); await page2.locator('#learnJump').click();
+    await page2.goto(BASE); await page2.evaluate(() => { CT.openPackPicker(); });
     await page2.locator('#packCode').fill('angels1_j25+elves1_j25'); await page2.locator('#packCodeUse').click();
     await page2.locator('#packUse').click();
     await page2.waitForFunction(() => window.CT && CT.S.role === 'solo' && CT.S.me && CT.S.me.zones.hand.length === 7);

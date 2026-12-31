@@ -172,9 +172,9 @@ Goal: version 1.0 means the game is safe to share beyond friends, and what playe
 
 ## Paused and on hold
 
-### 146. Guided tutorial — On Hold
+### 146. Guided tutorial and Jumpstart pack picker — On Hold
 
-Remove the guided lesson from the player menu for now. Keep starter-deck practice and Jumpstart available. Resume tutorial work when Chris asks.
+Remove the guided lesson and Jumpstart pack picker from the player menu for now. Keep starter-deck practice available. Resume this work when Chris asks.
 
 ### 9. Random decks and website imports — Paused
 

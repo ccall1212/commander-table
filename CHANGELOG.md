@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [0.130.0] - 2026-12-31
 
 ### Changed
-- The beginner area offers starter-deck practice and Jumpstart while the guided tutorial is on hold.
+- The beginner area offers starter-deck practice while the guided tutorial and Jumpstart pack picker are on hold.
 
 ## [0.129.0] - 2026-12-18
 
