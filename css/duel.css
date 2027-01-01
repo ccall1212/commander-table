@@ -14,8 +14,6 @@ body.duel {
 .duel button.primary:hover { filter: brightness(1.13); }
 .duel .cW { --color:#fff1c7; } .duel .cU { --color:#6ec4fa; }
 .duel .cB { --color:#c29bdf; } .duel .cR { --color:#ff906e; } .duel .cG { --color:#83d59d; }
-.duel .pip { display: inline-grid; place-items: center; vertical-align: 1px; font: 800 11px/1 system-ui; width: 17px; height: 17px; color: #101725; background: var(--color,#dcd7c8); font-style: normal; }
-.duel .pip.generic { background:#dcd7c8; }
 .duel-bar,.duel-bar nav,.duel-heading,.duel-brand { display: flex; gap: 10px; align-items: center; }
 .duel-bar { padding: 9px 24px; border-bottom: 1px solid var(--edge); background: #090e18e8; }
 .duel-brand { color: var(--gold); font: bold 21px var(--hub-serif); text-decoration: none; }
@@ -70,8 +68,7 @@ body.duel {
 .w-dialog.offline-pop { width:min(660px,100%); }
 .offline-pop .duel-catalog summary { cursor:pointer; color:#f2deb0; }
 .offline-pop .duel-catalog details { border-bottom: 1px solid #ffffff22; padding-bottom:7px; }
-.offline-pop .duel-catalog .pip { float:right; }
-.offline-pop .duel-catalog .duel-facts .pip { float:none; }
+.offline-pop .duel-catalog .jm-cost { float:right; display:inline-flex; gap:1px; }
 .offline-pop .duel-help h3 { margin-bottom:4px; font-size:18px; }
 .offline-pop .js-vocab { max-height:53vh; }
 .offline-pop input { width:100%; }

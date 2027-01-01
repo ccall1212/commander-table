@@ -27,7 +27,7 @@
   add('Landfall', 'Look for “Landfall” on a permanent. Each land that enters the battlefield under your control triggers the effect written on that card. Tapping a land for mana does not trigger it.', 'Canopy Baloth is a 4/3. Play a Forest before combat and its landfall ability makes it a 6/5 until end of turn.');
   add('Jumpstart', 'Each player shuffles two 20-card packs together, including their lands. Start at 20 life, with seven cards in hand and no commander.', 'For a close first match, both players can choose the same two packs.');
   add('Mana', 'The resource you spend to cast spells or pay for abilities. Tapping a basic land produces one mana of its color. Unspent mana normally disappears between steps and phases.', 'For {1}{G}, tap a Forest for green and another land for one mana of any color.');
-  add('Mana cost', 'The symbols in the top corner tell you what to pay. Numbers allow any kind of mana. W, U, B, R and G mean white, blue, black, red and green. C needs colorless mana.', 'For {2}{U}, pay one blue plus two more mana. X is usually a number you choose when casting the spell.', ['mana costs']);
+  add('Mana cost', 'Match each colored symbol to one mana of that color. A number can be paid with any kind of mana. The diamond needs colorless mana.', 'For {2}{B}, pay one black mana and two more mana of any kind. Try tapping a Swamp and two other lands. X is usually a number you choose when casting.');
   add('Land', 'A permanent you can normally play once per turn in either main phase while the stack is empty. Playing a land does not use the stack.', 'Plains, Island, Swamp, Mountain and Forest are basic lands. A Thriving land enters tapped. For a two-color deck, choose the other color as it enters.', ['lands','basic land','basic lands','plains','island','islands','swamp','swamps','mountain','mountains','forest','forests']);
   add('Tap', 'Turn a permanent sideways, often to pay a cost. You can’t tap it again until it is untapped.', 'The curved arrow symbol means tap this permanent. To tap a card on the table, click once.', ['taps','tapped','tapping','tap symbol','tap-symbol']);
   add('Untap', 'Turn a tapped card upright. At the beginning of your turn, normally untap all your permanents.', 'Use Untap All before upkeep. Check for effects that keep a card tapped.', ['untaps','untapped','untapping']);
@@ -99,14 +99,16 @@
     .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b|\\{(?:[TQWUBRGCX]|\\d+)\\}', 'gi');
   const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
   const term = (key, label = terms.get(key)?.name || key) =>
-    `<button type="button" class="js-term" data-term="${esc(key)}" aria-haspopup="dialog">${esc(label)}</button>`;
+    `<button type="button" class="js-term" data-term="${esc(key)}" aria-haspopup="dialog">${root.CTJumpMana.inline(esc(label))}</button>`;
   function rich(str, omit = '') {
     const seen = new Set([omit]);
     let html = '', pos = 0;
     for (const match of String(str).matchAll(re)) {
       const label = match[0], key = words.get(label.toLowerCase()) || (label === '{T}' ? 'tap' : label === '{Q}' ? 'untap' : 'mana cost');
-      if (key === omit || (seen.has(key) && !label.startsWith('{'))) continue;
-      html += esc(str.slice(pos, match.index)) + term(key, label);
+      const symbol = label.startsWith('{');
+      if (seen.has(key) && !symbol) continue;
+      // Keep the example's mana icons even inside their own definition.
+      html += esc(str.slice(pos, match.index)) + (key === omit ? root.CTJumpMana.pip(label.slice(1, -1)) : term(key, label));
       seen.add(key);
       pos = match.index + label.length;
     }
@@ -136,7 +138,11 @@
       const r = (parent || anchor).getBoundingClientRect(), gap = 8, w = el.offsetWidth, h = el.offsetHeight;
       const maxX = innerWidth - w - gap, maxY = innerHeight - h - gap;
       let x = r.left + (r.width - w) / 2, y = r.bottom + gap;
-      if (parent && r.right + gap <= maxX) { x = r.right + gap; y = r.top; }
+      // Leave the card visible beside its mana key when the viewport allows.
+      const card = anchor.closest('.jm-read')?.closest('.jr-paper')?.getBoundingClientRect();
+      if (card && card.right + gap <= maxX) { x = card.right + gap; y = card.top; }
+      else if (card && card.left >= w + gap * 2) { x = card.left - w - gap; y = card.top; }
+      else if (parent && r.right + gap <= maxX) { x = r.right + gap; y = r.top; }
       else if (parent && r.left >= w + gap * 2) { x = r.left - w - gap; y = r.top; }
       else if (parent) { x = r.left; y = r.top; }
       else if (y > maxY && r.top > h + gap) y = r.top - h - gap;
@@ -155,10 +161,14 @@
         el.setAttribute('aria-label', entry.name);
         el.className = 'js-definition';
         const landfall = key === 'landfall' && anchor.closest('.jump-builder');
+        const payment = key === 'mana cost' && anchor.classList.contains('jm-read') &&
+          root.CTJumpMana.payment(Array.from(anchor.querySelectorAll('[data-mana]'), pip => pip.dataset.mana));
         el.innerHTML = `<header><h4>${esc(entry.name)}</h4>
           ${depth ? '<button type="button" data-back>← Back</button>' : '<button type="button" data-pin>Pin</button>'}
           <button type="button" data-close aria-label="Close definition">×</button></header>
-          <p>${rich(entry.rule, key)}</p><p class="js-example">${rich(entry.example, key)}</p>
+          <p>${rich(entry.rule, key)}</p>
+          ${key === 'mana cost' || key === 'mana' ? root.CTJumpMana.legend() : ''}
+          <p class="js-example">${rich(payment || entry.example, key)}</p>
           ${landfall ? '<button type="button" data-landfall>Browse Landfall packs →</button>' : ''}`;
         anchor.setAttribute('aria-expanded', 'true');
         if (el.showPopover) el.setAttribute('popover', 'manual');

@@ -16,23 +16,23 @@ The original merge above added Jumpstart separately. Starting with Commander 0.1
 
 ## What stays separate
 
-- **Startup.** The original pages load their original scripts and styles. Commander keeps its existing version, admin interface, release workflow, tests and documentation.
+- **Startup.** The original pages load their original scripts and styles. The homepage update refreshes cache versions and changes the two beginner links. Commander gameplay and the admin interface stay the same.
 - **Table.** Jumpstart reads the existing library files for decks, widgets, preferences and networking. Its own controller in `js/jumpstart-table.js` is derived from the fork's tabletop controller at `e815bb7`. It runs without a build step, including from a local file. It has its own lobby, lesson controller, card faces, help and combat. The shared helpers remain unmodified. Future fixes inside the upstream table controller need separate review for Jumpstart.
 - **Saves.** Before loading any game scripts, each Jumpstart page gives its own window a storage view with a `jumpstart.` prefix. This covers both tab storage and local storage. The computer page retains its existing dedicated `ct.offline.duel.1` and `ct.duel.*` keys. No Commander saves or preferences are imported, removed or migrated. Practice seats created by older builds through `index.html` stay with that page. The two modes still share the browser's storage quota when served from the same origin.
 - **Rooms.** The existing relay accepts five-character codes. Regular room generation excludes the letter I. Jumpstart hosts use I followed by four characters from the regular alphabet, and clients reject ordinary codes before connecting. Jumpstart hosts check the seat prefix as well. This separates normal matchmaking, without changing the relay protocol or providing an authentication boundary. Both Jumpstart players need this build. Invite links retain the Jumpstart page.
 - **Review history.** The fork's earlier main branch already contains shared edits. Its [review PR](https://github.com/ooberguts/commander-table/pull/2) therefore shows restorations. Use `jumpstart-only` as the source when comparing to the original repository.
 
-## Verify a proposed merge
+## Audit the original Jumpstart merge
 
 From a Git checkout with the two commits available, run the following with a recent Git that supports `merge-tree --write-tree`. The check creates a temporary Git tree and leaves the working directory, branches and index in place.
 
 ```sh
-git fetch upstream main
-git fetch origin jumpstart-only
-node tools/check-jumpstart-scope.cjs upstream/main origin/jumpstart-only
+node tools/check-jumpstart-scope.cjs c0812b6fac7407333d80d4f52e845b7628fc7207 77eea3511a35efc2a0da34cc7e00cffb79ec2772
 ```
 
-The check compares the merge result with the chosen base. It fails for conflicts, changed or missing original objects, changed file modes, symlinks or added paths outside the Jumpstart file list. Run it again if the destination branch moves.
+The check compares the merge result with the chosen base. It fails for conflicts, changed or missing original objects, changed file modes, symlinks or added paths outside the Jumpstart file list. This additions-only check covers [PR #187](https://github.com/ccall1212/commander-table/pull/187). The later homepage link intentionally edits existing files.
+
+## Check the current build
 
 ```sh
 node tests/test_jumpstart_isolation.cjs

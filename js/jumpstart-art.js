@@ -68,7 +68,7 @@
         <div>${rich(tip,id)}</div></div>`;
     });
     return `<article class="jr-paper duel-facts duel-print" data-frame="${UI.esc(frame)}">
-      <header><strong>${UI.esc(name)}</strong><span>${cost}</span></header>
+      <header><strong>${UI.esc(name)}</strong>${cost ? `<button type="button" class="js-term jm-read" data-term="${/\bLand\b/.test(type) ? 'mana' : 'mana cost'}" aria-haspopup="dialog">${cost}</button>` : ''}</header>
       <div class="duel-preview" style="${style}"></div>
       <div class="duel-print-type">
         <strong>${rich(type)}</strong>
