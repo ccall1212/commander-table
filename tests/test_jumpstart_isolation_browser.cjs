@@ -38,7 +38,10 @@ const pageUrl = name => new URL(name + '.html', base).href;
       loaded.length = 0;
       await p.goto(pageUrl('index'));
       if (await p.locator('#soloBtn').isVisible()) await p.click('#soloBtn');
-      await p.waitForFunction(() => window.CT?.S.me?.zones.hand.length === 7);
+      // Session data is restored synchronously. Commander reads its saved
+      // layout later, in renderNow() on the first animation frame.
+      await p.waitForFunction(() => window.CT?.S.me?.zones.hand.length === 7 &&
+        CT.S.view === 'grid' && !document.querySelector('#game').classList.contains('hidden'));
       assert.deepEqual(loaded.filter(url => /\/(?:jumpstart[-.]|duel[-.]|teaching-packs|learn-hand)/.test(url)), []);
       return p.evaluate(() => [CT.S.pid,CT.S.me.life,CT.S.me.cmdrs.length,CT.S.me.zones.hand.map(c => c.iid),
         CT.S.me.zones.library.length, CT.S.view, CTPrefs.get().animations, window.jumpstartStorageReady]);

@@ -1,6 +1,6 @@
 # Jumpstart merge review
 
-The reference is [ccall1212/commander-table at c0812b6](https://github.com/ccall1212/commander-table/tree/c0812b6fac7407333d80d4f52e845b7628fc7207). All 281 tracked files there retain the same Git objects and file modes. The [jumpstart-only branch](https://github.com/ooberguts/commander-table/tree/jumpstart-only) starts at that commit and adds the Jumpstart files in one commit.
+The reference is [ccall1212/commander-table at c0812b6](https://github.com/ccall1212/commander-table/tree/c0812b6fac7407333d80d4f52e845b7628fc7207). All 281 tracked files there retain the same Git objects and file modes. The [jumpstart-only branch](https://github.com/ooberguts/commander-table/tree/jumpstart-only) starts at that commit. Its only changes are additions for Jumpstart.
 
 [Jumpstart overview and screenshots](../JUMPSTART.md) · [Test instructions](../JUMPSTART-TESTING.md) · [Player guide](JUMPSTART-GUIDE.md)
 
