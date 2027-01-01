@@ -1,13 +1,13 @@
 /* Real-browser check of the "New to Magic?" card (new look; page on 8107, Scryfall answered by a stand-in so no internet is needed):
  *  - it shows at the top of the Play tab, not on the Your look tab, and not for someone who opened an invite link;
- *  - "Learn the game" opens the Learn area with five one-color starter decks (nothing is added to Saved decks); picking White with no name typed starts a
+ *  - "Play Jumpstart" opens the dedicated lobby, where "Learn the game" offers five one-color decks. Picking White with no name typed starts a
  *    Practice solo game against a stand-in opponent: 20 life, 7 cards, 23 in the library, no commander, a hidden deck;
  *  - picking it again reuses the hidden deck (no second lookup);
  *  - "Ignore, don't show this again" hides the card for good (also after a reload), a quiet line takes over, and its link brings the card back. */
 'use strict';
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { installScryfallStub } = require('./scryfall-stub.cjs');
+const { installScryfallStub } = require('./jumpstart-scryfall-stub.cjs');
 const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CT_CHROMIUM || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
@@ -21,7 +21,9 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     let page = await open(BASE);
     const card = page.locator('#learnCard');
     await card.waitFor({ state: 'visible' });
-    assert.ok(/Learn the game/.test(await page.locator('#learnBtn').innerText()));
+    const jumpUrl = new URL('jumpstart.html', BASE).href;
+    const jumpLink = () => page.getByRole('link', { name: 'Play Jumpstart', exact: true });
+    assert.equal(await jumpLink().getAttribute('href'), 'jumpstart.html');
     assert.equal(await page.locator('#learnLine').isVisible(), false, 'the quiet line is hidden while the card shows');
     await page.locator('[data-hub-tab="look"]').click();
     assert.equal(await card.isVisible(), false, 'not on the Your look tab');
@@ -32,7 +34,11 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     assert.equal(await invited.locator('#learnCard').isVisible(), false, 'not for someone who opened an invite link');
     await invited.close();
 
-    // 2. Open the Learn area and start with White; nothing is added to the Saved decks list.
+    // 2. Follow the homepage link and start the White lesson in Jumpstart.
+    await jumpLink().click();
+    await page.waitForURL(jumpUrl);
+    await page.locator('#jumpBtn').waitFor();
+    assert.equal(await page.locator('.learn-area').count(), 0, 'the lobby opens without a modal');
     await page.locator('#learnBtn').click();
     await page.locator('.learn-area').waitFor({ state: 'visible' });
     assert.equal(await page.locator('.learn-deck').count(), 5, 'five one-color starter decks');
@@ -59,13 +65,15 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
       const hand = await page.evaluate(() => { const me = CT.S.me; return me.zones.hand.map(c => me.defs[c.id]); });
       const lands = hand.filter(d => /\bLand\b/.test(d.type)).length, cheap = hand.filter(d => /Creature/.test(d.type) && d.cmc <= 2).length;
       assert.ok(lands >= 3 && cheap >= 1 && hand.length === 7, `game ${i}: ${lands} lands, ${cheap} cheap creatures, ${hand.length} cards`);
-      await page.evaluate(() => { CT.hostRecv({ t: 'op', op: { k: 'newgame' } }, CT.S.pid); });
+      await page.evaluate(() => { CT.hostRecv({ t: 'op', op: { k: 'newgame', guided: true } }, CT.S.pid); });
       await page.waitForFunction(() => CT.S.me.openingDeal && CT.S.me.zones.hand.length === 7, null);
     }
 
     // 3. Again: the hidden deck is reused.
     await page.close();
     page = await open(BASE);
+    await jumpLink().click();
+    await page.waitForURL(jumpUrl);
     await page.locator('#learnBtn').click();
     await page.locator('.learn-deck[data-starter="white"]').click();
     await page.waitForFunction(() => window.CT && CT.S.role === 'solo' && CT.S.me && CT.S.me.zones.hand.length === 7);
@@ -82,10 +90,15 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     await page.reload();
     await page.locator('#learnLine').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#learnCard').isVisible(), false, 'still gone after a reload');
+    await jumpLink().press('Enter');
+    await page.waitForURL(jumpUrl);
+    await page.locator('#jumpBtn').waitFor();
+    await page.locator('footer a[href="index.html"]').click();
+    await page.locator('#learnLine').waitFor({ state: 'visible' });
     await page.locator('#learnShow').click();
     assert.equal(await page.locator('#learnCard').isVisible(), true, 'the link brings the card back');
     assert.equal(await page.locator('#learnLine').isVisible(), false);
     assert.deepEqual(errors, [], 'no page errors');
-    console.log('PASS learn card: shows where it should, opens the Learn area, starts a 20-life starter game against a stand-in without touching Saved decks, reuses the hidden deck, can be dismissed and brought back');
+    console.log('PASS Play card and dismissed link open Jumpstart, White lesson, deck reuse, dismissal and restore');
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

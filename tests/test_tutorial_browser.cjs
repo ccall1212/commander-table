@@ -16,7 +16,8 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     const page = await ctx.newPage(); page.setDefaultTimeout(20000);
     page.on('pageerror', e => errors.push(e.message));
     await page.goto(BASE);
-    const start = async () => { await page.locator('#learnBtn').click(); await page.locator('.learn-deck[data-starter="white"]').click(); };
+    // Keep the original tutorial covered independently of the new homepage links.
+    const start = async () => { await page.evaluate(() => CT.openLearnArea()); await page.locator('.learn-deck[data-starter="white"]').click(); };
     await start();
     const stepId = () => page.evaluate(() => (window.CTTutorial && CTTutorial.active()) ? CTTutorial.STEPS[CTTutorial._stepIndex()].id : '');
     const waitStep = async id => { await page.waitForFunction(i => window.CTTutorial && CTTutorial.active() && CTTutorial.STEPS[CTTutorial._stepIndex()].id === i, id, { timeout: 20000 }); };

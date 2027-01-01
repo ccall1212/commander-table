@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.129.1] - 2027-01-01
+
+### Changed
+- **Play Jumpstart** on the New to Magic card opens the dedicated Jumpstart lobby. If you hide the card, a smaller link under the Play buttons opens the same lobby.
+
 ## [0.129.0] - 2026-12-18
 
 ### Added
@@ -992,7 +997,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.129.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.129.1...HEAD
+[0.129.1]: https://github.com/ccall1212/commander-table/compare/v0.129.0...v0.129.1
 [0.129.0]: https://github.com/ccall1212/commander-table/compare/v0.128.0...v0.129.0
 [0.128.0]: https://github.com/ccall1212/commander-table/compare/v0.127.0...v0.128.0
 [0.127.0]: https://github.com/ccall1212/commander-table/compare/v0.125.0...v0.127.0

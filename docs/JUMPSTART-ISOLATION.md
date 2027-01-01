@@ -8,11 +8,11 @@ The reference is [ccall1212/commander-table at c0812b6](https://github.com/ccall
 
 | Entry point | Behavior |
 | --- | --- |
-| `index.html` | The original Commander lobby, game, Learn button and original pack picker. |
+| `index.html` | The Commander lobby and game. The beginner card links to Jumpstart. |
 | `jumpstart.html` | The separate Jumpstart lobby, teaching packs, guided lesson, practice table and multiplayer games. |
 | `duel.html` | Computer opponent, including offline play. The back link goes to Jumpstart. |
 
-A link on the Commander homepage would require an edit to that page. Share the Jumpstart URL directly or open `jumpstart.html` from the extracted ZIP.
+The original merge above added Jumpstart separately. Starting with Commander 0.129.1, **Play Jumpstart** on the homepage and its smaller link after dismissal navigate to `jumpstart.html`. The Commander page loads no Jumpstart assets.
 
 ## What stays separate
 

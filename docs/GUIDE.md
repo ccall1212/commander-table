@@ -36,12 +36,15 @@ Before starting a game, use **Your look** on the opening screen to choose from 1
 
 ## New to Magic? Learn to play
 
-In the new look, the top of the **Play** tab has a gold card: **New to Magic? Learn the game**. It opens a screen of its own. **Nothing you pick there is added to your Saved decks.**
+On the **Play** tab, choose **Play Jumpstart** on the gold **New to Magic?** card. The [Jumpstart lobby](../jumpstart.html) opens in the same tab and keeps its decks and games separate from Commander.
 
-1. **Learn the basics.** Pick one of five simple one-color decks (White is the easiest). You play against a **stand-in opponent** who has 20 life and does nothing, and a four-part lesson walks you through it. The lesson shows the seven steps of a turn in a row (Untap, Upkeep, Draw, Main 1, Combat, Main 2, End) and lights the current one. It teaches playing a land, mana and tapping, casting a creature, **summoning sickness**, attacking, aiming an arrow at your opponent, taking life and the graveyard. A cyan ring points at what to click, and a see-through shadow of a card slides from where to start to where to drop. **Skip this step** moves on, **Skip all tips** stops the lesson, and untick **Show the guided lesson** to play with no tips. Your hand always has at least 3 lands and a cheap creature, and it is kept for you (no mulligan question).
-2. **Try a Jumpstart game.** Press **Build a Jumpstart deck** (or the button at the end of the lesson). Pick two small 20-card packs: they are shuffled into one 40-card deck, with no commander and 20 life. The picker opens on **Beginner picks**, ten packs with simple cards. **All Foundations** and **Jumpstart 2022** show every pack. Search by theme or card, hover a pack to see its cards, or press **Pick for me**. **Play vs the stand-in** starts a game, and **Host a game for a friend** hosts one with that deck. **Copy my code** gives a pair code like `angels1_j25+elves1_j25`; a friend pastes it into **Pair code from a friend** to build the same deck.
+- **Learn the game** starts a guided lesson with a one-color deck.
+- **Play computer** lets you practice against an opponent that plays its own turns.
+- **Play Jumpstart** lets you choose two packs to practice solo, host a game or join a friend.
 
-**Ignore, don't show this again** on the card hides it in this browser. A small line under the Play buttons brings it back. **Invite links:** a newcomer with no deck who opens an invite link sees **No deck yet? Use a starter deck**, which adds the White starter deck.
+See the [Jumpstart guide](JUMPSTART-GUIDE.md) for the different help levels. Select **← Commander Table** in the Jumpstart lobby to return.
+
+**Ignore, don't show this again** hides the gold card in this browser. The smaller **Play Jumpstart** link under the Play buttons still works. Choose **Show the beginner card again** to restore the card. Commander invite links still offer **No deck yet? Use a starter deck** to a visitor with no saved decks.
 
 ## Pre-con decks (no deck yet?)
 
