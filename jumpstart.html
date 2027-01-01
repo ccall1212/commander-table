@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-jumpstart>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="js/jumpstart-storage.js?v=0.131.0"></script>
+<script>/* The new look is the default: put its class on the page before anything is drawn, so there is no flash of the old look. Only a saved "false" (Legacy view) keeps the original. */try { if (localStorage.getItem('ct.betaLook') !== 'false') document.documentElement.classList.add('look-beta'); } catch (e) { document.documentElement.classList.add('look-beta'); }</script>
+<meta name="app-version" content="0.131.0">
+<title>Jumpstart</title>
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?r=2">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?r=2">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png?r=2">
+<link rel="stylesheet" href="css/style.css?v=0.131.0">
+<link rel="stylesheet" href="css/widgets.css?v=0.131.0">
+<link rel="stylesheet" href="css/jumpstart.css?v=0.131.0">
+</head>
+<body>
+
+
+<div id="lobby" class="screen js-home">
+  <main class="js-welcome">
+    <header><img width="50" height="50" src="assets/icon-256.png?r=2" alt="">
+      <span>Commander Table</span><button type="button" id="prefsBtn">Preferences</button></header>
+    <div class="js-welcome-content">
+      <div class="js-suits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <h1>Jumpstart</h1>
+      <p>Pick two packs. Shuffle them together.<br>Learn Magic one turn at a time.</p>
+      <div id="inviteBox" class="hidden"></div>
+      <div id="resumeBox" class="hidden"></div>
+      <div class="js-paths">
+        <button type="button" id="jumpBtn" class="primary">Play Jumpstart</button>
+        <a href="duel.html">Play computer</a>
+        <button type="button" id="learnBtn">Learn the game</button>
+      </div>
+      <label class="js-player" for="nameIn">Player name <input id="nameIn" maxlength="24" placeholder="Guest" autocomplete="nickname"></label>
+      <input id="joinIn" type="hidden">
+      <div id="netWarn" class="hidden">Online play is unavailable. Try playing the computer.</div>
+    </div>
+    <footer><a href="index.html">← Commander Table</a><span>Jumpstart · <span id="ver"></span></span></footer>
+  </main>
+</div>
+<!-- ============ GAME ============ -->
+<div id="game" class="screen hidden">
+  <header id="topbar">
+    <div class="tb-left">
+      <img class="tb-logo" src="assets/icon-256.png?r=2" width="30" height="30" alt="" title="Commander Table" decoding="async">
+      <span class="brand">Jumpstart</span>
+      <button id="roomBtn" data-a="copyroom" class="room" title="Click to copy an invite link"></button>
+      <button type="button" id="jumpGuide" class="hidden" data-a="jumpguide" aria-haspopup="dialog" title="Your deck, turn help and keyword practice">Jumpstart guide</button>
+      <span id="netPill" class="pill"></span>
+    </div>
+    <div id="turnBox"></div>
+    <div id="turnActions"></div>
+    <div class="tb-right">
+      <span class="viewsw" title="Table layout">
+        <button data-a="view" data-v="side" title="Sidebar — opponents in a column on the right">▥</button><button data-a="view" data-v="grid" title="Grid — every player gets an equal quadrant">▦</button><button data-a="view" data-v="stage" title="Stage — opponents across the top, your board below, the log and your piles on the right">▤</button>
+      </span>
+      <button id="sideBtn" data-a="side" title="Show card preview & game log">📜 Log</button>
+      <button id="chatBtn" type="button" title="Open room chat" aria-label="Open room chat" aria-expanded="false"><span aria-hidden="true">💬</span><span class="ct-chat-label">Chat</span><span id="chatUnread" class="ct-chat-unread hidden"></span></button>
+      <button id="reactBtn" type="button" data-a="react" title="React with an emoji (shows over your side of the table for everyone)" aria-haspopup="menu">😀 React</button>
+      <button data-a="dice" title="Dice, coin, random player">🎲 Dice</button>
+      <button id="responseBtn" type="button" data-a="response" title="In response! Alert everyone (R); press again to repeat" disabled>In response!</button>
+      <div class="ct-undo-controls" role="group" aria-label="Personal undo"><button data-a="undo" title="Undo your last personal action (Ctrl+Z)">↶ Undo</button><button data-a="undohistory" title="Your action history and phase checkpoints" aria-label="Your action history and phase checkpoints" aria-haspopup="menu">▾</button></div>
+      <button data-a="menu" title="Menu">☰</button>
+    </div>
+  </header>
+  <div id="jumpHint" hidden><b>Hint</b><span role="status"></span><button type="button" data-a="jumphide" aria-label="Turn off hints" title="Turn hints off. Turn them back on in the Jumpstart guide.">×</button></div>
+  <div id="banner" class="hidden"></div>
+  <div id="responseNotice" role="alert" aria-live="assertive" aria-atomic="true"></div>
+  <section id="chatPanel" class="ct-chat-panel hidden" role="dialog" aria-label="Room chat" aria-modal="false">
+    <div class="ct-chat-head"><button id="chatMoveHandle" class="ct-chat-move" type="button" tabindex="-1" aria-label="Move floating chat with arrow keys" aria-disabled="true"><strong>Room chat</strong><span id="chatSubtitle" class="ct-chat-subtitle">Messages for everyone at the table</span></button><button id="chatClose" type="button" title="Close chat" aria-label="Close chat">×</button></div>
+    <div class="ct-chat-tools"><button id="chatFloatToggle" type="button" aria-pressed="false">Pop out</button><button id="chatTransparentToggle" type="button" aria-pressed="false">Transparent</button><button id="chatResetPosition" type="button" title="Reset floating chat position" aria-label="Reset floating chat position" disabled>Reset</button><button id="chatSoundToggle" type="button" title="Enable chat notification sound" aria-label="Enable chat notification sound" aria-pressed="false">🔇 Sound off</button></div>
+    <div id="chatHistory" class="ct-chat-history"></div>
+    <form id="chatForm" class="ct-chat-form"><input id="chatInput" type="text" maxlength="280" autocomplete="off" placeholder="Message everyone…" aria-label="Message everyone" required><button class="primary" type="submit">Send</button></form>
+    <button id="chatResizeHandle" class="ct-chat-resize" type="button" tabindex="-1" aria-label="Resize floating chat with arrow keys" title="Drag to resize chat; arrow keys resize 10px, Shift + arrows resize 50px">◢</button>
+    <button id="chatWake" class="ct-chat-wake" type="button" aria-label="Show chat and start typing">Chat…</button>
+    <div class="ct-chat-foot">Enter sends · latest 100 messages retained</div>
+  </section>
+  <div id="chatPopups" class="ct-chat-popups" aria-live="polite" aria-relevant="additions"></div>
+
+  <main id="table">
+    <section id="opps"></section>
+    <div id="split" title="Drag to resize"></div>
+    <section id="mine">
+      <div id="myBar"></div>
+      <div id="myBf"></div>
+      <div id="handSplit" title="Drag up/down to resize your hand"></div>
+      <div id="myRow">
+        <div id="handWrap">
+          <div class="handlabel" id="handLabel"></div>
+          <div id="mullBar" class="hidden"></div>
+          <div id="myHand" data-drop="hand"></div>
+        </div>
+        <div id="myZones"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="side">
+    <div id="logBox">
+      <div class="side-h">Game log</div>
+      <div id="log"></div>
+    </div>
+    <div id="help" class="muted small">
+      <b>Click</b> tap · <b>Double-click</b> play/cast · <b>Right-click</b> options · <b>Drag</b> cards anywhere · drop an Aura/Equipment <b>onto a creature</b> to attach<br>
+      Hold <kbd>V</kbd> to magnify cards under the cursor · Hover + <kbd>T</kbd> tap <kbd>F</kbd> flip <kbd>A</kbd> attach <kbd>G</kbd> graveyard <kbd>X</kbd> exile <kbd>H</kbd> hand · <kbd>Space</kbd> pass turn · <kbd>D</kbd> draw <kbd>U</kbd> untap all <kbd>Ctrl+Z</kbd> undo
+    </div>
+  </aside>
+</div>
+
+<!-- floating card preview (follows the cursor) -->
+<div id="pv" class="floatpv hidden"></div>
+
+<script src="js/vendor/peerjs.min.js?v=0.131.0"></script>
+<script src="js/relay-peer.js?v=0.131.0"></script>
+<script src="js/widgets.js?v=0.131.0"></script>
+<script src="js/appearance.js?v=0.131.0"></script>
+<script src="js/deck.js?v=0.131.0"></script>
+<script src="js/tracks.js?v=0.131.0"></script>
+<script src="js/orient.js?v=0.131.0"></script>
+<script src="js/entertap.js?v=0.131.0"></script>
+<script src="js/choice.js?v=0.131.0"></script>
+<script src="js/station.js?v=0.131.0"></script>
+<script src="js/grants.js?v=0.131.0"></script>
+<script src="js/cda.js?v=0.131.0"></script>
+<script src="js/reminders.js?v=0.131.0"></script>
+<script src="js/keywords.js?v=0.131.0"></script>
+<script src="js/turn-config.js?v=0.131.0"></script>
+<script src="js/net-config.js?v=0.131.0"></script>
+<script src="js/net.js?v=0.131.0"></script>
+<script src="js/targeting.js?v=0.131.0"></script>
+<script src="js/tabalert.js?v=0.131.0"></script>
+<script src="js/chat-panel.js?v=0.131.0"></script>
+<script src="js/player-colors.js?v=0.131.0"></script>
+<script src="js/mulligan.js?v=0.131.0"></script>
+<script src="js/prefs.js?v=0.131.0"></script>
+<script src="js/hotkeys.js?v=0.131.0"></script>
+<script src="js/learn-hand.js?v=0.131.0"></script>
+<script src="js/jumpstart-table.js?v=0.131.0"></script>
+<script src="js/dice3d.js?v=0.131.0"></script>
+<script src="js/lens.js?v=0.131.0"></script>
+</body>
+</html>

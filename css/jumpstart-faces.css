@@ -1,0 +1,125 @@
+/* The card container and its controls keep the table's familiar geometry.
+   Drag previews and fragments are detached clones of a visible Jumpstart face. */
+:where(.jump-table,.card.ghost,.ct-group-ghost,.js-shard) .js-table-face {
+  --jtf-color:#cdcaca; --jtf-scene:url('../assets/backgrounds/arcane-study.webp');
+  --jtf-paper:color-mix(in srgb,var(--jtf-color) 27%,#fff5dc);
+  --jtf-frame:color-mix(in srgb,var(--jtf-color) 59%,#101523);
+  --jtf-wash:color-mix(in srgb,var(--jtf-color) 47%,#fff9e8);
+  --jtf-rim:color-mix(in srgb,var(--jtf-color) 30%,#060811);
+  position:absolute; inset:0; width:100%; height:100%; overflow:hidden;
+  display:flex; flex-direction:column; container:jtf / inline-size;
+  pointer-events:none; text-align:left; color:#191818; padding:2px;
+  border:2px solid #0b0a0d; border-radius:6% / 4.3%;
+  background:linear-gradient(120deg,var(--jtf-rim),var(--jtf-frame) 19%,var(--jtf-color) 46%,var(--jtf-frame) 68%,var(--jtf-rim));
+  box-shadow:0 0 0 1px #a5966b80,0 3px 8px #0008;
+}
+.js-table-face[data-frame=W] { --jtf-color:#fff1c7; --jtf-scene:url('../assets/backgrounds/celestial-realm.webp'); }
+.js-table-face[data-frame=U] { --jtf-color:#6ec4fa; --jtf-scene:url('../assets/backgrounds/tranquil-shores.webp'); }
+.js-table-face[data-frame=B] { --jtf-color:#c29bdf; --jtf-scene:url('../assets/backgrounds/haunted-ruins.webp'); }
+.js-table-face[data-frame=R] { --jtf-color:#ff906e; --jtf-scene:url('../assets/backgrounds/dragons-lair.webp'); }
+.js-table-face[data-frame=G] { --jtf-color:#83d59d; --jtf-scene:url('../assets/backgrounds/into-nature.webp'); }
+.js-table-face[data-frame=gold] { --jtf-color:#e2b95d; --jtf-scene:url('../assets/backgrounds/knights-vigil.webp'); }
+.js-table-face :is(.jtf-name,.jtf-kind,.jtf-stats b) {
+  border:1px solid var(--jtf-rim); border-radius:5px 2px;
+  background:linear-gradient(123deg,var(--jtf-wash),var(--jtf-paper) 45%,var(--jtf-wash));
+  box-shadow:inset 0 1px #fffd,0 1px 2px #0006;
+  flex:none; font:700 12.2cqw/1.03 var(--hub-serif,Georgia,serif); letter-spacing:-.02em;
+}
+.js-table-face .jtf-name,.js-table-face .jtf-reminder {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  padding:1.2cqw 2cqw; overflow:hidden; overflow-wrap:anywhere; text-wrap:balance;
+}
+.js-table-face .jtf-name.long { font-size:10.3cqw; letter-spacing:-.035em; padding:1cqw 2cqw; }
+.js-table-face .jtf-art {
+  position:relative; flex:1; min-height:0; margin-inline:1px;
+  background:var(--illustration,none) center/cover,var(--jtf-scene) center/cover;
+  box-shadow:inset 0 0 0 1px #141720cc,inset 0 0 8px #0005;
+}
+.js-table-face .jtf-mana { position:absolute; top:2px; right:2px; display:flex; flex-wrap:wrap; gap:1px; justify-content:flex-end; }
+.js-table-face .jtf-mana i {
+  display:grid; place-items:center; font:800 11.8cqw/1 system-ui; min-width:17cqw; height:17cqw; padding-inline:1px;
+  border-radius:20px; border:1px solid #151620bc; box-shadow:0 1px 2px #0009; background:#dcd7c8; color:#101725;
+}
+.js-table-face i[data-mana=W] { background:#fff1c7; }
+.js-table-face i[data-mana=U] { background:#6ec4fa; }
+.js-table-face i[data-mana=B] { background:#c29bdf; }
+.js-table-face i[data-mana=R] { background:#ff906e; }
+.js-table-face i[data-mana=G] { background:#83d59d; }
+.js-table-face .jtf-kind {
+  font-size:11cqw; padding:1.4cqw 3cqw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.js-table-face .jtf-kind.long { font-size:10cqw; }
+.js-table-face .jtf-kind:has(small) { display:flex; align-items:center; gap:2cqw; font-size:10.5cqw; padding:0 2cqw; }
+.js-table-face .jtf-kind small { margin-left:auto; text-align:right; color:#402d2a; font:600 9cqw/1 Georgia,serif; letter-spacing:-.03em; white-space:normal; overflow:hidden; text-overflow:ellipsis; }
+.js-table-face .jtf-kind:not(.long):not(:has(small))::before {
+  content:''; float:right; width:6cqw; height:6cqw; margin:2.5cqw 1cqw 0; transform:rotate(45deg); background:var(--jtf-rim);
+}
+.js-table-face :is(.jtf-reminder,.jtf-stats,.jtf-traits) { background:var(--jtf-paper); margin-inline:1px; flex:none; }
+.js-table-face .jtf-reminder { font:600 11.4cqw/1.05 Georgia,serif; -webkit-line-clamp:3; padding:1.3cqw 2cqw; }
+.js-table-face .jtf-stats { display:flex; align-items:center; gap:2px; }
+.js-table-face .jtf-stats .jtf-reminder {
+  flex:1; min-width:0; padding:1px; margin:0; font-size:10.6cqw; letter-spacing:-.025em;
+}
+.js-table-face .jtf-stats b { font-size:14.8cqw; padding:1.4cqw 5cqw; margin:1px -1px -1px auto; }
+.js-table-face .jtf-traits { display:flex; min-width:0; flex:1; padding:1px 0; margin:0; gap:2px; }
+.js-table-face button.jtf-key[data-term] {
+  display:flex; align-items:center; justify-content:center; gap:2cqw; min-width:0;
+  font:700 14cqw/1 system-ui; flex:1; max-width:29cqw; height:22cqw; padding:0 1px; border-radius:4px; letter-spacing:-.025em;
+  text-decoration:none; white-space:nowrap; color:var(--skill,#ffebb2); pointer-events:none;
+  border:1px solid color-mix(in srgb,currentColor 65%,#141929);
+  box-shadow:inset 0 1px #fff4,inset 0 -2px #07081a99;
+  background:linear-gradient(125deg,color-mix(in srgb,currentColor 21%,#0c1121),#101220 83%);
+}
+.js-table-face .jtf-key.gained { border-style:dashed; }
+.js-table-face .jtf-key svg { flex:none; height:1.25em; width:1.25em; max-width:100%; fill:currentColor; }
+.js-table-face .jtf-key span { display:none; }
+@container jtf (max-width:64px) {
+  .js-table-face .jtf-name { font-size:14cqw; }
+  .js-table-face .jtf-reminder { font-size:13cqw; }
+  .js-table-face .jtf-stats b { font-size:17cqw; }
+}
+@container jtf (max-width:40px) {
+  .js-table-face .jtf-reminder,.js-table-face .jtf-kind small { display:none; }
+  .js-table-face .jtf-name { font-size:16cqw; -webkit-line-clamp:1; }
+}
+/* Only live cards accept input. The full-sized table preview stays available. */
+#game.jump-table .card .js-table-face .jtf-key { pointer-events:auto; }
+#game.jump-table .card .js-table-face .jtf-key:is(:hover,:focus-visible,[aria-expanded=true]) {
+  color:white; border-color:var(--skill); box-shadow:inset 0 0 8px color-mix(in srgb,var(--skill) 35%,transparent),0 0 7px var(--skill);
+}
+#game.jump-table .card .js-table-face ~ .pips,
+:is(.card.ghost,.ct-group-ghost .card) .js-table-face ~ .pips { display:none; }
+#game.jump-table .card:has(.badges .pt) .js-table-face .jtf-stats b { visibility:hidden; }
+#game.jump-table .card .js-table-face ~ .badges .pt {
+  border:1px solid #292324; border-radius:5px 2px; font:700 calc(var(--cw)*.145)/1.25 var(--hub-serif,Georgia,serif); background:#fff4db;
+}
+#game.jump-table .card .js-table-face ~ .badges .pt-stat { min-width:1.26em; padding:0 2px; }
+#game.jump-table .card .js-table-face ~ .badges .pt-stat-power::after { content:'/'; position:absolute; left:100%; transform:translateX(-50%); }
+#game.jump-table .card .js-table-face ~ .badges .pt-stat-power { position:relative; }
+#game.jump-table .card .js-table-face ~ :is(.ctrs,.tk,.own) { top:24%; }
+/* Keep summoning sickness in a corner so it doesn't cover the subject. */
+#game.jump-table .js-table-face ~ .cwords:has(> .status:only-child:not(.word)) {
+  left:7%; top:22%; transform:none; padding:1px; border-radius:50%; background:#13111ee6;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.anim-off,.anim-minimal) #game.jump-table .jtf-key.awaken { animation:ja-signal .95s ease-out; }
+  html:not(.anim-off,.anim-minimal) #game.jump-table .jtf-key:is(.awaken,:hover,:focus-visible) svg {
+    animation:var(--cue,ja-pulse) .8s ease-in-out; animation-delay:inherit;
+  }
+  .jtf-key[data-term=flying] { --cue:ja-soar; }
+  .jtf-key[data-term=deathtouch] { --cue:ja-venom; }
+}
+
+.jr-paper [data-mana=W] { --color:#fff1c7; }
+.jr-paper [data-mana=U] { --color:#6ec4fa; }
+.jr-paper [data-mana=B] { --color:#c29bdf; }
+.jr-paper [data-mana=R] { --color:#ff906e; }
+.jr-paper [data-mana=G] { --color:#83d59d; }
+.js-table-face .jtf-info { display:none; }
+#game.jump-table .js-table-face .jtf-info {
+  position:absolute; bottom:2px; left:2px; display:grid; place-items:center;
+  width:21cqw; height:21cqw; padding:0; border-radius:50%; cursor:zoom-in; pointer-events:auto;
+  font:italic bold 16cqw/1 var(--hub-serif,Georgia,serif); border:1px solid #ffecbc;
+  color:#fff5db; background:#111526e6; box-shadow:0 1px 3px #000b;
+}
+#game.jump-table .jtf-info:is(:hover,:focus-visible) { outline:2px solid #ffd074; }
