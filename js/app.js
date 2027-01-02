@@ -15,7 +15,7 @@
 (function () {
 'use strict';
 
-const APP_VERSION = '0.129.0';
+const APP_VERSION = '0.129.1';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -8676,11 +8676,8 @@ function surpriseReadyDeck() {
   addReadyDeck(pool[Math.floor(Math.random() * pool.length)].id);
 }
 // ---- "New to Magic?" beginner path (start screen, new look) ---------------------------------------------------------------
-// The big card at the top of the Play tab starts a first game with a ready-made Jumpstart deck: two 20-card packs, 40 cards, 20 life,
-// no commander. The opening hand always has at least 3 lands and a cheap creature and is kept for the player (no mulligan to think
-// about), the table starts by itself, and short guided tips (js/tutorial.js) walk through one turn. "Ignore, don't show this again"
-// hides the card for good (kept in this browser) and a quiet line under the Play buttons takes over, with a link to bring it back.
-// "Build a Jumpstart deck" lets a player pick two packs of their own.
+// Both homepage links open jumpstart.html. Dismissing the card leaves the
+// smaller link under the Play buttons, alongside the option to restore it.
 const LEARN_HIDE_KEY = 'ct.learnHide';
 let learnBusy = false;
 function renderLearnCard() {
@@ -9040,9 +9037,7 @@ function bindLobby() {
     finally { hostStartPending = false; }
   };
   $('#soloBtn').onclick = () => begin('solo');
-  $('#learnBtn').onclick = openLearnArea;
   $('#inviteBox').addEventListener('click', e => { if (e.target.closest('#inviteStarter')) useStarterForInvite(); });
-  $('#learnLineGo').onclick = openLearnArea;
   $('#learnHide').onclick = () => { LS.set(LEARN_HIDE_KEY, true); renderLearnCard(); };
   $('#learnShow').onclick = () => { LS.del(LEARN_HIDE_KEY); renderLearnCard(); };
   if (window.CTPrefs) CTPrefs.onChange(renderLearnCard); // the card only shows in the new look

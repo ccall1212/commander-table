@@ -103,7 +103,7 @@
         if (!rows.length) return '';
         return `<h3 class="js-label">${label} · ${rows.reduce((n, k) => n + merged.get(k), 0)}</h3>` +
           rows.map(name => `<button type="button" class="js-row" data-card="${names.indexOf(name)}"><b>${merged.get(name)}</b>
-            <span>${esc(name)}</span><small>${esc(CTJumpIndex[name]?.cost)}</small></button>`).join('');
+            <span>${esc(name)}</span><small>${CTJumpMana.inline(esc(CTJumpIndex[name]?.cost || ''))}</small></button>`).join('');
       };
       const m = modal(title, 'jump-list', `${note ? `<p>${rich(note)}</p>` : ''}<div class="js-list">
         <div class="js-rows">${group('creature', 'Creatures')}${group('spell', 'Other spells')}${group('land', 'Lands')}</div>
@@ -337,6 +337,7 @@
       const cost = (mana.match(/\{[^}]+\}/g) || []).map(token => {
         const x = token.slice(1, -1);
         if (colors[x]) return 'one ' + colors[x].toLowerCase();
+        if (x === 'C') return 'one colorless';
         if (/^\d+$/.test(x)) return x === '0' ? 'zero mana' : x + ' of any kind';
         return token;
       }).join(' plus ');

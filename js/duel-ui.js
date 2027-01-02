@@ -79,8 +79,8 @@
     const focus = d.kind === 'land' ? 50 : Array.from(c.name).reduce((n,ch)=>n+ch.charCodeAt(0),0) % 88 + 6;
     return artStyle(pack,c.name)+';--focus:'+focus+'%';
   }
-  const color = c => `<i class="pip c${c}" aria-label="${colors[c]}" title="${colors[c]}">${c}</i>`;
-  const cost = d => d.kind === 'land' ? color(d.color) : (d.cost > 1 ? `<i class="pip generic">${d.cost - 1}</i>` : '') + color(d.color);
+  const color = CTJumpMana.pip;
+  const cost = d => (d.kind !== 'land' && d.cost > 1 ? CTJumpMana.pip(d.cost - 1) : '') + color(d.color);
   const label = name => name.replaceAll('-', ' ').replace(/^./, s => s.toUpperCase());
   const modal = (title, html, cls = '') => UI.modal({title, html, className: 'jump-window offline-pop ' + cls});
   function actions(el, handler) {
@@ -184,7 +184,7 @@
   }
   function cardList(p) {
     const m = modal(p.theme, `<p>${rich(p.blurb)}</p><div class="duel-catalog">${p.cards.map(([n,name]) =>
-      `<details><summary>${n} × ${esc(name)} ${cost(CTDuelCards[name])}</summary>${details(name)}</details>`).join('')}</div>`);
+      `<details><summary>${n} × ${esc(name)} <span class="jm-cost">${cost(CTDuelCards[name])}</span></summary>${details(name)}</details>`).join('')}</div>`);
     m.el.querySelectorAll('details').forEach(d => d.name = 'card');
   }
   function glossary() {

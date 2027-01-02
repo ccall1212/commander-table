@@ -1,6 +1,15 @@
-# Commander Table 0.129.0 test copy
+# Commander Table 0.129.1 test copy
 
 Extract the ZIP and double-click index.html.
+
+1. In the default look, open **Play**. Select **Play Jumpstart** on the gold **New to Magic?** card. Check that the Jumpstart lobby opens in the same tab.
+2. Choose **Play computer** or **Learn the game**. Return to the lobby and use **← Commander Table** to return to the main page.
+3. Choose **Ignore, don't show this again**. Reload. The smaller **Play Jumpstart** link should work too. Return and choose **Show the beginner card again**.
+4. Check that **Your look** and a fresh Commander invite still hide the card.
+
+In Jumpstart, choose **Play computer**. Look for a skull on black spells. In a game, use **i** on a card and tap its mana cost for a guide to symbols, lands and how to pay. Try the same thing with a friend in Jumpstart multiplayer. [More Jumpstart tests](JUMPSTART-TESTING.md).
+
+Earlier test items for 0.129.0 still apply.
 
 1. Open a saved deck with a commander and choose Deck Builder. The commander should have a gold outline, a gold COMMANDER ribbon and a gold name, and sit first in the list. Try the Sort box: it should stay first.
 2. Click or right-click the commander. The menu should show "Remove as commander (keep in deck)" and not "Set as commander". Choose it. The ribbon should go away and the card should now be in the deck as a normal card.

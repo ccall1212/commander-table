@@ -1,10 +1,17 @@
-# Commander Table 0.131.0 · Jumpstart fork
+# Commander Table 0.131.1 · Jumpstart fork
 
-[Full 0.131.0 list](docs/JUMPSTART-0.131.md) · [Shared combat](#two-players-in-sidebar-and-grid-at-1366--768-and-1920--1080)
+[Full 0.131.1 list](docs/JUMPSTART-0.131.md) · [Shared combat](#two-players-in-sidebar-and-grid-at-1366--768-and-1920--1080)
 
 ## Check Commander isolation
 
-Run `node tools/check-jumpstart-scope.cjs upstream/main HEAD` from a Git clone, then `node tests/test_jumpstart_isolation.cjs` and `node tests/test_jumpstart_isolation_browser.cjs`. The [isolation guide](docs/JUMPSTART-ISOLATION.md) explains what the checks cover.
+Run `node tests/test_jumpstart_isolation.cjs` and `node tests/test_jumpstart_isolation_browser.cjs`. The [isolation guide](docs/JUMPSTART-ISOLATION.md) explains what the checks cover.
+
+## Check the homepage and mana symbols
+
+1. Open **index.html** and choose **Play Jumpstart** in the gold beginner card. Try the smaller link after hiding the card and reloading. Both should open **jumpstart.html**.
+2. Choose **Play computer**. Preview a black teaching pack and check that black costs show skulls. Open **i** on a spell in play or in hand. Hover over its cost, press Tab to focus it or tap it on a phone. Check the land names and payment example.
+3. Try **Midnight Assassin**. The **2** can be paid with any two mana and the skull requires one black mana. Check that the key names Swamp and that closing the key leaves the card open.
+4. Repeat in multiplayer on a visible card from each seat. Check a computer duel offline too. The icons and key should still work.
 
 ## Computer duel
 

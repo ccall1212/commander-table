@@ -238,6 +238,27 @@ body.view-stage .tut-tip { top: 105px; }
   #jumpHint:not([hidden]) { left: 8px; width: calc(100vw - 16px); font-size: 13px; }
 }
 
+/* Color, shape and the accessible name all convey the same mana symbol. */
+.jm-pip {
+  display:inline-grid; place-items:center; flex:none; vertical-align:middle;
+  width:17px; height:17px; border-radius:50%; font:800 11px/1 system-ui;
+  color:#12131a; background:#dcd7c8; box-shadow:inset 0 0 0 1px #19141455,0 1px 2px #0007;
+}
+.jm-pip[data-mana=W] { background:#fff1c7; }
+.jm-pip[data-mana=U] { background:#77c9fd; }
+.jm-pip[data-mana=B] { background:#cfb5de; color:#08080d; }
+.jm-pip[data-mana=R] { background:#ff906e; }
+.jm-pip[data-mana=G] { background:#83d59d; }
+.jm-pip svg { width:86%; height:86%; display:block; pointer-events:none; }
+.jm-pip + .jm-pip { margin-left:1px; }
+.js-row small { display:inline-flex; flex-shrink:0; }
+.jm-legend { display:grid; gap:4px; margin-top:10px; }
+.jm-legend div { display:grid; grid-template-columns:22px 1fr 1fr; align-items:center; gap:7px; color:#ddd7c9; }
+.jm-legend b { color:#ffedc5; }
+.jm-legend .jm-pip { width:21px; height:21px; }
+button.js-term:has(> .jm-pip) { text-decoration:none; }
+button.js-term:not(.jm-read):is(:hover,:focus-visible) > .jm-pip { outline:2px solid currentColor; }
+
 /* Words are part of the text flow. A click pins them for deeper reading. */
 button.js-term[data-term], .jump-window button.js-term[data-term], .js-definition button.js-term[data-term] {
   display: inline; font: inherit; color: #f5d582; padding: 0; margin: 0; background: none; border: none; border-radius: 0;
@@ -442,11 +463,14 @@ article.jr-paper.duel-print {
 }
 .jr-paper > header { display:flex; gap:6px; align-items:center; justify-content:space-between; }
 .jr-paper > header strong { font:700 22px/1.07 var(--hub-serif,Georgia,serif); overflow-wrap:anywhere; }
-.jr-paper > header span { display:flex; flex-wrap:wrap; justify-content:end; gap:3px; }
+.jr-paper > header button.js-term.jm-read[data-term] {
+  display:flex; flex-wrap:wrap; justify-content:end; gap:3px; padding:2px; text-decoration:none;
+}
+.jr-paper > header .jm-read:is(:hover,:focus-visible,[aria-expanded=true]) { outline:2px solid #765224; outline-offset:2px; }
 .jr-paper > header :is(.pip,i) {
   display:grid; place-items:center; border-radius:20px; border:1px solid #161521d6;
-  background:var(--color,#dcd7c8); box-shadow:0 1px 1px #0009; color:#101725;
-  font:800 14px/1 system-ui; min-width:22px; height:22px; padding-inline:2px;
+  box-shadow:0 1px 1px #0009; color:#101725;
+  font:800 15px/1 system-ui; width:25px; height:25px;
 }
 .jr-paper .duel-preview {
   aspect-ratio:1.76; margin:0 -3px; box-shadow:inset 0 0 0 1px #050915,inset 0 0 12px #05091577;

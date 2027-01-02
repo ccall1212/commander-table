@@ -1,6 +1,6 @@
 # Jumpstart player guide
 
-Open **jumpstart.html** from the extracted folder. [Screenshots](../JUMPSTART.md) · [Changes](JUMPSTART-0.131.md)
+Choose **Play Jumpstart** on the Commander Table homepage or open **jumpstart.html** from the extracted folder. [Screenshots](../JUMPSTART.md) · [Changes](JUMPSTART-0.131.md)
 
 ## Play against the computer
 
@@ -12,6 +12,21 @@ Open **`duel.html`** in the extracted folder and press **Play computer**. You ca
 4. Choose attackers and confirm. Orange arrows point at the defending player. Blue arrows connect blockers to attackers. Open **If unblocked** or **Damage preview** to see projected life, which creatures would die and the damage each would deal. This uses the visible board. Blocks and instant spells can still change the outcome.
 5. When attacked, drag an untapped creature onto an attacker, or click the creature and pick its block. Review the preview, confirm blocks, then resolve damage. Click any phase in the turn strip for an explanation.
 6. Use **Undo** or **Ctrl/⌘ Z** to step back up to 25 decisions this session. Press **Space** with no control focused to advance. **☰ → Change decks** returns to setup. **Resume** reopens an unfinished duel when local storage is available. **Play again** keeps both decks and shuffles again.
+
+### Read mana costs
+
+Open **i** on a card. Hover over, tab to or tap the symbols in the top right to see the [mana key](screenshots/jumpstart-mana.jpg). In both modes, each symbol tells you what kind of mana to spend.
+
+| Symbol | Mana | A land that produces it |
+| --- | --- | --- |
+| Sun | White | Plains |
+| Drop | Blue | Island |
+| Skull | Black | Swamp |
+| Flame | Red | Mountain |
+| Tree | Green | Forest |
+| Diamond | Colorless | Wastes |
+
+A number means that much mana of **any kind**. For **Midnight Assassin**, the skull requires one black mana and the **2** needs another two mana. You could tap a Swamp, an Island and a Forest, or three Swamps. The diamond specifically requires colorless mana.
 
 ### Creature abilities
 
@@ -60,7 +75,7 @@ On the full Jumpstart table, animation follows your existing display preferences
 - **LIB** shows how many cards are left in the library. **GY** opens the graveyard and **EX** opens exile. The opponent’s hand and the library order stay hidden.
 - Open **Game log** for the sequence of choices, spell effects and damage. **Jumpstart guide** has the rules and a searchable glossary.
 
-**Practice rules.** The human goes first. Both sides start at 20 life with three basic lands, an inexpensive creature and three more spells in hand. The computer plays, casts, targets, attacks and blocks. The game handles untapping, drawing, payment and damage assignment. It resolves spells immediately, limits targets, provides set windows for responses and omits the hand limit. These shortcuts apply only to the computer duel. Card illustrations are local pack backgrounds. Retail packs, imported decks and multiplayer use the full table.
+**Practice rules.** The human goes first. Both sides start at 20 life with three basic lands, an inexpensive creature and three more spells in hand. The computer plays, casts, targets, attacks and blocks. The game handles untapping, drawing, payment and damage assignment. It resolves spells immediately, limits targets, provides set windows for responses and omits the hand limit. These shortcuts apply only to the computer duel. Card illustrations load online, with local pack artwork available offline. The computer uses the teaching packs. Retail packs and multiplayer use the Jumpstart table.
 
 ## New to Magic? Learn to play
 

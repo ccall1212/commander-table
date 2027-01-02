@@ -271,6 +271,7 @@
     ui.bar.style.width = Math.round(((idx + 1) / STEPS.length) * 100) + '%';
     ui.title.textContent = step.title;
     ui.text.textContent = step.text;
+    delete ui.text.dataset.message;
     paintPhases(step);
     ui.actions.textContent = '';
     if (step.kind === 'info') {
@@ -360,7 +361,10 @@
     const waiting = (step.id === 'pass1' || step.id === 'pass2') && !s.myTurn;
     const message = folded ? 'Click Show hand to see your cards.' : waiting ? 'The stand-in is taking its turn. It will pass back automatically.' :
       (step.describe && step.describe(s, base)) || step.text;
-    if (ui.text.textContent !== message || ui.text.dataset.step !== step.id) {
+    // Symbols render as SVGs. Comparing textContent would replace focused
+    // links on every poll, closing the learner's mana explanation.
+    if (ui.text.dataset.message !== message || ui.text.dataset.step !== step.id) {
+      ui.text.dataset.message = message;
       ui.text.dataset.step = step.id;
       if (root.CTGlossary) ui.text.innerHTML = root.CTGlossary.rich(message);
       else ui.text.textContent = message;

@@ -37,14 +37,9 @@
 }
 .js-table-face .jtf-mana { position:absolute; top:2px; right:2px; display:flex; flex-wrap:wrap; gap:1px; justify-content:flex-end; }
 .js-table-face .jtf-mana i {
-  display:grid; place-items:center; font:800 11.8cqw/1 system-ui; min-width:17cqw; height:17cqw; padding-inline:1px;
-  border-radius:20px; border:1px solid #151620bc; box-shadow:0 1px 2px #0009; background:#dcd7c8; color:#101725;
+  display:grid; place-items:center; font:800 11.8cqw/1 system-ui; width:17cqw; height:17cqw;
+  border-radius:20px; border:1px solid #151620bc; box-shadow:0 1px 2px #0009;
 }
-.js-table-face i[data-mana=W] { background:#fff1c7; }
-.js-table-face i[data-mana=U] { background:#6ec4fa; }
-.js-table-face i[data-mana=B] { background:#c29bdf; }
-.js-table-face i[data-mana=R] { background:#ff906e; }
-.js-table-face i[data-mana=G] { background:#83d59d; }
 .js-table-face .jtf-kind {
   font-size:11cqw; padding:1.4cqw 3cqw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
@@ -110,11 +105,6 @@
   .jtf-key[data-term=deathtouch] { --cue:ja-venom; }
 }
 
-.jr-paper [data-mana=W] { --color:#fff1c7; }
-.jr-paper [data-mana=U] { --color:#6ec4fa; }
-.jr-paper [data-mana=B] { --color:#c29bdf; }
-.jr-paper [data-mana=R] { --color:#ff906e; }
-.jr-paper [data-mana=G] { --color:#83d59d; }
 .js-table-face .jtf-info { display:none; }
 #game.jump-table .js-table-face .jtf-info {
   position:absolute; bottom:2px; left:2px; display:grid; place-items:center;

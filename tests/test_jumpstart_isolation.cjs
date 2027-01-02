@@ -6,7 +6,15 @@ const vm = require('node:vm');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const isolated = /(?:jumpstart[-.]|duel[-.]|teaching-packs|learn-hand)/;
 for (const name of ['index.html', 'admin.html']) {
-  const page = read(name);
+  let page = read(name);
+  if (name === 'index.html') {
+    // The two navigation links are allowed. Assets must still stay separate.
+    for (const id of ['learnBtn', 'learnLineGo']) {
+      const link = new RegExp('<a id="' + id + '"[^>]* href="jumpstart\\.html"');
+      assert.match(page, link);
+      page = page.replace(link, tag => tag.replace('href="jumpstart.html"', ''));
+    }
+  }
   for (const src of page.matchAll(/(?:src|href)="([^"]+)"/g)) assert.doesNotMatch(src[1], isolated);
   assert.doesNotMatch(page, /data-jumpstart/);
 }

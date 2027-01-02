@@ -1,14 +1,18 @@
 # Commander Table · Jumpstart
 
-[![Version](https://img.shields.io/badge/Jumpstart-0.131.0-9c792f)](docs/JUMPSTART-0.131.md) [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/Jumpstart-0.131.1-9c792f)](docs/JUMPSTART-0.131.md) [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue.svg)](LICENSE)
 
 Play Jumpstart against the computer on your own device or learn Magic with a friend on a dedicated tabletop. Choose two of ten teaching packs and follow linked explanations for the cards and rules.
 
 **[Play against the computer](docs/JUMPSTART-GUIDE.md#play-against-the-computer)** · [Player guide](docs/JUMPSTART-GUIDE.md#new-to-magic-learn-to-play) · [Deck balance](docs/JUMPSTART-BALANCE.md) · [Original Commander Table](https://github.com/ccall1212/commander-table)
 
-**[Full 0.131.0 change list and teaching pack swaps](docs/JUMPSTART-0.131.md)**
+**[Full 0.131.1 change list and teaching pack swaps](docs/JUMPSTART-0.131.md)**
 
 ## Open Jumpstart
+
+On the Commander Table homepage, choose **Play Jumpstart** on the gold **New to Magic?** card. If you’ve hidden it, use the smaller **Play Jumpstart** link under the Play buttons.
+
+![New to Magic? Try Jumpstart on the homepage](docs/screenshots/jumpstart-homepage.png)
 
 Extract the ZIP and open **[jumpstart.html](jumpstart.html)**. For computer games you can also open **[duel.html](duel.html)** directly. Each mode saves separately from Commander. The original start page, **index.html**, still opens the original game.
 
@@ -31,6 +35,10 @@ Both players open **jumpstart.html → Play Jumpstart** from this version. Host 
 Choose **i** to open a larger illustration with the full type, labeled stats and one explanation per ability. You can inspect an opponent’s visible card too. [See the phone-sized view](docs/screenshots/jumpstart-mobile-reader.jpg).
 
 [![Multiplayer Midnight Assassin card reader with type, stats, Deathtouch and Flying](docs/screenshots/jumpstart-reader.jpg)](docs/screenshots/jumpstart-reader.jpg)
+
+Hover over the mana cost or tap it to see how to pay for the card. For **Midnight Assassin**, the skull means one black mana, which you can get from a Swamp. The **2** means two more mana of any kind.
+
+![Midnight Assassin with its mana symbols, land key and payment example](docs/screenshots/jumpstart-mana.jpg)
 
 ## Jumpstart in motion
 

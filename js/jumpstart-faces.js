@@ -44,7 +44,7 @@
     const colors = back ? def.backColors : def.colors;
     const tones = Array.isArray(colors) && colors.length ? colors : [...new Set(symbols.join('').match(/[WUBRG]/g))];
     const frame = tones.length>1 ? 'gold' : /^[WUBRG]$/.test(tones[0]) ? tones[0] : 'C';
-    const pips = symbols.map(s=>`<i data-mana="${s}">${s}</i>`).join('');
+    const pips = symbols.map(CTJumpMana.pip).join('');
     const abilities=skills(def,back,type,marks);
     const traits=badges(abilities);
     const reminders = CTJumpArt.summaries;

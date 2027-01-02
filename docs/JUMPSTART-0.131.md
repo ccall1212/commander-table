@@ -1,13 +1,19 @@
-# Jumpstart 0.131.0 • What changed
+# Jumpstart 0.131.1 • What changed
 
 [Two-player setup](JUMPSTART-GUIDE.md#play-together) · [Computer duel](JUMPSTART-GUIDE.md#play-against-the-computer) · [Try this build](../JUMPSTART-TESTING.md) · [Balance report](JUMPSTART-BALANCE.md)
+
+## New in 0.131.1
+
+- Choose **Play Jumpstart** on the Commander Table homepage to open the separate Jumpstart lobby. The same link stays available after you hide the beginner card.
+- Match the symbols on spells to the lands that produce their mana. Jumpstart uses the same locally stored icons in computer games and multiplayer, including a skull for black mana.
+- Open **i** and hover over, focus or tap the mana cost. The key explains the symbols, shows each basic land and walks through how to pay the selected card’s cost.
 
 ## Separate launch and saves
 
 - Open **jumpstart.html** for the lesson, pack picker and multiplayer. Choose **Play computer** there or open **duel.html** directly.
 - Jumpstart keeps its own player name, decks, table, preferences and recovery data. Existing computer duels still use their dedicated save keys.
 - Five-character Jumpstart room codes now start with the letter **I**. Both players should use this build.
-- [Check the proposed merge against the original game](JUMPSTART-ISOLATION.md).
+- [Check how Jumpstart stays separate](JUMPSTART-ISOLATION.md).
 
 ## Cards and artwork
 

@@ -21,7 +21,7 @@ if (!window.jumpstartStorageReady) return;
 // Upstream room codes never include I. Keep the public relay's five-character
 // format and reject regular codes before a connection is attempted.
 const jumpRoom = code => /^I[A-HJ-NP-Z2-9]{4}$/.test(code);
-const APP_VERSION = '0.131.0';
+const APP_VERSION = '0.131.1';
 
 // ---------- small helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -5399,7 +5399,7 @@ function cardHTML(c, def, o) {
   let pips = '';
   if (o.zone === 'hand' && o.mine && def && def.mana && !c.fd) {
     const toks = (def.mana.split(' // ')[0].match(/\{[A-Z0-9½∞\/]+\}/g) || []).slice(0, 10);
-    if (toks.length) pips = `<div class="pips">${toks.map(t => `<img class="pip" src="https://svgs.scryfall.io/card-symbols/${esc(t.slice(1, -1).replace(/\//g, ''))}.svg" alt="${esc(t)}" draggable="false">`).join('')}</div>`;
+    if (toks.length) pips = `<div class="pips">${toks.map(t => CTJumpMana.pip(t.slice(1, -1))).join('')}</div>`;
   }
   if (o.zone === 'command' && c.cmd) {
     const casts = (ctrl === S.pid ? S.me.casts : ((S.players[ctrl] || {}).casts || {}))[c.iid] || 0;
@@ -6629,7 +6629,7 @@ function preview(def, hidden, tag, st, now) {
   // The card image carries its own text; only show text when there's no image (or a COPY / attached tag).
   pv.innerHTML = (imgs.length
     ? `<div class="pv-imgs ${imgs.length > 1 ? 'two' : ''}">${imgs.map(u => pvImgHTML(u, def, u === def.img)).join('')}</div>`
-    : `<div class="pv-txt"><b>${esc(def.name || '')}</b>${def.mana ? ' ' + esc(def.mana) : ''}${def.type ? `<br><span class="muted">${esc(def.type)}</span>` : ''}${def.oracle ? `<br>${esc(def.oracle)}` : ''}${def.pt ? `<br><b>${esc(def.pt)}</b>` : ''}</div>`) +
+    : `<div class="pv-txt"><b>${esc(def.name || '')}</b>${def.mana ? ' ' + CTJumpMana.inline(esc(def.mana)) : ''}${def.type ? `<br><span class="muted">${esc(def.type)}</span>` : ''}${def.oracle ? `<br>${CTJumpMana.inline(esc(def.oracle))}` : ''}${def.pt ? `<br><b>${esc(def.pt)}</b>` : ''}</div>`) +
     nowPTHTML(now) + (tag ? `<div class="pv-tag"><span class="tag ${tag === 'Copy' ? 'cp' : ''}">${esc(tag.toUpperCase())}</span></div>` : '') + previewMarksHTML(st) +
     (S.touchMode && S.touchPreview ? `<button class="ct-touch-actions" type="button" data-touch-actions="${esc(S.touchPreview.iid)}">Actions</button>` : '');
 }
@@ -8653,7 +8653,7 @@ async function withLearnUI(fn) {
         loadScriptOnce('jumpstart-index.js', () => !!window.CTJumpIndex),
         loadScriptOnce('jumpstart-ui.js', () => !!window.CTJumpUI)]);
       learnUI = CTJumpUI.create({ esc, store: LS, colors: COLOR_NAMES, artById, cardImgById,
-        gems: colors => deckPipsHTML({ commanderNames: ['Pack'], ci: colors.split('') }),
+        gems: colors => colors.split('').map(CTJumpMana.pip).join(''),
         icon: id => Object.hasOwn(CTJumpArt.icons,id) ?
           `<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">${CTJumpArt.icons[id]}</svg>` :
           markSvg(CARD_MARK_BY_ID[id.replaceAll('-', ' ')]),
