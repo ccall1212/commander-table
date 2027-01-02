@@ -172,6 +172,10 @@ Goal: version 1.0 means the game is safe to share beyond friends, and what playe
 
 ## Paused and on hold
 
+### 146. Guided tutorial and Jumpstart pack picker — On Hold
+
+Remove the guided lesson and Jumpstart pack picker from the player menu for now. Keep starter-deck practice available. Resume this work when Chris asks.
+
 ### 9. Random decks and website imports — Paused
 
 Archidekt/Moxfield random-deck and import work. Preserve [draft PR #11](https://github.com/ccall1212/commander-table/pull/11); resume only when Chris asks.

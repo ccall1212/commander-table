@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.130.0] - 2026-12-31
+
+### Changed
+- The beginner area offers starter-deck practice while the guided tutorial and Jumpstart pack picker are on hold.
+
 ## [0.129.0] - 2026-12-18
 
 ### Added
@@ -992,7 +997,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - Treat symbolic power/toughness values as a starting value of 0 for the battlefield's adjustment controls. For example, `*/5` starts at `0/5` and `*/*` at `0/0`. Either stat can be raised or lowered normally; numeric stats, counters, manual base overrides and reset keep working. The printed card value remains available in the tooltip and card details.
 
-[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.129.0...HEAD
+[Unreleased]: https://github.com/ccall1212/commander-table/compare/v0.130.0...HEAD
+[0.130.0]: https://github.com/ccall1212/commander-table/compare/v0.129.0...v0.130.0
 [0.129.0]: https://github.com/ccall1212/commander-table/compare/v0.128.0...v0.129.0
 [0.128.0]: https://github.com/ccall1212/commander-table/compare/v0.127.0...v0.128.0
 [0.127.0]: https://github.com/ccall1212/commander-table/compare/v0.125.0...v0.127.0

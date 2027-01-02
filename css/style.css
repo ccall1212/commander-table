@@ -2558,7 +2558,6 @@ html.look-beta .learn-line .learn-link { font-size: inherit; color: var(--accent
 .learn-deck:hover, .learn-deck:focus-visible { border-color: #35d0ff; box-shadow: 0 0 0 2px rgba(53,208,255,.35); }
 .ld-name { display: flex; align-items: center; gap: 8px; font-size: 16px; }
 .ld-blurb { display: block; white-space: normal; overflow-wrap: anywhere; font-size: 13px; line-height: 1.4; color: #b9b3a0; }
-.learn-tips { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
 
 /* The "Learn to play" lesson (js/tutorial.js). Its own color is cyan, never gold: gold is what the game itself uses to show an area, so a
    lesson highlight in gold would look like part of the table. The tip card sits at the top, under the toolbar, so it never covers the hand. */

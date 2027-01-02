@@ -1,6 +1,6 @@
 /* Real-browser check of the "New to Magic?" card (new look; page on 8107, Scryfall answered by a stand-in so no internet is needed):
  *  - it shows at the top of the Play tab, not on the Your look tab, and not for someone who opened an invite link;
- *  - "Learn the game" opens the Learn area with five one-color starter decks (nothing is added to Saved decks); picking White with no name typed starts a
+ *  - "Starter decks" opens the Learn area with five one-color starter decks (nothing is added to Saved decks); picking White with no name typed starts a
  *    Practice solo game against a stand-in opponent: 20 life, 7 cards, 23 in the library, no commander, a hidden deck;
  *  - picking it again reuses the hidden deck (no second lookup);
  *  - "Ignore, don't show this again" hides the card for good (also after a reload), a quiet line takes over, and its link brings the card back. */
@@ -21,7 +21,7 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     let page = await open(BASE);
     const card = page.locator('#learnCard');
     await card.waitFor({ state: 'visible' });
-    assert.ok(/Learn the game/.test(await page.locator('#learnBtn').innerText()));
+    assert.ok(/Starter decks/.test(await page.locator('#learnBtn').innerText()));
     assert.equal(await page.locator('#learnLine').isVisible(), false, 'the quiet line is hidden while the card shows');
     await page.locator('[data-hub-tab="look"]').click();
     assert.equal(await card.isVisible(), false, 'not on the Your look tab');
@@ -36,24 +36,24 @@ const BASE = process.env.CT_TEST_URL || 'http://127.0.0.1:8107/index.html';
     await page.locator('#learnBtn').click();
     await page.locator('.learn-area').waitFor({ state: 'visible' });
     assert.equal(await page.locator('.learn-deck').count(), 5, 'five one-color starter decks');
-    assert.equal(await page.locator('#learnJump').count(), 1, 'a way on to the Jumpstart game');
+    assert.equal(await page.locator('#learnTips').count(), 0, 'there is no guided lesson option');
+    assert.equal(await page.locator('#learnJump').count(), 0, 'there is no Jumpstart entry point');
     await page.locator('.learn-deck[data-starter="white"]').click();
     await page.waitForFunction(() => window.CT && CT.S.role === 'solo' && CT.S.me && CT.S.me.zones.hand.length === 7);
     const info = await page.evaluate(() => ({ life: CT.S.me.life, lib: CT.S.me.zones.library.length, cmdrs: CT.S.me.cmdrs.length, name: CT.S.me.name,
       saved: Deck.list().length, all: Deck.list({ all: true }).map(d => ({ name: d.name, format: d.format, count: d.count })) }));
     assert.equal(info.life, 20); assert.equal(info.lib, 23); assert.equal(info.cmdrs, 0); assert.equal(info.name, 'Guest');
-    assert.equal(info.saved, 0, 'the lesson deck is NOT in Saved decks');
+    assert.equal(info.saved, 0, 'the practice deck stays out of Saved decks');
     assert.equal(info.all.length, 1); assert.equal(info.all[0].format, 'jumpstart'); assert.equal(info.all[0].count, 30);
     assert.ok(/White/.test(info.all[0].name), info.all[0].name);
     assert.equal(counter.lookups, 1, 'one card lookup for the 30 cards');
-    // The learning game keeps the hand for the player, seats the stand-in opponent and starts the table by itself; the first tip shows.
+    // The learning game keeps the hand for the player, seats the stand-in opponent and starts the table by itself.
     await page.waitForFunction(() => CT.S.table.started, null, { timeout: 15000 });
     assert.equal(await page.evaluate(() => CT.S.me.kept), true, 'the opening hand was kept for the player');
     assert.equal(await page.evaluate(() => CT.S.table.seats.length), 2, 'me and the stand-in opponent');
     assert.equal(await page.evaluate(() => CT.S.players.standin && CT.S.players.standin.life), 20, 'the stand-in has 20 life');
-    await page.locator('#tutorialTip').waitFor({ state: 'visible' });
-    assert.ok(/Welcome to Magic/.test(await page.locator('#tutorialTip .tut-title').innerText()), 'the first tip shows');
-    assert.equal(await page.locator('#tutorialTip .tut-phase').count(), 7, 'the seven steps of a turn are shown');
+    assert.equal(await page.locator('#tutorialTip').count(), 0, 'starter practice opens without a lesson');
+    assert.equal(await page.evaluate(() => typeof window.CTTutorial), 'undefined', 'the tutorial script was not loaded');
     // Every learning hand has at least 3 lands and a creature that costs 2 or less, however many times the game is restarted.
     for (let i = 0; i < 25; i++) {
       const hand = await page.evaluate(() => { const me = CT.S.me; return me.zones.hand.map(c => me.defs[c.id]); });
