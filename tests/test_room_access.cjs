@@ -52,7 +52,7 @@ vm.runInContext(fs.readFileSync(path.join(root, 'js/player-colors.js'), 'utf8'),
 let source = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
 const marker = 'window.CT = { S,';
 assert.equal(source.split(marker).length, 2, 'test export anchor is unique');
-source = source.replace(marker, 'window.CT = { hostRecv, tableOp, cleanTable, handleUnadmittedPub, isAdmitted, joinGate, startNet, isBlockedName, cleanBlockedNames, handleClientModeration, S,');
+source = source.replace(marker, 'window.CT = { openingBottomCount, canChooseDeck, hostRecv, tableOp, cleanTable, handleUnadmittedPub, isAdmitted, joinGate, startNet, isBlockedName, cleanBlockedNames, handleClientModeration, S,');
 vm.runInContext(source, context);
 
 const CT = context.CT;
@@ -259,6 +259,35 @@ assert.equal(typeof startCfg.canReceive, 'function', 'the app registered a canRe
   assert.deepEqual(plain(cleaned.blockedNames), ['Zed', 'Amy', 'x'.repeat(40)], 'blocked names are trimmed, de-duplicated without regard to case, and limited in length');
   assert.equal(CT.cleanTable({ room: 'ABCDE', seats: ['host'] }).locked, false, 'older saved tables default to an open room');
   assert.equal(CT.cleanBlockedNames(Array.from({ length: 200 }, (_, i) => 'n' + i)).length, 64, 'the blocked list is capped');
+
+  // Jumpstart is a duel. A client may receive a snapshot before its public view reaches the host.
+  reset();
+  S.table = CT.cleanTable({ room: 'ABCDE', seats: ['host'], hostPid: 'host', jumpstart: true });
+  assert.equal(S.table.jumpstart, true);
+  assert.equal(CT.canChooseDeck(), false, 'no Commander deck picker in Jumpstart');
+  assert.equal(CT.openingBottomCount('london', 1, 7), 1, 'duels pay for the first mulligan');
+  CT.tableOp({ k: 'start' }, 'host');
+  assert.equal(S.table.started, false);
+  startCfg.onJoin('wrong');
+  CT.hostRecv(newcomerPub('Commander'), 'wrong');
+  assert.equal(messagesTo('wrong').at(-1).reason, 'jumpstart');
+  const duelPub = name => ({ ...newcomerPub(name), p: { name, jumpstart: true, zones: {} } });
+  for (const pid of ['second', 'third']) {
+    startCfg.onJoin(pid);
+    CT.hostRecv(duelPub(pid), pid);
+  }
+  CT.tableOp({ k: 'joincolor', color: 'teal' }, 'second');
+  CT.tableOp({ k: 'joincolor', color: 'gold' }, 'third');
+  assert.deepEqual(plain(S.table.seats), ['host', 'second'], 'simultaneous color choices cannot overfill a duel');
+  assert.equal(messagesTo('third').at(-1).reason, 'duelFull');
+  startCfg.onJoin('second');
+  CT.hostRecv(duelPub('second'), 'second');
+  assert.equal(CT.isAdmitted('second'), true, 'a seated player can reconnect to a full duel');
+  S.table = CT.cleanTable({ room: 'ABCDE', seats: ['host'], hostPid: 'host' });
+  assert.equal(CT.openingBottomCount('london', 1, 7), 0, 'Commander keeps its free mulligan');
+  startCfg.onJoin('wrong2');
+  CT.hostRecv(duelPub('Jumpstart'), 'wrong2');
+  assert.equal(messagesTo('wrong2').at(-1).reason, 'commander');
 
   // ---- What a refused player's page does. ----
   // (The screens themselves are checked in a real browser; here we only check the messages are recognised.)

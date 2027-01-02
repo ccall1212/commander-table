@@ -69,6 +69,8 @@
         return { def: def(row.def), qty: row.qty };
       }),
       tokens: (v.tokens || []).map(def), source: v.source == null ? '' : string(v.source, 1000000, 'deck source', true),
+      // Earlier backups kept the pack source but discarded its format.
+      ...(v.format === 'jumpstart' || /^(jumpstart|learn):/.test(v.source || '') ? { format: 'jumpstart', hidden: true } : {}),
       ...reminders(v.reminders)
     };
   }

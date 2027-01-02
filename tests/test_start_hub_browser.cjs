@@ -50,6 +50,8 @@ const deck = { id: 'd1', name: 'Hub deck', commanders: [
       // Arrow keys
       await page.locator('[data-hub-tab="look"]').focus();
       await page.keyboard.press('ArrowLeft');
+      assert.equal(await shown('secJump'), true);
+      await page.keyboard.press('ArrowLeft');
       assert.equal(await shown('secPlay'), true, tag + ': ArrowLeft goes back to Play');
       assert.equal(await page.locator('[data-hub-tab="play"]').getAttribute('aria-selected'), 'true');
 

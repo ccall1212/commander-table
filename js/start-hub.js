@@ -1,5 +1,5 @@
 /* Start screen hub (the new look; the Legacy view keeps the original single page).
- *  - Tabs: Play (your decks and the Play panel) and Your look (card backs and backgrounds).
+ *  - Tabs: Play Commander, Play Jumpstart and Your look (card backs and backgrounds).
  *  - The name box moves into the Play panel and the steps are renumbered.
  *  - The backdrop shows the play-area background you chose, with a few slow drifting embers.
  * Only presentation changes here: every control keeps its own id and behavior, and with the normal look the page is
@@ -15,6 +15,7 @@
   function show(name) {
     if (!tabs.some(t => t.dataset.hubTab === name)) name = 'play';
     lobby.dataset.hub = name;
+    lobby.dispatchEvent(new Event('hubchange'));
     tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.hubTab === name)));
     try { window.sessionStorage.setItem('ct.hubTab', name); } catch (_) { /* remembering the tab is optional */ }
   }
@@ -37,7 +38,7 @@
       if (beta && nameField.parentNode !== playBox) playBox.insertBefore(nameField, buttons);
       else if (!beta && nameField.parentNode !== nameBox) nameBox.appendChild(nameField);
     }
-    [['secDeck', '1', '2'], ['secPlay', '2', '3']].forEach(([id, betaNo, normalNo]) => {
+    [['secJump', '1', '2'], ['secDeck', '1', '2'], ['secPlay', '2', '3']].forEach(([id, betaNo, normalNo]) => {
       const step = document.querySelector('#' + id + ' .step');
       if (step) step.textContent = beta ? betaNo : normalNo;
     });
@@ -113,6 +114,8 @@
   if (window.CTPrefs) CTPrefs.onChange(refresh);
   let saved = 'play';
   try { saved = window.sessionStorage.getItem('ct.hubTab') || 'play'; } catch (_) { /* default */ }
+  const query = new URLSearchParams(location.search);
+  if (query.has('join')) saved = query.get('format') === 'jumpstart' ? 'jumpstart' : 'play';
   show(saved);
   footer();
   refresh();

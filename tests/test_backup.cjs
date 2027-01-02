@@ -35,6 +35,16 @@ test('round trip preserves all saved card data, printings, tokens and preference
   assert.equal(backup.preferences['ct.openingMode'], 'three-lands', 'the selected opening-hand rule survives backup round trip');
   for (const [key, value] of Object.entries(backup.preferences)) assert.deepEqual(JSON.parse(dest.getItem(key)), plain(value));
 });
+test('Jumpstart combinations stay out of Commander after restore', () => {
+  for (const flags of [{ format: 'jumpstart', hidden: true }, {}]) {
+    const source = fixture(), dest = new Store();
+    source.setItem('ct.decks.v1', JSON.stringify([{ ...deck, ...flags, commanders: [], source: 'jumpstart:a+b' }]));
+    api.restore(dest, api.parse(JSON.stringify(api.create(source))), true);
+    const [restored] = JSON.parse(dest.getItem('ct.decks.v1'));
+    assert.equal(restored.format, 'jumpstart');
+    assert.equal(restored.hidden, true);
+  }
+});
 test('older token definitions without semantic metadata remain supported', () => {
   const oldDeck = plain(deck); delete oldDeck.tokens[0].tokenLayout; delete oldDeck.tokens[0].tokenColors;
   delete oldDeck.tokens[0].tokenColorsBack; delete oldDeck.tokens[0].tokenOracleId;
